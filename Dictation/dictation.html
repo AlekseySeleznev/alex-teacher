@@ -22,15 +22,8 @@
             <button class="btn-secondary" onclick="startDirectCheck()">Go to Checking</button>
         </div>
 
-        <div class="sound-row">
-            <button id="btn-mute" class="btn-text" onclick="toggleMute()" aria-label="Sound on or off">🔊</button>
-            <input id="volume" type="range" min="0" max="100" value="60" aria-label="Volume">
-            <label><input id="ambient" type="checkbox"> 🌧 Calm background</label>
-        </div>
-
         <p class="key-hint">
-            Space: pause / next step &nbsp;·&nbsp; ← → : words &nbsp;·&nbsp; S: spell &nbsp;·&nbsp; M: sound &nbsp;·&nbsp; F: full screen &nbsp;·&nbsp; Esc: menu<br>
-            Move the mouse to show the buttons
+            Space: pause / next step &nbsp;·&nbsp; ← → : words &nbsp;·&nbsp; S: spell &nbsp;·&nbsp; M: sound &nbsp;·&nbsp; F: full screen &nbsp;·&nbsp; Esc: menu
         </p>
 
         <div style="margin-top: 14px;">
@@ -88,14 +81,6 @@
         </div>
     </div>
 
-    <!-- Appears when the mouse moves, hides itself after a moment -->
-    <div id="toolbar" class="hidden" role="toolbar" aria-label="Controls">
-        <button id="tb-prev" onclick="goPrev()" aria-label="Previous word" title="Previous (←)">◀</button>
-        <button id="tb-pause" onclick="togglePause()" aria-label="Pause" title="Pause (Space)">⏸</button>
-        <button id="tb-next" onclick="goNext()" aria-label="Next word" title="Next (→)">▶</button>
-        <button id="tb-sound" onclick="toggleMute()" aria-label="Sound on or off" title="Sound (M)">🔊</button>
-        <button id="tb-full" onclick="toggleFullscreen()" aria-label="Full screen" title="Full screen (F)">⛶</button>
-    </div>
     <div id="toast"></div>
 
     <audio id="focus-chime" src="audio/chime.mp3" preload="auto"></audio>

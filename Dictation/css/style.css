@@ -358,45 +358,10 @@ input:focus-visible {
 .btn-final { background-color: #d4a373; }
 .btn-final:hover { background-color: #b98657; }
 
-/* Sound controls on the welcome screen */
-.sound-row {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-wrap: wrap;
-    gap: 18px;
-    margin-top: 26px;
-    color: var(--text-soft);
-    font-size: 1.1rem;
-}
-
-.sound-row .btn-text {
-    font-size: 1.7rem;
-    padding: 4px 12px;
-}
-
-.sound-row input[type="range"] {
-    width: 150px;
-    accent-color: var(--green-600);
-}
-
-.sound-row label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    cursor: pointer;
-}
-
-.sound-row input[type="checkbox"] {
-    width: 20px;
-    height: 20px;
-    accent-color: var(--green-600);
-}
-
 .key-hint {
     font-size: 0.95rem;
     color: var(--text-soft);
-    margin: 18px 0 0;
+    margin: 28px 0 0;
     opacity: 0.85;
 }
 
@@ -407,45 +372,6 @@ input:focus-visible {
     line-height: 1;
     margin-bottom: 10px;
 }
-
-/* ---------- Floating toolbar (appears when the mouse moves) ---------- */
-
-#toolbar {
-    position: fixed;
-    left: 50%;
-    bottom: 14px;
-    transform: translateX(-50%) translateY(20px);
-    display: flex;
-    gap: 6px;
-    padding: 8px 12px;
-    background: rgba(255, 255, 255, 0.94);
-    border: 1px solid var(--line);
-    border-radius: 40px;
-    box-shadow: 0 6px 24px rgba(58, 90, 64, 0.22);
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.35s ease, transform 0.35s ease;
-    z-index: 20;
-}
-
-#toolbar.show, #toolbar:hover {
-    opacity: 1;
-    transform: translateX(-50%);
-    pointer-events: auto;
-}
-
-#toolbar button {
-    background: transparent;
-    color: var(--green-700);
-    box-shadow: none;
-    font-size: 1.5rem;
-    padding: 6px 14px;
-    border-radius: 30px;
-    line-height: 1.2;
-}
-
-#toolbar button:hover { background: #e9ecef; transform: none; }
-#toolbar button:disabled { opacity: 0.3; cursor: default; }
 
 /* Small message for keyboard shortcuts (M, F) */
 #toast {

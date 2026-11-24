@@ -17,13 +17,10 @@ const Sound = (() => {
     };
 
     let muted = store.get('muted', '0') === '1';
-    let volume = Math.min(1, Math.max(0, Number(store.get('volume', '60')) / 100));
-    if (Number.isNaN(volume)) volume = 0.6;
-    let ambientOn = store.get('ambient', '0') === '1';
+    const volume = 1;   // fixed; the cues themselves are already quiet
 
     let ctx = null;
     let master = null;
-    let ambient = null;
 
     function ensure() {
         if (!ctx) {
@@ -108,78 +105,14 @@ const Sound = (() => {
         return t;
     }
 
-    // ---- background: very quiet brown noise (like soft rain / wind) ----
-    function ambientStart() {
-        if (!ambientOn || ambient) return;
-        const c = ensure();
-        if (!c) return;
-
-        const len = c.sampleRate * 4;
-        const buf = c.createBuffer(1, len, c.sampleRate);
-        const data = buf.getChannelData(0);
-        let last = 0;
-        for (let i = 0; i < len; i++) {
-            const white = Math.random() * 2 - 1;
-            last = (last + 0.02 * white) / 1.02;
-            data[i] = last * 3.5;
-        }
-        // Fade the loop edges so the loop point never clicks
-        const edge = Math.floor(c.sampleRate * 0.05);
-        for (let i = 0; i < edge; i++) {
-            const k = i / edge;
-            data[i] *= k;
-            data[len - 1 - i] *= k;
-        }
-
-        const src = c.createBufferSource();
-        src.buffer = buf;
-        src.loop = true;
-        const lp = c.createBiquadFilter();
-        lp.type = 'lowpass';
-        lp.frequency.value = 700;
-        const g = c.createGain();
-        g.gain.setValueAtTime(0, c.currentTime);
-        g.gain.linearRampToValueAtTime(0.22, c.currentTime + 2.5);
-
-        src.connect(lp);
-        lp.connect(g);
-        g.connect(master);
-        src.start();
-        ambient = { src, g };
-    }
-
-    function ambientStop() {
-        if (!ambient || !ctx) return;
-        const { src, g } = ambient;
-        ambient = null;
-        g.gain.cancelScheduledValues(ctx.currentTime);
-        g.gain.setValueAtTime(g.gain.value, ctx.currentTime);
-        g.gain.linearRampToValueAtTime(0, ctx.currentTime + 1.2);
-        setTimeout(() => { try { src.stop(); } catch (e) { /* already stopped */ } }, 1400);
-    }
-
     return {
         isMuted: () => muted,
-        getVolume: () => volume,
-        isAmbientOn: () => ambientOn,
 
         setMuted(value) {
             muted = !!value;
             store.set('muted', muted ? '1' : '0');
             applyMaster();
         },
-        setVolume(value) {   // 0..1
-            volume = Math.min(1, Math.max(0, value));
-            store.set('volume', String(Math.round(volume * 100)));
-            applyMaster();
-        },
-        setAmbientEnabled(value) {
-            ambientOn = !!value;
-            store.set('ambient', ambientOn ? '1' : '0');
-            if (!ambientOn) ambientStop();
-        },
-        ambientStart,
-        ambientStop,
 
         // ---- cues ----
         chime() {                                   // start of dictation (existing recording)
@@ -219,6 +152,6 @@ const Sound = (() => {
             [261.63, 329.63, 392.0, 523.25].forEach((f, i) =>
                 tone(f, { at: i * 0.07, dur: 1.7, gain: 0.13 }));
         },
-        preview() { tone(523.25, { dur: 0.35, gain: 0.22 }); }   // volume slider feedback
+        preview() { tone(523.25, { dur: 0.35, gain: 0.22 }); }   // short beep when sound is switched back on
     };
 })();

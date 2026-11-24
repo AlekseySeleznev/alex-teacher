@@ -14,7 +14,6 @@ const TIME_PER_WORD = 25;            // seconds
 const LOW_TIME_MS = 5000;            // bar turns warm in the last 5 seconds
 const PENCILS_DOWN_MS = 3500;        // how long "Pencils down!" stays on screen
 const SPELL_STEP_MS = 700;           // pause between spelled letters
-const TOOLBAR_SCREENS = ['screen-dictation', 'screen-check-student', 'screen-check-word'];
 
 let currentWordIndex = 0;
 let activeScreen = 'screen-welcome';
@@ -125,13 +124,7 @@ document.getElementById('welcome-subtitle').innerText = currentUnit.title;
 document.getElementById('date-display').innerText = getFormattedDate();
 preloadImages();
 
-// --- SOUND CONTROLS ---
-function updateMuteUI() {
-    const icon = Sound.isMuted() ? '🔇' : '🔊';
-    document.getElementById('btn-mute').textContent = icon;
-    document.getElementById('tb-sound').textContent = icon;
-}
-
+// --- SMALL MESSAGE + KEYBOARD-ONLY EXTRAS (M = sound on/off, F = full screen) ---
 function showToast(text) {
     const toast = document.getElementById('toast');
     toast.textContent = text;
@@ -142,7 +135,6 @@ function showToast(text) {
 
 function toggleMute() {
     Sound.setMuted(!Sound.isMuted());
-    updateMuteUI();
     showToast(Sound.isMuted() ? '🔇 Sound off' : '🔊 Sound on');
     if (!Sound.isMuted()) Sound.preview();
 }
@@ -155,18 +147,6 @@ function toggleFullscreen() {
     }
 }
 
-const volumeInput = document.getElementById('volume');
-const ambientInput = document.getElementById('ambient');
-volumeInput.value = Math.round(Sound.getVolume() * 100);
-ambientInput.checked = Sound.isAmbientOn();
-volumeInput.addEventListener('input', () => Sound.setVolume(volumeInput.value / 100));
-volumeInput.addEventListener('change', () => { Sound.preview(); volumeInput.blur(); });
-ambientInput.addEventListener('change', () => {
-    Sound.setAmbientEnabled(ambientInput.checked);
-    ambientInput.blur();
-});
-updateMuteUI();
-
 // A clicked button must not keep keyboard focus, otherwise Space/Enter
 // would trigger it a second time
 document.addEventListener('click', (e) => {
@@ -174,35 +154,18 @@ document.addEventListener('click', (e) => {
     if (btn) btn.blur();
 });
 
-// --- FLOATING TOOLBAR + HIDDEN MOUSE ---
-const toolbar = document.getElementById('toolbar');
-let toolbarTimer = null;
+// --- HIDDEN MOUSE: the pointer disappears during the dictation so it never distracts ---
 let cursorTimer = null;
-
-function showToolbar(ms) {
-    if (!TOOLBAR_SCREENS.includes(activeScreen)) return;
-    toolbar.classList.add('show');
-    clearTimeout(toolbarTimer);
-    toolbarTimer = setTimeout(() => toolbar.classList.remove('show'), ms);
-}
 
 function scheduleCursorHide() {
     clearTimeout(cursorTimer);
     document.body.classList.remove('hide-cursor');
     if (activeScreen === 'screen-dictation') {
-        cursorTimer = setTimeout(() => {
-            if (!toolbar.matches(':hover')) document.body.classList.add('hide-cursor');
-        }, 2000);
+        cursorTimer = setTimeout(() => document.body.classList.add('hide-cursor'), 2000);
     }
 }
 
-document.addEventListener('mousemove', () => { showToolbar(2500); scheduleCursorHide(); });
-document.addEventListener('touchstart', () => showToolbar(3500), { passive: true });
-
-function updateToolbar() {
-    document.getElementById('tb-prev').disabled = (currentWordIndex === 0);
-    document.getElementById('tb-pause').classList.toggle('hidden', activeScreen !== 'screen-dictation');
-}
+document.addEventListener('mousemove', scheduleCursorHide);
 
 function goPrev() {
     if (activeScreen === 'screen-dictation') {
@@ -229,9 +192,6 @@ function goNext() {
 // R reroll · S spell the word · M sound · F full screen · Esc menu
 document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
-    // Don't steal keys from the volume slider or the checkbox
-    if (e.target && e.target.tagName === 'INPUT' && e.key !== 'Escape') return;
-
     const key = e.key.length === 1 ? e.key.toLowerCase() : e.key;
     const isSpace = (key === ' ' || e.code === 'Space');
     const isPrev = (key === 'ArrowLeft' || key === 'PageUp');
@@ -327,9 +287,6 @@ function showScreen(screenId) {
     document.getElementById(screenId).classList.remove('hidden');
     activeScreen = screenId;
 
-    toolbar.classList.remove('show');
-    toolbar.classList.toggle('hidden', !TOOLBAR_SCREENS.includes(screenId));
-    updateToolbar();
     scheduleCursorHide();
 }
 
@@ -342,7 +299,6 @@ function stopTimer() {
 function setPausedUI(paused) {
     document.getElementById('timer-bar').classList.toggle('paused', paused);
     document.getElementById('pause-note').classList.toggle('hidden', !paused);
-    document.getElementById('tb-pause').textContent = paused ? '⏯' : '⏸';
 }
 
 function startWordTimer() {
@@ -406,7 +362,6 @@ function togglePause() {
 // --- PHASE 1: DICTATION ---
 function startDictation() {
     Sound.chime();
-    Sound.ambientStart();
 
     initStudents();
     currentWordIndex = 0;
@@ -417,7 +372,6 @@ function startDictation() {
 function loadDictationWord(withSound) {
     showPicture('dictation-img', 'dictation-fallback', currentWordIndex);
     renderDots('dictation-dots');
-    updateToolbar();
     if (withSound) Sound.word();
     startWordTimer();
 }
@@ -441,7 +395,6 @@ function nextDictationWord() {
 // Short "Pencils down!" pause before the checking phase
 function finishDictation() {
     stopTimer();
-    Sound.ambientStop();
     clearTimeout(pencilsTimeout);
     currentWordIndex = 0;
     showScreen('screen-pencils-down');
@@ -688,7 +641,6 @@ function startDirectCheck() {
 function resetApp() {
     stopTimer();
     cancelSpell();
-    Sound.ambientStop();
     clearTimeout(pencilsTimeout);
     currentWordIndex = 0;
     initStudents();

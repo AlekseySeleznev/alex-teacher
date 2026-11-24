@@ -53,6 +53,13 @@ const dictationData = {
         // Shown big instead of a picture until images/unit8/1..10.jpg exist
         emoji: ["⏰", "🥣", "🏫", "🏠", "🍽️", "🛏️", "🌅", "☀️", "🌇", "🌙"]
     },
+    "9": {
+        title: "Unit 9. Where does she work?",
+        words: [
+            "hospital", "school", "airport", "police station", "fire station", "shop",
+            "station", "zoo", "supermarket", "bank", "garage"
+        ]
+    },
     "after-school": {
         title: "After school activities",
         imageFolder: "after-school",
