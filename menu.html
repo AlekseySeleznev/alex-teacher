@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom Menu</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { min-height: 100%; }
+body {
+  display: flex; flex-direction: column; gap: 2vh;
+  min-height: 100vh; padding: 2.5vh 2vw;
+  background: #f4f6fb; color: #1f2a44;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+h1 { text-align: center; font-size: clamp(1.6rem, 4.5vh, 2.8rem); }
+main { flex: 1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.5vw; align-items: stretch; }
+section { display: flex; flex-direction: column; gap: 1.4vh; padding: 1.6vh 1vw; border-radius: 22px; background: #fff; border-top: 8px solid var(--c); box-shadow: 0 4px 18px rgba(31, 42, 68, .08); }
+h2 { text-align: center; font-size: clamp(1.05rem, 2.8vh, 1.6rem); }
+.card {
+  display: flex; align-items: center; gap: .8vw;
+  min-height: 10.5vh; padding: 1vh .8vw;
+  border: 3px solid color-mix(in srgb, var(--c) 35%, #fff); border-radius: 18px;
+  background: color-mix(in srgb, var(--c) 9%, #fff);
+  color: inherit; text-decoration: none;
+  transition: transform .12s, border-color .12s;
+}
+.card:hover, .card:focus-visible { transform: translateY(-3px); border-color: var(--c); outline: none; }
+.icon { font-size: clamp(1.8rem, 5vh, 3.2rem); line-height: 1; }
+.name { display: block; font-size: clamp(1rem, 2.5vh, 1.45rem); font-weight: 800; line-height: 1.15; }
+.tag { display: block; margin-top: .4vh; font-size: clamp(.8rem, 1.7vh, 1rem); color: #5b6785; }
+@media (max-width: 960px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 560px) { main { grid-template-columns: 1fr; } body { padding: 16px; } }
+</style>
+</head>
+<body>
+<h1>🏫 Classroom Menu</h1>
+<main id="menu"></main>
+
+<script src="apps.js"></script>
+<script>
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+};
+
+for (const s of SECTIONS) {
+  const section = el('section');
+  section.style.setProperty('--c', s.color);
+  section.appendChild(el('h2', '', `${s.icon} ${s.title}`));
+  for (const app of APPS.filter(a => a.section === s.id)) {
+    const card = el('a', 'card');
+    // the full file name, so the menu also works when opened by double-click
+    card.href = `apps/${app.folder}/index.html`;
+    const text = el('span');
+    text.append(el('span', 'name', app.name), el('span', 'tag', app.tag));
+    card.append(el('span', 'icon', app.icon), text);
+    section.appendChild(card);
+  }
+  document.getElementById('menu').appendChild(section);
+}
+</script>
+</body>
+</html>

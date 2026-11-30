@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daily Routine Slots</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #14152b;
+  --surface: #1d1f3d;
+  --card: #262a52;
+  --line: #34386a;
+  --gold: #fbbf24;
+  --gold-dark: #b45309;
+  --accent3: #2dd4bf;
+  --accent4: #818cf8;
+  --pink: #f472b6;
+  --text: #f3f4f6;
+  --muted: #9ca3af;
+  --radius: 22px;
+  --shadow: 0 10px 32px rgba(0,0,0,0.4);
+}
+
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+  background: radial-gradient(ellipse at top, #22245a 0%, var(--bg) 60%);
+  color: var(--text);
+  user-select: none;
+  overflow: hidden;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
+
+.app {
+  height: 100vh;
+  display: flex; flex-direction: column; align-items: center;
+  padding: 2vh 2vw 2vh;
+  gap: 2vh;
+}
+
+/* ---------- header ---------- */
+header {
+  width: 100%;
+  display: flex; align-items: center; justify-content: space-between;
+}
+h1 {
+  font-size: clamp(22px, 3.2vw, 44px);
+  letter-spacing: 0.04em;
+  color: var(--gold);
+  text-shadow: 0 3px 0 var(--gold-dark), 0 0 24px rgba(251,191,36,0.35);
+}
+.tools { display: flex; gap: 10px; }
+.tool {
+  background: var(--card);
+  border: 2px solid var(--line);
+  border-radius: 14px;
+  padding: 8px 14px;
+  font-size: clamp(14px, 1.3vw, 18px);
+  color: var(--muted);
+}
+.tool:hover { color: var(--text); border-color: var(--accent4); }
+.tool kbd {
+  font: inherit; font-size: 0.8em;
+  background: var(--surface); border-radius: 6px; padding: 1px 6px; margin-left: 4px;
+}
+
+/* ---------- machine ---------- */
+.machine {
+  flex: 1;
+  width: 100%;
+  max-width: 1600px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2vw;
+  padding: 2.4vh 2vw;
+  background: linear-gradient(180deg, #2b2f63, #1f2250);
+  border: 4px solid var(--gold);
+  border-radius: 34px;
+  box-shadow: var(--shadow), inset 0 0 40px rgba(0,0,0,0.35);
+  min-height: 0;
+}
+.reel-col { display: flex; flex-direction: column; gap: 1.6vh; min-height: 0; }
+.reel-label {
+  text-align: center;
+  font-size: clamp(14px, 1.5vw, 22px);
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.window {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--radius);
+  background: #0e0f22;
+  border: 3px solid var(--line);
+  box-shadow: inset 0 14px 22px -10px rgba(0,0,0,0.8), inset 0 -14px 22px -10px rgba(0,0,0,0.8);
+  transition: border-color .25s, box-shadow .25s;
+}
+.window.locked {
+  border-color: var(--accent3);
+  box-shadow: 0 0 0 4px rgba(45,212,191,0.25), inset 0 14px 22px -10px rgba(0,0,0,0.8);
+}
+.window.stopped { animation: bump .35s ease-out; }
+@keyframes bump {
+  0% { transform: translateY(0); }
+  40% { transform: translateY(6px); }
+  100% { transform: translateY(0); }
+}
+.strip {
+  position: absolute; left: 0; right: 0; top: 0;
+  will-change: transform;
+}
+.item {
+  height: var(--item-h, 300px);
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 1.6vh;
+  padding: 2vh 1.4vw;
+  text-align: center;
+}
+.item .emoji { font-size: clamp(60px, 9vw, 170px); line-height: 1; }
+.item .word {
+  font-size: clamp(22px, 3vw, 54px);
+  font-weight: 800;
+  line-height: 1.1;
+}
+.spinning .item { filter: blur(1.5px); }
+
+/* colour themes per reel */
+.q .item { background: linear-gradient(180deg, #3b2a6b, #2a1f55); }
+.q .word { color: #e9d5ff; }
+.t .item.morning   { background: linear-gradient(180deg, #fde68a, #fb923c); color: #4a2306; }
+.t .item.afternoon { background: linear-gradient(180deg, #7dd3fc, #38bdf8); color: #0c3049; }
+.t .item.evening   { background: linear-gradient(180deg, #f472b6, #7c3aed); color: #fff; }
+.t .item.night     { background: linear-gradient(180deg, #1e1b4b, #0b0a26); color: #e0e7ff; }
+.a .item { background: linear-gradient(180deg, #134e4a, #0f3b39); }
+.a .word { color: #ccfbf1; }
+
+.lock {
+  align-self: center;
+  display: flex; align-items: center; gap: 8px;
+  padding: 1vh 1.8vw;
+  border-radius: 999px;
+  background: var(--card);
+  border: 3px solid var(--line);
+  font-size: clamp(16px, 1.6vw, 24px);
+  font-weight: 700;
+  color: var(--muted);
+  transition: all .2s;
+}
+.lock:hover { border-color: var(--accent3); color: var(--text); }
+.lock.on { background: var(--accent3); border-color: var(--accent3); color: #053b35; }
+.lock kbd { font: inherit; font-size: 0.75em; opacity: 0.7; }
+
+/* ---------- bottom bar ---------- */
+.bottom {
+  width: 100%; max-width: 1600px;
+  display: flex; align-items: center; gap: 2vw;
+}
+.sentence {
+  flex: 1;
+  min-height: 11vh;
+  display: flex; flex-direction: column; justify-content: center;
+  gap: 0.6vh;
+  padding: 1.2vh 2vw;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 2px dashed var(--line);
+  cursor: pointer;
+}
+.sentence .hint { color: var(--muted); font-size: clamp(16px, 1.6vw, 24px); }
+.sentence .line { font-size: clamp(20px, 2.4vw, 40px); font-weight: 700; }
+.sentence .line .who {
+  display: inline-block; min-width: 2.2em;
+  font-size: 0.7em; font-weight: 800;
+  padding: 2px 10px; margin-right: 10px; border-radius: 10px;
+  vertical-align: middle;
+}
+.sentence .ask .who { background: var(--accent4); color: #1e1b4b; }
+.sentence .ans .who { background: var(--accent3); color: #053b35; }
+.sentence .silly {
+  font-size: clamp(16px, 1.7vw, 26px); color: var(--pink); font-weight: 700;
+}
+
+.spin {
+  min-width: 22vw;
+  padding: 2.2vh 3vw;
+  border-radius: 999px;
+  font-size: clamp(30px, 4vw, 64px);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #4a1d00;
+  background: linear-gradient(180deg, #fde047, #f59e0b);
+  box-shadow: 0 8px 0 var(--gold-dark), 0 14px 30px rgba(0,0,0,0.45);
+  transition: transform .08s, box-shadow .08s, filter .2s;
+}
+.spin small { display: block; font-size: 0.32em; letter-spacing: 0.1em; opacity: 0.75; }
+.spin:active, .spin.pressed { transform: translateY(6px); box-shadow: 0 2px 0 var(--gold-dark), 0 6px 16px rgba(0,0,0,0.45); }
+.spin:disabled { filter: grayscale(0.6) brightness(0.8); cursor: default; }
+
+@media (max-width: 760px) {
+  html, body { overflow: auto; }
+  .app { height: auto; min-height: 100vh; padding: 12px 16px; }
+  .machine { grid-template-columns: 1fr; }
+  .window { flex: none; height: 200px; }
+  .bottom { flex-direction: column; }
+  .spin { width: 100%; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🎰 Daily Routine Slots</h1>
+    <div class="tools">
+      <button class="tool" id="btn-sound" title="Sound on/off">🔊 Sound <kbd>M</kbd></button>
+      <button class="tool" id="btn-help" title="Show or hide the sentences">💬 Sentences <kbd>Enter</kbd></button>
+    </div>
+  </header>
+
+  <main class="machine">
+    <div class="reel-col">
+      <div class="reel-label">Question</div>
+      <div class="window q" id="w0"><div class="strip"></div></div>
+      <button class="lock" data-i="0">🔓 Lock <kbd>1</kbd></button>
+    </div>
+    <div class="reel-col">
+      <div class="reel-label">Time</div>
+      <div class="window t" id="w1"><div class="strip"></div></div>
+      <button class="lock" data-i="1">🔓 Lock <kbd>2</kbd></button>
+    </div>
+    <div class="reel-col">
+      <div class="reel-label">Action</div>
+      <div class="window a" id="w2"><div class="strip"></div></div>
+      <button class="lock" data-i="2">🔓 Lock <kbd>3</kbd></button>
+    </div>
+  </main>
+
+  <div class="bottom">
+    <div class="sentence" id="sentence" title="Click to show or hide the sentences"></div>
+    <button class="spin" id="spin">SPIN<small>SPACE</small></button>
+  </div>
+</div>
+
+<script>
+// ---------- content ----------
+const REELS = [
+  [
+    { id: 'what',  emoji: '❓', word: 'What do you do...?' },
+    { id: 'when',  emoji: '🕐', word: 'When do you...?' },
+    { id: 'where', emoji: '📍', word: 'Where do you go...?' },
+  ],
+  [
+    { id: 'morning',   emoji: '🌅', word: 'In the morning',   phrase: 'in the morning' },
+    { id: 'afternoon', emoji: '☀️', word: 'In the afternoon', phrase: 'in the afternoon' },
+    { id: 'evening',   emoji: '🌆', word: 'In the evening',   phrase: 'in the evening' },
+    { id: 'night',     emoji: '🌙', word: 'At night',         phrase: 'at night' },
+  ],
+  [
+    { id: 'breakfast', emoji: '🥣', word: 'Have breakfast', verb: 'have breakfast', ok: ['morning'] },
+    { id: 'school',    emoji: '🏫', word: 'Go to school',   verb: 'go to school',   ok: ['morning'] },
+    { id: 'home',      emoji: '🏠', word: 'Go home',        verb: 'go home',        ok: ['afternoon', 'evening'] },
+    { id: 'dinner',    emoji: '🍽️', word: 'Have dinner',    verb: 'have dinner',    ok: ['evening'] },
+    { id: 'bed',       emoji: '🛏️', word: 'Go to bed',      verb: 'go to bed',      ok: ['evening', 'night'] },
+  ],
+];
+
+const SPIN_ITEMS = [18, 24, 30];      // items scrolled per reel (stagger)
+const SPIN_MS    = [1300, 1750, 2200];
+
+// ---------- state ----------
+const current = REELS.map(r => Math.floor(Math.random() * r.length));
+const locked  = [false, false, false];
+let spinning = false;
+let showSentences = loadPref('slots.sentences', false);
+let soundOn = loadPref('slots.sound', true);
+
+function loadPref(k, d) {
+  try { const v = localStorage.getItem(k); return v === null ? d : v === '1'; } catch { return d; }
+}
+function savePref(k, v) { try { localStorage.setItem(k, v ? '1' : '0'); } catch {} }
+
+// ---------- rendering ----------
+const windows = [0, 1, 2].map(i => document.getElementById('w' + i));
+const strips  = windows.map(w => w.querySelector('.strip'));
+const locks   = [...document.querySelectorAll('.lock')];
+const spinBtn = document.getElementById('spin');
+const sentenceEl = document.getElementById('sentence');
+
+function itemHTML(it) {
+  return `<div class="item ${it.id}"><div class="emoji">${it.emoji}</div><div class="word">${it.word}</div></div>`;
+}
+function itemHeight(i) { return windows[i].clientHeight; }
+function setHeights() {
+  windows.forEach((w, i) => w.style.setProperty('--item-h', itemHeight(i) + 'px'));
+}
+function renderStatic(i) {
+  strips[i].style.transition = 'none';
+  strips[i].style.transform = 'translateY(0)';
+  strips[i].innerHTML = itemHTML(REELS[i][current[i]]);
+}
+
+function renderLocks() {
+  locks.forEach((b, i) => {
+    b.classList.toggle('on', locked[i]);
+    b.innerHTML = `${locked[i] ? '🔒 Locked' : '🔓 Lock'} <kbd>${i + 1}</kbd>`;
+    windows[i].classList.toggle('locked', locked[i]);
+  });
+}
+
+function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+function renderSentence() {
+  const q = REELS[0][current[0]], t = REELS[1][current[1]], a = REELS[2][current[2]];
+  if (!showSentences) {
+    sentenceEl.innerHTML = `<div class="hint">👫 Student A asks. Student B answers. &nbsp;·&nbsp; Press <b>Enter</b> to show the sentences.</div>`;
+    return;
+  }
+  let ask;
+  if (q.id === 'what')  ask = `What do you do ${t.phrase}?`;
+  if (q.id === 'when')  ask = `When do you ${a.verb}?`;
+  if (q.id === 'where') ask = `Where do you go ${t.phrase}?`;
+  const ans = `I ${a.verb} ${t.phrase}.`;
+  const silly = !a.ok.includes(t.id);
+  sentenceEl.innerHTML =
+    `<div class="line ask"><span class="who">A</span>${ask}</div>` +
+    `<div class="line ans"><span class="who">B</span>${ans}</div>` +
+    (silly ? `<div class="silly">🤪 Silly! Is that true? Say it the right way!</div>` : '');
+}
+
+// ---------- sound ----------
+let ctx = null;
+function audio() {
+  if (!soundOn) return null;
+  if (!ctx) { try { ctx = new (window.AudioContext || window.webkitAudioContext)(); } catch { return null; } }
+  if (ctx.state === 'suspended') ctx.resume();
+  return ctx;
+}
+function tone(freq, dur, type = 'sine', vol = 0.08, when = 0) {
+  const c = audio(); if (!c) return;
+  const t0 = c.currentTime + when;
+  const o = c.createOscillator(), g = c.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0);
+  g.gain.linearRampToValueAtTime(vol, t0 + 0.01);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g).connect(c.destination);
+  o.start(t0); o.stop(t0 + dur + 0.05);
+}
+const tick = () => tone(900 + Math.random() * 200, 0.04, 'triangle', 0.035);
+const clunk = (i) => tone([392, 494, 587][i], 0.25, 'sine', 0.12);
+const fanfare = () => { [523, 659, 784].forEach((f, k) => tone(f, 0.35, 'sine', 0.09, k * 0.09)); };
+
+// ---------- spin ----------
+function pickNew(i) {
+  const n = REELS[i].length;
+  let k;
+  do { k = Math.floor(Math.random() * n); } while (k === current[i] && n > 1);
+  return k;
+}
+
+function spinReel(i) {
+  return new Promise(resolve => {
+    const reel = REELS[i];
+    const target = pickNew(i);
+    const n = SPIN_ITEMS[i];
+    // strip: current item first, random fillers, target last
+    const seq = [reel[current[i]]];
+    for (let k = 1; k < n - 1; k++) seq.push(reel[Math.floor(Math.random() * reel.length)]);
+    seq.push(reel[target]);
+
+    const h = itemHeight(i);
+    const strip = strips[i];
+    strip.innerHTML = seq.map(itemHTML).join('');
+    strip.style.transition = 'none';
+    strip.style.transform = 'translateY(0)';
+    void strip.offsetHeight;
+    windows[i].classList.add('spinning');
+    windows[i].classList.remove('stopped');
+    strip.style.transition = `transform ${SPIN_MS[i]}ms cubic-bezier(0.15, 0.6, 0.25, 1)`;
+    strip.style.transform = `translateY(${-(n - 1) * h}px)`;
+
+    // ticks while it scrolls
+    let lastIdx = 0;
+    const timer = setInterval(() => {
+      const m = new DOMMatrix(getComputedStyle(strip).transform);
+      const idx = Math.floor(-m.m42 / h);
+      if (idx !== lastIdx) { lastIdx = idx; if (i === 2 || idx % 2 === 0) tick(); }
+    }, 30);
+
+    setTimeout(() => {
+      clearInterval(timer);
+      current[i] = target;
+      windows[i].classList.remove('spinning');
+      renderStatic(i);
+      void windows[i].offsetHeight;
+      windows[i].classList.add('stopped');
+      clunk(i);
+      resolve();
+    }, SPIN_MS[i] + 40);
+  });
+}
+
+async function spin() {
+  if (spinning) return;
+  const toSpin = [0, 1, 2].filter(i => !locked[i]);
+  if (!toSpin.length) { flashLocks(); return; }
+  spinning = true;
+  spinBtn.disabled = true;
+  audio();
+  setHeights();
+  if (showSentences) sentenceEl.innerHTML = `<div class="hint">🎲 Spinning...</div>`;
+  await Promise.all(toSpin.map(spinReel));
+  setTimeout(fanfare, 80);
+  renderSentence();
+  spinning = false;
+  spinBtn.disabled = false;
+}
+
+function flashLocks() {
+  locks.forEach(b => { b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.12)' }, { transform: 'scale(1)' }], { duration: 300 }); });
+}
+
+function toggleLock(i) {
+  if (spinning) return;
+  locked[i] = !locked[i];
+  renderLocks();
+  tone(locked[i] ? 660 : 440, 0.12, 'triangle', 0.07);
+}
+
+function toggleSentences() {
+  showSentences = !showSentences;
+  savePref('slots.sentences', showSentences);
+  if (!spinning) renderSentence();
+}
+
+function renderSoundBtn() {
+  document.getElementById('btn-sound').innerHTML = `${soundOn ? '🔊' : '🔇'} Sound <kbd>M</kbd>`;
+}
+
+// ---------- events ----------
+spinBtn.addEventListener('click', spin);
+locks.forEach((b, i) => b.addEventListener('click', () => toggleLock(i)));
+sentenceEl.addEventListener('click', toggleSentences);
+document.getElementById('btn-help').addEventListener('click', toggleSentences);
+document.getElementById('btn-sound').addEventListener('click', () => {
+  soundOn = !soundOn; savePref('slots.sound', soundOn); renderSoundBtn();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  if (e.code === 'Space') {
+    e.preventDefault();
+    spinBtn.classList.add('pressed');
+    spin();
+  } else if (e.key === '1' || e.key === '2' || e.key === '3') {
+    toggleLock(+e.key - 1);
+  } else if (e.key === 'Enter') {
+    e.preventDefault();
+    toggleSentences();
+  } else if (e.key === 'm' || e.key === 'M') {
+    soundOn = !soundOn; savePref('slots.sound', soundOn); renderSoundBtn();
+  }
+});
+document.addEventListener('keyup', e => { if (e.code === 'Space') spinBtn.classList.remove('pressed'); });
+// buttons should not steal Space/Enter after a click
+document.querySelectorAll('button').forEach(b => {
+  b.addEventListener('keydown', e => { if (e.code === 'Space' || e.key === 'Enter') e.preventDefault(); });
+  b.addEventListener('click', () => b.blur());
+});
+
+window.addEventListener('resize', () => { if (!spinning) setHeights(); });
+
+// ---------- init ----------
+setHeights();
+[0, 1, 2].forEach(renderStatic);
+renderLocks();
+renderSoundBtn();
+renderSentence();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>
