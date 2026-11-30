@@ -32,6 +32,15 @@
       "port": 5570
     },
     {
+      "name": "piano",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/-Users-alex-Desktop-classroom-games/ad4fb59d-6755-42af-9386-91b7a7d3fe60/scratchpad/site && exec /usr/bin/python3 -m http.server 8794"
+      ],
+      "port": 8794
+    },
+    {
       "name": "dictation",
       "runtimeExecutable": "/usr/bin/python3",
       "runtimeArgs": [

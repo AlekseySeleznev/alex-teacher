@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Who Am I?</title>
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #14152b; --surface: #1d1f3d; --card: #262a52; --line: #34386a;
+  --green: #22c55e; --gold: #fbbf24; --accent3: #2dd4bf; --accent4: #818cf8;
+  --text: #f3f4f6; --muted: #9ca3af; --radius: 22px;
+}
+html, body {
+  height: 100%;
+  font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
+  background: radial-gradient(ellipse at top, #22245a 0%, var(--bg) 60%);
+  color: var(--text); user-select: none; overflow: hidden;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
+.app { height: 100vh; display: flex; flex-direction: column; padding: 2vh 2vw; gap: 2vh; }
+
+header { display: flex; align-items: center; justify-content: space-between; }
+h1 { font-size: clamp(22px, 3vw, 44px); color: var(--gold); }
+.tools { display: flex; gap: 10px; }
+.tool {
+  background: var(--card); border: 2px solid var(--line); border-radius: 14px;
+  padding: 8px 14px; font-size: clamp(14px, 1.3vw, 18px); color: var(--muted);
+}
+.tool:hover { color: var(--text); border-color: var(--accent4); }
+.tool kbd { font: inherit; font-size: .8em; background: var(--surface); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+
+.main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2vw; }
+
+/* ---------- character ---------- */
+.dossier {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
+  border-radius: 28px; background: linear-gradient(180deg, #2b2f63, #1f2250);
+  border: 4px solid var(--line); position: relative; overflow: hidden;
+  transition: border-color .4s, box-shadow .4s;
+}
+.dossier .stamp {
+  position: absolute; top: 2vh; left: 2vw; font-weight: 900; letter-spacing: .2em;
+  color: #fca5a5; border: 3px solid #fca5a5; padding: 4px 14px; border-radius: 8px;
+  transform: rotate(-8deg); font-size: clamp(14px, 1.6vw, 24px); opacity: .8;
+}
+.dossier.revealed { border-color: var(--gold); box-shadow: 0 0 60px -10px var(--gold); }
+.dossier.revealed .stamp { display: none; }
+.who {
+  font-size: clamp(120px, 22vw, 340px); line-height: 1;
+  display: none;
+}
+.dossier.revealed .who { display: block; animation: appear .7s ease-out; }
+@keyframes appear { from { opacity: 0; transform: scale(.4) rotate(-10deg); } 70% { transform: scale(1.12); } }
+.qmark {
+  font-size: clamp(120px, 20vw, 300px); line-height: 1; font-weight: 900; color: var(--gold);
+  text-shadow: 0 0 30px rgba(251,191,36,.6); pointer-events: none;
+  animation: wobble 2.4s ease-in-out infinite;
+}
+@keyframes wobble { 50% { transform: rotate(8deg) scale(1.05); } }
+.dossier.revealed .qmark { display: none; }
+.name { font-size: clamp(28px, 3.6vw, 60px); font-weight: 900; min-height: 1.2em; color: var(--gold); }
+.reveal {
+  padding: 1.6vh 3vw; border-radius: 999px; font-size: clamp(22px, 2.6vw, 40px); font-weight: 900;
+  color: #4a1d00; background: linear-gradient(180deg, #fde047, #f59e0b);
+  box-shadow: 0 7px 0 #b45309;
+}
+.reveal:active { transform: translateY(5px); box-shadow: 0 2px 0 #b45309; }
+.reveal small { font-size: .5em; opacity: .7; margin-left: 8px; }
+
+/* ---------- clues ---------- */
+.clues { display: grid; grid-template-rows: repeat(4, 1fr); gap: 1.6vh; min-height: 0; }
+.clue {
+  display: grid; grid-template-columns: minmax(170px, 34%) 1fr; border-radius: var(--radius);
+  overflow: hidden; border: 3px solid var(--line); background: var(--card); text-align: left;
+  min-height: 0; transition: border-color .2s, transform .2s;
+}
+.clue:hover { border-color: var(--accent3); }
+.clue .time {
+  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 1vw;
+  font-weight: 800; font-size: clamp(16px, 1.9vw, 30px); text-align: center;
+}
+.clue .time .ic { font-size: 1.5em; }
+.clue.morning .time   { background: linear-gradient(180deg, #fde68a, #fb923c); color: #4a2306; }
+.clue.afternoon .time { background: linear-gradient(180deg, #7dd3fc, #38bdf8); color: #0c3049; }
+.clue.evening .time   { background: linear-gradient(180deg, #f472b6, #7c3aed); color: #fff; }
+.clue.night .time     { background: linear-gradient(180deg, #312e81, #0b0a26); color: #e0e7ff; }
+.clue .hint {
+  display: flex; align-items: center; gap: 1.4vw; padding: 0 2vw; position: relative;
+}
+.clue .cover {
+  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: repeating-linear-gradient(45deg, #2e3366, #2e3366 14px, #282c5a 14px, #282c5a 28px);
+  font-size: clamp(18px, 2vw, 30px); font-weight: 800; color: var(--muted);
+  transition: opacity .35s, transform .35s;
+}
+.clue.open .cover { opacity: 0; transform: translateX(30%); pointer-events: none; }
+.clue .em { font-size: clamp(36px, 4.6vw, 76px); line-height: 1; }
+.clue .tx { font-size: clamp(22px, 2.8vw, 46px); font-weight: 800; }
+.clue .qa { font-size: clamp(14px, 1.4vw, 22px); color: var(--muted); font-weight: 600; margin-top: 4px; }
+.clue .qa b { color: #c7d2fe; }
+
+/* ---------- suspects ---------- */
+.suspects { display: flex; align-items: center; justify-content: center; gap: 1.4vw; flex-wrap: wrap; }
+.suspects .lbl { color: var(--muted); font-weight: 700; font-size: clamp(14px, 1.4vw, 20px); }
+.sus {
+  display: flex; align-items: center; gap: 8px; padding: .6vh 1.2vw; border-radius: 999px;
+  background: var(--surface); border: 2px solid var(--line); font-size: clamp(14px, 1.5vw, 22px); font-weight: 700;
+}
+.sus .e { font-size: 1.4em; }
+.sus.hit { border-color: var(--gold); background: #4a3a0a; }
+.hidden { display: none !important; }
+
+/* ---------- mode switch ---------- */
+.modes { display: flex; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 3px; }
+.mode {
+  background: none; padding: 6px 14px; border-radius: 10px; font-size: clamp(14px, 1.3vw, 18px);
+  font-weight: 700; color: var(--muted);
+}
+.mode.on { background: var(--accent4); color: #1e1b4b; }
+
+/* ---------- dialog mode ---------- */
+.dialog {
+  flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
+  grid-template-rows: auto repeat(5, 1fr); column-gap: 0; row-gap: 1.2vh;
+  border-radius: 28px; overflow: hidden; padding-bottom: 1.4vh;
+  background: linear-gradient(90deg, #1b2a52 0 50%, #2e1f4f 50% 100%);
+  border: 4px solid var(--line); position: relative;
+}
+.dialog::after {   /* the line between the two halves */
+  content: ''; position: absolute; top: 2vh; bottom: 2vh; left: 50%; width: 4px; margin-left: -2px;
+  background: repeating-linear-gradient(180deg, var(--line) 0 14px, transparent 14px 26px);
+}
+.side-head {
+  display: flex; align-items: center; justify-content: center; gap: 1vw; padding: 1.4vh 1vw;
+  font-size: clamp(18px, 2.2vw, 34px); font-weight: 900;
+}
+.side-head .av { font-size: 1.9em; line-height: 1; }
+.side-head.a { color: #93c5fd; }
+.side-head.b { color: #f0abfc; }
+.side-head .role { display: block; font-size: .5em; font-weight: 700; opacity: .75; letter-spacing: .08em; text-transform: uppercase; }
+.side-head.b .av { min-width: 1.2em; text-align: center; color: var(--gold); }
+.side-head.b.revealed .av { animation: appear .7s ease-out; }
+
+.cell { display: flex; align-items: center; padding: 0 2vw; min-height: 0; }
+.side-head.a, .cell.a { grid-column: 1; }
+.side-head.b, .cell.b { grid-column: 2; }
+.cell.a { justify-content: flex-end; }
+.cell.b { justify-content: flex-start; }
+/* swapped: the asker's half moves to the right, the secret character's half to the left */
+.dialog.swapped { background: linear-gradient(90deg, #2e1f4f 0 50%, #1b2a52 50% 100%); }
+.dialog.swapped .side-head.a, .dialog.swapped .cell.a { grid-column: 2; }
+.dialog.swapped .side-head.b, .dialog.swapped .cell.b { grid-column: 1; }
+.dialog.swapped .cell.a { justify-content: flex-start; }
+.dialog.swapped .cell.b { justify-content: flex-end; }
+.dialog.swapped .cell.a .bubble { border-bottom-right-radius: 22px; border-bottom-left-radius: 6px; }
+.dialog.swapped .cell.b .bubble { border-bottom-left-radius: 22px; border-bottom-right-radius: 6px; }
+.bubble {
+  position: relative; display: flex; align-items: center; gap: 1vw;
+  padding: 1vh 1.6vw; border-radius: 22px; max-width: 100%;
+  font-size: clamp(18px, 2.4vw, 40px); font-weight: 800; line-height: 1.15;
+  opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .35s, transform .35s;
+}
+.bubble.show { opacity: 1; transform: none; }
+.bubble .bi { font-size: 1.5em; line-height: 1; flex: none; }
+.cell.a .bubble { background: #3b82f6; color: #fff; border-bottom-right-radius: 6px; }
+.cell.b .bubble { background: #f0abfc; color: #3b0a45; border-bottom-left-radius: 6px; }
+.cell .bubble.now { box-shadow: 0 0 0 4px var(--gold), 0 0 30px -4px var(--gold); }
+.cell.final .bubble { background: var(--gold); color: #4a1d00; }
+.dialog-bar { display: flex; align-items: center; justify-content: center; gap: 1.4vw; }
+.step-btn {
+  padding: 1.2vh 2.4vw; border-radius: 999px; font-size: clamp(18px, 2vw, 30px); font-weight: 900;
+  background: var(--card); border: 3px solid var(--line); color: var(--muted);
+}
+.step-btn.go { color: #4a1d00; background: linear-gradient(180deg, #fde047, #f59e0b); border-color: #f59e0b; box-shadow: 0 6px 0 #b45309; }
+.step-btn.go:active { transform: translateY(4px); box-shadow: 0 2px 0 #b45309; }
+.step-btn small { font-size: .55em; opacity: .7; margin-left: 6px; }
+.dialog.swapping .side-head { animation: flip .6s; }
+@keyframes flip { 50% { transform: rotateX(90deg); } }
+.step-btn.swap { color: #c7d2fe; border-color: var(--accent4); }
+.dialog-bar .who-turn { font-size: clamp(16px, 1.8vw, 26px); font-weight: 800; min-width: 12em; text-align: center; }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🕵️ Who Am I?</h1>
+    <div class="tools">
+      <div class="modes">
+        <button class="mode" data-mode="clues">🔎 Clues</button>
+        <button class="mode" data-mode="dialog">💬 Dialog</button>
+      </div>
+      <button class="tool" id="btn-qa">💬 Sentences <kbd>Enter</kbd></button>
+      <button class="tool" id="btn-next">🔄 Next character <kbd>N</kbd></button>
+      <button class="tool" id="btn-sound">🔊 Sound <kbd>M</kbd></button>
+    </div>
+  </header>
+
+  <div class="main">
+    <div class="dossier" id="dossier">
+      <div class="stamp">TOP SECRET</div>
+      <div class="who" id="who"></div>
+      <div class="qmark">?</div>
+      <div class="name" id="name"></div>
+      <button class="reveal" id="btn-reveal">Reveal <small>R</small></button>
+    </div>
+    <div class="clues" id="clues"></div>
+  </div>
+
+  <div class="dialog hidden" id="dialog"></div>
+  <div class="dialog-bar hidden" id="dialog-bar">
+    <div class="who-turn" id="who-turn"></div>
+    <button class="step-btn swap" id="btn-swap">🔄 Swap roles <small>S</small></button>
+    <button class="step-btn go" id="btn-step">Next ▶ <small>Space</small></button>
+  </div>
+
+  <div class="suspects" id="suspects"></div>
+</div>
+
+<script src="who-am-i-data.js"></script>
+<script>
+const SUSPECTS = 6;          // how many names to show at the bottom (incl. the answer)
+
+// ---------- state ----------
+let idx = -1, revealed = false, showQA = false, soundOn = true, suspects = [];
+try { showQA = localStorage.getItem('who.qa') === '1'; soundOn = localStorage.getItem('who.sound') !== '0'; } catch {}
+
+const $ = id => document.getElementById(id);
+
+function renderSuspects() {
+  $('suspects').innerHTML = `<span class="lbl">Who is it?</span>` + suspects.map(i => {
+    const c = CHARACTERS[i];
+    return `<div class="sus ${revealed && i === idx ? 'hit' : ''}"><span class="e">${c.emoji}</span>${c.name}</div>`;
+  }).join('');
+}
+
+function pickSuspects() {
+  const others = CHARACTERS.map((_, i) => i).filter(i => i !== idx);
+  for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
+  const list = [idx, ...others.slice(0, SUSPECTS - 1)];
+  suspects = list.sort((a, b) => a - b);
+}
+
+function next() {
+  let n;
+  do { n = Math.floor(Math.random() * CHARACTERS.length); } while (n === idx && CHARACTERS.length > 1);
+  idx = n; revealed = false;
+  swapped = false;            // a new character starts with Student A asking again
+  pickSuspects();
+  const ch = CHARACTERS[idx];
+  $('dossier').classList.remove('revealed');
+  $('who').textContent = '';   // the picture is only put in on Reveal
+  $('name').textContent = '';
+  $('btn-reveal').classList.remove('hidden');
+  $('clues').innerHTML = '';
+  TIMES.forEach(t => {
+    const [em, verb] = ch.clues[t.id];
+    const b = document.createElement('button');
+    b.className = `clue ${t.id}`;
+    b.innerHTML = `
+      <div class="time"><span class="ic">${t.ic}</span>${t.label}</div>
+      <div class="hint">
+        <div class="em">${em}</div>
+        <div>
+          <div class="tx">I ${verb}</div>
+          <div class="qa ${showQA ? '' : 'hidden'}"><b>When do you ${verb}?</b> — I ${verb} ${t.phrase}!</div>
+        </div>
+        <div class="cover">Tap to open</div>
+      </div>`;
+    b.addEventListener('click', () => {
+      b.blur();
+      if (!b.classList.contains('open')) { b.classList.add('open'); tone(660, .12); tone(990, .16, .07); }
+    });
+    $('clues').appendChild(b);
+  });
+  renderSuspects();
+  buildDialog();
+}
+
+// ---------- dialog mode ----------
+// All lines are shown at once; the last one (B: "Yes! I'm a …!") appears on Reveal (Space). Backspace hides it again.
+const LAST_STEP = TIMES.length * 2 + 2;
+let mode = 'clues', step = 1, swapped = false;   // swapped: Student B asks, Student A answers
+const asker = () => swapped ? 'Student B' : 'Student A';
+const answerer = () => swapped ? 'Student A' : 'Student B';
+try { mode = localStorage.getItem('who.mode') === 'dialog' ? 'dialog' : 'clues'; } catch {}
+
+function article(name) { return /^[aeiou]/i.test(name) ? 'an' : 'a'; }
+
+function buildDialog() {
+  const ch = CHARACTERS[idx];
+  let html = `
+    <div class="side-head a" style="grid-row:1"><span class="av">🙋</span><span>${asker()}<span class="role">asks</span></span></div>
+    <div class="side-head b" id="b-head" style="grid-row:1"><span class="av" id="b-av">?</span><span>${answerer()}<span class="role">secret character</span></span></div>`;
+  TIMES.forEach((t, i) => {
+    const [em, verb] = ch.clues[t.id];
+    html += `
+      <div class="cell a" style="grid-row:${i + 2}"><div class="bubble" data-step="${i * 2 + 1}"><span class="bi">${t.ic}</span>What do you do ${t.phrase}?</div></div>
+      <div class="cell b" style="grid-row:${i + 2}"><div class="bubble" data-step="${i * 2 + 2}"><span class="bi">${em}</span>I ${verb} ${t.phrase}.</div></div>`;
+  });
+  html += `
+    <div class="cell a final" style="grid-row:${TIMES.length + 2}"><div class="bubble" data-step="${LAST_STEP - 1}"><span class="bi">🤔</span>Are you a … ?</div></div>
+    <div class="cell b final" style="grid-row:${TIMES.length + 2}"><div class="bubble" data-step="${LAST_STEP}"><span class="bi">${ch.emoji}</span>Yes! I'm ${article(ch.name)} ${ch.name.toLowerCase()}!</div></div>`;
+  $('dialog').innerHTML = html;
+  $('dialog').classList.toggle('swapped', swapped);
+  step = LAST_STEP - 1;        // the whole dialog is shown at once; only the final answer waits for Reveal
+  // lines pop in one after another, quickly
+  $('dialog').querySelectorAll('.bubble').forEach(b => { b.style.transitionDelay = +b.dataset.step < LAST_STEP ? `${b.dataset.step * 70}ms` : '0ms'; });
+  void $('dialog').offsetWidth;
+  renderDialog();
+}
+
+function renderDialog() {
+  $('dialog').querySelectorAll('.bubble').forEach(b => {
+    const s = +b.dataset.step;
+    b.classList.toggle('show', s <= step);
+    b.classList.toggle('now', s === LAST_STEP - 1 && step === s);
+  });
+  const done = step >= LAST_STEP;
+  const ch = CHARACTERS[idx];
+  $('b-av').textContent = done ? ch.emoji : '?';
+  $('b-head').classList.toggle('revealed', done);
+  $('who-turn').textContent = done ? '🎉 Well done!' : `🙋 ${asker()} asks · 🗣 ${answerer()} answers`;
+  $('btn-step').innerHTML = done ? 'Next character ▶ <small>Space</small>' : 'Reveal 🎉 <small>Space</small>';
+}
+
+function stepForward() {
+  if (step >= LAST_STEP) { next(); return; }
+  step++;
+  if (step === LAST_STEP) reveal();
+  else tone(step % 2 ? 587 : 784, .12);
+  renderDialog();
+}
+
+function stepBack() {
+  if (step <= LAST_STEP - 1) return;
+  if (step === LAST_STEP) unreveal();
+  step--;
+  renderDialog();
+}
+
+// the pair swaps roles with the SAME character; the halves swap sides so the kids can stay where they stand
+// (Student A always stands on the left, Student B on the right)
+function swapRoles() {
+  swapped = !swapped;
+  if (revealed) unreveal();
+  buildDialog();
+  const d = $('dialog');
+  d.classList.remove('swapping'); void d.offsetWidth; d.classList.add('swapping');
+  tone(523, .12); tone(659, .12, .1); tone(523, .15, .2);
+}
+
+function setMode(m) {
+  mode = m;
+  try { localStorage.setItem('who.mode', m); } catch {}
+  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
+  const dlg = m === 'dialog';
+  document.querySelector('.main').classList.toggle('hidden', dlg);
+  $('btn-qa').classList.toggle('hidden', dlg);
+  $('dialog').classList.toggle('hidden', !dlg);
+  $('dialog-bar').classList.toggle('hidden', !dlg);
+}
+
+function unreveal() {
+  revealed = false;
+  $('dossier').classList.remove('revealed');
+  $('who').textContent = '';
+  $('name').textContent = '';
+  $('btn-reveal').classList.remove('hidden');
+  renderSuspects();
+}
+
+function reveal() {
+  if (revealed) return;
+  if (mode === 'dialog' && step < LAST_STEP) { step = LAST_STEP; renderDialog(); }
+  revealed = true;
+  const ch = CHARACTERS[idx];
+  $('who').textContent = ch.emoji;
+  $('dossier').classList.add('revealed');
+  $('name').textContent = `I'm ${/^[aeiou]/i.test(ch.name) ? 'an' : 'a'} ${ch.name.toLowerCase()}!`;
+  $('btn-reveal').classList.add('hidden');
+  document.querySelectorAll('.clue').forEach(c => c.classList.add('open'));
+  renderSuspects();
+  [523, 659, 784, 1047].forEach((f, k) => tone(f, .35, k * .1));
+}
+
+function toggleQA() {
+  showQA = !showQA;
+  try { localStorage.setItem('who.qa', showQA ? '1' : '0'); } catch {}
+  document.querySelectorAll('.qa').forEach(e => e.classList.toggle('hidden', !showQA));
+}
+
+// ---------- sound ----------
+let ctx = null;
+function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
+  if (!soundOn) return;
+  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
+  if (ctx.state === 'suspended') ctx.resume();
+  const t0 = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01);
+  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
+  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .05);
+}
+function renderSound() { $('btn-sound').innerHTML = `${soundOn ? '🔊' : '🔇'} Sound <kbd>M</kbd>`; }
+function toggleSound() { soundOn = !soundOn; try { localStorage.setItem('who.sound', soundOn ? '1' : '0'); } catch {} renderSound(); }
+
+// ---------- events ----------
+$('btn-reveal').addEventListener('click', e => { e.currentTarget.blur(); reveal(); });
+$('btn-next').addEventListener('click', e => { e.currentTarget.blur(); next(); });
+$('btn-qa').addEventListener('click', e => { e.currentTarget.blur(); toggleQA(); });
+$('btn-sound').addEventListener('click', e => { e.currentTarget.blur(); toggleSound(); });
+document.addEventListener('keydown', e => {
+  if (e.repeat) return;
+  const k = e.key.toLowerCase();
+  if (k === 'r') reveal();
+  else if (k === 'n') next();
+  else if (k === 'm') toggleSound();
+  else if (k === 'd') setMode(mode === 'dialog' ? 'clues' : 'dialog');
+  else if (mode === 'dialog') {
+    if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); stepForward(); }
+    else if (e.key === 'Backspace' || e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); }
+    else if (k === 's') swapRoles();
+  }
+  else if (e.key === 'Enter') { e.preventDefault(); toggleQA(); }
+  else if (['1', '2', '3', '4'].includes(e.key)) document.querySelectorAll('.clue')[+e.key - 1]?.click();
+});
+document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { b.blur(); setMode(b.dataset.mode); }));
+$('btn-step').addEventListener('click', e => { e.currentTarget.blur(); stepForward(); });
+$('btn-swap').addEventListener('click', e => { e.currentTarget.blur(); swapRoles(); });
+
+renderSound();
+next();
+setMode(mode);
+</script>
+</body>
+</html>
