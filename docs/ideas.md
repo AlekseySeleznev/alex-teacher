@@ -44,6 +44,32 @@ Built 2026-12-04 in Units 9 and 10 (see Done). Still to do:
 - clickable: tapping the cat makes it meow and run off (needs the layer above the app for a moment);
 - a secret "spot the snail" game: who saw it first gets a point.
 
+### 3. Group work
+
+The class works in groups of 4–6 (tables or rows), each group with its own task, then shows it.
+
+- The screen gives each group a card: a picture, a dialogue to act out, words to put in order, or a
+  little scene ("At the zoo: who works here?"); groups get different cards, drawn at random.
+- A shared timer on the screen (2–3 minutes) with a calm end sound; then the groups show in turn.
+- Roles inside a group so everyone speaks: asker, answerer, reader, helper (the app picks who, as the
+  pair maker does, from the class list).
+- The other groups listen and give a thumbs up; points for the group go to Eco-City.
+- Group lists made like the pairs: by class, mixed boys and girls, kept for the day.
+
+### 4. Duels (solo and in pairs)
+
+A quick game for two at the front of the class: who answers first and right.
+
+- **Solo duel:** two students stand at the board; a picture or a question comes up, the first to say
+  the right answer (or tap their side) wins the round. Best of 3 or 5.
+- **Pair duel:** two pairs; each pair says a mini-dialogue about the picture (question and answer),
+  the faster correct pair wins the round.
+- The app calls the duellists by number (the student picker), keeps the score on the two sides of the
+  screen in teal and tomato, and cheers the winner (`shared/cheer.js`); the class judges with a thumbs up.
+- Content from the unit: word pictures, "What's the weather like?", "Where does he work?" …
+- Fair and kind: winners and losers both get a point for taking part; no one duels twice before
+  everybody has had a turn.
+
 ## Next
 
 - Pictures from Gemini when the limits are back: Unit 2 Feelings 2, Unit 3 outdoor activities and
