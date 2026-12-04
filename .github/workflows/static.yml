@@ -33,11 +33,18 @@ jobs:
         uses: actions/checkout@v4
       - name: Setup Pages
         uses: actions/configure-pages@v5
+      - name: Collect the website files
+        # Only what visitors need. Notes, the archive and tool settings stay off the website.
+        run: |
+          mkdir -p _site/shared
+          cp -R index.html menu.html apps.js apps bank _site/
+          cp shared/menu-button.js shared/british-voice.js shared/ui-sounds.js shared/student-picker.js shared/theme.css shared/picture-book.css shared/picture-book.js shared/copy-panel.js _site/shared/
+          cp -R shared/fonts _site/shared/
+          cp -R shared/icons _site/shared/
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
-          # Upload entire repository
-          path: '.'
+          path: '_site'
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v5

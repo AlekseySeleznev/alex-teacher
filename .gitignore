@@ -1,3 +1,7 @@
 roster.js
 .DS_Store
 _sources/
+temp/
+
+# reference pictures to attach in the picture AI (copies of _sources)
+prompts/

@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Review 3 · Grade 1</title>
+<style>
+:root {
+  --paper: #fff6e6; --ink: #2b2118; --soft: #7a6a58; --line: #ead9bd;
+  --leo: #2e6bd6; --mia: #d6336c;
+  --cell: min(12vh, 6.5vw); /* one food square in a lunch box */
+  --be: #7b4fc9; --got: #12917f; --art: #d97a00; --yes: #2f9e44; --no: #e4572e;
+  --font: "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 2.6vh;
+  height: 100vh; height: 100dvh; padding: 1.8vh 2vw 2.4vh; overflow: hidden;
+  background: var(--paper); color: var(--ink); font-family: var(--font);
+  user-select: none;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+
+/* ── top bar ── */
+header { display: flex; align-items: center; gap: 1vw; }
+#rounds { display: flex; gap: .8vw; flex: 1; }
+#rounds button {
+  display: flex; align-items: center; gap: .6vw; padding: .9vh 1.4vw;
+  border: 3px solid var(--line); border-radius: 99px; background: #fff;
+  font-size: clamp(.9rem, 2.4vh, 1.5rem);
+}
+#rounds button b { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--line); }
+#rounds button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+#rounds button.on b { background: #fff; color: var(--ink); }
+.tool { width: clamp(44px, 7vh, 72px); height: clamp(44px, 7vh, 72px); border: 3px solid var(--line); border-radius: 50%; background: #fff; font-size: clamp(1.2rem, 3.4vh, 2rem); }
+.tool:hover, #rounds button:hover { border-color: var(--ink); }
+
+/* ── the word box, as in the book ── */
+#box { display: flex; justify-content: center; flex-wrap: wrap; gap: 1vw; }
+#box span { padding: .5vh 1.4vw; border-radius: 12px; background: #fff; border: 3px dashed var(--line); font-size: clamp(1.1rem, 3.6vh, 2.2rem); }
+#box span { transition: opacity .3s; }
+#box span.out { opacity: .25; }
+
+/* ── stage: Leo | picture | Mia ── */
+main { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 2vw; min-height: 0; align-items: stretch; }
+/* On a wide screen (TV) Leo and Mia stand in tall side columns from the sentences down to the word box,
+   so they stay big even when there are two sentence lines and a lunch box. */
+@media (min-aspect-ratio: 3/2) {
+  body { grid-template-columns: 1fr 1.8fr 1fr; column-gap: 2vw; }
+  header, footer { grid-column: 1 / -1; }
+  header { grid-row: 1; }
+  footer { grid-row: 5; }
+  #lines { grid-column: 1 / -1; grid-row: 2; position: relative; z-index: 1; }
+  main { display: contents; }
+  #leo { grid-column: 1; grid-row: 2 / 5; }
+  #mia { grid-column: 3; grid-row: 2 / 5; }
+  .centre { grid-column: 2; grid-row: 3; }
+  #box { grid-column: 2; grid-row: 4; }
+  /* a little smaller text and a height cap, so hats never touch the sentences */
+  #lines .say { font-size: clamp(1.6rem, 6.2vh, 5rem); }
+  main .person .figure img { max-height: min(100%, 60vh); }
+}
+.person { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1vh; min-height: 0; transition: opacity .3s, transform .3s; }
+.person .figure { flex: 1; min-height: 0; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.person .figure img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.person .figure .emoji { font-size: min(26vh, 15vw); line-height: 1; }
+.person .name { padding: .3vh 1.8vw; border-radius: 99px; color: #fff; font-size: clamp(1.2rem, 4vh, 2.6rem); }
+#leo .name { background: var(--leo); }
+#mia .name { background: var(--mia); }
+.person.dim { opacity: .3; transform: scale(.92); }
+.person.active { transform: scale(1.04); }
+.person.hidden { visibility: hidden; }
+
+/* lunch boxes, drawn in CSS */
+.lunchbox { position: relative; margin-top: 3.6vh; flex-shrink: 0; display: flex; justify-content: center; gap: .6vw; width: auto; max-width: 100%; min-height: calc(var(--cell) + 2.8vh + 10px); padding: 1.4vh .8vw; border-radius: 18px; border: 5px solid var(--c); background: color-mix(in srgb, var(--c) 14%, #fff); }
+.lunchbox::before { content: ""; position: absolute; top: -3.2vh; left: 50%; width: 30%; height: 3.2vh; transform: translateX(-50%); border: 5px solid var(--c); border-bottom: 0; border-radius: 14px 14px 0 0; }
+#leo .lunchbox { --c: var(--leo); }
+#mia .lunchbox { --c: var(--mia); }
+.lunchbox .food { position: relative; display: grid; place-items: center; width: var(--cell); flex-shrink: 0; aspect-ratio: 1; border-radius: 14px; background: #fff; transition: transform .25s, box-shadow .25s; }
+.lunchbox .food img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.lunchbox .food .emoji { font-size: min(7.5vh, 4.5vw); }
+/* the food we talk about: a thick frame inside the cell, so the box outline stays whole */
+.lunchbox .food.now { outline: .7vh solid var(--c); outline-offset: -.7vh; }
+.lunchbox .food.empty { background: transparent; border: 3px dashed color-mix(in srgb, var(--c) 40%, #fff); }
+#mia .lunchbox { cursor: pointer; }
+.lunchbox .lid { position: absolute; inset: -5px; display: grid; place-items: center; border-radius: 18px; background: var(--c); color: #fff; font-size: min(9vh, 6vw); }
+.lunchbox.box-hidden { display: none; }
+/* Leo's box in "Have you got…?": invisible, but it keeps Leo the same size as Mia */
+.lunchbox.box-ghost { visibility: hidden; order: 1; }
+
+/* the big picture in the middle */
+.centre { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; min-height: 0; }
+#card {
+  position: relative; display: grid; place-items: center;
+  width: min(100%, 52vh); aspect-ratio: 1; max-height: 100%;
+  border-radius: 32px; background: #fff; border: 8px solid var(--c, var(--line));
+  box-shadow: 0 8px 0 color-mix(in srgb, var(--c, var(--line)) 45%, #fff);
+}
+#card img { position: absolute; inset: 7%; width: 86%; height: 86%; object-fit: contain; }
+#card .emoji { font-size: min(32vh, 20vw); line-height: 1; }
+#card.pop { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+/* the arrow that points from the thing to its owner */
+#card .arrow { position: absolute; top: 50%; width: 0; height: 0; border: 4.5vh solid transparent; transform: translateY(-50%); }
+#card .arrow.to-leo { left: -11vh; border-right: 5vh solid var(--leo); }
+#card .arrow.to-mia { right: -11vh; border-left: 5vh solid var(--mia); }
+#card .cross { position: absolute; inset: 0; display: grid; place-items: center; color: var(--no); font-size: min(38vh, 24vw); line-height: 1; animation: pop .3s ease-out; }
+
+/* ── sentences ── */
+#lines { display: flex; flex-direction: column; align-items: center; gap: 1.8vh; min-height: 9vh; justify-content: center; }
+/* a line without blanks (the question) is plain big text; the answer line has a box */
+.line.q .say { padding: 0 1vw; background: transparent; border-color: transparent; }
+.line { display: flex; align-items: center; gap: 1.2vw; }
+.line .who { padding: .2vh 1.2vw; border-radius: 99px; color: #fff; font-size: clamp(1rem, 3vh, 1.8rem); }
+.line .who.leo { background: var(--leo); }
+.line .who.mia { background: var(--mia); }
+.say { padding: .6vh 2vw; border-radius: 22px; background: #fff; border: 4px solid var(--line); font-size: clamp(1.6rem, 7.2vh, 5rem); line-height: 1.25; white-space: pre; }
+.gap { display: inline-block; border-bottom: .09em solid var(--soft); text-align: center; vertical-align: baseline; min-height: 1.1em; }
+.gap.open { border-bottom-color: transparent; animation: pop .3s ease-out; }
+.k-be { color: var(--be); } .k-leo { color: var(--leo); } .k-mia { color: var(--mia); }
+.k-got { color: var(--got); } .k-art { color: var(--art); } .k-yes { color: var(--yes); } .k-no { color: var(--no); }
+
+footer { display: flex; justify-content: center; align-items: center; gap: .8vw; }
+.dot { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: var(--line); }
+.dot.done { background: var(--soft); }
+.dot.now { background: var(--ink); transform: scale(1.4); }
+.hint { margin-left: 2vw; color: var(--soft); font-size: clamp(.8rem, 1.8vh, 1.1rem); }
+
+/* end of a round */
+#end { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; background: color-mix(in srgb, var(--paper) 94%, transparent); z-index: 10; }
+#end.show { display: flex; }
+#end h2 { font-size: clamp(2.5rem, 12vh, 8rem); }
+#end div { display: flex; gap: 2vw; }
+#end button { padding: 2vh 3vw; border: 4px solid var(--ink); border-radius: 99px; background: #fff; font-size: clamp(1.2rem, 4.5vh, 2.6rem); }
+#end button.main { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <nav id="rounds"></nav>
+  <button type="button" class="tool" id="sound-toggle" title="Sounds">🔔</button>
+  <button type="button" class="tool" id="speak" title="Listen (S)">🔊</button>
+  <button type="button" class="tool" id="shuffle" title="New pictures (N)">🔀</button>
+</header>
+<div id="lines"></div>
+
+<main id="stage">
+  <section class="person" id="leo">
+    <div class="figure"></div>
+    <div class="lunchbox"></div>
+    <span class="name">Leo</span>
+  </section>
+  <section class="centre">
+    <div id="card"></div>
+  </section>
+  <section class="person" id="mia">
+    <div class="figure"></div>
+    <div class="lunchbox"></div>
+    <span class="name">Mia</span>
+  </section>
+</main>
+
+<div id="box"></div>
+<footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–4: round · S: listen</span></footer>
+
+<div id="end">
+  <h2>🎉 Well done!</h2>
+  <div>
+    <button type="button" id="again">🔀 Again</button>
+    <button type="button" class="main" id="next-round">Next ▶</button>
+  </div>
+</div>
+
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/grade-1/unit-09.js"></script>
+<script src="../../bank/grade-1/topics.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
+<script>
+// Words and pictures come from the grade 1 word bank (bank/grade-1/).
+const group = name => BANK.topics.find(g => g.grade === 1 && g.name === name).words;
+const CLOTHES = [...group("Leo's clothes"), ...group("Mia's clothes")];
+const FOOD = BANK.units.find(u => u.grade === 1 && u.number === 9).groups[0].words;
+const PEOPLE = Object.fromEntries(group('People').map(p => [p.en.toLowerCase(), p]));
+const PRONOUN = { leo: 'his', mia: 'her' };
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+};
+const shuffle = list => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+// A picture from the bank; the emoji stands in until the file exists.
+function picture(word) {
+  const emoji = el('span', 'emoji', word.emoji || '❓');
+  if (!word.image) return emoji;
+  const img = el('img');
+  img.alt = '';
+  img.src = '../../' + word.image;
+  img.addEventListener('error', () => img.replaceWith(emoji));
+  return img;
+}
+
+// A sentence is a list of pieces: plain text, key() or mark().
+// key(): a word the class must say or write: a blank line before the answer, in colour after it.
+// mark(): a grammar word that is always shown, in colour.
+const key = (text, colour) => [text, colour, true];
+const mark = (text, colour) => [text, colour, false];
+const isGap = part => typeof part !== 'string' && part[2];
+
+// ── the four rounds ──
+// Every card has: owner (who is highlighted), item (big picture), lines (sentences).
+const ROUNDS = [
+  {
+    title: 'This / These',
+    box: [mark('This is', 'be'), mark('These are', 'be'), mark('his', 'leo'), mark('her', 'mia')],
+    pick: [['This is', 'These are'], ['his', 'her']],
+    view: 'clothes',
+    pointer: true,
+    make: () => shuffle(CLOTHES).map(item => ({
+      owner: item.owner, item,
+      lines: [{ parts: [key(item.plural ? 'These are' : 'This is', 'be'), ' ', key(PRONOUN[item.owner], item.owner), ` ${item.en}.`] }],
+    })),
+  },
+  {
+    title: 'Are they…?',
+    box: [mark('Yes, they are.', 'yes'), mark('No, they aren’t.', 'no')],
+    pick: [['Yes, they are.', 'No, they aren’t.']],
+    view: 'clothes',
+    make: () => {
+      const pairs = shuffle(CLOTHES.filter(c => c.plural));
+      const items = shuffle([...pairs, pairs[0]]);
+      // half the questions get "yes"
+      const answers = shuffle(items.map((_, i) => i % 2 === 0));
+      return items.map((item, i) => {
+        const yes = answers[i];
+        const asked = yes ? item.owner : (item.owner === 'leo' ? 'mia' : 'leo');
+        return {
+          owner: item.owner, item,
+          lines: [
+            { parts: [mark('Are they', 'be'), ' ', mark(PRONOUN[asked], asked), ` ${item.en}?`] },
+            { parts: yes ? [key('Yes', 'yes'), ', ', key('they are', 'yes'), '.'] : [key('No', 'no'), ', ', key('they aren’t', 'no'), '.'] },
+          ],
+        };
+      });
+    },
+  },
+  {
+    title: 'I’ve got',
+    box: [mark('I’ve got', 'got'), mark('a', 'art'), mark('an', 'art')],
+    pick: [['a', 'an']],
+    view: 'lunch',
+    make: () => {
+      const food = shuffle(FOOD).slice(0, 6);
+      const boxes = { leo: food.slice(0, 3), mia: food.slice(3) };
+      return ['leo', 'mia'].flatMap(owner => boxes[owner].map(item => ({
+        owner, item, boxes,
+        lines: [{ who: owner, parts: [key('I’ve got', 'got'), ' ', key(item.article, 'art'), ` ${item.en}.`] }],
+      })));
+    },
+  },
+  {
+    title: 'Have you got…?',
+    box: [mark('Yes, I have.', 'yes'), mark('No, I haven’t.', 'no')],
+    pick: [['Yes, I have.', 'No, I haven’t.']],
+    view: 'guess',
+    make: () => {
+      const food = shuffle(FOOD);
+      const inBox = food.slice(0, 3);
+      const asks = shuffle(food.slice(0, 6));
+      return asks.map((item, i) => {
+        const yes = inBox.includes(item);
+        return {
+          owner: 'mia', item, yes, inBox,
+          // what Mia's box shows after this card's answer
+          found: inBox.filter(f => asks.slice(0, i + 1).includes(f)),
+          lines: [
+            { who: 'leo', parts: [mark('Have you got', 'got'), ' ', mark(item.article, 'art'), ` ${item.en}?`] },
+            { who: 'mia', parts: yes ? [key('Yes', 'yes'), ', ', key('I have', 'yes'), '.'] : [key('No', 'no'), ', ', key('I haven’t', 'no'), '.'] },
+          ],
+        };
+      });
+    },
+  },
+];
+
+// shown = how many answer words are open; open = all of them; asked = a student was picked for this card
+let round = 0, cards = [], index = 0, shown = 0, open = false, asked = false;
+let peek = true; // "Have you got…?": Mia's lunch box is open (a hint) until the teacher closes it
+
+function startRound(r) {
+  round = r;
+  cards = ROUNDS[r].make();
+  index = 0; setShown(0); asked = false;
+  $('end').classList.remove('show');
+  for (const [i, b] of [...$('rounds').children].entries()) b.classList.toggle('on', i === r);
+  $('box').textContent = '';
+  for (const [text, colour] of ROUNDS[r].box) $('box').appendChild(el('span', 'k-' + colour, text));
+  draw(true);
+}
+
+const gapCount = card => card.lines.reduce((n, line) => n + line.parts.filter(isGap).length, 0);
+function setShown(n) { shown = n; open = shown >= gapCount(cards[index]); }
+const ended = () => $('end').classList.contains('show');
+
+function nextCard() {
+  if (index === cards.length - 1) { $('end').classList.add('show'); uiSound.done(); return; }
+  index++; setShown(0); asked = false; draw(true); uiSound.tick();
+}
+
+// Space, Enter, click: pick a student → open the whole answer → next card
+function step() {
+  if (ended()) return;
+  if (!asked && shown === 0 && window.studentPicker) { asked = true; if (studentPicker.autoPick()) return; }
+  if (!open) { setShown(gapCount(cards[index])); draw(false); uiSound.pop(); return; }
+  nextCard();
+}
+
+// →: open one more word of the answer; when all are open, the next card
+function oneWord() {
+  if (ended()) return;
+  if (open) { nextCard(); return; }
+  asked = true;
+  setShown(shown + 1);
+  draw(false);
+  open ? uiSound.pop() : uiSound.tick();
+}
+
+function back() {
+  if (ended()) { $('end').classList.remove('show'); return; }
+  if (shown > 0) { setShown(shown - 1); draw(false); uiSound.tick(); return; }
+  if (index === 0) return;
+  index--; setShown(gapCount(cards[index])); asked = true; draw(true); uiSound.tick();
+}
+
+// ── drawing ──
+function drawPeople(card) {
+  const view = ROUNDS[round].view;
+  for (const who of ['leo', 'mia']) {
+    const person = $(who);
+    const figure = person.querySelector('.figure');
+    if (!figure.firstChild) figure.appendChild(picture(PEOPLE[who]));
+    const speaking = view === 'guess' ? (open ? 'mia' : 'leo') : card.owner;
+    const showOwner = view === 'lunch' || (view === 'clothes' && (ROUNDS[round].pointer || open));
+    person.classList.toggle('active', (view === 'guess' || showOwner) && who === speaking);
+    person.classList.toggle('dim', showOwner && who !== card.owner);
+    drawLunchbox(person.querySelector('.lunchbox'), who, card, view);
+  }
+}
+
+function drawLunchbox(box, who, card, view) {
+  box.textContent = '';
+  box.classList.toggle('box-hidden', view === 'clothes');
+  box.classList.toggle('box-ghost', view === 'guess' && who === 'leo');
+  if (view === 'lunch') {
+    for (const food of card.boxes[who]) {
+      const cell = el('div', 'food' + (food === card.item ? ' now' : ''));
+      cell.appendChild(picture(food));
+      box.appendChild(cell);
+    }
+  }
+  if (view === 'guess' && who === 'mia') {
+    // The box is open by default, so the class can look and answer (a hint).
+    // A click on the box closes it: then it is a guessing game, and found food shows as the class finds it.
+    const found = open ? card.found : (cards[index - 1]?.found || []);
+    const last = index === cards.length - 1 && open;
+    box.title = peek ? 'Click to close the lunch box (guessing game)' : 'Click to open the lunch box';
+    for (const food of card.inBox) {
+      const shown = peek || found.includes(food) || last;
+      const cell = el('div', 'food' + (shown ? '' : ' empty') + (shown && food === card.item && open ? ' now' : ''));
+      if (shown) cell.appendChild(picture(food));
+      box.appendChild(cell);
+    }
+    if (!peek && !found.length && !last) box.appendChild(el('div', 'lid', '?'));
+  }
+}
+
+function drawCard(card, fresh) {
+  const box = $('card');
+  box.textContent = '';
+  const pointer = ROUNDS[round].view === 'clothes' && (ROUNDS[round].pointer || open);
+  box.style.setProperty('--c', pointer ? `var(--${card.owner})` : 'var(--line)');
+  box.appendChild(picture(card.item));
+  if (pointer) box.appendChild(el('span', `arrow to-${card.owner}`));
+  if (ROUNDS[round].view === 'guess' && open && !card.yes) box.appendChild(el('span', 'cross', '✕'));
+  if (fresh) { box.classList.remove('pop'); void box.offsetWidth; box.classList.add('pop'); }
+}
+
+function drawLines(card) {
+  const lines = $('lines');
+  lines.textContent = '';
+  let gaps = 0; // answer words open in order, across the lines
+  for (const [n, line] of card.lines.entries()) {
+    // in "Have you got…?" Mia's answer appears only when the class has guessed
+    const row = el('div', 'line' + (line.parts.some(isGap) ? '' : ' q'));
+    if (line.who) row.appendChild(el('span', `who ${line.who}`, PEOPLE[line.who].en));
+    const say = el('span', 'say');
+    for (const part of line.parts) {
+      if (typeof part === 'string') { say.append(part); continue; }
+      const [text, colour] = part;
+      if (!isGap(part)) { say.appendChild(el('span', 'k-' + colour, text)); continue; }
+      const gap = el('span', 'gap');
+      // a blank line as long as the word; the open word takes its own width, so commas sit close
+      if (gaps++ < shown) { gap.textContent = text; gap.classList.add('open', 'k-' + colour); }
+      else gap.style.width = `${Math.max(text.length, 3) * .62 + .6}em`;
+      say.appendChild(gap);
+    }
+    row.appendChild(say);
+    lines.appendChild(row);
+  }
+  fadeBox();
+}
+
+// Word box: fade the options that cannot fit any more. Inside a group of alternatives
+// (This is / These are, his / her, a / an, Yes / No) the others fade once one is in the sentence;
+// when the whole answer is open, everything that is not in it fades.
+function fadeBox() {
+  const norm = t => t.replace(/[’']/g, "'").toLowerCase();
+  const said = norm($('lines').innerText);
+  const inSentence = t => new RegExp(`(^|[^a-z'])${norm(t).replace(/[.?]/g, '\\$&')}(?![a-z'])`).test(said);
+  const groups = ROUNDS[round].pick || [];
+  for (const span of $('box').children) {
+    const t = span.textContent;
+    const group = groups.find(g => g.includes(t));
+    // options in a group start differently (This / These, Yes / No), so the first word is enough to tell
+    const lead = o => o.split(/[ ,]/)[0];
+    const ruledOut = (open && !inSentence(t)) || (!!group && !inSentence(lead(t)) && group.some(o => inSentence(lead(o))));
+    span.classList.toggle('out', ruledOut);
+  }
+}
+
+function drawDots() {
+  const dots = $('dots');
+  dots.textContent = '';
+  dots.style.display = 'flex';
+  dots.style.gap = '.8vw';
+  for (let i = 0; i < cards.length; i++) dots.appendChild(el('span', 'dot' + (i < index ? ' done' : i === index ? ' now' : '')));
+}
+
+function draw(fresh) {
+  const card = cards[index];
+  drawPeople(card);
+  drawCard(card, fresh);
+  drawLines(card);
+  drawDots();
+}
+
+// ── speech: reads the answer when it is open, the question before that ──
+function speak() {
+  const card = cards[index];
+  const text = line => line.parts.map(p => typeof p === 'string' ? p : p[0]).join('');
+  const lines = open ? card.lines : card.lines.filter(l => !l.parts.some(isGap));
+  if (!lines.length || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  for (const line of lines) {
+    const u = new SpeechSynthesisUtterance(text(line));
+    const voice = britishVoice();
+    if (voice) u.voice = voice;
+    u.lang = 'en-GB';
+    u.rate = .85;
+    speechSynthesis.speak(u);
+  }
+}
+
+// ── controls ──
+for (const [i, r] of ROUNDS.entries()) {
+  const b = el('button');
+  b.type = 'button';
+  b.append(el('b', '', String(i + 1)), r.title);
+  b.addEventListener('click', e => { e.stopPropagation(); b.blur(); uiSound.click(); startRound(i); });
+  $('rounds').appendChild(b);
+}
+$('speak').addEventListener('click', e => { e.stopPropagation(); speak(); });
+$('shuffle').addEventListener('click', e => { e.stopPropagation(); uiSound.click(); startRound(round); });
+$('again').addEventListener('click', e => { e.stopPropagation(); uiSound.click(); startRound(round); });
+$('next-round').addEventListener('click', e => { e.stopPropagation(); uiSound.click(); startRound((round + 1) % ROUNDS.length); });
+$('mia').querySelector('.lunchbox').addEventListener('click', e => {
+  if (ROUNDS[round].view !== 'guess') return; // in other rounds a click just goes on
+  e.stopPropagation();
+  peek = !peek;
+  uiSound.click();
+  draw(false);
+});
+$('stage').addEventListener('click', step);
+$('lines').addEventListener('click', step);
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ([' ', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); step(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); oneWord(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
+  else if (e.key >= '1' && e.key <= String(ROUNDS.length)) { uiSound.click(); startRound(Number(e.key) - 1); }
+  else if (e.key.toLowerCase() === 's') speak();
+  else if (e.key.toLowerCase() === 'n') startRound(round);
+});
+// voices load late in some browsers
+if (window.speechSynthesis) speechSynthesis.getVoices();
+
+startRound(0);
+</script>
+<script src="../../shared/student-picker.js" data-first="15" data-total="33"></script>
+<script src="../../shared/menu-button.js" data-grade="1"></script>
+</body>
+</html>

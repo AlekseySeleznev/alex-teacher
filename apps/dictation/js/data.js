@@ -60,6 +60,13 @@ const dictationData = {
             "station", "zoo", "supermarket", "bank", "garage"
         ]
     },
+    "10": {
+        title: "Unit 10. It's hot today!",
+        words: [
+            "raining", "windy", "hot", "cold", "snowing", "sunny",
+            "fly a kite", "make a snowman", "wear coats", "go outside", "go ice skating"
+        ]
+    },
     "after-school": {
         title: "After school activities",
         imageFolder: "after-school",

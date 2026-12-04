@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Unit 10 Talk</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+
+  /* first screen */
+  .talks { display: flex; gap: 2vw; }
+  .talk-card { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; width: 27vw; height: 40vh; padding: 2vh 1vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 4vh; }
+  .talk-card img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
+  .talk-card span { font-size: min(4.4vh, 2.5vw); font-weight: 900; line-height: 1.15; }
+
+  /* word review */
+
+  .tab { background: var(--card); border: .4vh solid var(--line-2); border-radius: 99px; padding: 1vh 2.4vw; font-size: 3.4vh; font-weight: 900; }
+  .word-grid { flex: 1; min-height: 0; display: grid; gap: 1.6vh 1.2vw; }
+  .word-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; min-height: 0; padding: 1.2vh .5vw; background: var(--card); border: .4vh solid var(--line-2); border-radius: 2.4vh; }
+  .word-card span { font-size: min(4.4vh, 2.4vw); font-weight: 900; line-height: 1.1; }
+  .word-grid.days span { font-size: min(6vh, 3.4vw); }
+  .word-big { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; padding: 2vh 2vw; background: var(--card); border-radius: 3vh; border: .5vh solid var(--line); }
+
+  /* class, absent students and the pair pool */
+
+  /* the dialogue */
+  .talk-chip { background: var(--card); border: .5vh solid var(--accent); border-radius: 99px; padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
+  .say { flex: 1; background: var(--card); border: .5vh solid transparent; border-radius: 3vh; padding: 1.3vh 2vw; font-size: clamp(24px, 5.4vh, 3.6vw); font-weight: 900; box-shadow: 0 .6vh 0 var(--shadow); }
+  .gap { display: inline-block; width: 4.6em; border-bottom: .12em solid var(--kid); line-height: .9; }
+  .cards { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 3vw; padding: .6vh 0; }
+  .card { position: relative; flex: 0 1 30%; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; padding: 1.2vh 1vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 3vh; }
+  .card span { font-size: min(4.4vh, 2.6vw); font-weight: 900; line-height: 1.15; }
+  .card b { font-size: min(6.4vh, 3.8vw); font-weight: 900; }
+  /* a day name fits its card whatever the screen: the size follows the card's width */
+  .card { container-type: inline-size; }
+  .card b { font-size: min(6.4vh, 17cqw); }
+  .stage .cards { width: 100%; }
+  /* days: a list one under another, so the names stay big on any screen */
+  .stage .cards:has(b) { flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; }
+  .stage .card:has(> b) { flex: 0 0 auto; width: 80%; padding: 1.2vh 1vw; }
+  .stage .card > b { font-size: min(6.4vh, 15cqw); }
+  .next { white-space: nowrap; }
+  .mark { position: absolute; right: 1vh; top: 1vh;   /* at the top, so it never covers the picture's name */ width: 10vh; height: 10vh; border-radius: 50%; padding: 1.1vh; border: .7vh solid #fff; }
+  /* the weather on a TV screen */
+  .cards.tv .card { flex-basis: 46%; border: 2.2vh solid var(--ink); border-radius: 4vh; }
+  .live { position: absolute; left: 1.4vh; top: 1.2vh; background: var(--no); color: #fff; border-radius: 1vh; padding: .4vh 1.2vh; font-size: 2.6vh; font-weight: 900; }
+  .act { align-self: center; display: flex; align-items: center; gap: 1.2vw; background: var(--pale); border-radius: 99px; padding: .8vh 2.4vw; font-size: 3.8vh; font-weight: 900; }
+  .act i { font-style: normal; font-size: 6vh; line-height: 1; }
+  /* the new weather arrives gently: it must not wind the class up */
+  .surprise .card { animation: arrive .7s ease both; }
+  @keyframes arrive { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+  @media (prefers-reduced-motion: reduce) { .surprise .card { animation: none; } }
+  /* start screen and the pair choosing a dialogue */
+  .weather-row { display: flex; gap: 2vw; height: 24vh; }
+  .weather-row img { height: 100%; width: auto; }
+  .called.small .who { width: 17vh; height: 17vh; font-size: 7vh; }
+  .talks.choose .talk-card { height: 30vh; width: 25vw; }
+  .splash h1.choose-title { font-size: 5.6vh; }
+  /* the copy panel and the split pair screens are in ../../shared/picture-book.css */
+  body.split .talks.choose .talk-card { width: 15vw; height: 28vh; }
+  body.split .talks.choose .talk-card span { font-size: min(3.4vh, 1.7vw); }
+
+  /* practice */
+  .talks.practice .talk-card { width: 21vw; height: 40vh; }
+  .practice-item { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+  /* which class is in front of the board: the student picker uses its numbers */
+  .pclasses { display: flex; justify-content: flex-end; gap: .8vw; }
+  .pclass { padding: .6vh 1.2vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .4vh solid var(--line-2); border-radius: 99px; }
+  .pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  /* the picker circle has its own place: bottom left, across from Next */
+  body .sp-corner { left: 2vw; right: auto; bottom: 2.4vh; }
+  .level-row { display: flex; gap: .8vw; }
+  .level-btn { background: var(--card); border: .4vh solid var(--accent); border-radius: 99px; padding: 1vh 1.4vw; font-size: min(3vh, 1.7vw); font-weight: 900; }
+  .exercise { flex: 1; min-height: 0; width: 100%; max-width: 170vh; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2vh; }
+  .exercise .cards { width: 100%; }
+  .exercise.weather .card, .exercise.order .card { flex-basis: 40%; }
+  .lines { display: flex; flex-direction: column; gap: 1.2vh; width: 100%; }
+  .lines .say { text-align: center; }
+  .filled { color: var(--kid); }
+  /* Can we …? : who speaks, picture colours, cue pictures on the answers */
+  /* talk exercises: Sam | pictures, bubbles, answers | Mum or Dad */
+  .talk-stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.6vw; align-items: end; }
+  .speaker { height: min(66vh, 46vw); max-width: 15vw; object-fit: contain; object-position: bottom; align-self: end; }
+  .speaker.mirror { transform: scaleX(-1); }
+  .talk-mid { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
+  .talk-mid .cards { flex: 1; min-height: 0; }
+  .talk-mid .card { flex-basis: 46%; }
+  .talk-mid .card:only-child { flex-basis: 60%; }
+  .talk-mid .card img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+  .talk-mid .card:nth-child(1) { border-color: #b5560f; }
+  .talk-mid .card:nth-child(2) { border-color: #2f6fb5; }
+  .talk-mid .card:nth-child(1) > span { color: #b5560f; }
+  .talk-mid .card:nth-child(2) > span { color: #2f6fb5; }
+  .talk-mid .row { display: flex; }
+  .talk-mid .row.s0 { justify-content: flex-start; padding-left: 1.6vw; }
+  .talk-mid .row.s1 { justify-content: flex-end; padding-right: 1.6vw; }
+  .talk-mid .say { flex: 0 1 auto; text-align: left; line-height: 1.15; font-size: min(5vh, 2.8vw); padding: 1vh 1.8vw; }
+  /* three sizes: the answer (what the child says) biggest, the question a step smaller, the choices smaller still */
+  .talk-mid .row.s0 .say { font-size: min(4.8vh, 2.7vw); }
+  .talk-mid .row.s1 .say { font-size: min(6vh, 3.4vw); padding: 1.2vh 2vw; }
+  .say b.k0 { color: #b5560f; }
+  .say b.k1 { color: #2f6fb5; }
+  .choices.answers { justify-content: flex-end; padding-right: 1.6vw; gap: 1.4vw; }
+  /* the choices are word cards under the answer: shorter and a size smaller than the lines, so they are not read as a line */
+  .choices.answers .choice:not(.pic) { min-width: 9vw; justify-content: center; display: flex; align-items: center; gap: 1vw; padding: .8vh 1.6vw; font-size: min(4.4vh, 2.5vw); }
+  .choices.answers.pictures { flex: 0 0 24vh; width: auto; }
+  .choices.answers .choice.pic { flex: 0 0 24vh; }
+  .choice .mark { position: static; flex: 0 0 auto; width: 6vh; height: 6vh; padding: .7vh; border: .45vh solid currentColor; animation: none; }
+  .choice .yes { color: var(--ok); } .choice .no { color: var(--no); }
+  .choices { display: flex; justify-content: center; gap: 2vw; }
+  .choice { min-width: 22vw; padding: 2vh 2.6vw; font-size: min(6vh, 4vw); font-weight: 900; background: var(--card); border: .6vh solid var(--edge); border-radius: 3vh; box-shadow: 0 .8vh 0 var(--shadow); }
+  .choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
+  .choice.wrong { opacity: .3; }
+  .solved .choice:not(.right) { opacity: .3; }
+  .choices.pictures { flex: 1; min-height: 0; width: 100%; }
+  .choice.pic { flex: 0 1 28%; min-width: 0; min-height: 0; display: flex; padding: 1.2vh 1vw; }
+  .choice.pic img { width: 100%; height: 100%; object-fit: contain; }
+  .choice.pic.right { box-shadow: 0 0 0 .6vh var(--ok); }
+  .build { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.4vh 1.4vw; min-height: 11vh; width: 100%; padding: 1.4vh 2vw; background: var(--card); border-radius: 3vh; box-shadow: 0 .6vh 0 var(--shadow); }
+  .built { font-size: min(7.4vh, 4.6vw); font-weight: 900; line-height: 1.2; }
+  .built.mark-word { margin-left: -1.2vw; }
+  .solved .build { background: #e8f5e9; box-shadow: 0 0 0 .6vh var(--ok); }
+  .slot { width: 7vw; height: 7vh; border-bottom: .7vh solid var(--kid); opacity: .5; }
+  .word-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh 1.4vw; }
+  .tile-word { min-width: 9vh; padding: 1.6vh 2vw; font-size: min(7vh, 4.4vw); font-weight: 900; background: var(--pale); border: none; border-radius: 2.4vh; box-shadow: 0 .8vh 0 var(--deep); }
+  .tile-word.used { visibility: hidden; }
+  .shake { animation: shake .45s ease; }
+  @keyframes shake { 20%, 60% { transform: translateX(-1.2vw); } 40%, 80% { transform: translateX(1.2vw); } }
+  @media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+  /* the dialogue as a stage: the student who starts on the left, the partner on the right */
+  .stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.4vw; }
+  .actor { display: flex; flex-direction: column; align-items: center; gap: .8vh; padding-top: 1vh; transition: opacity .25s, transform .25s; }
+  .actor .who { width: 15vh; height: 15vh; font-size: 6vh; }
+  .actor span { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+  .actor.off { opacity: .3; transform: scale(.8); }
+  .scene { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.8vh; }
+  .stage .lines { gap: 1.6vh; }
+  .stage .row { display: flex; }
+  .stage .row.s0 { justify-content: flex-start; padding-right: 6%; }
+  .stage .row.s1 { justify-content: flex-end; padding-left: 6%; }
+  .stage .row.both { justify-content: center; }
+  .stage .say { flex: 0 1 auto; line-height: 1.15; }
+  .stage .cards { flex: 1; }
+  .stage .card { flex: 0 1 46%; }
+  .stage .card:only-child { flex-basis: 72%; }
+  .stage .cards.tv .card { flex-basis: 72%; }
+  body.split .stage .card span { font-size: min(4vh, 2.2vw); }
+  body.split .stage .say { font-size: min(5.2vh, 3vw); padding: 1.2vh 1.6vw; }
+  body.split .actor .who { width: 12vh; height: 12vh; font-size: 5vh; }
+  @media (prefers-reduced-motion: reduce) { .actor { transition: none; } }
+
+  .act .cue { height: 20vh; width: auto; margin: -12vh 0 -1.4vh; }
+</style>
+<!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
+<link rel="stylesheet" href="../../shared/picture-book.css">
+</head>
+<body>
+<div id="app"></div>
+<div id="copy-panel"></div>
+
+<script src="../../shared/picture-book.js"></script>
+<script src="data.js"></script>
+<script src="pool.js"></script>
+<script src="words.js"></script>
+<script src="practice.js"></script>
+<script src="../../shared/copy-panel.js"></script>
+<script src="copy.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
+<script src="../../shared/student-picker.js" data-hidden></script>
+<script>
+// ── HELPERS ────────────────────────────────────────────────────
+const app = document.getElementById('app');
+const img = (group, id) => `images/${group}/${id}.jpg`;
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// a shuffled bag: everything comes up once before anything repeats
+const bags = {};
+function draw(key, items) {
+  if (!bags[key] || !bags[key].length) bags[key] = shuffle(items);
+  return bags[key].pop();
+}
+
+// soft notes only
+let audio;
+function pluck(notes = [523.25, 783.99], peak = 0.12, wave = 'triangle') {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    notes.forEach((freq, i) => {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      const t = audio.currentTime + i * 0.11;
+      osc.type = wave;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + 0.55);
+    });
+  } catch (e) { /* no sound is fine */ }
+}
+
+const mark = path => `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
+const MARKS = { yes: mark('M5 12.5l4.5 4.5L19 7.5'), no: mark('M6.5 6.5l11 11M17.5 6.5l-11 11') };
+
+// ── WHICH DIALOGUE ─────────────────────────────────────────────
+const TALK_KEY = 'unit10_talk';
+function savedTalk() {
+  try {
+    const id = localStorage.getItem(TALK_KEY);
+    return Object.prototype.hasOwnProperty.call(TALKS, id) ? id : 'surprise';
+  } catch (e) { return 'surprise'; }
+}
+let talkId = savedTalk();
+// the called pair chooses a dialogue, and it starts at once with new weather
+function startTalk(id) {
+  talkId = Object.prototype.hasOwnProperty.call(TALKS, id) ? id : 'surprise';
+  try { localStorage.setItem(TALK_KEY, talkId); } catch (e) { /* the choice then lasts until reload */ }
+  remember();
+  state.turn = 0;
+  state.deals = [TALKS[talkId].deal()];
+  showStep(0);
+}
+
+// ── STATE ──────────────────────────────────────────────────────
+// start -> classes -> setup (absent) -> pool
+// then for each pair in the queue: call (the pair chooses a dialogue) -> talk (one press, one step) -> finish.
+// Meanwhile the rest of the class copies dialogues into their notebooks from the panel on the left (copy.js).
+// A second round with the roles swapped is optional (button on finish).
+let state = { screen: 'start' };
+let history = [];       // snapshots for the Back button inside one pair's talk
+
+const remember = () => history.push(JSON.stringify(state));
+
+// a screen outside a pair's talk
+function showScreen(screen, extra = {}) {
+  state = { screen, ...extra };
+  history = [];
+  render();
+}
+
+function startPair(students, pairId) {
+  state = {
+    screen: 'call', step: 0, turn: 0, pairId,
+    students: students[1] === '?' ? students : shuffle(students),   // who starts is random
+    deals: [],          // dealt when the pair has chosen a dialogue
+  };
+  history = [];
+  render();
+}
+
+const stepsNow = () => TALKS[talkId].steps(state.deals[state.turn]);
+
+function showStep(step) {
+  Object.assign(state, { screen: 'talk', step });
+  const now = stepsNow()[step];
+  if (now.surprise) pluck([659.25, 523.25], 0.06, 'sine');
+  else if (now.say.some(l => l.tone === 'good')) pluck();
+  render();
+}
+
+// Space, the wheel button, a click or Next
+function forward() {
+  const s = state.screen;
+  if (s === 'start') return showScreen('classes');
+  if (s === 'words') return showWord(state.tab, 0);
+  if (s === 'word') return stepWord(1);
+  if (s === 'classes' || s === 'setup' || s === 'practice') return;
+  if (s === 'exercise') return nextItem();
+  if (s === 'exdone') return startExercise(state.ex, 'extra');
+  if (s === 'pool') return revealTimer ? stopReveal() : callNext();
+  if (s === 'alldone') return showScreen('pool');
+  if (s === 'finish') return leaveFinish();
+  if (s === 'call') return startTalk(talkId);       // the dialogue that is lit up: the last one used
+  remember();
+  if (state.step < stepsNow().length - 1) return showStep(state.step + 1);
+  state.screen = 'finish';
+  pluck();
+  render();
+}
+
+// only when there is time: the same dialogue again, new weather, roles swapped
+function secondRound() {
+  remember();
+  state.deals[1] = TALKS[talkId].deal();
+  state.turn = 1;
+  showStep(0);
+}
+
+function leaveFinish() {
+  markDone(state.pairId);
+  callNext();                       // straight to the next pair in the queue
+}
+
+function back() {
+  if (history.length) {
+    state = JSON.parse(history.pop());
+    return render();
+  }
+  const s = state.screen;
+  if (s === 'classes' || s === 'words' || s === 'practice') showScreen('start');
+  else if (s === 'exercise' || s === 'exdone') showScreen('practice');
+  else if (s === 'word') stepWord(-1);
+  else if (s === 'setup') showScreen(room.list.length ? 'pool' : 'classes');
+  else if (s === 'pool') showScreen('classes');
+  else if (s === 'alldone') showScreen('pool');
+  else if (s !== 'start') showScreen('pool');   // the first screen of a pair
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+const label = s => (typeof s === 'number' ? '#' + s : s);
+// role 0 starts the dialogue; in round 2 the other student does
+const student = role => (role + state.turn) % 2;
+// the colour goes with the role, not the student: teal starts (left), tomato answers (right)
+const roleOf = i => (i + state.turn) % 2;
+const badge = i => `<div class="who s${roleOf(i)}">${label(state.students[i])}</div>`;
+
+// Every screen has the same grammar: where we are at the top left, the stage in the middle,
+// one "go on" button at the bottom right, and the teacher's buttons in a quiet bar at the top right
+// (it lights up under the mouse, or with Esc).
+
+function splash(html, buttons, teacher = '') {
+  app.innerHTML = `${teacherBar(teacher)}<div class="splash">${html}</div>
+    <footer><span class="footer-left"></span><div class="splash-buttons">${buttons}</div></footer>`;
+}
+const nextButton = text => `<button class="next ready" data-act="next">${text}</button>`;
+const backButton = '<button class="back" data-act="back">◀ Back</button>';
+
+// a line comes from its speaker's side of the stage; 'both' sits in the middle
+function lineHtml({ who, text, tone }) {
+  const side = who === 'both' ? 'both' : `s${who}`;
+  return `<div class="row ${side}"><div class="say ${tone || ''}">${text.replace('___', '<span class="gap">&nbsp;</span>')}</div></div>`;
+}
+
+function cardHtml(c, live) {
+  if (c.day) return `<div class="card"><b>${c.day}</b></div>`;
+  return `<div class="card ${c.mark || ''}">${live ? '<em class="live">LIVE</em>' : ''}
+    <img src="${c.src || img(c.group, c.id)}" alt=""><span>${c.label}</span>${c.mark ? MARKS[c.mark] : ''}</div>`;
+}
+
+function renderTalk() {
+  const steps = stepsNow();
+  const now = steps[state.step];
+  const speaks = role => now.say.some(l => l.who === role || l.who === 'both');
+  const actor = role => `<div class="actor s${role} ${speaks(role) ? 'on' : 'off'}">
+      <div class="who s${role}">${label(state.students[student(role)])}</div><span>${role === 0 ? 'starts' : 'answers'}</span></div>`;
+  app.innerHTML = `
+    <header>${where(TALKS[talkId].name, bookmark(state.step + 1, steps.length))}</header>
+    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <section class="stage ${now.surprise ? 'surprise' : ''}">
+      ${actor(0)}
+      <div class="scene">
+        <div class="lines">${now.say.map(lineHtml).join('')}</div>
+        <div class="cards ${now.tv ? 'tv' : ''}">${now.cards.map(c => cardHtml(c, now.tv)).join('')}</div>
+      </div>
+      ${actor(1)}
+    </section>
+    <footer><div class="act">${cueHtml(now.act)}${now.act[1]}</div>${nextButton('Next ▶')}</footer>`;
+}
+
+const OTHER_SCREENS = {
+  classes: renderClasses, setup: renderSetup, pool: renderPool, call: renderCall, alldone: renderAllDone,
+  words: renderWords, word: renderWord, talk: renderTalk,
+  practice: renderPractice, exercise: renderExercise, exdone: renderExDone,
+};
+
+function render() {
+  if (revealTimer) stopReveal();
+  // a redraw of the same screen (a tap, a wrong answer) does not replay its entrance animations
+  sameScreen([state.screen, state.ex, state.level, state.i, state.step, state.solved, state.pairId, state.tab, state.turn]);
+  // the Menu button would cover the Back button, so it shows on the start screen only
+  document.body.classList.toggle('in-game', state.screen !== 'start');
+  // pair screens: the copy panel on the left
+  const split = Boolean(room) && ['pool', 'call', 'talk', 'finish', 'alldone'].includes(state.screen);
+  document.body.classList.toggle('split', split);
+  if (split) renderCopyPanel();
+  // the student picker circle: only in Practice
+  if (window.studentPicker) studentPicker.show(['practice', 'exercise', 'exdone'].includes(state.screen));
+  if (state.screen === 'start') {
+    const pics = ['raining', 'sunny', 'snowing', 'windy'].map(w => `<img src="${img('weather', w)}" alt="">`).join('');
+    app.innerHTML = `<div class="cover">
+      <img class="host" src="../../bank/images/cast/sam.png" alt="Sam">
+      <div class="cover-middle">
+        <div class="cover-unit">Unit 10</div>
+        <h1 class="cover-title">What’s the weather like?</h1>
+        <div class="cover-pics">${pics}</div>
+        <nav class="chapters">
+          <button class="chapter" data-act="words">${icon('words')}<span>Words</span></button>
+          <button class="chapter" data-act="practice">${icon('practice')}<span>Practice</span></button>
+          <button class="chapter" data-act="next">${icon('dialogues')}<span>Dialogues</span><small>in pairs</small></button>
+        </nav>
+      </div>
+      <img class="host" src="../../bank/images/cast/alice.png" alt="Alice">
+    </div>`;
+    return;
+  }
+  if (OTHER_SCREENS[state.screen]) return OTHER_SCREENS[state.screen]();
+  const more = state.turn === 0 ? `<button class="back" data-act="round2">${icon('new')} Round 2</button>` : '';
+  splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
+      <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
+      <img src="../../bank/images/cast/alice.png" alt=""></div>`,
+    more + nextButton('Next pair ▶'), backButton);
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+// a double click or a bouncing clicker must not jump over a step
+const PAUSE_MS = 350;
+let lastInput = -PAUSE_MS;
+function tooSoon() {
+  const now = performance.now();
+  if (now - lastInput < PAUSE_MS) return true;
+  lastInput = now;
+  return false;
+}
+
+let armedTimer = null;
+
+// two taps, so one accidental touch does not throw work away
+function confirmed(el, question) {
+  if (el.classList.contains('armed')) { clearTimeout(armedTimer); return true; }
+  const text = el.textContent;
+  el.classList.add('armed');
+  el.textContent = question;
+  armedTimer = setTimeout(() => { el.classList.remove('armed'); el.textContent = text; }, 3000);
+  return false;
+}
+
+// on these screens a click on empty space also moves on; on the lists it must not
+const CLICK_ANYWHERE = ['start', 'word', 'call', 'talk', 'finish'];
+// on these the middle button means "go on" wherever the pointer is: at the end, straight to the next pair
+const MIDDLE_GOES_ON = ['word', 'call', 'talk', 'finish', 'exercise'];
+
+function onMouse(e) {
+  const middle = e.button === 1;
+  const el = middle && MIDDLE_GOES_ON.includes(state.screen) ? null : e.target.closest('[data-act]');
+  if (!el && !CLICK_ANYWHERE.includes(state.screen)) return;
+  // a tap on the copy panel never moves the pair's dialogue on
+  if (!el && e.target.closest('#copy-panel')) return;
+  const act = el ? el.dataset.act : 'next';
+  // marking absent students: quick taps one after another are normal
+  if (act === 'absent') return toggleAbsent(Number(el.dataset.n));
+  if (act === 'cfg') return changeCfg(el.dataset.f, Number(el.dataset.d));
+  // building a sentence: quick taps are normal too, and a used tile ignores a second tap
+  if (act === 'tile') return placeTile(Number(el.dataset.t));
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'back') back();
+  else if (act === 'round2') secondRound();
+  else if (act === 'talk') startTalk(el.dataset.id);
+  else if (act === 'words') showWords();
+  else if (act === 'practice') showScreen('practice');
+  else if (act === 'exercise') startExercise(el.dataset.id, el.dataset.level);
+  else if (act === 'pclass') choosePracticeClass(el.dataset.c);
+  else if (act === 'quit-done') showScreen('practice');
+  else if (act === 'copyprev') stepCopy(-1);
+  else if (act === 'copynext') stepCopy(1);
+  else if (act === 'newcopy') { if (confirmed(el, 'Tap again: new')) newCopySet(); }
+  else if (act === 'choose') choose(Number(el.dataset.k));
+  else if (act === 'tile') placeTile(Number(el.dataset.t));
+  else if (act === 'listen') speak(state.items[state.i].say);
+  else if (act === 'quit') { if (confirmed(el, 'Tap again to leave')) showScreen('practice'); }
+  else if (act === 'tab') showWords(el.dataset.t);
+  else if (act === 'word') showWord(state.tab, Number(el.dataset.i));
+  else if (act === 'grid') showWords(state.tab);
+  else if (act === 'class') openClass(el.dataset.c);
+  else if (act === 'setup') showScreen('setup');
+  else if (act === 'call') callPair(Number(el.dataset.id));
+  else if (act === 'skip') skipPair(state.pairId);
+  else if (act === 'make') {
+    // new pairs wipe the "Done" marks, so ask first if somebody has already talked
+    if (!room.list.some(p => p.done) || confirmed(el, 'Tap again: erase ✓')) makePool();
+  } else if (act === 'leave') {
+    if (confirmed(el, 'Tap again to leave')) showScreen('pool');
+  }
+}
+
+// the left button arrives as "click", the middle one as "auxclick"
+document.addEventListener('click', e => { if (e.button === 0) onMouse(e); });
+document.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); onMouse(e); } });
+// stops the browser's auto-scroll mode on a middle press
+document.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+
+document.addEventListener('keydown', e => {
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['ArrowLeft', 'Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat || tooSoon()) return;
+  if (ahead) forward(); else back();
+});
+// a focused button must not be "clicked" a second time when Space is released
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+// fetch every picture up front so nothing pops in during the lesson
+[['weather', WEATHER], ['activities', ACTIVITIES], ['things', THINGS]].forEach(([group, words]) =>
+  Object.keys(words).forEach(id => { new Image().src = img(group, id); }));
+loadPracticePictures();
+
+render();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

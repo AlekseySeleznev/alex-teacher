@@ -6,7 +6,8 @@ const DEFAULT_CFG = { total: 33, boys: 15 };   // numbers 1..boys are boys, the 
 
 // "pairs_..." keys are the same as in ../pairs/index.html: class sizes and today's absent list are shared
 const storeKey = (name, c) => 'pairs_' + name + '_' + c.replace('/', '_');
-const poolKey = c => 'whoworks_pool_' + c.replace('/', '_');
+// each dialogue has its own queue and "Done" marks
+const poolKey = c => (talkId === 'free' ? 'whoworks_pool_free_' : 'whoworks_pool_') + c.replace('/', '_');
 
 function load(key) {
   try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
@@ -148,13 +149,13 @@ function stopReveal() {
 }
 
 // ── SCREENS ────────────────────────────────────────────────────
-const pageHead = (title, info = '') =>
-  `<header><button class="back" data-act="back">◀ Back</button><h2>${title}</h2><div class="info">${info}</div></header>`;
+const pageHead = (title, info = '', teacher = backButton) =>
+  `<header>${where(title, info ? `<span class="info">${info}</span>` : '')}</header>${teacherBar(teacher)}`;
 
 function renderClasses() {
   splash(`<h1>Choose a class</h1><div class="class-row">${CLASSES.map(c =>
     `<button class="class-btn" data-act="class" data-c="${c}">${c}</button>`).join('')}</div>`,
-    '<button class="back" data-act="back">◀ Back</button>');
+    '', backButton);
 }
 
 function renderSetup() {
@@ -176,15 +177,14 @@ function renderSetup() {
 function renderPool() {
   const done = room.list.filter(p => p.done).length;
   const chip = n => `<span class="chip ${isBoy(n) ? 'boy' : 'girl'}">${n}</span>`;
-  app.innerHTML = `${pageHead(`${room.cls} · Pairs`, `${done} of ${room.list.length} done`)}
+  app.innerHTML = `${pageHead(`${room.cls} · ${TALKS[talkId].name}`, `${done} of ${room.list.length} done`,
+    `<button class="back" data-act="setup">Absent students</button><button class="back" data-act="make">New pairs</button>${backButton}`)}
     <div class="page">
       <div class="tiles">${room.list.map((p, i) => `<button class="tile ${p.done ? 'done' : ''}" data-act="call" data-id="${p.id}">
         <small>${p.done ? '✓ Done' : i + 1}</small>
         <span>${chip(p.s[0])}${p.s.length === 2 ? chip(p.s[1]) : '<span class="chip">?</span>'}</span></button>`).join('')}</div>
     </div>
-    <footer>
-      <div class="splash-buttons"><button class="back" data-act="setup">Absent students</button>
-        <button class="back" data-act="make">New pairs</button></div>
+    <footer><span></span>
       <button class="next ready" data-act="next">${done === room.list.length ? 'All done ▶' : 'Call next pair ▶'}</button>
     </footer>`;
 }
@@ -195,12 +195,11 @@ function renderCall() {
   splash(`<div class="line">${replay ? 'Once more' : `Pair ${done + 1} of ${room.list.length}`}</div>
     <div class="called">${badge(0)}${badge(1)}</div>
     <h1>${state.students[1] === '?' ? 'Choose a partner!' : 'Your turn!'}</h1>`,
-    `<button class="back" data-act="back">☰ List</button>
-     ${replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>'}
-     <button class="next ready" data-act="next">Start ▶</button>`);
+    '<button class="next ready" data-act="next">Start ▶</button>',
+    `<button class="back" data-act="back">${icon('pairs')} List</button>${replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>'}`);
 }
 
 function renderAllDone() {
-  splash(`<h1>⭐ All pairs are done! ⭐</h1><div class="line">Great job, ${room.cls}!</div>`,
+  splash(`<h1>${icon('party')} All pairs are done! ${icon('trophy')}</h1><div class="line">Great job, ${room.cls}!</div>`,
     '<button class="next ready" data-act="next">See the list ▶</button>');
 }

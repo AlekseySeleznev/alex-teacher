@@ -6,19 +6,30 @@ const SECTIONS = [
   { id: 'words',    icon: '📚', title: 'Words & Grammar', color: '#3c8ee0' },
   { id: 'speaking', icon: '🗣️', title: 'Speaking',        color: '#2fa774' },
   { id: 'games',    icon: '🎲', title: 'Games',           color: '#8b6ad9' },
+  { id: 'tests',    icon: '📝', title: 'Test Prep',       color: '#d9577a' },
 ];
 
-// "tag" is the unit or topic shown under the app name
+// Grade 1 menu (menu.html?grade=1)
+const SECTIONS_GRADE_1 = [
+  { id: 'g1-grammar', icon: '✏️', title: 'Grammar', color: '#e4572e' },
+  { id: 'g1-words',   icon: '📚', title: 'Words',   color: '#17a398' },
+];
+
+// "tag" is the unit or topic shown under the app name.
+// "grade: 1" puts an app on the grade 1 menu; "query" is added to the link.
 const APPS = [
   { section: 'every', folder: 'eco-city', icon: '🌍', name: 'Eco-City Builder', tag: 'Units 1–6' },
   { section: 'every', folder: 'pairs',    icon: '🤝', name: 'Pair Maker',       tag: 'Boy–girl pairs' },
 
   { section: 'words', folder: 'dictation',          icon: '✍️', name: 'Dictation',          tag: 'Choose a unit' },
+  { section: 'words', folder: 'word-bank',          icon: '📖', name: 'Word Bank',          tag: 'Words by unit' },
+  { section: 'words', folder: 'whats-the-time',     icon: '🕒', name: 'What’s the time?',   tag: 'Unit 11' },
   { section: 'words', folder: 'heal-the-planet',    icon: '🌱', name: 'Heal the Planet',    tag: 'Prepositions' },
   { section: 'words', folder: 'grammar-mini-games', icon: '🧩', name: 'Grammar Mini-Games', tag: 'A / An · Questions' },
 
   { section: 'speaking', folder: 'dialog-trainer',  icon: '💬', name: 'Dialog Trainer',      tag: 'F&F 2 dialogs' },
-  { section: 'speaking', folder: 'who-works-where', icon: '👩‍🚒', name: 'Who Works Where?',    tag: 'Unit 9' },
+  { section: 'speaking', folder: 'who-works-where', icon: '👩‍🚒', name: 'Unit 9 Are you free after school?', tag: 'Pair dialogues' },
+  { section: 'speaking', folder: 'unit-10-talk',    icon: '🌦️', name: 'Unit 10 What’s the weather like?', tag: 'Dialogues · Practice' },
   { section: 'speaking', folder: 'routine-slots',   icon: '🎰', name: 'Daily Routine Slots', tag: 'Daily routines' },
   { section: 'speaking', folder: 'mystery-grid',    icon: '🔎', name: 'Mystery Grid',        tag: 'Daily routines' },
   { section: 'speaking', folder: 'who-am-i',        icon: '🕵️', name: 'Who Am I?',           tag: 'Daily routines' },
@@ -27,4 +38,10 @@ const APPS = [
   { section: 'games', folder: 'bingo',           icon: '🎉', name: 'English Bingo',   tag: 'Word sets' },
   { section: 'games', folder: 'routine-builder', icon: '⏰', name: 'Routine Builder', tag: 'Daily routines' },
   { section: 'games', folder: 'pirate-game',     icon: '🏴‍☠️', name: 'Pirate Game',     tag: 'Review' },
+
+  { section: 'tests', folder: 'test-prep', icon: '📝', name: 'Unit Tests', tag: 'Unit 9' },
+
+  { grade: 1, section: 'g1-grammar', folder: 'grade-1-review-3', icon: '🥪', name: 'Review 3', tag: 'his / her · I’ve got' },
+  { grade: 1, section: 'g1-grammar', folder: 'grade-1-unit-10', icon: '👧', name: 'Unit 10 A new friend!', tag: 'He’s got · She’s got · It’s got' },
+  { grade: 1, section: 'g1-words',   folder: 'word-bank', query: '?grade=1', icon: '📖', name: 'Word Bank', tag: 'Grade 1 words' },
 ];

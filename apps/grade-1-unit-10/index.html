@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unit 10 · Grade 1</title>
+<style>
+:root {
+  --paper: #fff6e6; --ink: #2b2118; --soft: #7a6a58; --line: #ead9bd;
+  --he: #2e6bd6; --she: #d6336c; --it: #7b4fc9; --got: #12917f; --no: #e4572e; --name: #d97a00; --plain: #2b2118;
+  --font: "Arial Rounded MT Bold", ui-rounded, "SF Pro Rounded", "Nunito", system-ui, sans-serif;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  display: grid; grid-template-rows: auto auto minmax(0, 1fr) auto auto; gap: 2.6vh;
+  height: 100vh; height: 100dvh; padding: 1.8vh 2vw 2.4vh; overflow: hidden;
+  background: var(--paper); color: var(--ink); font-family: var(--font); user-select: none;
+}
+button { font-family: inherit; color: inherit; cursor: pointer; }
+
+header { display: flex; align-items: center; gap: 1vw; }
+#rounds { display: flex; gap: .8vw; flex: 1; }
+#rounds button { display: flex; align-items: center; gap: .6vw; padding: .9vh 1.4vw; border: 3px solid var(--line); border-radius: 99px; background: #fff; font-size: clamp(.9rem, 2.4vh, 1.5rem); }
+#rounds button b { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--line); }
+#rounds button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
+#rounds button.on b { background: #fff; color: var(--ink); }
+.tool { width: clamp(44px, 7vh, 72px); height: clamp(44px, 7vh, 72px); border: 3px solid var(--line); border-radius: 50%; background: #fff; font-size: clamp(1.2rem, 3.4vh, 2rem); }
+.tool:hover, #rounds button:hover { border-color: var(--ink); }
+
+#box { display: flex; justify-content: center; flex-wrap: wrap; gap: 1vw; }
+#box:empty { display: none; }
+#box span { padding: .5vh 1.4vw; border-radius: 12px; background: #fff; border: 3px dashed var(--line); font-size: clamp(1.1rem, 3.6vh, 2.2rem); }
+#box span { transition: opacity .3s; }
+#box span.out { opacity: .25; }
+
+main { display: flex; align-items: center; justify-content: center; gap: 2vw; min-height: 0; }
+
+/* a picture that always stays inside its box */
+.pic { position: relative; }
+.pic > img { position: absolute; inset: 6%; width: 88%; height: 88%; object-fit: contain; }
+.pic > .emoji { position: absolute; inset: 0; display: grid; place-items: center; font-size: min(26vh, 16vw); line-height: 1; }
+
+/* round 1: four friends in frames */
+.friends { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2vw; width: 100%; height: 100%; }
+.frame { display: flex; flex-direction: column; align-items: center; gap: 1vh; min-height: 0; padding: 1.5vh 1vw; border-radius: 26px; background: #fff; border: 6px solid var(--line); transition: opacity .3s, transform .3s, border-color .3s; }
+.frame .pic { flex: 1; width: 100%; min-height: 0; }
+.frame .badge { position: absolute; right: 0; bottom: 0; width: 42%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 4px solid var(--line); }
+.frame .badge img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; }
+.frame .name { font-size: clamp(1.2rem, 4.6vh, 3rem); color: var(--soft); }
+.frame.hit { border-color: var(--name); transform: scale(1.05); }
+.frame.hit .name { color: var(--name); }
+.frame.dim { opacity: .3; }
+
+/* round 2 and 3: one big card */
+#card { position: relative; height: 100%; max-height: 54vh; aspect-ratio: 1; border-radius: 32px; background: #fff; border: 8px solid var(--line); box-shadow: 0 8px 0 var(--line); }
+#card.pop { animation: pop .35s ease-out; }
+@keyframes pop { from { transform: scale(.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+#card .badge { position: absolute; right: -4%; bottom: -4%; width: 40%; aspect-ratio: 1; border-radius: 50%; background: #fff; border: 5px solid var(--line); }
+#card .badge img { position: absolute; inset: 12%; width: 76%; height: 76%; object-fit: contain; }
+/* a magnifying circle for eye colour */
+.lens { position: absolute; right: -14%; top: -6%; width: 46%; aspect-ratio: 1; border-radius: 50%; border: 6px solid var(--ink); background-color: #fff; background-repeat: no-repeat; box-shadow: 0 6px 0 rgba(0,0,0,.12); }
+/* word order: the picture takes all the height the chips leave */
+.order-wrap { display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; gap: 2.4vh; width: 100%; height: 100%; }
+.order-wrap #card { max-height: 100%; }
+.chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; }
+.chips span { padding: .8vh 1.8vw; border-radius: 16px; background: #ffe7c4; font-size: clamp(1.4rem, 6vh, 4rem); box-shadow: 0 5px 0 #f1cf9c; transition: opacity .3s; }
+.chips span.used { opacity: .25; }
+
+/* sentences */
+#lines { display: flex; flex-direction: column; align-items: center; gap: 1.8vh; min-height: 9vh; justify-content: center; }
+/* a line without blanks (the question) is plain big text; the answer line has a box */
+.line.q .say { padding: 0 1vw; background: transparent; border-color: transparent; }
+.say { padding: .6vh 2vw; border-radius: 22px; background: #fff; border: 4px solid var(--line); font-size: clamp(1.6rem, 7vh, 5rem); line-height: 1.25; white-space: pre; }
+.gap { display: inline-block; border-bottom: .09em solid var(--soft); text-align: center; vertical-align: baseline; min-height: 1.1em; }
+.gap.open { border-bottom-color: transparent; animation: pop .3s ease-out; }
+.k-he { color: var(--he); } .k-she { color: var(--she); } .k-it { color: var(--it); } .k-got { color: var(--got); }
+.k-no { color: var(--no); } .k-name { color: var(--name); } .k-plain { color: var(--plain); }
+
+footer { display: flex; justify-content: center; align-items: center; gap: .8vw; }
+#dots { display: flex; gap: .8vw; }
+.dot { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: var(--line); }
+.dot.done { background: var(--soft); }
+.dot.now { background: var(--ink); transform: scale(1.4); }
+.hint { margin-left: 2vw; color: var(--soft); font-size: clamp(.8rem, 1.8vh, 1.1rem); }
+
+#end { position: fixed; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; background: color-mix(in srgb, var(--paper) 94%, transparent); z-index: 10; }
+#end.show { display: flex; }
+#end h2 { font-size: clamp(2.5rem, 12vh, 8rem); }
+#end div { display: flex; gap: 2vw; }
+#end button { padding: 2vh 3vw; border: 4px solid var(--ink); border-radius: 99px; background: #fff; font-size: clamp(1.2rem, 4.5vh, 2.6rem); }
+#end button.main { background: var(--ink); color: #fff; }
+</style>
+</head>
+<body>
+<header>
+  <nav id="rounds"></nav>
+  <button type="button" class="tool" id="sound-toggle" title="Sounds">🔔</button>
+  <button type="button" class="tool" id="speak" title="Listen (S)">🔊</button>
+  <button type="button" class="tool" id="shuffle" title="New pictures (N)">🔀</button>
+</header>
+<div id="lines"></div>
+<main id="stage"></main>
+<div id="box"></div>
+<footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–3: round · S: listen</span></footer>
+<div id="end">
+  <h2>🎉 Well done!</h2>
+  <div>
+    <button type="button" id="again">🔀 Again</button>
+    <button type="button" class="main" id="next-round">Next ▶</button>
+  </div>
+</div>
+
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/grade-1/unit-10.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
+<script>
+// Words and pictures come from the grade 1 word bank (bank/grade-1/unit-10.js).
+const UNIT = BANK.units.find(u => u.grade === 1 && u.number === 10);
+const group = name => UNIT.groups.find(g => g.name === name).words;
+const FRIENDS = group('Friends'), EYES = group('Eyes'), THINGS = group('Things'), ANIMALS = group('Animals'), SHAPES = group('Shapes');
+
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+};
+const shuffle = list => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+const any = list => list[Math.floor(Math.random() * list.length)];
+const cap = word => word[0].toUpperCase() + word.slice(1);
+const NUMBER = { 2: 'two', 3: 'three', 4: 'four' };
+const OPPOSITE = { long: 'short', short: 'long', curly: 'straight', straight: 'curly', blond: 'brown', brown: 'blond' };
+
+// A picture from the bank, inside a box that keeps it in place.
+function picture(word, cls = 'pic') {
+  const box = el('div', cls);
+  const emoji = el('span', 'emoji', word.emoji || '❓');
+  if (!word.image) { box.appendChild(emoji); return box; }
+  const img = el('img');
+  img.alt = '';
+  img.src = '../../' + word.image;
+  img.addEventListener('error', () => img.replaceWith(emoji));
+  box.appendChild(img);
+  return box;
+}
+function badge(thing) {
+  const b = el('div', 'badge');
+  const img = el('img');
+  img.alt = '';
+  img.src = '../../' + thing.image;
+  b.appendChild(img);
+  return b;
+}
+
+// Sentence pieces: plain text, key() = said or written by the class (a blank line first),
+// mark() = always shown in colour. A key's text may be a list of [text, colour] bits.
+const key = (text, colour) => [text, colour, true];
+const mark = (text, colour) => [text, colour, false];
+const isGap = part => typeof part !== 'string' && part[2];
+const plainText = part => typeof part === 'string' ? part : Array.isArray(part[0]) ? part[0].map(b => b[0]).join('') : part[0];
+
+// "She's got" / "He hasn't got" / "It's got", in colour
+function subject(who, has) {
+  return [[cap(who), who], has ? ['’s got', 'got'] : [' hasn’t got', 'no']];
+}
+
+// ── round 1: Who is it? ── four friends with their things; a clue fits only one of them
+function whoIsIt() {
+  const girls = shuffle(FRIENDS.filter(f => f.who === 'she')).slice(0, 2);
+  const boys = shuffle(FRIENDS.filter(f => f.who === 'he')).slice(0, 2);
+  const things = shuffle(THINGS);
+  const people = shuffle([...girls, ...boys]).map((f, i) => ({ ...f, thing: things[i] }));
+  const clues = t => {
+    const other = people.find(p => p !== t && p.who === t.who);
+    const list = [];
+    t.hair.forEach((h, i) => {
+      if (h === other.hair[i]) return;
+      list.push([...subject(t.who, true), ` ${h} hair.`]);
+      list.push([...subject(t.who, false), ` ${other.hair[i]} hair.`]);
+    });
+    list.push([...subject(t.who, true), ` a ${t.thing.en}.`]);
+    list.push([...subject(t.who, false), ` a ${other.thing.en}.`]);
+    return list;
+  };
+  const targets = shuffle([...people, ...shuffle(people).slice(0, 2)]);
+  const used = new Set();
+  return targets.map(t => {
+    const options = clues(t).filter(c => !used.has(JSON.stringify(c)));
+    const clue = any(options.length ? options : clues(t));
+    used.add(JSON.stringify(clue));
+    const [a, b, rest] = clue;
+    return {
+      people, target: t,
+      lines: [
+        { parts: [mark(a[0], a[1]), mark(b[0], b[1]), rest] },
+        { parts: [mark('Who is it?', 'plain'), '  ', key(t.en, 'name')] },
+      ],
+    };
+  });
+}
+
+// ── round 2: has got / hasn't got ── people, animals and shapes; the class chooses he / she / it and got / hasn't got
+function gotOrNot() {
+  const items = shuffle([
+    ...shuffle(FRIENDS).slice(0, 3).map(f => ({ kind: 'hair', word: f })),
+    ...shuffle(EYES).slice(0, 2).map(f => ({ kind: 'eyes', word: f })),
+    ...shuffle(ANIMALS).slice(0, 3).map(a => ({ kind: 'legs', word: a })),
+    ...shuffle(SHAPES).slice(0, 2).map(s => ({ kind: 'sides', word: s })),
+  ]);
+  const wantYes = shuffle(items.map((_, i) => i % 2 === 0));
+  return items.map(({ kind, word }, i) => {
+    let yes = wantYes[i], phrase, who = word.who || 'it';
+    if (kind === 'hair') {
+      const h = any(word.hair);
+      phrase = `${yes ? h : OPPOSITE[h]} hair`;
+    } else if (kind === 'eyes') {
+      phrase = `${yes ? word.eyes : any(['brown', 'green', 'blue'].filter(c => c !== word.eyes))} eyes`;
+    } else {
+      const n = word[kind];
+      const counts = kind === 'legs' ? [4, 2] : [4, 3];
+      if (!counts.includes(n)) yes = false; // a fish has no legs, a circle has no sides
+      phrase = `${NUMBER[yes ? n : any(counts.filter(c => c !== n))]} ${kind}`;
+    }
+    return { word, eyes: kind === 'eyes', lines: [{ parts: [key(subject(who, yes), who), ` ${phrase}.`] }] };
+  });
+}
+
+// ── round 3: words in the right order ──
+function wordOrder() {
+  const people = shuffle(FRIENDS);
+  const things = shuffle(THINGS);
+  const items = [
+    ...people.slice(0, 2).map((f, i) => ({ word: f, thing: things[i], text: `${cap(f.who)}’s got a ${things[i].en}` })),
+    ...people.slice(2, 4).map(f => {
+      const h = any(f.hair);
+      return Math.random() < .5
+        ? { word: f, text: `${cap(f.who)}’s got ${h} hair` }
+        : { word: f, text: `${cap(f.who)} hasn’t got ${OPPOSITE[h]} hair` };
+    }),
+    ...shuffle(ANIMALS).slice(0, 2).map(a => ({ word: a, text: a.legs ? `It’s got ${NUMBER[a.legs]} legs` : 'It hasn’t got four legs' })),
+    ...shuffle(SHAPES.filter(s => s.sides)).slice(0, 2).map(s => ({ word: s, text: `It’s got ${NUMBER[s.sides]} sides` })),
+  ];
+  const colour = w => /^he/i.test(w) ? 'he' : /^she/i.test(w) ? 'she' : /^it/i.test(w) ? 'it' : w === 'got' ? 'got' : w === 'hasn’t' ? 'no' : 'plain';
+  return shuffle(items).map(item => {
+    const words = item.text.split(' ');
+    let mixed = shuffle(words);
+    while (words.length > 1 && mixed.join(' ') === words.join(' ')) mixed = shuffle(words);
+    const parts = [];
+    words.forEach((w, i) => { if (i) parts.push(' '); parts.push(key(w, colour(w))); });
+    parts.push('.');
+    return { ...item, mixed, lines: [{ parts }] };
+  });
+}
+
+const ROUNDS = [
+  { title: 'Who is it?', box: [], make: whoIsIt },
+  { title: 'got / hasn’t got', box: [mark('He’s got', 'he'), mark('She’s got', 'she'), mark('It’s got', 'it'), mark('hasn’t got', 'no')],
+    pick: [['He’s got', 'She’s got', 'It’s got', 'hasn’t got']], make: gotOrNot },
+  { title: 'Word order', box: [], make: wordOrder },
+];
+
+// shown = how many answer words are open; open = all of them; asked = a student was picked for this card
+let round = 0, cards = [], index = 0, shown = 0, open = false, asked = false;
+
+function startRound(r) {
+  round = r;
+  cards = ROUNDS[r].make();
+  index = 0; setShown(0); asked = false;
+  $('end').classList.remove('show');
+  for (const [i, b] of [...$('rounds').children].entries()) b.classList.toggle('on', i === r);
+  $('box').textContent = '';
+  for (const [text, colour] of ROUNDS[r].box) $('box').appendChild(el('span', 'k-' + colour, text));
+  draw(true);
+}
+
+const gapCount = card => card.lines.reduce((n, line) => n + line.parts.filter(isGap).length, 0);
+function setShown(n) { shown = n; open = shown >= gapCount(cards[index]); }
+const ended = () => $('end').classList.contains('show');
+
+function nextCard() {
+  if (index === cards.length - 1) { $('end').classList.add('show'); uiSound.done(); return; }
+  index++; setShown(0); asked = false; draw(true); uiSound.tick();
+}
+
+// Space, Enter, click: pick a student → open the whole answer → next card
+function step() {
+  if (ended()) return;
+  if (!asked && shown === 0 && window.studentPicker) { asked = true; if (studentPicker.autoPick()) return; }
+  if (!open) { setShown(gapCount(cards[index])); draw(false); uiSound.pop(); return; }
+  nextCard();
+}
+
+// →: open one more word of the answer; when all are open, the next card
+function oneWord() {
+  if (ended()) return;
+  if (open) { nextCard(); return; }
+  asked = true;
+  setShown(shown + 1);
+  draw(false);
+  open ? uiSound.pop() : uiSound.tick();
+}
+
+function back() {
+  if (ended()) { $('end').classList.remove('show'); return; }
+  if (shown > 0) { setShown(shown - 1); draw(false); uiSound.tick(); return; }
+  if (index === 0) return;
+  index--; setShown(gapCount(cards[index])); asked = true; draw(true); uiSound.tick();
+}
+
+// ── drawing ──
+function drawFriends(card) {
+  const grid = el('div', 'friends');
+  for (const p of card.people) {
+    const frame = el('div', 'frame');
+    if (open) frame.classList.add(p === card.target ? 'hit' : 'dim');
+    const pic = picture(p);
+    pic.appendChild(badge(p.thing));
+    frame.append(pic, el('span', 'name', p.en));
+    grid.appendChild(frame);
+  }
+  $('stage').appendChild(grid);
+}
+
+function bigCard(card, fresh) {
+  const box = picture(card.word, 'pic');
+  box.id = 'card';
+  if (card.thing) box.appendChild(badge(card.thing));
+  if (card.eyes && card.word.image) {
+    // the eyes are small in the picture, so a lens shows them close up
+    const lens = el('div', 'lens');
+    const girl = card.word.who === 'she';
+    lens.style.backgroundImage = `url("../../${card.word.image}")`;
+    // measured on the pictures: both eyes fill the lens
+    lens.style.backgroundSize = girl ? '270%' : '220%';
+    lens.style.backgroundPosition = girl ? '47% 30%' : '50% 34%';
+    box.appendChild(lens);
+  }
+  if (fresh) box.classList.add('pop');
+  return box;
+}
+
+function drawStage(card, fresh) {
+  const stage = $('stage');
+  stage.textContent = '';
+  if (round === 0) return drawFriends(card);
+  if (round === 1) return stage.appendChild(bigCard(card, fresh));
+  const wrap = el('div', 'order-wrap');
+  // a chip fades when its word is open in the answer
+  const opened = card.lines[0].parts.filter(isGap).slice(0, shown).map(plainText);
+  const chips = el('div', 'chips');
+  for (const w of card.mixed) {
+    const i = opened.indexOf(w);
+    if (i >= 0) opened.splice(i, 1);
+    chips.appendChild(el('span', i >= 0 ? 'used' : '', w));
+  }
+  wrap.append(bigCard(card, fresh), chips);
+  stage.appendChild(wrap);
+}
+
+function drawLines(card) {
+  const lines = $('lines');
+  lines.textContent = '';
+  let gaps = 0; // answer words open in order, across the lines
+  for (const line of card.lines) {
+    const say = el('span', 'say');
+    for (const part of line.parts) {
+      if (typeof part === 'string') { say.append(part); continue; }
+      const [text, colour] = part;
+      const bits = Array.isArray(text) ? text : [[text, colour]];
+      if (!isGap(part)) { for (const [t, c] of bits) say.appendChild(el('span', 'k-' + c, t)); continue; }
+      const gap = el('span', 'gap');
+      if (gaps++ < shown) { gap.classList.add('open'); for (const [t, c] of bits) gap.appendChild(el('span', 'k-' + c, t)); }
+      else gap.style.width = `${Math.max(plainText(part).length, 2) * .6 + .6}em`;
+      say.appendChild(gap);
+    }
+    const row = el('div', 'line' + (line.parts.some(isGap) ? '' : ' q'));
+    row.appendChild(say);
+    lines.appendChild(row);
+  }
+  fadeBox();
+}
+
+// Word box: fade the options that cannot fit any more. Inside a group of alternatives
+// (This is / These are, his / her, a / an, Yes / No) the others fade once one is in the sentence;
+// when the whole answer is open, everything that is not in it fades.
+function fadeBox() {
+  const norm = t => t.replace(/[’']/g, "'").toLowerCase();
+  const said = norm($('lines').innerText);
+  const inSentence = t => new RegExp(`(^|[^a-z'])${norm(t).replace(/[.?]/g, '\\$&')}(?![a-z'])`).test(said);
+  const groups = ROUNDS[round].pick || [];
+  for (const span of $('box').children) {
+    const t = span.textContent;
+    const group = groups.find(g => g.includes(t));
+    // options in a group start differently (This / These, Yes / No), so the first word is enough to tell
+    const lead = o => o.split(/[ ,]/)[0];
+    const ruledOut = (open && !inSentence(t)) || (!!group && !inSentence(lead(t)) && group.some(o => inSentence(lead(o))));
+    span.classList.toggle('out', ruledOut);
+  }
+}
+
+function drawDots() {
+  const dots = $('dots');
+  dots.textContent = '';
+  for (let i = 0; i < cards.length; i++) dots.appendChild(el('span', 'dot' + (i < index ? ' done' : i === index ? ' now' : '')));
+}
+
+function draw(fresh) {
+  const card = cards[index];
+  drawStage(card, fresh);
+  drawLines(card);
+  drawDots();
+}
+
+// ── speech: only on 🔊 or S. Reads the answer when it is open, otherwise only what is already shown.
+function speak() {
+  const card = cards[index];
+  const text = line => line.parts.map(plainText).join('').replace(/\s+/g, ' ').trim();
+  const lines = open ? card.lines : card.lines.filter(l => !l.parts.some(isGap));
+  if (!lines.length || !window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  for (const line of lines) {
+    const u = new SpeechSynthesisUtterance(text(line));
+    const voice = britishVoice();
+    if (voice) u.voice = voice;
+    u.lang = 'en-GB';
+    u.rate = .85;
+    speechSynthesis.speak(u);
+  }
+}
+
+// ── controls ──
+for (const [i, r] of ROUNDS.entries()) {
+  const b = el('button');
+  b.type = 'button';
+  b.append(el('b', '', String(i + 1)), r.title);
+  b.addEventListener('click', e => { e.stopPropagation(); b.blur(); uiSound.click(); startRound(i); });
+  $('rounds').appendChild(b);
+}
+$('speak').addEventListener('click', e => { e.stopPropagation(); speak(); });
+$('shuffle').addEventListener('click', e => { e.stopPropagation(); uiSound.click(); startRound(round); });
+$('again').addEventListener('click', e => { e.stopPropagation(); uiSound.click(); startRound(round); });
+$('next-round').addEventListener('click', e => { e.stopPropagation(); uiSound.click(); startRound((round + 1) % ROUNDS.length); });
+$('stage').addEventListener('click', step);
+$('lines').addEventListener('click', step);
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if ([' ', 'Enter', 'PageDown'].includes(e.key)) { e.preventDefault(); step(); }
+  else if (e.key === 'ArrowRight') { e.preventDefault(); oneWord(); }
+  else if (['ArrowLeft', 'PageUp', 'Backspace'].includes(e.key)) { e.preventDefault(); back(); }
+  else if (e.key >= '1' && e.key <= String(ROUNDS.length)) { uiSound.click(); startRound(Number(e.key) - 1); }
+  else if (e.key.toLowerCase() === 's') speak();
+  else if (e.key.toLowerCase() === 'n') startRound(round);
+});
+if (window.speechSynthesis) speechSynthesis.getVoices();
+
+startRound(0);
+</script>
+<script src="../../shared/student-picker.js" data-first="15" data-total="33"></script>
+<script src="../../shared/menu-button.js" data-grade="1"></script>
+</body>
+</html>

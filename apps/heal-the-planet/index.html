@@ -419,6 +419,7 @@ body {
   <button class="win-close" onclick="dismissWin()">Keep Playing! 🎮</button>
 </div>
 
+<script src="../../shared/british-voice.js"></script>
 <script>
 // ═══════════════════════════════════════════════════════════════
 // CONFIGURATION  ← easy to edit
@@ -535,16 +536,11 @@ function toggleMute() {
 
 // ── Web Speech API ──────────────────────────────────────────────
 // Speaks text aloud using the browser's built-in TTS engine.
-// Picks the best available English voice; falls back to the default.
+// Uses a British voice when the computer has one.
 let preferredVoice = null;
 
 function loadVoice() {
-  const voices = speechSynthesis.getVoices();
-  // Prefer a natural-sounding English voice
-  const pick = voices.find(v => v.lang.startsWith('en') && v.localService) ||
-               voices.find(v => v.lang.startsWith('en')) ||
-               voices[0] || null;
-  preferredVoice = pick;
+  preferredVoice = britishVoice();
 }
 // Voices load asynchronously in some browsers
 speechSynthesis.onvoiceschanged = loadVoice;
@@ -557,7 +553,7 @@ function speak(text) {
   if (preferredVoice) utt.voice = preferredVoice;
   utt.rate  = 0.88;   // slightly slower — easier for learners
   utt.pitch = 1.05;
-  utt.lang  = 'en-US';
+  utt.lang  = 'en-GB';
   speechSynthesis.speak(utt);
 }
 

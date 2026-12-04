@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Word Bank</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { min-height: 100vh; padding: 0 16px 80px; background: #f4f6fb; color: #1f2a44; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { position: sticky; top: 0; z-index: 5; padding: 12px 0; background: #f4f6fb; text-align: center; }
+h1 { font-size: 1.8rem; margin-bottom: 10px; }
+nav { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+nav button { padding: 8px 16px; border: 3px solid #c9dcf5; border-radius: 99px; background: #fff; color: inherit; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+nav button.on { background: #3c8ee0; border-color: #3c8ee0; color: #fff; }
+main { max-width: 1280px; margin: 0 auto; }
+h2 { margin: 14px 0 4px; font-size: 1.5rem; }
+h3 { margin: 20px 0 10px; font-size: 1.15rem; }
+.plan { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+.plan section { flex: 1 1 300px; padding: 10px 14px; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px rgba(31, 42, 68, .08); }
+.plan h3 { margin: 0 0 6px; }
+.plan ul { list-style: none; line-height: 1.6; font-size: 1.1rem; }
+.from { font-weight: 400; font-size: .85rem; color: #5b6785; }
+.words { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); }
+.word { display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 6px; padding: 8px; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px rgba(31, 42, 68, .08); text-align: center; font-size: 1.2rem; font-weight: 800; border: 3px solid transparent; color: inherit; font-family: inherit; cursor: pointer; }
+.word:hover, .word:focus-visible { border-color: #3c8ee0; outline: none; }
+.word img { width: 100%; aspect-ratio: 4 / 3; object-fit: contain; }
+.word .emoji { font-size: 2.8rem; line-height: 1.2; }
+table { width: 100%; border-collapse: collapse; background: #fff; border-radius: 14px; overflow: hidden; }
+td { padding: 8px 12px; border-top: 1px solid #e3e8f4; vertical-align: top; }
+td.level { width: 90px; font-size: .85rem; color: #5b6785; }
+td.q { font-weight: 700; }
+.empty { margin-top: 40px; text-align: center; color: #5b6785; }
+
+/* big view of one card */
+#zoom { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; border: 0; padding: 2vh 2vw; background: #f4f6fb; color: inherit; }
+#zoom[open] { display: grid; grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr) auto; gap: 2vh 1.5vw; }
+.zoom-top { grid-column: 1 / -1; display: flex; justify-content: space-between; align-items: center; gap: 16px; }
+#zoom-info { font-size: clamp(1rem, 3vh, 1.5rem); font-weight: 700; color: #5b6785; }
+#zoom button { border: 3px solid #c9dcf5; background: #fff; color: inherit; font: 800 clamp(1rem, 3vh, 1.5rem) system-ui, sans-serif; cursor: pointer; }
+#zoom button:hover { border-color: #3c8ee0; }
+#zoom-close { padding: 1vh 2.5vh; border-radius: 99px; }
+#zoom .arrow { align-self: center; width: clamp(48px, 10vh, 96px); height: clamp(48px, 10vh, 96px); border-radius: 50%; font-size: clamp(1.5rem, 5vh, 3rem); }
+.zoom-card { display: flex; flex-direction: column; align-items: center; gap: 2vh; min-width: 0; min-height: 0; padding: 2vh 1vw; border-radius: 24px; background: #fff; box-shadow: 0 4px 18px rgba(31, 42, 68, .1); }
+.zoom-picture { flex: 1; width: 100%; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.zoom-picture img { width: 100%; height: 100%; object-fit: contain; }
+.zoom-picture span { font-size: min(45vh, 45vw); line-height: 1; }
+#zoom-word { font-size: clamp(2rem, min(11vh, 8vw), 7rem); font-weight: 900; line-height: 1.1; text-align: center; }
+/* a card without any picture shows just the word, in the middle */
+.zoom-card.text-only { justify-content: center; }
+.zoom-card.text-only .zoom-picture { display: none; }
+</style>
+</head>
+<body>
+<header>
+  <h1>📖 Word Bank</h1>
+  <nav id="tabs"></nav>
+</header>
+<main id="content"></main>
+
+<dialog id="zoom" aria-label="Big picture">
+  <div class="zoom-top">
+    <span id="zoom-info"></span>
+    <button type="button" id="zoom-close">✕ Close</button>
+  </div>
+  <button type="button" class="arrow" id="zoom-prev" aria-label="Previous">◀</button>
+  <div class="zoom-card">
+    <div class="zoom-picture"></div>
+    <p id="zoom-word"></p>
+  </div>
+  <button type="button" class="arrow" id="zoom-next" aria-label="Next">▶</button>
+</dialog>
+
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/units/unit-01.js"></script>
+<script src="../../bank/units/unit-02.js"></script>
+<script src="../../bank/units/unit-03.js"></script>
+<script src="../../bank/units/unit-04.js"></script>
+<script src="../../bank/units/unit-05.js"></script>
+<script src="../../bank/units/unit-06.js"></script>
+<script src="../../bank/units/unit-07.js"></script>
+<script src="../../bank/units/unit-08.js"></script>
+<script src="../../bank/units/unit-09.js"></script>
+<script src="../../bank/units/unit-10.js"></script>
+<script src="../../bank/units/unit-11.js"></script>
+<script src="../../bank/units/unit-12.js"></script>
+<script src="../../bank/units/unit-13.js"></script>
+<script src="../../bank/units/unit-14.js"></script>
+<script src="../../bank/units/unit-15.js"></script>
+<script src="../../bank/topics.js"></script>
+<script src="../../bank/grade-1/unit-09.js"></script>
+<script src="../../bank/grade-1/unit-10.js"></script>
+<script src="../../bank/grade-1/topics.js"></script>
+<script>
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text) node.textContent = text;
+  return node;
+};
+const content = document.getElementById('content');
+// index.html?grade=1 shows the grade 1 bank
+const GRADE = new URLSearchParams(location.search).get('grade') === '1' ? 1 : 2;
+const UNITS = BANK.units.filter(u => u.grade === GRADE);
+const TOPICS = BANK.topics.filter(g => g.grade === GRADE);
+if (GRADE === 1) document.querySelector('h1').textContent = '📖 Word Bank · Grade 1';
+
+function showGroup(group) {
+  const title = el('h3', '', group.name + ' ');
+  title.appendChild(el('span', 'from', `${group.words.length} · from ${group.from}`));
+  const grid = el('div', 'words');
+  for (const [i, w] of group.words.entries()) {
+    const card = el('button', 'word');
+    card.type = 'button';
+    card.addEventListener('click', () => openZoom(group, i));
+    if (w.image) {
+      const img = el('img');
+      img.src = '../../' + w.image;
+      img.alt = '';
+      img.loading = 'lazy';
+      card.appendChild(img);
+    } else if (w.emoji) {
+      card.appendChild(el('span', 'emoji', w.emoji));
+    }
+    card.appendChild(el('span', '', w.en));
+    grid.appendChild(card);
+  }
+  content.append(title, grid);
+}
+
+// ── big view ── arrows go round the words of one group
+const zoom = document.getElementById('zoom');
+let zoomed = null; // { group, i }
+
+function openZoom(group, i) {
+  zoomed = { group, i };
+  drawZoom();
+  zoom.showModal();
+}
+
+function stepZoom(delta) {
+  const count = zoomed.group.words.length;
+  zoomed.i = (zoomed.i + delta + count) % count;
+  drawZoom();
+}
+
+function drawZoom() {
+  const { group, i } = zoomed;
+  const w = group.words[i];
+  const picture = zoom.querySelector('.zoom-picture');
+  picture.textContent = '';
+  if (w.image) {
+    const img = el('img');
+    img.src = '../../' + w.image;
+    img.alt = '';
+    picture.appendChild(img);
+  } else if (w.emoji) {
+    picture.appendChild(el('span', '', w.emoji));
+  }
+  zoom.querySelector('.zoom-card').classList.toggle('text-only', !w.image && !w.emoji);
+  document.getElementById('zoom-word').textContent = w.en;
+  document.getElementById('zoom-info').textContent = `${group.name} · ${i + 1} / ${group.words.length}`;
+}
+
+document.getElementById('zoom-prev').addEventListener('click', () => stepZoom(-1));
+document.getElementById('zoom-next').addEventListener('click', () => stepZoom(1));
+document.getElementById('zoom-close').addEventListener('click', () => zoom.close());
+// arrow keys, Space and a presentation clicker; Esc closes the dialog by itself
+zoom.addEventListener('keydown', e => {
+  const delta = ['ArrowRight', 'PageDown', ' '].includes(e.key) ? 1 : ['ArrowLeft', 'PageUp'].includes(e.key) ? -1 : 0;
+  if (!delta) return;
+  e.preventDefault();
+  stepZoom(delta);
+});
+// otherwise releasing Space would also press the button that has the focus
+zoom.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+// grammar and phonics of the unit, as in the book's contents pages
+function showPlan({ grammar, phonics }) {
+  const plan = el('div', 'plan');
+  const box = (title, note, lines) => {
+    const section = el('section');
+    const heading = el('h3', '', title + ' ');
+    if (note) heading.appendChild(el('span', 'from', note));
+    const list = el('ul');
+    for (const line of lines) list.appendChild(el('li', '', line));
+    section.append(heading, list);
+    plan.appendChild(section);
+  };
+  if (grammar) box('Grammar', '', grammar);
+  if (phonics) box('Phonics', phonics.sound, phonics.words);
+  content.appendChild(plan);
+}
+
+function showQuestions(questions) {
+  content.appendChild(el('h3', '', 'Questions and model answers'));
+  const table = el('table');
+  for (const item of questions) {
+    const row = table.insertRow();
+    for (const [cls, text] of [['level', item.level], ['q', item.q], ['a', item.a.join('  /  ')]]) {
+      row.appendChild(el('td', cls, text));
+    }
+  }
+  content.appendChild(table);
+}
+
+// tab ids: a unit number, or "topics"
+function show(id) {
+  content.textContent = '';
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.id === String(id));
+  if (id === 'topics') {
+    TOPICS.forEach(showGroup);
+  } else {
+    const unit = UNITS.find(u => u.number === id);
+    content.appendChild(el('h2', '', unit.title ? `Unit ${unit.number}. ${unit.title}` : `Unit ${unit.number}`));
+    showPlan(unit);
+    unit.groups.forEach(showGroup);
+    if (unit.questions.length) showQuestions(unit.questions);
+    if (!unit.groups.length && !unit.questions.length) content.appendChild(el('p', 'empty', 'No words yet.'));
+  }
+  window.scrollTo(0, 0);
+}
+
+for (const [id, label] of [...UNITS.map(u => [u.number, `Unit ${u.number}`]), ['topics', 'Topics']]) {
+  const button = el('button', '', label);
+  button.dataset.id = id;
+  button.addEventListener('click', () => show(id));
+  document.getElementById('tabs').appendChild(button);
+}
+show(UNITS[0].number);
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's the time?</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: #fdf7e3; color: #17150f; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 2vh; padding: 2vh 2vw; }
+button { font-family: inherit; color: inherit; cursor: pointer; }
+
+.btn { padding: 1.4vh 3vw; border: .4vh solid #17150f; border-radius: 99px; background: #fff; font-size: 3.2vh; font-weight: 800; }
+.btn:hover { background: #fbecb5; }
+.btn.main { background: #e9b949; min-width: 22vw; }
+.btn.on { background: #17150f; color: #fff; }
+.btn:disabled { opacity: .35; cursor: default; }
+header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1vw; }
+header .btn { justify-self: start; font-size: 2.6vh; }
+header h1 { font-size: min(4.4vh, 3.4vw); text-align: center; }
+.count { justify-self: end; font-size: 3vh; font-weight: 800; color: #6d6753; }
+footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.2vh 1.5vw; padding: 0 90px; }
+
+/* start and finish */
+.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.5vh; text-align: center; }
+.center h1 { font-size: min(8vh, 7vw); }
+.center h2 { font-size: 3.2vh; color: #6d6753; }
+.row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5vh 1.2vw; }
+.mode { width: min(27vw, 46vh); min-width: 200px; padding: 3.5vh 1.5vw; border: .5vh solid #17150f; border-radius: 3vh; background: #fff; font-size: min(3.8vh, 2.6vw); font-weight: 900; }
+.mode:hover, .mode:focus-visible { background: #fbecb5; outline: none; }
+.mode b { display: block; font-size: 7vh; }
+.mode span { display: block; margin-top: 1vh; font-size: .65em; font-weight: 600; color: #6d6753; }
+
+.board { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; padding: 2vh 2vw; border-radius: 3vh; background: #fff; box-shadow: 0 .6vh 2.4vh rgba(60, 48, 0, .12); }
+.stage { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; align-items: center; gap: 3vw; }
+.stage > svg, .cover { height: 100%; max-width: 100%; aspect-ratio: 1; }
+.cover { display: flex; align-items: center; justify-content: center; border: 1vh dashed #e9b949; border-radius: 50%; font-size: 22vh; }
+.sentence { font-size: min(7.5vh, 5vw); font-weight: 900; text-align: center; line-height: 1.25; min-height: 1.25em; }
+.sentence.good { color: #1d7a45; }
+.sentence.bad { color: #a93226; }
+.note { font-size: 3.2vh; font-weight: 700; color: #6d6753; text-align: center; }
+
+/* find the clock */
+.choice { height: 100%; max-height: 100%; width: 30%; padding: 1.5vh; border: 1vh solid transparent; border-radius: 4vh; background: none; }
+.choice svg { width: 100%; height: 100%; }
+.choice:hover { background: #fdf3d0; }
+.choice.right { border-color: #1d8a4e; background: #e7f6ec; }
+.choice.wrong { opacity: .35; animation: shake .35s; }
+@keyframes shake { 25% { transform: translateX(-1vh); } 75% { transform: translateX(1vh); } }
+
+/* set the clock */
+.hands { display: flex; flex-direction: column; gap: 3vh; }
+.hand { padding: 1.5vh 1.5vw; border: .5vh solid; border-radius: 2.5vh; text-align: center; font-size: 3vh; font-weight: 900; }
+.hand.short { border-color: #17150f; }
+.hand.long { border-color: #d28a00; color: #8a5a00; }
+.hand div { display: flex; justify-content: center; gap: 1vw; margin-top: 1vh; }
+.hand button { width: 12vh; height: 9vh; border: .4vh solid currentColor; border-radius: 2vh; background: #fff; font-size: 5vh; font-weight: 900; }
+.hand button:hover { background: #fbecb5; }
+
+@media (max-width: 700px) {
+  .stage { flex-direction: column; }
+  .stage > svg, .cover { height: auto; width: 80%; min-height: 0; flex: 0 1 auto; max-height: 100%; }
+  .choice { width: 70%; height: 30%; }
+  .hands { flex-direction: row; }
+  footer { padding: 0 0 6vh; }
+  .btn { font-size: 2.2vh; padding: 1.2vh 4vw; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script>
+const app = document.getElementById('app');
+const el = (tag, cls, text) => {
+  const node = document.createElement(tag);
+  if (cls) node.className = cls;
+  if (text !== undefined) node.textContent = text;
+  return node;
+};
+const button = (cls, text, onClick) => {
+  const b = el('button', cls, text);
+  b.type = 'button';
+  b.addEventListener('click', onClick);
+  return b;
+};
+const shuffle = list => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+
+// ── times ── h is 1–12, m is the minutes
+const HOURS = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve'];
+const nextHour = h => h % 12 + 1;
+const prevHour = h => (h + 10) % 12 + 1;
+const phrase = ({ h, m }) =>
+  m === 0 ? `${HOURS[h - 1]} o’clock`
+  : m === 15 ? `quarter past ${HOURS[h - 1]}`
+  : m === 30 ? `half past ${HOURS[h - 1]}`
+  : `quarter to ${HOURS[nextHour(h) - 1]}`;
+const sentence = time => `It’s ${phrase(time)}.`;
+const same = (a, b) => a.h === b.h && a.m === b.m;
+
+const LEVELS = [
+  { name: 'o’clock', minutes: [0] },
+  { name: 'o’clock + half past', minutes: [0, 30] },
+  { name: 'quarter past + quarter to', minutes: [15, 45] },
+  { name: 'all the times', minutes: [0, 15, 30, 45] },
+];
+const MODES = [
+  { id: 'say', icon: '🕒', name: 'Look and say', about: 'Everyone says the time', count: 10 },
+  { id: 'find', icon: '🎯', name: 'Find the clock', about: 'Choose the right clock', count: 8 },
+  { id: 'set', icon: '🙋', name: 'Set the clock', about: 'Pairs: one reads, one makes', count: 6 },
+];
+
+const LEVEL_KEY = 'whatstime_level';
+let level = 0;
+try { level = Math.min(LEVELS.length - 1, Math.max(0, Number(localStorage.getItem(LEVEL_KEY)) || 0)); } catch (e) {}
+
+// different hours, and every kind of time of the level comes up equally often
+function makeTimes(count) {
+  const minutes = shuffle(LEVELS[level].minutes);
+  const hours = shuffle(HOURS.map((_, i) => i + 1));
+  return shuffle(Array.from({ length: count }, (_, i) => ({ h: hours[i % 12], m: minutes[i % minutes.length] })));
+}
+
+// ── the clock ── short black hand for hours, long yellow hand for minutes
+const SVG = 'http://www.w3.org/2000/svg';
+const svg = (tag, attrs, parent) => {
+  const node = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (parent) parent.appendChild(node);
+  return node;
+};
+const point = (degrees, r) => {
+  const a = degrees * Math.PI / 180;
+  return [150 + r * Math.sin(a), 150 - r * Math.cos(a)];
+};
+function clock({ h, m }, halves = false) {
+  const root = svg('svg', { viewBox: '0 0 300 300', role: 'img', 'aria-label': 'clock' });
+  svg('circle', { cx: 150, cy: 150, r: 142, fill: '#fffaf0', stroke: '#17150f', 'stroke-width': 10 }, root);
+  if (halves) { // right half is "past", left half is "to"
+    svg('path', { d: 'M150 15 A135 135 0 0 1 150 285 Z', fill: '#fbe7a1' }, root);
+    svg('path', { d: 'M150 15 A135 135 0 0 0 150 285 Z', fill: '#e6e1d3' }, root);
+    for (const [x, word] of [[196, 'past'], [104, 'to']]) {
+      svg('text', { x, y: 196, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#5d5744' }, root).textContent = word;
+    }
+  }
+  for (let i = 0; i < 60; i += 5) {
+    const [x, y] = point(i * 6, 118);
+    svg('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Arial, sans-serif', 'font-size': 27, 'font-weight': 'bold', fill: '#17150f' }, root).textContent = i / 5 || 12;
+  }
+  for (const [name, degrees, length, width, colour] of [
+    ['minute', m * 6, 99, 9, '#d28a00'],
+    ['hour', (h % 12) * 30 + m / 2, 58, 17, '#17150f'],
+  ]) {
+    const [x, y] = point(degrees, length);
+    svg('line', { class: name, x1: 150, y1: 150, x2: x, y2: y, stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round' }, root);
+  }
+  svg('circle', { cx: 150, cy: 150, r: 11, fill: '#17150f' }, root);
+  return root;
+}
+
+// ── screens ──
+let round = null;      // { mode, times, i, ... } while a game is on
+let forward = null;    // what Space, Enter, the clicker and the wheel button do
+let timer = 0;
+
+function showStart() {
+  clearTimeout(timer);
+  round = null;
+  forward = null;
+  const screen = el('div', 'center');
+  const levels = el('div', 'row');
+  LEVELS.forEach((l, i) => levels.appendChild(button('btn' + (i === level ? ' on' : ''), `${i + 1}. ${l.name}`, () => {
+    level = i;
+    try { localStorage.setItem(LEVEL_KEY, String(i)); } catch (e) {}
+    showStart();
+  })));
+  const modes = el('div', 'row');
+  for (const mode of MODES) {
+    const card = button('mode', '', () => start(mode));
+    card.append(el('b', '', mode.icon), mode.name, el('span', '', mode.about));
+    modes.appendChild(card);
+  }
+  screen.append(el('h1', '', 'What’s the time?'), el('h2', '', 'Level'), levels, modes);
+  app.replaceChildren(screen);
+}
+
+function start(mode) {
+  round = { mode, times: makeTimes(mode.count), i: 0, quick: false, halves: false };
+  showItem();
+}
+
+function move(delta) {
+  const i = round.i + delta;
+  if (i < 0) return;
+  if (i >= round.times.length) return showFinish();
+  round.i = i;
+  showItem();
+}
+
+function showFinish() {
+  clearTimeout(timer);
+  const { mode } = round;
+  round = null;
+  const screen = el('div', 'center');
+  const again = button('btn main', '🔁 Play again', () => start(mode));
+  const buttons = el('div', 'row');
+  buttons.append(again, button('btn', 'Choose a game', showStart));
+  screen.append(el('h1', '', '🎉 Well done!'), buttons);
+  app.replaceChildren(screen);
+  forward = () => start(mode);
+}
+
+// header, white board and bottom buttons shared by the three games
+function layout() {
+  clearTimeout(timer);
+  const { mode, times, i } = round;
+  const header = el('header');
+  header.append(button('btn', '◀ Games', showStart), el('h1', '', `${mode.icon} ${mode.name}`), el('span', 'count', `${i + 1} / ${times.length}`));
+  const board = el('div', 'board');
+  const footer = el('footer');
+  const back = button('btn', '↩ Back', () => move(-1));
+  back.disabled = i === 0;
+  footer.appendChild(back);
+  app.replaceChildren(header, board, footer);
+  return { board, footer, time: times[i] };
+}
+
+function showItem() {
+  ({ say: showSay, find: showFind, set: showSet })[round.mode.id]();
+}
+
+// 1 ── look and say
+function showSay() {
+  const { board, footer, time } = layout();
+  const stage = el('div', 'stage');
+  const answer = el('p', 'sentence good');
+  const question = el('p', 'note', 'What’s the time?');
+  board.append(question, stage, answer);
+  let open = false;
+
+  const drawClock = () => stage.replaceChildren(clock(time, round.halves));
+  const look = () => {
+    clearTimeout(timer);
+    drawClock();
+    if (round.quick && !open) timer = setTimeout(() => stage.replaceChildren(el('div', 'cover', '❓')), 2000);
+  };
+
+  const quick = button('btn' + (round.quick ? ' on' : ''), '⚡ Quick look', () => {
+    round.quick = !round.quick;
+    quick.classList.toggle('on', round.quick);
+    again.disabled = !round.quick || open;
+    look();
+  });
+  const again = button('btn', '👀 Look again', look);
+  again.disabled = !round.quick;
+  const halves = button('btn' + (round.halves ? ' on' : ''), 'past | to', () => {
+    round.halves = !round.halves;
+    halves.classList.toggle('on', round.halves);
+    if (stage.querySelector('svg')) drawClock(); // a hidden clock stays hidden
+  });
+  const main = button('btn main', 'Show answer', () => forward());
+  footer.append(quick, again, halves, main);
+
+  forward = () => {
+    if (open) return move(1);
+    open = true;
+    clearTimeout(timer);
+    drawClock();
+    answer.textContent = sentence(time);
+    again.disabled = true;
+    main.textContent = 'Next ▶';
+  };
+  look();
+}
+
+// 2 ── find the clock: the wrong clocks are the mistakes children really make
+function wrongTimes(time) {
+  const { h, m } = time;
+  const taught = LEVELS[level].minutes;
+  const mistakes = [];
+  // "past" and "to" mixed up, or the hour next to the right one
+  if (m === 15) mistakes.push({ h: prevHour(h), m: 45 }, { h, m: 45 });
+  if (m === 45) mistakes.push({ h: nextHour(h), m: 15 }, { h: nextHour(h), m: 45 }, { h, m: 15 });
+  if (m === 30) mistakes.push({ h: prevHour(h), m: 30 }, { h: nextHour(h), m: 30 });
+  for (const other of taught) if (other !== m) mistakes.push({ h, m: other });
+  // the two hands mixed up
+  mistakes.push({ h: m / 5 || 12, m: (h % 12) * 5 });
+  const wrong = [];
+  const add = t => { if (!same(t, time) && !wrong.some(w => same(w, t))) wrong.push(t); };
+  shuffle(mistakes).slice(0, 2).forEach(add);
+  while (wrong.length < 2) add({ h: 1 + Math.floor(Math.random() * 12), m });
+  return wrong;
+}
+
+function showFind() {
+  const { board, footer, time } = layout();
+  // the same three clocks in the same places after "Back"
+  round.choices = round.choices || [];
+  round.choices[round.i] = round.choices[round.i] || shuffle([time, ...wrongTimes(time)]);
+  const text = el('p', 'sentence', sentence(time));
+  const stage = el('div', 'stage');
+  board.append(text, stage, el('p', 'note', 'Find the clock.'));
+  let solved = false;
+
+  const cards = round.choices[round.i].map(choice => {
+    const card = button('choice', '', () => {
+      if (solved) return;
+      if (same(choice, time)) solve();
+      else card.classList.add('wrong');
+    });
+    card.appendChild(clock(choice));
+    stage.appendChild(card);
+    return { card, choice };
+  });
+  const main = button('btn main', 'Show answer', () => forward());
+  footer.appendChild(main);
+
+  function solve() {
+    solved = true;
+    cards.find(c => same(c.choice, time)).card.classList.add('right');
+    text.classList.add('good');
+    main.textContent = 'Next ▶';
+  }
+  forward = () => (solved ? move(1) : solve());
+}
+
+// 3 ── set the clock: one child reads, the other moves the hands
+function showSet() {
+  const { board, footer, time } = layout();
+  const made = { h: 12, m: 0 };
+  let step = 'read'; // read → make → done
+
+  const read = () => {
+    step = 'read';
+    board.replaceChildren(
+      el('p', 'note', '📣 Reader: read it to your friend. Clock maker: close your eyes!'),
+      el('p', 'sentence', sentence(time)),
+    );
+    main.textContent = '🙈 Hide and make the clock';
+    answer.hidden = true;
+  };
+
+  const stage = el('div', 'stage');
+  const message = el('p', 'sentence');
+  const draw = () => stage.querySelector('svg').replaceWith(clock(made));
+  const change = (key, delta) => {
+    if (step !== 'make') return;
+    if (key === 'h') made.h = delta > 0 ? nextHour(made.h) : prevHour(made.h);
+    else made.m = (made.m + delta * 15 + 60) % 60;
+    message.textContent = '';
+    draw();
+  };
+  const control = (cls, title, key) => {
+    const box = el('div', 'hand ' + cls, title);
+    const row = el('div');
+    for (const [delta, icon, label] of [[-1, '↺', 'back'], [1, '↻', 'forward']]) {
+      const b = button('', icon, () => change(key, delta));
+      b.setAttribute('aria-label', `${title} ${label}`);
+      row.appendChild(b);
+    }
+    box.appendChild(row);
+    return box;
+  };
+  const controls = el('div', 'hands');
+  controls.append(control('short', 'Short hand', 'h'), control('long', 'Long hand', 'm'));
+
+  const finish = (text) => {
+    step = 'done';
+    message.className = 'sentence good';
+    message.textContent = text;
+    controls.hidden = true;
+    answer.hidden = true;
+    main.textContent = 'Next ▶';
+  };
+  const answer = button('btn', 'Show answer', () => {
+    Object.assign(made, time);
+    draw();
+    finish(sentence(time));
+  });
+  const main = button('btn main', '', () => forward());
+  footer.append(answer, main);
+
+  forward = () => {
+    if (step === 'done') return move(1);
+    if (step === 'read') {
+      step = 'make';
+      stage.append(clock(made), controls);
+      board.replaceChildren(el('p', 'note', '🕒 Clock maker: move the hands.'), stage, message);
+      main.textContent = '✔ Check';
+      answer.hidden = false;
+      return;
+    }
+    if (same(made, time)) return finish(`Yes! ${sentence(time)} Now change places.`);
+    message.className = 'sentence bad';
+    message.textContent = made.m !== time.m ? 'Try again. Look at the long hand.' : 'Try again. Look at the short hand.';
+  };
+  read();
+}
+
+// ── keys ── arrows, Space, Enter, a presentation clicker and the wheel button
+document.addEventListener('keydown', e => {
+  const ahead = ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key);
+  const behind = ['ArrowLeft', 'PageUp'].includes(e.key);
+  if (!forward || (!ahead && !behind && e.key !== 'Escape')) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  if (ahead) forward();
+  else if (!round) showStart();
+  else if (behind) move(-1);
+  else showStart();
+});
+// otherwise releasing Space would also press the button that has the focus
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+document.addEventListener('mousedown', e => { if (e.button === 1 && forward) { e.preventDefault(); forward(); } });
+
+showStart();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

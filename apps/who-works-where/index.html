@@ -3,111 +3,84 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Who Works Where?</title>
+<title>Unit 9 Talk</title>
+<link rel="stylesheet" href="../../shared/theme.css">
 <style>
-  :root {
-    --ink: #1d1d1f; --paper: #fff8e1; --card: #fff; --yellow: #eab030; --pale: #fbe99b;
-    --rel: #1565c0;   /* he / she  -> the person we talk about */
-    --kid: #8e24aa;   /* his / her -> Sam or Alice */
-    --ok: #2e7d32;
-    --no: #c8462f;    /* a warm brick red that sits well next to the yellow */
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; }
-  body { font-family: "Nunito", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; background: var(--paper); color: var(--ink); overflow: hidden; user-select: none; }
-  button { font: inherit; color: inherit; cursor: pointer; }
   [hidden] { display: none !important; }
 
-  #app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: 1.6vh 2vw 2vh; gap: 1.6vh; }
+  /* first screen: which Unit 9 dialogue */
+  .talks { display: flex; gap: 3vw; }
+  .talk-card { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; width: 52vh; max-width: 40vw; padding: 2vh 1.4vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 4vh; }
+  .talk-card img { height: 26vh; width: 100%; object-fit: contain; }
+  .talk-card span { font-size: min(4.8vh, 3vw); font-weight: 900; }
+
+  /* "Are You Free?" */
+  .talk-chip { background: var(--card); border: .5vh solid var(--accent); border-radius: 99px; padding: 1.2vh 1.8vw; font-size: 3.4vh; font-weight: 900; }
+  .chat { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 2vh; }
+  .chat .row.later { visibility: hidden; }
+  .say { flex: 1; background: var(--card); border: .5vh solid transparent; border-radius: 3vh; padding: 1.4vh 2vw; font-size: clamp(24px, 5.4vh, 3.6vw); font-weight: 900; box-shadow: 0 .6vh 0 var(--shadow); }
+  .gap { display: inline-block; min-width: 4.6em; text-align: center; border-bottom: .12em solid var(--kid); color: var(--kid); line-height: 1.2; }
+  .cards { flex: 1; min-height: 0; max-height: 48vh; display: flex; justify-content: center; gap: 2.4vw; }
+  .card { position: relative; flex: 0 1 28%; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1vh; padding: 1.4vh 1vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 3vh; }
+  .card span { font-size: min(4.4vh, 2.5vw); font-weight: 900; line-height: 1.15; text-align: center; }
+  .card b { font-size: min(7vh, 4vw); font-weight: 900; }
+  .card small { font-size: 13vh; font-weight: 900; line-height: 1; color: var(--accent); }
+  .card.picked { border-color: var(--ink); box-shadow: 0 0 0 .6vh var(--ink); }
+  .card.dim { opacity: .3; }
+  .card .mark { top: auto; right: 1vh; bottom: 1vh; width: 11vh; height: 11vh; padding: 1.2vh; }
+  .card.yes .mark { position: static; width: 17vh; height: 17vh; }
+  .plan { display: flex; justify-content: center; gap: 2vw; height: 34vh; width: 100%; }
+  .plan .card { flex: 0 1 26%; }
 
   /* word review */
-  .words-btn { background: var(--card); border: .4vh solid var(--yellow); border-radius: 99px; padding: 1.5vh 3vw; font-size: 3.6vh; font-weight: 900; }
-  .tabs { display: flex; gap: 1vw; }
-  .tab { background: var(--card); border: .4vh solid #e3d9a8; border-radius: 99px; padding: 1vh 3.4vw; font-size: 3.6vh; font-weight: 900; }
-  .tab.on { background: var(--yellow); border-color: var(--yellow); }
+
+  .tab { background: var(--card); border: .4vh solid var(--line-2); border-radius: 99px; padding: 1vh 3.4vw; font-size: 3.6vh; font-weight: 900; }
   .word-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.6vh 1.2vw; }
-  .word-card { display: flex; flex-direction: column; align-items: center; gap: .6vh; min-height: 0; padding: 1.2vh .5vw; background: var(--card); border: .4vh solid #e3d9a8; border-radius: 2.4vh; }
-  .word-card:hover { border-color: var(--yellow); }
-  .word-card img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
+  .word-card { display: flex; flex-direction: column; align-items: center; gap: .6vh; min-height: 0; padding: 1.2vh .5vw; background: var(--card); border: .4vh solid var(--line-2); border-radius: 2.4vh; }
+  .word-card:hover { border-color: var(--accent); }
   .word-card span { font-size: min(4vh, 2.2vw); font-weight: 900; white-space: nowrap; }
-  .word-big { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; padding: 2vh 2vw; background: var(--card); border-radius: 3vh; border: .5vh solid #eee3b8; }
-  .word-big img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
-  .word-big span { font-size: min(13vh, 8vw); font-weight: 900; line-height: 1.1; }
+  .word-big { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1.6vh; padding: 2vh 2vw; background: var(--card); border-radius: 3vh; border: .5vh solid var(--line); }
+  .word-grid.activities span { white-space: normal; text-align: center; line-height: 1.1; font-size: min(3.8vh, 2.2vw); }
+  .word-grid.days .word-card { justify-content: center; }
+  .word-grid.days span { font-size: min(6vh, 3.2vw); }
+  .word-big.days { justify-content: center; }
 
   /* class, absent students and the pair pool */
-  header h2 { font-size: 4.4vh; text-align: center; }
-  .info { font-size: 2.8vh; font-weight: 800; color: #6d6650; text-align: right; min-width: 14vw; }
-  .page { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 3vh; }
-  .class-row { display: flex; gap: 3vw; }
-  .class-btn { min-width: 20vw; padding: 5vh 3vw; font-size: 9vh; font-weight: 900; background: var(--card); border: .6vh solid #e3d9a8; border-radius: 4vh; box-shadow: 0 .8vh 0 #eadfae; }
-  .class-btn:hover { border-color: var(--yellow); }
-  .steppers { display: flex; justify-content: center; gap: 3vw; flex-wrap: wrap; }
-  .stepper { display: flex; align-items: center; gap: 1vw; font-size: 3vh; font-weight: 800; }
-  .stepper button { width: 6vh; height: 6vh; border: none; border-radius: 1.6vh; background: var(--pale); font-size: 3.6vh; font-weight: 900; }
-  .stepper b { min-width: 2.4em; text-align: center; font-size: 3.6vh; }
-  .numbers { display: grid; grid-template-columns: repeat(11, 1fr); gap: 1.6vh 1vw; width: 100%; max-width: 150vh; margin: 0 auto; }
-  .num { height: 10vh; font-size: 4.4vh; font-weight: 900; background: var(--card); border: .6vh solid; border-radius: 2.4vh; }
-  .boy { border-color: #6fb3ee; }
-  .girl { border-color: #ee93bd; }
-  .num.away { opacity: .35; background: transparent; text-decoration: line-through; }
-  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6vh 1.2vw; }
-  .tile { display: flex; flex-direction: column; align-items: center; gap: .8vh; padding: 1vh .6vw 1.4vh; background: var(--card); border: .4vh solid #e3d9a8; border-radius: 2.4vh; transition: opacity .6s ease; }
-  .tile:hover { border-color: var(--yellow); }
-  .tile small { font-size: 2.2vh; font-weight: 800; color: #8a8266; }
-  .tile > span { display: flex; gap: .8vw; }
-  .tile.done { background: transparent; border-style: dashed; }
-  .tile.done small { color: var(--ok); }
-  .tile.done > span { opacity: .35; }
-  .tile.pending { opacity: 0; pointer-events: none; }
-  .chip { min-width: 2.1em; padding: .1em .3em; text-align: center; font-size: 4.2vh; font-weight: 900; border: .5vh solid #cfc6a4; border-radius: 1.6vh; }
-  .chip.boy { border-color: #6fb3ee; }
-  .chip.girl { border-color: #ee93bd; }
-  .called { display: flex; gap: 5vw; }
-  .called .who { width: 30vh; height: 30vh; font-size: 11vh; }
 
-  header { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+  .class-btn:hover { border-color: var(--accent); }
+  .tile:hover { border-color: var(--accent); }
   .family-chip { display: flex; align-items: center; gap: 1vw; background: var(--card); border: 0.5vh solid var(--kid); border-radius: 99px; padding: .5vh 1.6vw .5vh .8vw; font-size: 3.4vh; font-weight: 800; }
   .family-chip img { height: 7vh; width: 7vh; object-fit: cover; object-position: top; border-radius: 50%; }
   .family-chip b { color: var(--kid); }
-  .dots { display: flex; gap: 1vw; }
-  .dot { width: 2.4vh; height: 2.4vh; border-radius: 50%; background: #e3dcc2; }
-  .dot.done { background: var(--yellow); }
-  .dot.now { background: var(--ink); }
-  .small-btn { border: 0.3vh solid #cfc6a4; background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
-  .small-btn.armed { background: var(--ink); border-color: var(--ink); color: #fff; }
+  .small-btn { border: 0.3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
 
   main { flex: 1; min-height: 0; display: grid; grid-template-columns: 40% 1fr; gap: 2vw; }
-  .pictures { position: relative; background: var(--card); border-radius: 3vh; border: 0.5vh solid #eee3b8; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; padding: 2.5vh; min-height: 0; }
+  .pictures { position: relative; background: var(--card); border-radius: 3vh; border: 0.5vh solid var(--line); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.5vh; padding: 2.5vh; min-height: 0; }
   .pictures .big { width: 100%; flex: 1; object-fit: contain; min-height: 0; }
   main.wide { grid-template-columns: 50% 1fr; }
   .pictures.scene { flex-direction: row; gap: 1.4vw; padding: 2vh 1.2vw; }
   .person { flex: 1; min-width: 0; height: 80%; align-self: flex-end; object-fit: contain; object-position: center bottom; }
-  .bubble { position: relative; flex: 1.15; min-width: 0; height: 66%; align-self: flex-start; background: #fff; border: .8vh solid var(--yellow); border-radius: 22%; padding: 2.4vh; }
+  .bubble { position: relative; flex: 1.15; min-width: 0; height: 66%; align-self: flex-start; background: #fff; border: .8vh solid var(--accent); border-radius: 22%; padding: 2.4vh; }
   .bubble img { width: 100%; height: 100%; object-fit: contain; }
   /* the two small circles that make it a thought bubble, leading to the person */
-  .bubble::before, .bubble::after { content: ""; position: absolute; background: #fff; border: .6vh solid var(--yellow); border-radius: 50%; }
+  .bubble::before, .bubble::after { content: ""; position: absolute; background: #fff; border: .6vh solid var(--accent); border-radius: 50%; }
   .bubble::before { width: 4.4vh; height: 4.4vh; left: 4%; bottom: -6vh; }
   .bubble::after { width: 2.4vh; height: 2.4vh; left: -3%; bottom: -10vh; }
   .bubble.yes, .bubble.yes::before, .bubble.yes::after { border-color: var(--ok); }
   .bubble.no, .bubble.no::before, .bubble.no::after { border-color: var(--no); }
   .bubble.yes, .bubble.no { border-width: 1.4vh; }
   .mark { position: absolute; right: 2vh; top: calc(100% - 3vh); width: 15vh; height: 15vh; border-radius: 50%; padding: 1.6vh; border: .8vh solid #fff; }
-  .mark path { fill: none; stroke: #fff; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
-  .yes .mark { background: var(--ok); }
-  .no .mark { background: var(--no); }
   .relatives { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1vh; width: 100%; }
-  .relatives img { width: 100%; height: 11vh; object-fit: contain; border: .3vh solid #eee3b8; border-radius: 1.4vh; padding: .4vh; }
+  .relatives span { height: 11vh; border: .3vh solid var(--line); border-radius: 1.4vh; padding: .4vh; }
+  .relatives img { display: block; width: 100%; height: 100%; object-fit: contain; }
 
-  .talk { display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-height: 0; }
-  .row { display: flex; align-items: center; gap: 1.4vw; }
-  .who { flex: none; width: 10vh; height: 10vh; border-radius: 50%; display: grid; place-items: center; font-size: 3.8vh; font-weight: 900; }
-  .who.s0 { background: var(--ink); color: #fff; }   /* each student keeps one colour after the swap */
-  .who.s1 { background: var(--yellow); color: var(--ink); }
-  .question { background: var(--card); border-radius: 3vh; padding: 2vh 2vw; font-size: clamp(24px, 5.4vh, 3.6vw); font-weight: 900; box-shadow: 0 .6vh 0 #eadfae; }
+  .talk { display: flex; flex-direction: column; justify-content: center; gap: 3vh; min-height: 0; }   /* each student keeps one colour after the swap */
+
+  .question { background: var(--card); border-radius: 3vh; padding: 2vh 2vw; font-size: clamp(24px, 5.4vh, 3.6vw); font-weight: 900; box-shadow: 0 .6vh 0 var(--shadow); }
   .answers { flex: 1; display: flex; flex-direction: column; gap: 1.6vh; }
 
-  .option, .frame { width: 100%; text-align: left; background: var(--card); border: 0.5vh solid #e3d9a8; border-radius: 2.4vh; padding: 1.8vh 1.8vw; font-size: clamp(22px, 4.8vh, 3.2vw); font-weight: 800; }
-  .option:not([aria-disabled="true"]):hover { border-color: var(--yellow); }
+  .option, .frame { width: 100%; text-align: left; background: var(--card); border: 0.5vh solid var(--line-2); border-radius: 2.4vh; padding: 1.8vh 1.8vw; font-size: clamp(22px, 4.8vh, 3.2vw); font-weight: 800; }
+  .option:not([aria-disabled="true"]):hover { border-color: var(--accent); }
   .option.right { border-color: var(--ok); background: #e8f5e9; }
   .option.right.no { border-color: var(--no); background: #fbe9e4; }
   .option.wrong { opacity: .3; }
@@ -123,22 +96,37 @@
   .glue { margin-left: -.4em; }
   /* the child's face sits above the his/her gap, so it is not read as a word in the sentence */
   .owner { position: relative; display: inline-block; }
-  .face { position: absolute; left: 50%; bottom: calc(100% + .75em); transform: translateX(-50%); width: 2.2em; height: 2.2em; border-radius: 50%; object-fit: cover; object-position: top; border: .12em solid var(--kid); background: #fff; }
+  /* frames go on a wrapper, never on the <img>: the picture filter would recolour the frame too */
+  .face { position: absolute; left: 50%; bottom: calc(100% + .75em); transform: translateX(-50%); width: 2.2em; height: 2.2em; border-radius: 50%; overflow: hidden; border: .12em solid var(--kid); background: #fff; }
+  .face img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top; }
 
-  footer { display: flex; justify-content: space-between; align-items: center; gap: 1.6vw; min-height: 8vh; }
-  .next, .back { border: none; border-radius: 99px; font-weight: 900; }
-  .next { background: #e9e2c6; padding: 1.8vh 3.4vw; font-size: 3.6vh; }
-  .next.ready { background: var(--yellow); box-shadow: 0 .6vh 0 #b9861a; }
-  .back { background: transparent; border: .3vh solid #cfc6a4; padding: 1.2vh 2vw; font-size: 2.8vh; }
+  /* the dialogue as a stage (as in Unit 10): the first student on the left, the partner on the right;
+     the question comes from the one who asks, the answers from the one who answers */
+  .stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.4vw; }
+  .actor { display: flex; flex-direction: column; align-items: center; gap: .8vh; padding-top: 1vh; transition: opacity .25s, transform .25s; }
+  .actor .who { width: 15vh; height: 15vh; font-size: 6vh; }
+  .actor span { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+  .scene { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
+  .scene .pictures { flex: 1; }
+  .stage .row { display: flex; }
+  .stage .row.s0 { justify-content: flex-start; padding-right: 8%; }
+  .stage .row.s1 { justify-content: flex-end; padding-left: 8%; }
+  .stage .say { flex: 0 1 auto; line-height: 1.15; }
+  /* the answers side by side, so the pictures keep the room */
+  .stage .answers { flex: 0 1 auto; flex-direction: row; flex-wrap: wrap; gap: 1.2vh 1.2vw; }
+  .stage .row.s1 .answers { justify-content: flex-end; }
+  .stage .option { width: auto; padding: 1.2vh 1.6vw; font-size: clamp(20px, 4.4vh, 2.6vw); }
+  .stage .frame { width: auto; padding: 1.2vh 1.8vw; font-size: clamp(20px, 5vh, 3vw); }
+  .stage .pictures.scene { padding: 1.6vh 2vw; gap: 2vw; }
+  .stage .person { height: 100%; flex: 0 1 26%; }
+  .stage .bubble { flex: 0 1 46%; height: 82%; }
+  .where .kid-face { display: inline-block; width: 5vh; height: 5vh; margin: -1vh .6vw -1.4vh 0; border-radius: 50%; overflow: hidden; vertical-align: middle; border: .35vh solid var(--ink); background: #fff; }
+  .where .kid-face img { width: 100%; height: 160%; object-fit: cover; object-position: top; }
+  .chapter img.pic { height: 12vh; width: 100%; object-fit: contain; }
+  .chapters .chapter { width: 15vw; }
+  @media (prefers-reduced-motion: reduce) { .actor { transition: none; } }
 
   /* full-screen cards: start, swap, finished */
-  .splash { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; text-align: center; }
-  .splash h1 { font-size: 8vh; }
-  .splash .line { font-size: 4.6vh; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 1.2vw; }
-  .splash .pair { display: flex; gap: 4vw; }
-  .splash .pair img { display: block; height: 32vh; max-width: 40vw; object-fit: contain; background: #fff; border-radius: 4vh; padding: 2vh; }
-  .splash figcaption { margin-top: 1vh; font-size: 5.4vh; font-weight: 900; }
-  .splash-buttons { display: flex; gap: 2vw; align-items: center; }
 
   @media (orientation: portrait) {
     body { overflow: auto; }
@@ -147,14 +135,71 @@
     .pictures { height: 38vh; }
     .question, .option, .frame { font-size: 6vw; }
   }
-.in-game [data-menu-button] { display: none !important; }
+  /* colour choice: always at the bottom, in the middle, where no screen has a button */
+
+  /* screens without a bottom row keep that strip free for the colour choice */
+
+</style>
+<!-- the picture-book look shared with Unit 10: ink, paper, gouache -->
+<link rel="stylesheet" href="../../shared/picture-book.css">
+<style>
+  /* Unit 9's own pieces, in the same ink */
+  .pictures, .option, .frame, .question, .family-chip { border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .option:nth-child(2n) { border-radius: var(--hand-2); }
+  .pictures { box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .bubble, .bubble::before, .bubble::after { border-color: var(--ink); }
+  .bubble { border-width: .55vh; }
+  .bubble::before, .bubble::after { border-width: .45vh; }
+  .option.right { border-color: var(--ok); }
+  .option.right.no { border-color: var(--no); }
+  .frame { border-style: dashed; }
+  .frame.open { border-style: solid; border-color: var(--ok); }
+  /* the gouache stroke marks an empty gap; once the words are there, they are read plainly */
+  .frame.open .slot { background: none; }
+  /* three sizes, as in Unit 10: the answer the child says biggest, the question a step smaller,
+     the answer cards smaller still; the cards are short words under the answer, not lines */
+  .stage .row.ask .say, .chat .row .say { font-size: min(4.8vh, 2.7vw); }
+  .stage .row.answer .say, .chat .row.main .say { font-size: min(6vh, 3.4vw); padding: 1.2vh 2vw; }
+  .stage .frame { font-size: min(6vh, 3.4vw); }
+  .stage .option { display: flex; align-items: center; gap: .8vw; padding: .8vh 1.6vw; font-size: min(4.4vh, 2.5vw); }
+  body .stage .option .mark { position: static; top: auto; right: auto; flex: none; width: 5.4vh; height: 5.4vh; padding: .6vh; border: .45vh solid currentColor; border-radius: 50%; animation: none; }
+  .option .yes { color: var(--ok); } .option .no { color: var(--no); }
+  /* the picture the answer names and its word share a colour */
+  .say b.k0 { color: #b5560f; }
+  .stage .bubble.key, .stage .bubble.key::before, .stage .bubble.key::after { border-color: #b5560f; }
+  .card.picked { border-color: #b5560f; box-shadow: 0 0 0 .5vh #b5560f; }
+  /* beside the copy panel the stage is half as wide: smaller badges and marks, so the pictures keep the room */
+  body.split .stage { gap: .8vw; }
+  body.split .actor .who { width: 11vh; height: 11vh; font-size: 4.6vh; }
+  body.split .stage .row.s0 { padding-right: 0; }
+  body.split .stage .row.s1 { padding-left: 0; }
+  body.split .mark { width: 10vh; height: 10vh; padding: 1.1vh; border-width: .6vh; }
+  body.split .stage .bubble { flex-basis: 56%; }
+  /* beside the copy panel the bubbles keep to one line: smaller sizes (never under 4.4vh) and a shorter gap */
+  body.split .stage .row.ask .say, body.split .chat .row .say { font-size: 4.4vh; padding: .9vh 1.4vw; }
+  body.split .stage .row.answer .say, body.split .chat .row.main .say { font-size: 5vh; padding: 1vh 1.6vw; }
+  body.split .stage .gap { width: 3em; }
+  body.split .stage .option { padding: .6vh 1.1vw; gap: .6vw; }
+  body.split .stage .option .mark { width: 4.6vh; height: 4.6vh; padding: .5vh; }
+  body.split .stage .answers { gap: 1vh .8vw; }
+  body.split .scene { gap: 1.2vh; }
+  body.split .cards { gap: 1vw; }
+  body.split .card { flex-basis: 32%; padding: 1.4vh .6vw; }
+  body.split .card b { font-size: min(5vh, 1.8vw); }
+  body.split .card small { font-size: 10vh; }
+  body.split .card span { font-size: min(4.4vh, 1.9vw); }
 </style>
 </head>
 <body>
 <div id="app"></div>
+<div id="copy-panel"></div>
 
+<script src="../../shared/picture-book.js"></script>
+<script src="free.js"></script>
 <script src="pool.js"></script>
 <script src="words.js"></script>
+<script src="../../shared/copy-panel.js"></script>
+<script src="copy.js"></script>
 <script>
 // ── DATA ───────────────────────────────────────────────────────
 const KIDS = {
@@ -215,7 +260,18 @@ const STEPS = ['who', 'job', 'does', 'where'];
 const MEET_STEPS = 2;
 
 // ── HELPERS ────────────────────────────────────────────────────
-const img = (group, id) => `images/${group}/${id}.jpg`;
+// Our cast (bank/images/cast) and the style-A places and workers (bank/images/unit-09).
+// The job objects in the thought bubble (images/items) and the activities are still the old pictures.
+const PICTURES = {
+  family: id => `../../bank/images/cast/${id}.png`,
+  kids: id => `../../bank/images/cast/${id}.png`,
+  places: id => `../../bank/images/unit-09/${id}.jpg`,
+  workers: id => `../../bank/images/unit-09/${id}.jpg`,
+};
+// ?v= after a picture that was redrawn under the same name, so browsers do not show their old copy
+const REDRAWN = { items: '2', activities: '2' };
+const img = (group, id) => (PICTURES[group] ? PICTURES[group](id)
+  : `images/${group}/${id}.jpg${REDRAWN[group] ? '?v=' + REDRAWN[group] : ''}`);
 const cap = s => s[0].toUpperCase() + s.slice(1);
 
 function shuffle(list) {
@@ -277,9 +333,11 @@ function pluck(notes = [523.25, 783.99], peak = 0.12, wave = 'triangle') {
 }
 
 // ── STATE ──────────────────────────────────────────────────────
-// start -> classes -> setup (absent) -> pool
-// then for each pair in the queue: call -> meet (2 questions) -> play (4 questions) -> finish
-// The two students take turns asking, question by question. A second round is optional (button on finish).
+// start (choose a dialogue) -> classes -> setup (absent) -> pool
+// then for each pair in the queue: call -> the dialogue -> finish
+//   Who Works Where?  meet (2 questions) -> play (4 questions); they take turns asking, question by question
+//   Are You Free?     free (free.js); one invites all through
+// A second round is optional (button on finish).
 let state = { screen: 'start' };
 let history = [];       // snapshots for the Back button inside one pair's talk
 
@@ -293,15 +351,18 @@ function showScreen(screen, extra = {}) {
 }
 
 function startPair(students, pairId) {
-  // he and she take turns from pair to pair
-  const turn1 = makeTurn(draw('first-gender', ['he', 'she']));
   state = {
     screen: 'call', step: 0, turn: 0, solved: false, tried: [],
     students: students[1] === '?' ? students : shuffle(students),   // who asks first is random
     pairId,
-    kid: draw('kid', Object.keys(KIDS)),
-    turns: [turn1],   // a second one is only made if "Round 2" is pressed, so no job is used up unseen
   };
+  // a second turn is only made if "Round 2" is pressed, so no job or activity is used up unseen
+  if (talkId === 'free') {
+    state.turns = [makeFreeTurn()];
+  } else {
+    state.kid = draw('kid', Object.keys(KIDS));
+    state.turns = [makeTurn(draw('first-gender', ['he', 'she']))];   // he and she take turns from pair to pair
+  }
   history = [];
   render();
 }
@@ -330,16 +391,22 @@ function forward() {
   if (s === 'alldone') return showScreen('pool');
   if (s === 'finish') return leaveFinish();
   remember();
-  if (s === 'call') return go('meet');
+  if (s === 'call') return talkId === 'free' ? startFreeRound() : go('meet');
+  if (s === 'free') return freeForward();
   if (!state.solved) return reveal();
   if (s === 'meet') return state.step < MEET_STEPS - 1 ? go('meet', state.step + 1) : go('play');
   if (state.step < STEPS.length - 1) return go('play', state.step + 1);
   go('finish');
 }
 
-// only when there is time: four more questions about another relative
+// only when there is time: Who Works Where? asks about another relative, Are You Free? swaps the roles
 function secondRound() {
   remember();
+  if (talkId === 'free') {
+    state.turns[1] = makeFreeTurn();
+    state.turn = 1;
+    return startFreeRound();
+  }
   const first = state.turns[0];
   state.turns[1] = makeTurn(first.person.g === 'he' ? 'she' : 'he', first.job);
   state.turn = 1;
@@ -379,8 +446,10 @@ const app = document.getElementById('app');
 const label = s => (typeof s === 'number' ? '#' + s : s);
 const badge = i => `<div class="who s${i}">${label(state.students[i])}</div>`;
 
-function splash(html, buttons) {
-  app.innerHTML = `<div class="splash">${html}<div class="splash-buttons">${buttons}</div></div>`;
+// html in the middle, the way on at the bottom right, the teacher's buttons in the quiet bar
+function splash(html, buttons, teacher = '') {
+  app.innerHTML = `${teacherBar(teacher)}<div class="splash">${html}</div>
+    <footer><span class="footer-left"></span><div class="splash-buttons">${buttons}</div></footer>`;
 }
 const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
 const backButton = '<button class="back" data-act="back">◀ Back</button>';
@@ -392,21 +461,46 @@ const OTHER_SCREENS = {
 
 function render() {
   if (revealTimer) stopReveal();
+  // a redraw of the same screen (a tap, a wrong answer) does not replay its entrance animations
+  sameScreen([state.screen, state.step, state.turn, state.phase, state.flipped, state.solved, state.pairId, state.tab, state.i]);
   // the Menu button would cover the Back button, so it shows on the start screen only
   document.body.classList.toggle('in-game', state.screen !== 'start');
+  // pair screens: the copy panel on the left (as in Unit 10)
+  const split = Boolean(room) && ['pool', 'call', 'meet', 'play', 'free', 'finish', 'alldone'].includes(state.screen);
+  document.body.classList.toggle('split', split);
+  if (split) renderCopyPanel();
   if (state.screen === 'start') {
-    return splash(`<h1>Who Works Where?</h1>
-      <div class="pair">${Object.entries(KIDS).map(([id, k]) =>
-        `<figure><img src="${img('kids', id)}" alt=""><figcaption>${k.name}</figcaption></figure>`).join('')}</div>`,
-      `<button class="words-btn" data-act="words">📖 Words</button>${nextButton('Start ▶')}`);
+    const pics = ['hospital', 'school', 'fire-station', 'farm'].map(p => `<img src="${img('places', p)}" alt="">`).join('');
+    const chapter = id => `<button class="chapter" data-act="talk" data-id="${id}"><img class="pic" src="${TALKS[id].picture()}" alt="">
+      <span>${TALKS[id].name}</span><small>in pairs</small></button>`;
+    app.innerHTML = `<div class="cover">
+      <img class="host" src="${img('kids', 'sam')}" alt="Sam">
+      <div class="cover-middle">
+        <div class="cover-unit">Unit 9</div>
+        <h1 class="cover-title">Where does she work?</h1>
+        <div class="cover-pics">${pics}</div>
+        <nav class="chapters">
+          <button class="chapter" data-act="words">${icon('words')}<span>Words</span></button>
+          ${chapter('jobs')}${chapter('free')}
+        </nav>
+      </div>
+      <img class="host" src="${img('kids', 'alice')}" alt="Alice">
+    </div>`;
+    return;
   }
   if (OTHER_SCREENS[state.screen]) return OTHER_SCREENS[state.screen]();
-  const kid = KIDS[state.kid];
   if (state.screen === 'finish') {
-    const more = state.turn === 0 ? '<button class="back" data-act="round2">🔄 Round 2</button>' : '';
-    return splash(`<h1>⭐ Great talking! ⭐</h1><div class="line">${badge(0)} ${badge(1)}</div>`,
-      backButton + more + nextButton('Next pair ▶'));
+    const more = state.turn === 0 ? `<button class="back" data-act="round2">${icon('new')} Round 2</button>` : '';
+    const plan = talkId === 'free' ? freePlan() : '';
+    return splash(plan
+      ? `<h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div>${plan}`
+      : `<div class="hosts"><img src="${img('kids', 'sam')}" alt="">
+        <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
+        <img src="${img('kids', 'alice')}" alt=""></div>`,
+      more + nextButton('Next pair ▶'), backButton);
   }
+  if (state.screen === 'free') return renderFree();
+  const kid = KIDS[state.kid];
   if (state.screen === 'meet') renderMeet(kid); else renderPlay(kid);
 }
 
@@ -415,25 +509,32 @@ const frame = (inner, extra = '') =>
   `<button class="frame ${extra} ${state.solved ? 'open' : ''}" data-act="next">${inner}</button>`;
 const slot = (word, cls = '') => `<span class="slot ${cls}"><span class="word">${word}</span></span>`;
 
-function talkScreen({ kid, pictures, scene, asker, question, answers, dots }) {
+// a stage as in Unit 10: the two students stand at the sides, the question comes from the one who asks
+// (their colour, their side), the answers from the partner; the pictures are in the middle above
+function talkScreen({ kid, pictures, scene, asker, question, answer, answers, step }) {
+  const actor = i => `<div class="actor s${i} ${i === asker ? 'asks' : 'listens'}">
+    <div class="who s${i}">${label(state.students[i])}</div><span>${i === asker ? 'asks' : 'answers'}</span></div>`;
   app.innerHTML = `
-    <header>
-      <div class="family-chip"><img src="${img('kids', state.kid)}" alt=""><span><b>${kid.name}’s</b> family</span></div>
-      <div class="dots">${dots}</div>
-      <button class="small-btn" data-act="leave">☰ Pairs</button>
-    </header>
-    <main class="${scene ? 'wide' : ''}">
-      <section class="pictures ${scene ? 'scene' : ''}">
-        ${pictures}
-      </section>
-      <section class="talk">
-        <div class="row">${badge(asker)}<div class="question">${question}</div></div>
-        <div class="row">${badge(1 - asker)}<div class="answers">${answers}</div></div>
-      </section>
-    </main>
-    <footer>${backButton}${nextButton('Next ▶', state.solved)}</footer>`;
+    <header>${where(`<span class="kid-face"><img src="${img('kids', state.kid)}" alt=""></span>${kid.name}’s family`, bookmark(...step))}</header>
+    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <section class="stage">
+      ${actor(0)}
+      <div class="scene">
+        <section class="pictures ${scene ? 'scene' : ''}">${pictures}</section>
+        <div class="row s${asker} ask"><div class="say">${question}</div></div>
+        ${answer ? `<div class="row s${1 - asker} answer"><div class="say">${answer}</div></div>` : ''}
+        <div class="row s${1 - asker}"><div class="answers">${answers}</div></div>
+      </div>
+      ${actor(1)}
+    </section>
+    <footer><span></span>${nextButton('Next ▶', state.solved)}</footer>`;
 }
 
+// the bookmark counts the whole dialogue: the two warm-up questions, then the four about the relative;
+// Round 2 has only the four
+const stepMark = () => (state.turn === 1 ? [state.step + 1, STEPS.length]
+  : [state.screen === 'meet' ? state.step + 1 : MEET_STEPS + state.step + 1, MEET_STEPS + STEPS.length]);
+// kept for "Are You Free?", which still counts its phases with dots
 const dotRow = (count, now) => Array.from({ length: count }, (_, i) =>
   `<i class="dot ${i < now ? 'done' : i === now ? 'now' : ''}"></i>`).join('');
 
@@ -444,9 +545,9 @@ function renderMeet(kid) {
   talkScreen({
     kid,
     asker: first ? 0 : 1,
-    dots: dotRow(MEET_STEPS, state.step),
+    step: stepMark(),
     pictures: first ? portrait : portrait +
-      `<div class="relatives">${FAMILY.map(f => `<img src="${img('family', f.id)}" alt="">`).join('')}</div>`,
+      `<div class="relatives">${FAMILY.map(f => `<span><img src="${img('family', f.id)}" alt=""></span>`).join('')}</div>`,
     question: first ? `Who is ${kid.g}?` : `Is this ${kid.poss} family?`,
     answers: first
       ? frame(`${slot(cap(kid.g), 'rel')}<span class="glue">’s</span>${slot(kid.name, 'kid')}<span class="glue">.</span>`)
@@ -460,32 +561,41 @@ function renderPlay(kid) {
   const he = t.person.g;
   const He = cap(he);
   const bigImg = (group, id) => `<img class="big" src="${img(group, id)}" alt="">`;
-  let pictures, question, answers;
+  let pictures, question, answer, answers;
   // the same relative stays on screen; what we talk about floats in a thought bubble
   // verdict 'yes' / 'no' colours the bubble and adds a tick or a cross
   const withBubble = (group, id, verdict = '') => `<img class="person" src="${img('family', t.person.id)}" alt="">
-    <div class="bubble ${verdict}"><img src="${img(group, id)}" alt="">${verdict ? MARKS[verdict] : ''}</div>`;
+    <div class="bubble ${verdict || 'key'}"><img src="${img(group, id)}" alt="">${verdict ? MARKS[verdict] : ''}</div>`;
+  // the answer the child says, with a gap until the right card is chosen; a word that names the
+  // picture in the bubble takes the bubble's colour (as in Unit 10)
+  const gapLine = (frame, fill) => frame.replace('___', state.solved
+    ? `<b class="filled"><b class="k0">${fill}</b></b>` : '<span class="gap">&nbsp;</span>');
+  const yesNo = { [`Yes, ${he} does.`]: 'yes', [`No, ${he} doesn’t.`]: 'no' };
 
   const options = list => list.map((o, i) => {
     const cls = state.solved ? (o.right ? `right ${o.tone || ''}` : 'wrong') : (state.tried.includes(i) ? 'wrong' : '');
+    const m = yesNo[o.text];
     return `<button class="option ${cls}" data-act="choose" data-i="${i}" data-right="${o.right ? 1 : 0}"
-      aria-disabled="${state.solved || state.tried.includes(i)}">${o.text}</button>`;
+      aria-disabled="${state.solved || state.tried.includes(i)}">${m ? `<span class="${m}">${MARKS[m]}</span>` : ''}<span>${o.text}</span></button>`;
   }).join('');
 
   if (step === 'who') {
     pictures = bigImg('family', t.person.id);
     question = `Who is ${he}?`;
     answers = frame(`${slot(He, 'rel')}<span class="glue">’s</span>
-        <span class="owner"><img class="face" src="${img('kids', state.kid)}" alt="${kid.name}">${slot(kid.poss, 'kid')}</span>
+        <span class="owner"><span class="face"><img src="${img('kids', state.kid)}" alt="${kid.name}"></span>${slot(kid.poss, 'kid')}</span>
         <span>${t.person.id}.</span>`, 'with-face');
   } else if (step === 'job') {
     pictures = withBubble('items', t.job.id);
     question = `What’s ${he === 'he' ? 'his' : 'her'} job?`;   // here his/her is the relative
-    answers = options(t.jobOptions.map(j => ({ text: `${He}’s ${j.label}.`, right: j.id === t.job.id })));
+    answer = gapLine(`${He}’s ___.`, t.job.label);
+    answers = options(t.jobOptions.map(j => ({ text: j.label, right: j.id === t.job.id })));
   } else if (step === 'does') {
     // the mark is there from the start: it tells the children whether to say yes or no
     pictures = withBubble('places', t.askPlace, t.answerYes ? 'yes' : 'no');
     question = `Does ${he} work ${PLACES[t.askPlace]}?`;
+    // no answer bubble here: the answer cards are whole sentences with a tick or a cross,
+    // and a bubble with only a gap would take the room the picture needs
     answers = options([
       { text: `Yes, ${he} does.`, right: t.answerYes },
       { text: `No, ${he} doesn’t.`, right: !t.answerYes, tone: 'no' },
@@ -494,13 +604,14 @@ function renderPlay(kid) {
     // the place picture is the reward: until the right answer we show the job
     pictures = state.solved ? withBubble('places', t.job.place) : withBubble('items', t.job.id);
     question = `Where does ${he} work?`;
-    answers = options(t.placeOptions.map(p => ({ text: `${He} works ${PLACES[p]}.`, right: p === t.job.place })));
+    answer = gapLine(`${He} works ___.`, PLACES[t.job.place]);
+    answers = options(t.placeOptions.map(p => ({ text: PLACES[p], right: p === t.job.place })));
   }
 
   // roles change with every question; in round 2 each student asks what they answered before
   const asker = (state.step + state.turn) % 2;
 
-  talkScreen({ kid, pictures, scene: step !== 'who', asker, question, answers, dots: dotRow(STEPS.length, state.step) });
+  talkScreen({ kid, pictures, scene: step !== 'who', asker, question, answer, answers, step: stepMark() });
 }
 
 // ── INPUT ──────────────────────────────────────────────────────
@@ -527,14 +638,18 @@ function confirmed(el, question) {
 }
 
 // on these screens a click on empty space also moves on; on the lists it must not
-const CLICK_ANYWHERE = ['start', 'word', 'call', 'meet', 'play', 'finish'];
+const CLICK_ANYWHERE = ['start', 'word', 'call', 'meet', 'play', 'free', 'finish'];
 // on these the middle button means "go on" wherever the pointer is: at the end, straight to the next pair
-const MIDDLE_GOES_ON = ['word', 'call', 'meet', 'play', 'finish'];
+const MIDDLE_GOES_ON = ['word', 'call', 'meet', 'play', 'free', 'finish'];
 
 function onMouse(e) {
   const middle = e.button === 1;
   const el = middle && MIDDLE_GOES_ON.includes(state.screen) ? null : e.target.closest('[data-act]');
   if (!el && !CLICK_ANYWHERE.includes(state.screen)) return;
+  // a tap on the copy panel never moves the pair's dialogue on
+  if (!el && e.target.closest('#copy-panel')) return;
+  // with cards waiting to be tapped, a left click that misses must not jump on
+  if (!el && !middle && freeChoosing()) return;
   const act = el ? el.dataset.act : 'next';
   // marking absent students: quick taps one after another are normal
   if (act === 'absent') return toggleAbsent(Number(el.dataset.n));
@@ -543,6 +658,8 @@ function onMouse(e) {
   if (act === 'next') forward();
   else if (act === 'back') back();
   else if (act === 'round2') secondRound();
+  else if (act === 'talk') { chooseTalk(el.dataset.id); showScreen('classes'); }
+  else if (act === 'pick') pickFree(el.dataset.v);
   else if (act === 'words') showWords();
   else if (act === 'tab') showWords(el.dataset.t);
   else if (act === 'word') showWord(state.tab, Number(el.dataset.i));
@@ -552,6 +669,9 @@ function onMouse(e) {
   else if (act === 'call') callPair(Number(el.dataset.id));
   else if (act === 'skip') skipPair(state.pairId);
   else if (act === 'choose') choose(Number(el.dataset.i), el.dataset.right === '1');
+  else if (act === 'copyprev') stepCopy(-1);
+  else if (act === 'copynext') stepCopy(1);
+  else if (act === 'newcopy') { if (confirmed(el, 'Tap again: new')) newCopySet(); }
   else if (act === 'make') {
     // new pairs wipe the "Done" marks, so ask first if somebody has already talked
     if (!room.list.some(p => p.done) || confirmed(el, 'Tap again: erase ✓')) makePool();
@@ -579,7 +699,8 @@ document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault();
 
 // fetch every picture up front so nothing pops in during the lesson
 [...FAMILY.map(f => img('family', f.id)), ...WITH_PICTURE.map(id => img('items', id)),
- ...Object.keys(PLACES).map(p => img('places', p))].forEach(src => { new Image().src = src; });
+ ...Object.keys(PLACES).map(p => img('places', p)),
+ ...Object.keys({ ...INVITES, ...BUSY }).map(a => img('activities', a))].forEach(src => { new Image().src = src; });
 
 render();
 </script>

@@ -495,7 +495,7 @@ html, body {
         </button>
         <button class="grid-btn selected" data-mode="5x5" onclick="selectMode('5x5')">
           <span class="grid-label">5×5</span>
-          <span class="grid-info">Grades 4–5 · 24 words · FREE center</span>
+          <span class="grid-info">Grades 4–5 · 24 words · FREE centre</span>
         </button>
       </div>
     </div>
@@ -600,6 +600,7 @@ html, body {
   </div>
 </div>
 
+<script src="../../shared/british-voice.js"></script>
 <script>
 /* ======================================================
    DATA — WORD SETS
@@ -623,8 +624,8 @@ const WORD_SETS = [
       {word:"grape",emoji:"🍇"},{word:"watermelon",emoji:"🍉"},{word:"strawberry",emoji:"🍓"},{word:"pineapple",emoji:"🍍"},
       {word:"rice",emoji:"🍚"},{word:"egg",emoji:"🥚"},{word:"bread",emoji:"🍞"},{word:"milk",emoji:"🥛"},
       {word:"cake",emoji:"🍰"},{word:"fish",emoji:"🐟"},{word:"chicken",emoji:"🍗"},{word:"noodles",emoji:"🍜"},
-      {word:"ice cream",emoji:"🍦"},{word:"cookie",emoji:"🍪"},{word:"carrot",emoji:"🥕"},{word:"tomato",emoji:"🍅"},
-      {word:"corn",emoji:"🌽"},{word:"lemon",emoji:"🍋"},{word:"coconut",emoji:"🥥"},{word:"candy",emoji:"🍬"}
+      {word:"ice cream",emoji:"🍦"},{word:"biscuit",emoji:"🍪"},{word:"carrot",emoji:"🥕"},{word:"tomato",emoji:"🍅"},
+      {word:"corn",emoji:"🌽"},{word:"lemon",emoji:"🍋"},{word:"coconut",emoji:"🥥"},{word:"sweets",emoji:"🍬"}
     ]
   },
   {
@@ -639,7 +640,7 @@ const WORD_SETS = [
     ]
   },
   {
-    name: "Colors & Numbers 🔴",
+    name: "Colours & Numbers 🔴",
     words: [
       {word:"red",emoji:"🔴"},{word:"blue",emoji:"🔵"},{word:"green",emoji:"🟢"},{word:"yellow",emoji:"🟡"},
       {word:"orange",emoji:"🟠"},{word:"purple",emoji:"🟣"},{word:"pink",emoji:"🩷"},{word:"brown",emoji:"🟤"},
@@ -653,7 +654,7 @@ const WORD_SETS = [
     name: "School ✏️",
     words: [
       {word:"pen",emoji:"🖊️"},{word:"pencil",emoji:"✏️"},{word:"book",emoji:"📖"},{word:"bag",emoji:"🎒"},
-      {word:"ruler",emoji:"📏"},{word:"eraser",emoji:"🧽"},{word:"crayon",emoji:"🖍️"},{word:"scissors",emoji:"✂️"},
+      {word:"ruler",emoji:"📏"},{word:"rubber",emoji:"🧽"},{word:"crayon",emoji:"🖍️"},{word:"scissors",emoji:"✂️"},
       {word:"glue",emoji:"🧴"},{word:"desk",emoji:"📊"},{word:"chair",emoji:"🪑"},{word:"board",emoji:"📋"},
       {word:"chalk",emoji:"🖍️"},{word:"marker",emoji:"🖌️"},{word:"paper",emoji:"📄"},{word:"notebook",emoji:"📓"},
       {word:"bell",emoji:"🔔"},{word:"clock",emoji:"🕐"},{word:"map",emoji:"🗺️"},{word:"globe",emoji:"🌍"},
@@ -675,9 +676,9 @@ const WORD_SETS = [
     name: "Clothes 👕",
     words: [
       {word:"shirt",emoji:"👕"},{word:"t-shirt",emoji:"👕"},{word:"dress",emoji:"👗"},{word:"skirt",emoji:"👗"},
-      {word:"pants",emoji:"👖"},{word:"jeans",emoji:"👖"},{word:"shorts",emoji:"🩳"},{word:"shoes",emoji:"👟"},
+      {word:"trousers",emoji:"👖"},{word:"jeans",emoji:"👖"},{word:"shorts",emoji:"🩳"},{word:"shoes",emoji:"👟"},
       {word:"socks",emoji:"🧦"},{word:"hat",emoji:"🎩"},{word:"cap",emoji:"🧢"},{word:"jacket",emoji:"🧥"},
-      {word:"coat",emoji:"🧥"},{word:"sweater",emoji:"🧶"},{word:"gloves",emoji:"🧤"},{word:"scarf",emoji:"🧣"},
+      {word:"coat",emoji:"🧥"},{word:"jumper",emoji:"🧶"},{word:"gloves",emoji:"🧤"},{word:"scarf",emoji:"🧣"},
       {word:"boots",emoji:"👢"},{word:"sandals",emoji:"🩴"},{word:"tie",emoji:"👔"},{word:"belt",emoji:"⌚"},
       {word:"glasses",emoji:"👓"},{word:"bag",emoji:"👜"},{word:"watch",emoji:"⌚"},{word:"umbrella",emoji:"☂️"}
     ]
@@ -719,10 +720,10 @@ const WORD_SETS = [
     name: "Transport 🚗",
     words: [
       {word:"car",emoji:"🚗"},{word:"bus",emoji:"🚌"},{word:"bike",emoji:"🚲"},{word:"train",emoji:"🚆"},
-      {word:"plane",emoji:"✈️"},{word:"boat",emoji:"⛵"},{word:"ship",emoji:"🚢"},{word:"truck",emoji:"🚚"},
+      {word:"plane",emoji:"✈️"},{word:"boat",emoji:"⛵"},{word:"ship",emoji:"🚢"},{word:"lorry",emoji:"🚚"},
       {word:"taxi",emoji:"🚕"},{word:"motorbike",emoji:"🏍️"},{word:"helicopter",emoji:"🚁"},{word:"rocket",emoji:"🚀"},
-      {word:"scooter",emoji:"🛴"},{word:"van",emoji:"🚐"},{word:"tram",emoji:"🚊"},{word:"subway",emoji:"🚇"},
-      {word:"ambulance",emoji:"🚑"},{word:"police car",emoji:"🚓"},{word:"fire truck",emoji:"🚒"},{word:"tractor",emoji:"🚜"},
+      {word:"scooter",emoji:"🛴"},{word:"van",emoji:"🚐"},{word:"tram",emoji:"🚊"},{word:"underground",emoji:"🚇"},
+      {word:"ambulance",emoji:"🚑"},{word:"police car",emoji:"🚓"},{word:"fire engine",emoji:"🚒"},{word:"tractor",emoji:"🚜"},
       {word:"ferry",emoji:"⛴️"},{word:"balloon",emoji:"🎈"},{word:"skateboard",emoji:"🛹"},{word:"jeep",emoji:"🚙"}
     ]
   },
@@ -888,12 +889,11 @@ function speak(text) {
   if (!('speechSynthesis' in window)) return;
   speechSynthesis.cancel();
   const u = new SpeechSynthesisUtterance(text);
-  u.lang = 'en-US';
+  u.lang = 'en-GB';
   u.rate = 0.85;
   u.pitch = 1;
-  const voices = speechSynthesis.getVoices();
-  const eng = voices.find(v => v.lang.startsWith('en-US')) || voices.find(v => v.lang.startsWith('en'));
-  if (eng) u.voice = eng;
+  const voice = britishVoice();
+  if (voice) u.voice = voice;
   speechSynthesis.speak(u);
 }
 

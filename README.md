@@ -12,9 +12,11 @@ Browser apps for English lessons (grade 2, Family and Friends 2). No build step,
 | `menu.html` | Lesson menu |
 | `apps.js` | The list of apps and menu sections |
 | `apps/` | One folder per app |
+| `bank/` | Word bank: words, pictures and questions by unit, plus topic sets |
 | `shared/` | Files used by more than one app |
 | `archive/` | Old apps and drafts, not in the menu |
 | `docs/` | Notes |
+| `prompts/` | Reference pictures to attach in the picture AI (Sam and Alice, cast sheets). Not in git |
 | `_sources/` | Original pictures. Not in git and not on the website, so back it up separately |
 
 `shared/roster.js` holds the student list. Git ignores it, so back it up separately too.
@@ -30,11 +32,62 @@ Browser apps for English lessons (grade 2, Family and Friends 2). No build step,
 7. A new app is a new folder plus one entry in `apps.js`. No app files in the root folder.
 8. Every app page ends with the Menu button:
    `<script src="../../shared/menu-button.js"></script>`
-9. Text inside the apps is in English.
+9. Text inside the apps is in British English, as in Family and Friends (colour, maths, mum, favourite).
+   Speech uses a British voice (`shared/british-voice.js`).
+
+## Design
+
+Grade 2 lesson apps share one look: `shared/theme.css` (Nunito font from `shared/fonts/`, cream paper, yellow accent,
+round cards and pressable buttons). Unit 9, Unit 10 and the menu use it; link it before the app's own `<style>`:
+`<link rel="stylesheet" href="../../shared/theme.css">`. Colours are CSS variables; the old colour themes
+(`theme.js`) were removed on 2026-12-03 and kept in `archive/colour-themes/`. The games (Bingo and others) keep their own style for now.
+Unit 9 and Unit 10 add the "picture book" look on top: `shared/picture-book.css` (ink outlines, paper, the screen
+grammar and the unit cover) and `shared/picture-book.js` (`icon`, `where`, `bookmark`, `teacherBar`, Esc for the teacher's bar), and
+`shared/copy-panel.js`: the exercise-book sheet on the left of the pair screens; each unit's `copy.js` only holds its dialogues.
+The rules for that look are in [docs/style-rules.md](docs/style-rules.md).
+
+## Word bank
+
+`bank/units/unit-NN.js` holds one unit (title, grammar and phonics as in the book, words, questions), `bank/topics.js` holds lists that are not tied to a unit.
+View it in the menu: Word Bank. A new unit file also needs a `<script>` line in `apps/word-bank/index.html`.
+
+The first version was copied from the lists inside the apps. **The apps do not read the bank yet**
+(only Word Bank does), so a change in the bank does not change a game.
+
+The bank uses only our own pictures (yellow style, being replaced by the new style A since 2026-12-03). Our characters
+(Sam and Alice's family, friends and pets) are transparent PNGs in `bank/images/cast/` and `bank/images/pets/`. The Dictation pictures (with cartoon characters that
+belong to others) stay in Dictation and are not linked from the bank. New pictures go in `bank/images/`;
+some older ones are stored in app folders and the bank points to them. Prompts for new pictures:
+`docs/picture-prompts.html`.
+
+## Grade 1
+
+Grade 1 (Family and Friends 1 / Grammar Friends 1) has its own menu: `menu.html?grade=1`
+(the Grade 1 button on the menu). In `apps.js` its apps have `grade: 1`. Its words are in `bank/grade-1/`
+(files call `addUnit({ grade: 1, … })`), shown by `apps/word-bank/index.html?grade=1`.
+Grade 1 apps read their words from the bank and end with
+`<script src="../../shared/menu-button.js" data-grade="1"></script>`.
+They can also use `shared/ui-sounds.js` (soft sounds, 🔔 button with `id="sound-toggle"`) and
+`shared/student-picker.js` (the 🎲 circle: boy (1–15), girl (16–33), boy, girl…, no repeats; the list is shared by
+all grade 1 apps while the browser tab is open). Grade 2 `apps/unit-10-talk` uses it in Practice: `data-hidden`,
+`studentPicker.show()` and `studentPicker.setClass({ name, boys, total, absent })` take the class size and today's
+absent students from the pairs settings (`pairs_cfg_…`, `pairs_absent_…`).
+
+Grade 1 pictures use their own colourful picture-book style (not the yellow one); prompts are in
+`docs/grade-1-picture-prompts.html`, pictures go in `bank/grade-1/images/`. Until a picture exists the app shows the emoji.
+
+## Test practice
+
+`apps/test-prep/` practises the task types of a unit test, one file per test in `tests/`.
+It uses our own pictures and new combinations. Do not copy publisher test pages into the project:
+the website is public.
 
 ## Publishing
 
-A push to `main` publishes the whole repository to GitHub Pages. Everything committed becomes public.
+A push to `main` publishes the website to GitHub Pages: `index.html`, `menu.html`, `apps.js`, `apps/`,
+`bank/`, `shared/menu-button.js`, `shared/british-voice.js`, `shared/ui-sounds.js`, `shared/student-picker.js`, `shared/theme.css`, `shared/picture-book.css`, `shared/picture-book.js`, `shared/copy-panel.js`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
+apps need must be added there. If the GitHub repository is public, every committed file can still be
+read on GitHub.
 
 ## Preview
 

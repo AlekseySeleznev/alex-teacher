@@ -1,0 +1,98 @@
+/* Shared look of the grade 2 lesson apps (Unit 9, Unit 10, the menu).
+   Link it before an app's own <style>:  <link rel="stylesheet" href="../../shared/theme.css">
+   An app's own rules come after it and can change anything here.
+   Colours are variables, so an app can change them in its own <style>. */
+
+@font-face {
+  font-family: "Nunito";
+  src: url("fonts/nunito-variable.woff2") format("woff2");
+  font-weight: 200 1000;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --ink: #1d1d1f; --card: #fff;
+  /* paper and accent colours */
+  --accent: #eab030; --pale: #fbe99b; --paper: #fff8e1; --line: #eee3b8; --line-2: #e3d9a8;
+  --shadow: #eadfae; --edge: #cfc6a4; --dot: #e3dcc2; --soft: #e9e2c6; --deep: #b9861a; --muted: #6d6650;
+  --rel: #1565c0;   /* he / she -> the person we talk about */
+  --kid: #8e24aa;   /* his / her, and the gap the child fills */
+  --ok: #2e7d32;    /* yes, correct */
+  --no: #c8462f;    /* no: a warm brick red that sits well next to the yellow */
+  --boy: #6fb3ee; --girl: #ee93bd;
+}
+
+[hidden] { display: none !important; }
+
+/* a clear ring when the keyboard moves between buttons (not shown on mouse clicks) */
+:focus-visible { outline: .5vh solid var(--ink); outline-offset: .4vh; }
+
+/* the screen, header, footer and buttons */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { height: 100%; }
+body { font-family: "Nunito", "Arial Rounded MT Bold", "Trebuchet MS", sans-serif; background: var(--paper); color: var(--ink); overflow: hidden; user-select: none; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; padding: 1.6vh 2vw 2vh; gap: 1.6vh; }
+header { display: flex; align-items: center; justify-content: space-between; gap: 2vw; }
+header h2 { font-size: 4.4vh; text-align: center; }
+.info { font-size: 2.8vh; font-weight: 800; color: var(--muted); text-align: right; min-width: 14vw; }
+footer { display: flex; justify-content: space-between; align-items: center; gap: 1.6vw; min-height: 8vh; }
+.next, .back { border: none; border-radius: 99px; font-weight: 900; }
+.next { background: var(--soft); padding: 1.8vh 3.4vw; font-size: 3.6vh; }
+.next.ready { background: var(--accent); box-shadow: 0 .6vh 0 var(--deep); }
+.back { background: transparent; border: .3vh solid var(--edge); padding: 1.2vh 2vw; font-size: 2.8vh; }
+.small-btn.armed { background: var(--ink); border-color: var(--ink); color: #fff; }
+.splash { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; text-align: center; }
+.splash h1 { font-size: 8vh; }
+.splash .line { font-size: 4.6vh; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 1.2vw; }
+.splash-buttons { display: flex; gap: 2vw; align-items: center; }
+.talk-card.on { border-color: var(--ink); box-shadow: 0 0 0 .4vh var(--ink); }
+.words-btn { background: var(--card); border: .4vh solid var(--accent); border-radius: 99px; padding: 1.5vh 3vw; font-size: 3.6vh; font-weight: 900; }
+.tabs { display: flex; gap: 1vw; }
+.tab.on { background: var(--accent); border-color: var(--accent); }
+.word-card img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
+.word-big img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
+.word-big span { font-size: min(13vh, 8vw); font-weight: 900; line-height: 1.1; text-align: center; }
+.page { flex: 1; min-height: 0; overflow: auto; display: flex; flex-direction: column; justify-content: safe center; gap: 3vh; }
+.class-row { display: flex; gap: 3vw; }
+.class-btn { min-width: 20vw; padding: 5vh 3vw; font-size: 9vh; font-weight: 900; background: var(--card); border: .6vh solid var(--line-2); border-radius: 4vh; box-shadow: 0 .8vh 0 var(--shadow); }
+.steppers { display: flex; justify-content: center; gap: 3vw; flex-wrap: wrap; }
+.stepper { display: flex; align-items: center; gap: 1vw; font-size: 3vh; font-weight: 800; }
+.stepper button { width: 6vh; height: 6vh; border: none; border-radius: 1.6vh; background: var(--pale); font-size: 3.6vh; font-weight: 900; }
+.stepper b { min-width: 2.4em; text-align: center; font-size: 3.6vh; }
+.numbers { display: grid; grid-template-columns: repeat(11, 1fr); gap: 1.6vh 1vw; width: 100%; max-width: 150vh; margin: 0 auto; }
+.num { height: 10vh; font-size: 4.4vh; font-weight: 900; background: var(--card); border: .6vh solid; border-radius: 2.4vh; }
+.boy { border-color: var(--boy); }
+.girl { border-color: var(--girl); }
+.num.away { opacity: .35; background: transparent; text-decoration: line-through; }
+.tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1.6vh 1.2vw; }
+.tile { display: flex; flex-direction: column; align-items: center; gap: .8vh; padding: 1vh .6vw 1.4vh; background: var(--card); border: .4vh solid var(--line-2); border-radius: 2.4vh; transition: opacity .6s ease; }
+.tile small { font-size: 2.2vh; font-weight: 800; color: var(--muted); }
+.tile > span { display: flex; gap: .8vw; }
+.tile.done { background: transparent; border-style: dashed; }
+.tile.done small { color: var(--ok); }
+.tile.done > span { opacity: .35; }
+.tile.pending { opacity: 0; pointer-events: none; }
+.chip { min-width: 2.1em; padding: .1em .3em; text-align: center; font-size: 4.2vh; font-weight: 900; border: .5vh solid var(--edge); border-radius: 1.6vh; }
+.chip.boy { border-color: var(--boy); }
+.chip.girl { border-color: var(--girl); }
+.who { flex: none; width: 10vh; height: 10vh; border-radius: 50%; display: grid; place-items: center; font-size: 3.8vh; font-weight: 900; }
+.who.s0 { background: var(--ink); color: #fff; }
+.who.s1 { background: var(--accent); color: var(--ink); }
+.called { display: flex; gap: 5vw; }
+.called .who { width: 30vh; height: 30vh; font-size: 11vh; }
+.dots { display: flex; gap: 1vw; }
+.dot { width: 2.4vh; height: 2.4vh; border-radius: 50%; background: var(--dot); }
+.dot.done { background: var(--accent); }
+.dot.now { background: var(--ink); }
+.row { display: flex; align-items: center; gap: 1.4vw; }
+.say.good { border-color: var(--ok); background: #e8f5e9; }
+.say.bad { border-color: var(--no); background: #fbe9e4; }
+.card img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
+.card.yes { border: 1.4vh solid var(--ok); }
+.card.no { border: 1.4vh solid var(--no); }
+.mark path { fill: none; stroke: #fff; stroke-width: 3.6; stroke-linecap: round; stroke-linejoin: round; }
+.yes .mark { background: var(--ok); }
+.no .mark { background: var(--no); }
+.in-game [data-menu-button] { display: none !important; }

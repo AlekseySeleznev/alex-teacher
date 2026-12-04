@@ -10,6 +10,15 @@
         "/Users/alex/Desktop/classroom games"
       ],
       "port": 5550
+    },
+    {
+      "name": "classroom-copy",
+      "runtimeExecutable": "/bin/sh",
+      "runtimeArgs": [
+        "-c",
+        "cd /private/tmp/claude-501/s/274127422567/scratchpad/site && exec /usr/bin/python3 -m http.server 5551"
+      ],
+      "port": 5551
     }
   ]
 }

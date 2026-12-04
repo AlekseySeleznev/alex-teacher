@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grade 1 picture prompts</title>
+<style>
+* { box-sizing: border-box; }
+body { max-width: 860px; margin: 0 auto; padding: 16px; background: #fff6e6; color: #2b2118; font-family: system-ui, sans-serif; line-height: 1.5; }
+.sheet { margin: 12px 0; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px rgba(43,33,24,.08); }
+.sheet.done { opacity: .45; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.row b { flex: 1 1 260px; }
+button { padding: 9px 22px; border: 0; border-radius: 99px; background: #e4572e; color: #fff; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+.files { font-size: .9rem; color: #7a6a58; }
+pre { white-space: pre-wrap; font-size: .8rem; background: #fff6e6; padding: 10px; border-radius: 8px; }
+</style>
+</head>
+<body>
+<h1>🎨 Grade 1 picture prompts</h1>
+<p>A new style for grade 1: a bright, hand-made picture-book look (painted paper and gouache), not the yellow grade 2 style
+and not the usual shiny AI cute style.</p>
+<p>1. Make the <b>Characters</b> sheet first. 2. For every other sheet attach that characters picture, so the style and
+colours stay the same. 3. Check: right things, right number, no words or letters in the picture.
+4. Save into <code>temp/</code> and ask Claude to cut it: the files go to <code>bank/grade-1/images/</code>
+as PNG with a <b>transparent background</b> (Gemini cannot make transparency, so we ask for white and Claude removes it).</p>
+<main id="list"></main>
+<script>
+const STYLE = `STYLE: a hand-made children's picture-book illustration in the spirit of classic mid-century picture books: flat shapes cut from painted paper and gouache, with visible brush strokes, soft paper grain and slightly uneven, hand-cut edges. A bold, warm, cheerful palette limited to tomato red, warm orange, mustard yellow, leaf green, teal, cobalt blue, soft pink, cream and a little dark brown. Simple solid shapes, thin dark-brown lines only where needed. No gradients, no glossy highlights, no 3D, no photographic detail.
+NOT chibi, NOT kawaii, NOT anime: no huge shiny eyes, no blush stickers, no sparkles, no hearts. Children have natural proportions for six-year-olds (the head is about one fifth of the body), small dot eyes and simple friendly smiles.
+BACKGROUND: pure flat white (#FFFFFF) everywhere, with no paper texture, no tint, no scenery and no ground shadows. Keep a clear white gap around every figure and object; nothing touches the edges.
+NO TEXT: no words, letters, numbers, labels or signatures anywhere in the picture.`;
+
+const SHEETS = [
+  {
+    id: 'characters', title: 'Characters: Leo and Mia',
+    files: 'people/leo.png, people/mia.png',
+    text: `${STYLE}
+
+Create a character sheet. Landscape 16:9. Two children standing side by side with a wide empty gap between them, each one full-length from head to feet, facing the viewer, both the same height and size, each filling about 80% of the picture height.
+LEFT: Leo, a six-year-old boy with short straight black hair and warm light-brown skin. He wears a red hat with a short round brim, a mustard-yellow T-shirt with one green stripe, blue trousers, red-and-white striped socks and brown shoes.
+RIGHT: Mia, a six-year-old girl with black hair in two short bunches and warm light-brown skin. She wears a big straw-yellow hat with an orange ribbon, an orange dress with white dots, pink socks and teal shoes with a strap.
+Both stand relaxed and smile. Nothing else in the picture.`,
+  },
+  {
+    id: 'leo-clothes', title: "Leo's clothes (6)",
+    files: 'clothes/leo-hat, leo-coat, leo-t-shirt, leo-trousers, leo-shoes, leo-socks (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style and colours only.
+Create a sheet of 6 separate objects: Leo's clothes, exactly as he wears them in the attached sheet. Landscape 3:2. A grid of 3 columns and 2 rows, the same size cells, no lines between them, each object centred in its cell and filling about 70% of it, a clear empty gap around every object. Nobody is wearing them; they lie flat or stand on their own, seen from the front.
+Top row, left to right: 1. a red hat with a short round brim  2. a green winter coat with big buttons  3. a mustard-yellow T-shirt with one green stripe.
+Bottom row, left to right: 4. blue trousers  5. a pair of brown shoes (two shoes)  6. a pair of red-and-white striped socks (two socks).`,
+  },
+  {
+    id: 'mia-clothes', title: "Mia's clothes (6)",
+    files: 'clothes/mia-hat, mia-coat, mia-dress, mia-t-shirt, mia-shoes, mia-socks (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style and colours only.
+Create a sheet of 6 separate objects: Mia's clothes, matching how she looks in the attached sheet. Landscape 3:2. A grid of 3 columns and 2 rows, the same size cells, no lines between them, each object centred in its cell and filling about 70% of it, a clear empty gap around every object. Nobody is wearing them; they lie flat or stand on their own, seen from the front.
+Top row, left to right: 1. a big straw-yellow hat with an orange ribbon  2. a teal coat with big pink buttons  3. an orange dress with white dots.
+Bottom row, left to right: 4. a pink T-shirt with a small yellow flower  5. a pair of teal shoes with a strap (two shoes)  6. a pair of pink socks (two socks).`,
+  },
+  {
+    id: 'food', title: 'Lunch box food (9)',
+    files: 'food/sandwich, drink, pear, tomato, banana, biscuit, orange, apple, egg (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style and colours only.
+Create a sheet of 9 separate lunch-box foods. Square 1:1. A grid of 3 columns and 3 rows, the same size cells, no lines between them, each food centred in its cell and filling about 70% of it, a clear empty gap around every food. One of each, whole and easy to recognise, seen from the front or slightly from above.
+Top row, left to right: 1. a sandwich (one, cut in half diagonally, with cheese and lettuce)  2. a drink (a small juice box with a straw)  3. a green pear.
+Middle row, left to right: 4. a red tomato  5. a yellow banana  6. a round biscuit.
+Bottom row, left to right: 7. an orange  8. a red apple  9. a white egg.`,
+  },
+  {
+    id: 'u10-friends', title: 'Unit 10 · Friends: hair (8 children)',
+    files: 'friends/girl-long-straight-blond, girl-long-curly-brown, girl-short-curly-blond, girl-short-straight-brown, boy-short-straight-blond, boy-short-curly-brown, boy-short-curly-blond, boy-long-straight-brown (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style, skin tones and face style only; these are NEW children, not Leo and Mia.
+Create a sheet of 8 different six-year-old children for a "He's got / She's got" hair lesson. Landscape 16:9. A grid of 4 columns and 2 rows, the same size cells, no lines between them, a clear white gap around every child. Each child is shown from the head down to the waist, facing the viewer, smiling, all the same size and at the same height in their cell. NO hats, hair bands, bows or anything covering the hair. Each child wears a plain T-shirt in a different colour of the palette.
+The hair is the most important part and must be very easy to see:
+- "long" hair reaches below the shoulders; "short" hair is above the ears or at the ears.
+- "blond" is clear light golden yellow; "brown" is clear warm chestnut brown (not black, not orange).
+- "curly" is round, bouncy curls all over; "straight" is smooth and completely straight.
+Top row, left to right:
+1. a girl with long, straight, blond hair
+2. a girl with long, curly, brown hair
+3. a girl with short, curly, blond hair
+4. a girl with short, straight, brown hair (a bob)
+Bottom row, left to right:
+5. a boy with short, straight, blond hair
+6. a boy with short, curly, brown hair
+7. a boy with short, curly, blond hair
+8. a boy with long, straight, brown hair down to his shoulders`,
+  },
+  {
+    id: 'u10-shapes', title: 'Unit 10 · Shapes (5)',
+    files: 'shapes/square, circle, triangle, rectangle, diamond (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style and colours only.
+Create a sheet of 5 flat painted shapes for a maths-and-English lesson ("It's got four sides"). Landscape 16:9. 5 shapes in ONE row, evenly spaced, all centred on the same horizontal line, with wide white gaps between them. Each shape is a single solid colour with soft gouache brush texture and a thin dark-brown outline, with straight, clean sides and sharp corners so the sides are easy to count. No faces, no patterns, no shadows, no 3D.
+Left to right:
+1. a square, tomato red
+2. a circle, cobalt blue
+3. a triangle (equal sides, pointing up), mustard yellow
+4. a rectangle, lying flat, about twice as wide as it is tall, leaf green
+5. a diamond: a flat square turned on one corner like a kite shape standing on its point (NOT a gemstone, NOT sparkly), teal
+All five shapes are about the same height.`,
+  },
+  {
+    id: 'u10-eyes', title: 'Unit 10 · Eyes (6 children)',
+    files: 'friends/girl-brown-eyes, girl-green-eyes, girl-blue-eyes, boy-brown-eyes, boy-green-eyes, boy-blue-eyes (.png)',
+    text: `${STYLE}
+
+EXCEPTION FOR THIS SHEET: the eyes must show their colour. Draw them a little bigger than dots: simple almond-shaped eyes with a white, a clearly coloured round iris and a small dark pupil. Still natural and calm, NOT anime, no shine sparkles, no eyelash flicks.
+Attached: the character sheet. Use it for style, skin tones and face style only; these are NEW children.
+Create a sheet of 6 children for a "He's got brown eyes / She's got green eyes" lesson. Landscape 3:2. A grid of 3 columns and 2 rows, the same size cells, no lines between them, a clear white gap around every child. Each child is shown big, from the head down to the shoulders, facing the viewer and looking straight out, smiling, all the same size. All girls have the same black hair in two short bunches; all boys have the same short black hair, so only the eyes are different. Each child wears a plain T-shirt in a different colour of the palette, but never the same colour as their eyes.
+Top row, left to right: 1. a girl with brown eyes  2. a girl with green eyes  3. a girl with blue eyes.
+Bottom row, left to right: 4. a boy with brown eyes  5. a boy with green eyes  6. a boy with blue eyes.
+Brown is warm chocolate brown, green is clear leaf green, blue is clear sky blue.`,
+  },
+  {
+    id: 'u10-things', title: 'Unit 10 · Things children have (6)',
+    files: 'things/doll, ball, puzzle, book, bag, bike (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style and colours only.
+Create a sheet of 6 separate toys and things for a "He's got a ball / She's got a doll" lesson. Landscape 3:2. A grid of 3 columns and 2 rows, the same size cells, no lines between them, each object centred in its cell and filling about 70% of it, a clear empty gap around every object. One of each, whole and easy to recognise, seen from the front or from the side. No people.
+Top row, left to right: 1. a rag doll with a dress and woollen hair, sitting  2. a ball with big red and white patches  3. a jigsaw puzzle: a flat open box with a few loose puzzle pieces next to it (no picture with words).
+Bottom row, left to right: 4. a closed book with a plain coloured cover (no title)  5. a school bag (backpack) with two straps  6. a child's bicycle, seen from the side.`,
+  },
+  {
+    id: 'u10-animals', title: 'Unit 10 · Animals and legs (6)',
+    files: 'animals/cat, dog, rabbit, bird, fish, snake (.png)',
+    text: `${STYLE}
+
+Attached: the character sheet. Use it for style and colours only.
+Create a sheet of 6 friendly animals for an "It's got four legs / It hasn't got four legs" lesson. Landscape 3:2. A grid of 3 columns and 2 rows, the same size cells, no lines between them, each animal centred in its cell and filling about 70% of it, a clear empty gap around every animal. Every animal is drawn whole, standing, seen from the side, so that ALL of its legs are clearly visible and easy to count (no legs hidden behind the body). Simple, calm, natural animals, not cartoon mascots, no clothes.
+Top row, left to right: 1. a ginger cat (4 legs)  2. a brown dog (4 legs)  3. a grey rabbit (4 legs).
+Bottom row, left to right: 4. a small blue bird standing on its 2 legs  5. an orange fish (no legs)  6. a green snake lying in a gentle S-shape (no legs).`,
+  },
+];
+
+const done = JSON.parse(localStorage.getItem('grade1PromptsDone') || '[]');
+for (const sheet of SHEETS) {
+  const box = document.createElement('section');
+  box.className = 'sheet' + (done.includes(sheet.id) ? ' done' : '');
+  box.innerHTML = `<div class="row"><b></b><button type="button">Copy</button><label><input type="checkbox"> Done</label></div>
+    <p class="files">Files after cutting: <code></code></p><details><summary>Show prompt</summary><pre></pre></details>`;
+  box.querySelector('b').textContent = sheet.title;
+  box.querySelector('code').textContent = sheet.files;
+  box.querySelector('pre').textContent = sheet.text;
+  const button = box.querySelector('button');
+  button.addEventListener('click', async () => {
+    await navigator.clipboard.writeText(sheet.text);
+    button.textContent = 'Copied ✓';
+    setTimeout(() => { button.textContent = 'Copy'; }, 1500);
+  });
+  const tick = box.querySelector('input');
+  tick.checked = done.includes(sheet.id);
+  tick.addEventListener('change', () => {
+    const list = JSON.parse(localStorage.getItem('grade1PromptsDone') || '[]').filter(id => id !== sheet.id);
+    if (tick.checked) list.push(sheet.id);
+    localStorage.setItem('grade1PromptsDone', JSON.stringify(list));
+    box.classList.toggle('done', tick.checked);
+  });
+  document.getElementById('list').appendChild(box);
+}
+</script>
+</body>
+</html>

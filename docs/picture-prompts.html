@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Picture prompts</title>
+<style>
+* { box-sizing: border-box; }
+body { max-width: 860px; margin: 0 auto; padding: 16px; background: #f4f6fb; color: #1f2a44; font-family: system-ui, sans-serif; line-height: 1.5; }
+.refs { display: flex; flex-wrap: wrap; gap: 12px; }
+.refs figure { margin: 0; flex: 1 1 260px; }
+.refs img { width: 100%; border: 1px solid #c9d2e8; border-radius: 10px; }
+.sheet { margin: 10px 0; padding: 12px 14px; border-radius: 14px; background: #fff; box-shadow: 0 3px 10px rgba(31,42,68,.08); }
+.sheet.done { opacity: .45; }
+.row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.row b { flex: 1 1 260px; }
+button { padding: 9px 22px; border: 0; border-radius: 99px; background: #3c8ee0; color: #fff; font: 700 1rem system-ui, sans-serif; cursor: pointer; }
+.attach { font-size: .9rem; color: #5b6785; }
+pre { white-space: pre-wrap; font-size: .8rem; background: #f4f6fb; padding: 10px; border-radius: 8px; }
+.test { margin: 0 0 24px; padding: 4px 16px 12px; border-radius: 16px; background: #fff6e6; }
+.test .sheet { background: #fff; }
+.test button { background: #e4572e; }
+.cast-notes { margin: 8px 0 12px; }
+.cast-notes pre { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<h1>🖼️ Picture prompts</h1>
+<section class="test">
+<h2>🧪 New grade 2 style: test sheets</h2>
+<p>We are looking for a new grade 2 style: more colour than the yellow one, a sibling of the grade 1 picture-book
+pictures, a little more detailed, hand-made, not the usual AI look. Two styles to compare:
+<b>A</b> ink line and gouache, <b>B</b> risograph print.</p>
+<p>1. Make the <b>Characters</b> sheet of a style first. 2. For the <b>Words</b> sheet of the same style attach that
+characters picture. 3. Check: right things, no words or letters. 4. Save in <code>_sources/grade-2-style-test/</code>
+and show the results on the classroom projector before we choose. No labels on these pictures: Claude cuts them into
+transparent PNGs, like grade 1.</p>
+<div id="test-list"></div>
+<h2>📗 Unit 10 in the new style (A)</h2>
+<p>Style A is chosen. Attach the Sam and Alice picture
+(<code>prompts/sam-and-alice.webp</code>) to <b>every</b> sheet. Save results in
+<code>_sources/unit-10/new/</code>. Claude cuts them under the same file names, so the apps need no changes;
+the old yellow pictures are kept in <code>archive/grade-2-yellow-pictures/</code>.</p>
+<div id="u10-list"></div>
+<h2>👪 Cast: Sam and Alice's family, friends and pets</h2>
+<p>One world for all grade 2 units. Every person is easy to tell apart by the <b>shape</b> of their hair alone, has one
+<b>signature colour</b> and one <b>item of their own</b>, and the same ink-and-gouache hand as Sam and Alice.
+Sam and Alice are brother and sister, so the family fits Unit 9 (his/her uncle…).
+Attach the Sam and Alice picture (<code>prompts/sam-and-alice.webp</code>) to every sheet.
+Save results in <code>_sources/cast/</code>; Claude cuts them into transparent PNGs in <code>bank/images/cast/</code>.
+When a later prompt shows one of them, copy their line from the cast list below, word for word.</p>
+<div id="cast-list"></div>
+<details class="cast-notes"><summary>Cast list (one line per character, to reuse in prompts)</summary><pre id="cast-lines"></pre></details>
+<h2>📚 Word bank: Units 1–15 in style A</h2>
+<p>Pictures for the next units, using the cast wherever people are needed. Attach what each sheet says: always the
+Sam and Alice picture, plus the cast sheets (<code>prompts/cast-1-family.jpg</code>, <code>cast-2-relatives.jpg</code>,
+<code>cast-3-friends.jpg</code>, <code>cast-4-pets.jpg</code>) when their people or animals appear. Save results in
+<code>_sources/bank/</code>; Claude cuts them under the file names shown and moves replaced yellow pictures to
+<code>archive/grade-2-yellow-pictures/</code>. Not here on purpose: man / woman / child and men / women / children
+(Unit 15) are made from the cast pictures. Unit 6 "watch TV" and "read a book" use the Unit 10 pictures.</p>
+<div id="bank-list"></div>
+<h2>🧩 Interface: icons and acting cues</h2>
+<p>To replace the emoji on buttons and in the "act" notes with our own drawings. <b>Icons</b> are simple and bold so they
+read at button size; they become transparent PNGs in <code>shared/icons/</code> (Unit 9, Unit 10 and the menu).
+<b>Acting cues</b> show Jake or Zoe doing the action, so children copy the movement; they go to
+<code>apps/unit-10-talk/images/cues/</code>. Attach the file named on each card (in <code>prompts/</code>). Save results in
+<code>_sources/interface/</code>. Arrows (◀ ▶) stay as text: they must be sharp at every size.</p>
+<div id="ui-list"></div>
+</section>
+<h2>Yellow style (current)</h2>
+<p id="count"></p>
+<p>1. Attach the reference sheet or sheets named on the card. 2. Press <b>Copy</b> and paste into Gemini.
+3. Check the picture: right words, right number of things, labels spelt correctly. 4. Save it in
+<code>_sources/unit-NN/</code> (any file name) and tick <b>Done</b>.</p>
+<div class="refs">
+  <figure><img src="../_sources/who-works-where/Gemini_Generated_Image_wxlssiwxlssiwxls.jpeg" alt=""><figcaption><b>Objects sheet</b>: Gemini_Generated_Image_wxlssiwxlssiwxls.jpeg</figcaption></figure>
+  <figure><img src="../_sources/who-works-where/Gemini_Generated_Image_qn1sl1qn1sl1qn1s.jpg" alt=""><figcaption><b>People sheet</b> (Sam and Alice): Gemini_Generated_Image_qn1sl1qn1sl1qn1s.jpg</figcaption></figure>
+</div>
+<p class="attach">Both files are in <code>_sources/who-works-where/</code>.</p>
+<main id="list"></main>
+<script>
+const SHEETS = [
+ {
+  "id": "u10-raincoat-shorts-sun-cream",
+  "unit": 10,
+  "people": false,
+  "words": [
+   "raincoat",
+   "shorts",
+   "sun cream"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No mannequins, no hangers. Each card shows only the named thing, large, seen straight from the front and completely visible. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"raincoat\": one long hooded raincoat with big buttons down the front and two pockets, shiny looking with a few short white highlight lines. Clearly a raincoat, not a winter coat: no fur, no scarf. Warm yellow.\n2. \"shorts\": one pair of short summer shorts with a waistband and a drawstring, legs ending well above the knee. They must not look like trousers or a skirt. Warm yellow with pale yellow stripes.\n3. \"sun cream\": one tube or bottle of sun cream with a cap, a simple sun symbol on it and one small squeeze of white cream beside it. No writing on the bottle.\n\nLabels, exactly these words, lowercase: raincoat, shorts, sun cream."
+ },
+ {
+  "id": "u10-T-shirt-jumper-sunglasses",
+  "unit": 10,
+  "people": false,
+  "words": [
+   "T-shirt",
+   "jumper",
+   "sunglasses"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No mannequins, no hangers. Each card shows only the named thing, large, seen straight from the front and completely visible. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"T-shirt\": one short-sleeved T-shirt with a round neck and no buttons, with one simple star on the front. Not a shirt, no collar. Pale yellow.\n2. \"jumper\": one thick knitted winter jumper with long sleeves, a ribbed neck, ribbed cuffs and a simple zigzag knitted pattern across the chest. No buttons, no hood. Warm yellow.\n3. \"sunglasses\": one pair of sunglasses seen from the front, with round black lenses and a warm yellow frame, a small white shine on each lens. Not ordinary glasses.\n\nLabels, exactly these words: T-shirt, jumper, sunglasses."
+ },
+ {
+  "id": "u10-woolly-hat-window-door",
+  "unit": 10,
+  "people": false,
+  "words": [
+   "woolly hat",
+   "window",
+   "door"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"woolly hat\": one knitted winter hat with a folded ribbed brim and a big pompom on top, warm yellow and pale yellow stripes. Not a cap, not a sun hat. No people.\n2. \"window\": one open window in a wall: two window panels swung wide open outwards, a light curtain blowing, the sky and a small tree visible through it. It must clearly look open.\n3. \"door\": one closed front door seen straight from the front, with a round door knob, a small window at the top and a doormat in front of it. It must clearly look closed.\n\nLabels, exactly these words, lowercase: woolly hat, window, door."
+ },
+ {
+  "id": "u10-play-football-ride-a-bike-go-to-the-beach",
+  "unit": 10,
+  "people": true,
+  "words": [
+   "play football",
+   "ride a bike",
+   "go to the beach"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"play football\": a child kicking a football on green grass, the ball in the air just in front of the foot, a small goal in the background.\n2. \"ride a bike\": a child wearing a helmet riding a bicycle along a path, both wheels clearly visible.\n3. \"go to the beach\": a child with a bucket and spade walking on a sandy beach towards the sea, a beach umbrella beside them, small waves.\n\nLabels, exactly these words, lowercase: play football, ride a bike, go to the beach."
+ },
+ {
+  "id": "u10-have-a-picnic-watch-TV-play-a-game",
+  "unit": 10,
+  "people": true,
+  "words": [
+   "have a picnic",
+   "watch TV",
+   "play a game"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"have a picnic\": two children sitting on a checked blanket on grass, eating sandwiches, with a picnic basket and apples beside them.\n2. \"watch TV\": a child sitting on a sofa indoors, looking at a television that shows a simple cartoon cat, with a remote control in hand.\n3. \"play a game\": two children sitting at a table indoors playing a board game with a dice and coloured counters.\n\nLabels, exactly these words: have a picnic, watch TV, play a game."
+ },
+ {
+  "id": "u10-raining-windy-hot",
+  "unit": 10,
+  "people": true,
+  "words": [
+   "raining",
+   "windy",
+   "hot"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"raining\": one child outdoors in heavy rain, holding an open umbrella, wearing a raincoat and boots, splashing in a puddle. Many clear raindrops and a grey cloud.\n2. \"windy\": one child outdoors holding onto a hat with both hands while the wind blows; a tree bends to one side, leaves fly through the air, the child's scarf flies sideways. Wavy wind lines.\n3. \"hot\": one child outdoors in a T-shirt and shorts, wiping the forehead, with drops of sweat, holding a melting ice lolly. A big bright sun with wavy heat lines.\n\nLabels, exactly these words, lowercase: raining, windy, hot."
+ },
+ {
+  "id": "u10-cold-snowing-sunny",
+  "unit": 10,
+  "people": true,
+  "words": [
+   "cold",
+   "snowing",
+   "sunny"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"cold\": one child outdoors shivering, arms wrapped around the body, teeth chattering, wearing a coat and scarf, small icicles hanging from a branch, breath clouds from the mouth. No falling snow.\n2. \"snowing\": one child outdoors looking up and catching big snowflakes on the tongue, with snow on the ground and many large snowflakes falling from a cloud.\n3. \"sunny\": one smiling child outdoors in a park on a bright sunny day, wearing a sun hat, with a big sun with straight rays, a clear sky, flowers and green grass. No clouds, no rain.\n\nLabels, exactly these words, lowercase: cold, snowing, sunny."
+ },
+ {
+  "id": "u11-skirt-scarf-gloves",
+  "unit": 11,
+  "people": false,
+  "words": [
+   "skirt",
+   "scarf",
+   "gloves"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No mannequins, no hangers. Each card shows only the named piece of clothing, large, seen straight from the front and completely visible. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"skirt\": one flared, pleated skirt with a wide waistband and one button. It starts at the waist: no top, no straps, no sleeves. It must not look like a dress. Warm yellow with a pale yellow waistband.\n2. \"scarf\": one long knitted winter scarf, loosely looped once, both ends hanging down, wide warm yellow and pale yellow stripes, clear fringes at both ends.\n3. \"gloves\": exactly one pair of empty winter gloves side by side with a small white gap, each with five clearly separate fingers and a ribbed cuff. They are not mittens.\n\nLabels, exactly these words, lowercase: skirt, scarf, gloves."
+ },
+ {
+  "id": "u11-jeans-boots-shirt",
+  "unit": 11,
+  "people": false,
+  "words": [
+   "jeans",
+   "boots",
+   "shirt"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No mannequins, no hangers. Each card shows only the named piece of clothing, large, seen straight from the front and completely visible. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"jeans\": one pair of long trousers with two full-length legs, a waistband with belt loops, one round button, front pockets and clear double stitching lines. They must not look like shorts. Warm yellow.\n2. \"boots\": exactly one pair of tall boots side by side, slightly turned to show their shape, thick soles and low heels. Clearly boots, not shoes. Warm yellow with black soles.\n3. \"shirt\": one long-sleeved shirt with a pointed collar, buttons all the way down the front, buttoned cuffs and one chest pocket. No tie. Not a T-shirt or a jacket. Pale yellow with thin warm yellow stripes.\n\nLabels, exactly these words, lowercase: jeans, boots, shirt."
+ },
+ {
+  "id": "u12-wedding-bride-guests",
+  "unit": 12,
+  "people": true,
+  "words": [
+   "wedding",
+   "bride",
+   "guests"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"wedding\": a happy bride in a long white dress with a veil and a groom in a black suit standing under a simple flower arch.\n2. \"bride\": one bride alone, full body, in a long white wedding dress with a veil, holding a small bunch of flowers. No groom, no arch.\n3. \"guests\": a group of four smiling people in smart party clothes standing together, two holding wrapped presents. No bride, no groom.\n\nLabels, exactly these words, lowercase: wedding, bride, guests."
+ },
+ {
+  "id": "u12-band-invitation-make-a-cake",
+  "unit": 12,
+  "people": true,
+  "words": [
+   "band",
+   "invitation",
+   "make a cake"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Card 2 has no people. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"band\": exactly three musicians playing together: one with a guitar, one with drums, one singing into a microphone.\n2. \"invitation\": one open envelope with a decorated invitation card sliding out of it, the card showing two linked rings and a small ribbon, with blank lines instead of writing.\n3. \"make a cake\": a child in an apron stirring cake mix in a big bowl with a wooden spoon, with eggs, a bag of flour and an empty cake tin on the table.\n\nLabels, exactly these words, lowercase: band, invitation, make a cake."
+ },
+ {
+  "id": "u12-wash-the-car-brush-my-hair-take-photos",
+  "unit": 12,
+  "people": true,
+  "words": [
+   "wash the car",
+   "brush my hair",
+   "take photos"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"wash the car\": a child washing a small car with a big soapy sponge, a bucket of water beside it and many soap bubbles on the car.\n2. \"brush my hair\": a child with long hair brushing their own hair with a large hairbrush, looking at a small mirror. A hairbrush, not a toothbrush or a comb.\n3. \"take photos\": a child holding a camera up to the eye and taking a picture, with a small flash burst by the camera.\n\nLabels, exactly these words, lowercase: wash the car, brush my hair, take photos."
+ },
+ {
+  "id": "u13-cow-goat-horse",
+  "unit": 13,
+  "people": false,
+  "words": [
+   "cow",
+   "goat",
+   "horse"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Each card shows exactly one farm animal, whole body, side view with the head turned a little to the viewer, standing, friendly face. No people, no hands, no human body parts. No background, no grass, no fence. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"cow\": one cow with black patches, small horns, an udder and a long tail.\n2. \"goat\": one goat with curved horns, a small beard, short smooth fur and a short upright tail. Clearly not a sheep.\n3. \"horse\": one horse with a long mane, a long flowing tail, long legs and hooves. No saddle.\n\nLabels, exactly these words, lowercase: cow, goat, horse."
+ },
+ {
+  "id": "u13-sheep-donkey-goose",
+  "unit": 13,
+  "people": false,
+  "words": [
+   "sheep",
+   "donkey",
+   "goose"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Each card shows exactly one farm animal, whole body, side view with the head turned a little to the viewer, standing, friendly face. No people, no hands, no human body parts. No background, no grass, no fence. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"sheep\": one sheep with thick fluffy curly wool, a dark face and no horns.\n2. \"donkey\": one donkey with very long upright ears, a short stiff mane, a pale muzzle and a thin tail with a tuft. Clearly not a horse.\n3. \"goose\": one goose with a long neck, an orange-yellow beak, a plump white body and webbed feet. Clearly bigger and longer-necked than a duck.\n\nLabels, exactly these words, lowercase: sheep, donkey, goose."
+ },
+ {
+  "id": "u13-loud-quiet-fridge",
+  "unit": 13,
+  "people": true,
+  "words": [
+   "loud",
+   "quiet",
+   "fridge"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Card 3 has no people. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"loud\": a child banging a big drum very hard, with many large bold sound lines bursting out, and a second child beside them covering both ears.\n2. \"quiet\": a child holding one finger to their lips, next to a baby sleeping in a cot. No sound lines.\n3. \"fridge\": one tall kitchen fridge with its door open, showing shelves with milk, eggs, fruit and a bottle.\n\nLabels, exactly these words, lowercase: loud, quiet, fridge."
+ },
+ {
+  "id": "u13-fast-slow-photo",
+  "unit": 13,
+  "people": false,
+  "words": [
+   "fast",
+   "slow",
+   "photo"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no human body parts. Card 3 shows one object only. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"fast\": one rabbit running at full speed, body stretched out, with long speed lines and small dust clouds behind it.\n2. \"slow\": one tortoise walking very slowly, calm face, with a few tiny footprints behind it and no speed lines.\n3. \"photo\": one printed photograph with a wide white border, slightly tilted, showing a smiling cartoon dog in a garden. No camera.\n\nLabels, exactly these words, lowercase: fast, slow, photo."
+ },
+ {
+  "id": "u14-kind-naughty-floor",
+  "unit": 14,
+  "people": true,
+  "words": [
+   "kind",
+   "naughty",
+   "floor"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Card 3 has no people. Draw the children with friendly, clearly readable faces, never angry or mean. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"kind\": a smiling boy gently helping a girl who has fallen down to stand up, holding her hand; she is smiling back. Show both children whole, no other objects.\n2. \"naughty\": a boy with a cheeky, playful grin and raised eyebrows (mischievous, not angry) drawing big scribbles on a white wall with a large crayon, looking back over his shoulder as if he knows he should not do it.\n3. \"floor\": a large wooden plank floor seen from above at an angle, filling most of the picture, with a ball, a teddy bear and a toy car lying on it, and one big arrow above pointing down at the floor. No walls, no room corner, no frame or border around the picture. The floor is warm yellow.\n\nLabels, exactly these words, lowercase: kind, naughty, floor."
+ },
+ {
+  "id": "u14-wet-dry-dirty",
+  "unit": 14,
+  "people": true,
+  "words": [
+   "wet",
+   "dry",
+   "dirty"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Cards 1 and 2 show the same dog, in the same size and position, so that only wet and dry are different. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"wet\": a dripping wet dog with flat, clumped fur, many large water drops falling from it and a puddle under it.\n2. \"dry\": the same dog completely dry, with soft fluffy fur, a folded towel beside it, no water anywhere.\n3. \"dirty\": one white T-shirt covered in big dark mud splashes and stains.\n\nLabels, exactly these words, lowercase: wet, dry, dirty."
+ },
+ {
+  "id": "u14-tidy-untidy-rubbish",
+  "unit": 14,
+  "people": false,
+  "words": [
+   "tidy",
+   "untidy",
+   "rubbish"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. Cards 1 and 2 show the same child's bedroom from the same view, with a bed, a shelf, books and toys, so that only tidy and untidy are different. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"tidy\": the bedroom very neat: the bed made, books standing on the shelf, toys in a toy box, nothing on the floor.\n2. \"untidy\": the same bedroom very messy: the bed unmade, books, toys and clothes all over the floor.\n3. \"rubbish\": an open bin overflowing with crumpled paper, a banana skin, an empty can and a plastic bottle.\n\nLabels, exactly these words, lowercase: tidy, untidy, rubbish."
+ },
+ {
+  "id": "u15-man-woman-child",
+  "unit": 15,
+  "people": true,
+  "words": [
+   "man",
+   "woman",
+   "child"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No other objects. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"man\": exactly one adult man, full body, standing.\n2. \"woman\": exactly one adult woman, full body, standing.\n3. \"child\": exactly one child, full body, standing, clearly small.\n\nLabels, exactly these words, lowercase: man, woman, child."
+ },
+ {
+  "id": "u15-men-women-children",
+  "unit": 15,
+  "people": true,
+  "words": [
+   "men",
+   "women",
+   "children"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No other objects. Count carefully. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"men\": exactly three different adult men, full body, standing side by side.\n2. \"women\": exactly three different adult women, full body, standing side by side.\n3. \"children\": exactly three different children, boys and girls, full body, standing side by side.\n\nLabels, exactly these words, lowercase: men, women, children."
+ },
+ {
+  "id": "u15-finish-line-first-second",
+  "unit": 15,
+  "people": false,
+  "words": [
+   "finish line",
+   "first",
+   "second"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. Exception to the text rule: cards 2 and 3 have the short text named below inside the medal. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"finish line\": a running track seen from the front with a wide ribbon stretched across it between two posts, and a black-and-white chequered flag on one post. No runners.\n2. \"first\": one large round winner's medal on a ribbon with the big text 1st in the middle, with a laurel around it.\n3. \"second\": one medal of exactly the same shape and size with the big text 2nd in the middle, with a laurel around it.\n\nLabels, exactly these words, lowercase: finish line, first, second."
+ },
+ {
+  "id": "u15-third-fourth",
+  "unit": 15,
+  "people": false,
+  "words": [
+   "third",
+   "fourth"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 2 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 2 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. Exception to the text rule: each card has the short text named below inside the medal. This sheet has only 2 cards: make 2 equal cards instead of 3. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"third\": one large round winner's medal on a ribbon with the big text 3rd in the middle, with a laurel around it.\n2. \"fourth\": one medal of exactly the same shape and size with the big text 4th in the middle, with a laurel around it.\n\nLabels, exactly these words, lowercase: third, fourth."
+ },
+ {
+  "id": "u7-chocolate-sweets-pastries",
+  "unit": 7,
+  "people": false,
+  "words": [
+   "chocolate",
+   "sweets",
+   "pastries"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"chocolate\": one bar of chocolate, half unwrapped, with clear squares and one square broken off. The chocolate is black with white highlight lines.\n2. \"sweets\": a small pile of wrapped sweets with twisted paper ends and two round lollipops.\n3. \"pastries\": a plate with three different pastries: a croissant, a swirl bun and a small fruit tart.\n\nLabels, exactly these words, lowercase: chocolate, sweets, pastries."
+ },
+ {
+  "id": "u7-nuts-balloon-present",
+  "unit": 7,
+  "people": false,
+  "words": [
+   "nuts",
+   "balloon",
+   "present"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"nuts\": a small bowl full of mixed nuts, with a few whole walnuts, peanuts in shells and hazelnuts in front of it.\n2. \"balloon\": one large round balloon with a knot and a long curly string.\n3. \"present\": one wrapped gift box with striped paper, a ribbon and a big bow.\n\nLabels, exactly these words, lowercase: nuts, balloon, present."
+ },
+ {
+  "id": "u7-cake-card-tie",
+  "unit": 7,
+  "people": false,
+  "words": [
+   "cake",
+   "card",
+   "tie"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"cake\": one whole birthday cake with icing and five lit candles, on a plate.\n2. \"card\": one folded greetings card standing open a little, with a big balloon and stars drawn on the front and no writing.\n3. \"tie\": one man's necktie with a knot at the top and diagonal stripes. No shirt.\n\nLabels, exactly these words, lowercase: cake, card, tie."
+ },
+ {
+  "id": "u7-neighbour-buy-choose-a-dress",
+  "unit": 7,
+  "people": true,
+  "words": [
+   "neighbour",
+   "buy",
+   "choose a dress"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"neighbour\": two houses side by side with a low fence between them, and one friendly adult at each house waving to each other over the fence.\n2. \"buy\": a child at a shop counter giving coins to a shop assistant and receiving a toy in a shopping bag.\n3. \"choose a dress\": a child looking thoughtfully at three different dresses on hangers on a rail, pointing at one.\n\nLabels, exactly these words, lowercase: neighbour, buy, choose a dress."
+ },
+ {
+  "id": "u1-classroom-table-computer",
+  "unit": 1,
+  "people": false,
+  "words": [
+   "classroom",
+   "table",
+   "computer"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people. Each card shows one place with a few large, clear objects, as a compact picture without a frame. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"classroom\": a classroom with a teacher's board, a teacher's desk and two rows of small desks with chairs.\n2. \"table\": one plain table with four legs, nothing on it.\n3. \"computer\": one desktop computer: a monitor, a keyboard and a mouse.\n\nLabels, exactly these words, lowercase: classroom, table, computer."
+ },
+ {
+  "id": "u1-peg-pencil-case-poster",
+  "unit": 1,
+  "people": false,
+  "words": [
+   "peg",
+   "pencil case",
+   "poster"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. One main object per card, large. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"peg\": a short wooden rail on a wall with coat pegs, one peg large in the middle with a school bag hanging on it and an arrow pointing at an empty peg.\n2. \"pencil case\": one open zipped pencil case with pencils, a ruler and a rubber showing.\n3. \"poster\": one large paper poster stuck to a wall with four pieces of tape at the corners, showing a big butterfly. No frame.\n\nLabels, exactly these words, lowercase: peg, pencil case, poster."
+ },
+ {
+  "id": "u1-picture-drawers-cupboard",
+  "unit": 1,
+  "people": false,
+  "words": [
+   "picture",
+   "drawers",
+   "cupboard"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. One main object per card, large. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"picture\": one painting of a landscape in a thick picture frame, hanging on a nail by a string.\n2. \"drawers\": one chest of three drawers with round handles, the top drawer slightly open.\n3. \"cupboard\": one tall cupboard with two doors, one door open showing shelves. Not a fridge, not drawers.\n\nLabels, exactly these words, lowercase: picture, drawers, cupboard."
+ },
+ {
+  "id": "u1-CD-player-skateboard-between",
+  "unit": 1,
+  "people": false,
+  "words": [
+   "CD player",
+   "skateboard",
+   "between"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. One main object per card, large. Card 3 shows two identical boxes and one ball. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"CD player\": one portable CD player with two round speakers, a carrying handle and a shiny CD beside it.\n2. \"skateboard\": one skateboard seen from the side and slightly above, with four wheels.\n3. \"between\": one ball on the floor exactly between two identical boxes, with one arrow pointing down at the ball.\n\nLabels, exactly these words, lowercase: CD player, skateboard, between."
+ },
+ {
+  "id": "u2-hot-cold-hungry",
+  "unit": 2,
+  "people": true,
+  "words": [
+   "hot",
+   "cold",
+   "hungry"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Each card shows one child, large, from the waist up. The face and body must make the feeling very clear, and the three cards must look clearly different. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"hot\": a child sweating with a flushed look, large sweat drops, fanning their face with their hand, under a small bright sun.\n2. \"cold\": a child shivering, hugging their own body, with small shaking lines and chattering teeth.\n3. \"hungry\": a child holding their tummy with one hand and looking at an empty plate, with a fork in the other hand.\n\nLabels, exactly these words, lowercase: hot, cold, hungry."
+ },
+ {
+  "id": "u2-thirsty-happy-sad",
+  "unit": 2,
+  "people": true,
+  "words": [
+   "thirsty",
+   "happy",
+   "sad"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Each card shows one child, large, from the waist up. The face and body must make the feeling very clear, and the three cards must look clearly different. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"thirsty\": a child with the tongue slightly out, holding an empty glass upside down.\n2. \"happy\": a child with a big open smile and both arms up.\n3. \"sad\": a child with a turned-down mouth, one tear and drooping shoulders.\n\nLabels, exactly these words, lowercase: thirsty, happy, sad."
+ },
+ {
+  "id": "u2-tired-angry-scared",
+  "unit": 2,
+  "people": true,
+  "words": [
+   "tired",
+   "angry",
+   "scared"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Each card shows one child, large, from the waist up. The face and body must make the feeling very clear, and the three cards must look clearly different. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"tired\": a child yawning widely with half-closed eyes, rubbing one eye.\n2. \"angry\": a child frowning with lowered eyebrows and arms tightly crossed.\n3. \"scared\": a child with wide open eyes and mouth, hands near the face, leaning back.\n\nLabels, exactly these words, lowercase: tired, angry, scared."
+ },
+ {
+  "id": "u2-brave-nervous-at-night",
+  "unit": 2,
+  "people": true,
+  "words": [
+   "brave",
+   "nervous",
+   "at night"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Each card shows one child, large, from the waist up. The face and body must make the feeling very clear, and the three cards must look clearly different. On card 3 the child is shown full body. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"brave\": a child standing proudly with hands on hips and a confident smile, wearing a simple cape.\n2. \"nervous\": a child biting their nails with worried eyes and a small sweat drop.\n3. \"at night\": a child asleep in bed beside a window showing a crescent moon and stars in a dark sky.\n\nLabels, exactly these words, lowercase: brave, nervous, at night."
+ },
+ {
+  "id": "u3-ride-a-horse-skate-play-tennis",
+  "unit": 3,
+  "people": true,
+  "words": [
+   "ride a horse",
+   "skate",
+   "play tennis"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"ride a horse\": one child wearing a riding helmet, sitting on a walking horse and holding the reins.\n2. \"skate\": one child roller-skating, with roller skates clearly visible, a helmet and knee pads. No skateboard.\n3. \"play tennis\": one child hitting a tennis ball with a tennis racket, with a low net.\n\nLabels, exactly these words, lowercase: ride a horse, skate, play tennis."
+ },
+ {
+  "id": "u3-behind-in-front-of-next-to",
+  "unit": 3,
+  "people": false,
+  "words": [
+   "behind",
+   "in front of",
+   "next to"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. All three cards use exactly the same box and the same ball, seen from the same view, so that only the position of the ball is different. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"behind\": the ball behind the box: only the top half of the ball can be seen above the back of the box.\n2. \"in front of\": the ball in front of the box: the whole ball is visible and covers the lower part of the box.\n3. \"next to\": the ball beside the box on the floor, with a small gap, both completely visible.\n\nLabels, exactly these words, lowercase: behind, in front of, next to."
+ },
+ {
+  "id": "u4-salad-fries-pizza",
+  "unit": 4,
+  "people": false,
+  "words": [
+   "salad",
+   "fries",
+   "pizza"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"salad\": one bowl of fresh salad with lettuce leaves, tomato slices and cucumber slices.\n2. \"fries\": one portion of potato chips (French fries) in a paper box.\n3. \"pizza\": one whole round pizza with one slice pulled out a little.\n\nLabels, exactly these words, lowercase: salad, fries, pizza."
+ },
+ {
+  "id": "u4-milkshake-cheese-sandwich-chicken",
+  "unit": 4,
+  "people": false,
+  "words": [
+   "milkshake",
+   "cheese sandwich",
+   "chicken"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"milkshake\": one tall milkshake glass with cream on top, a cherry and a straw.\n2. \"cheese sandwich\": one sandwich cut into two triangles, with thick slices of cheese with holes clearly showing between the bread.\n3. \"chicken\": one plate with two roasted chicken drumsticks. Food, not a live bird.\n\nLabels, exactly these words, lowercase: milkshake, cheese sandwich, chicken."
+ },
+ {
+  "id": "u5-art-maths-English",
+  "unit": 5,
+  "people": false,
+  "words": [
+   "art",
+   "maths",
+   "English"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. Exception to the text rule: card 2 may show the sum 1+2 and card 3 may show the letters ABC. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"art\": an artist's paint palette with blobs of paint, two brushes and a small painting on an easel.\n2. \"maths\": a board showing the sum 1+2, an abacus and a ruler.\n3. \"English\": an open book with the large letters ABC, with a small British flag next to it drawn in the same limited palette.\n\nLabels, exactly these words, lowercase: art, maths, English."
+ },
+ {
+  "id": "u5-science-PE-music",
+  "unit": 5,
+  "people": true,
+  "words": [
+   "science",
+   "PE",
+   "music"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. Card 1 has no people. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"science\": a microscope, two glass flasks with bubbling liquid and a magnifying glass.\n2. \"PE\": two children in sports clothes doing star jumps.\n3. \"music\": a child singing with large musical notes, beside a drum and a recorder.\n\nLabels, exactly these words, lowercase: science, PE, music."
+ },
+ {
+  "id": "u5-playground-sports-field-art-room",
+  "unit": 5,
+  "people": false,
+  "words": [
+   "playground",
+   "sports field",
+   "art room"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people. Each card shows one place with a few large, clear objects, as a compact picture without a frame. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"playground\": a playground with a slide, a swing and a seesaw.\n2. \"sports field\": a large grass field with two football goals and running lines, seen from above at an angle.\n3. \"art room\": a room with an easel, a table with paint pots and brushes, and paintings hanging on a line.\n\nLabels, exactly these words, lowercase: playground, sports field, art room."
+ },
+ {
+  "id": "u5-computer-room-gym",
+  "unit": 5,
+  "people": false,
+  "words": [
+   "computer room",
+   "gym"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 2 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 2 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people. Each card shows one place with a few large, clear objects, as a compact picture without a frame. This sheet has only 2 cards: make 2 equal cards instead of 3. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"computer room\": a room with a long desk and three computers with chairs.\n2. \"gym\": a school sports hall with climbing bars on the wall, a gym mat, a basketball hoop and a vaulting box.\n\nLabels, exactly these words, lowercase: computer room, gym."
+ },
+ {
+  "id": "u6-help-my-mum-watch-TV-listen-to-music",
+  "unit": 6,
+  "people": true,
+  "words": [
+   "help my mum",
+   "watch TV",
+   "listen to music"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"help my mum\": a child helping their mum dry plates in a kitchen: one adult woman and one child.\n2. \"watch TV\": a child sitting on a sofa seen from the side, looking at a television with a cartoon on the screen.\n3. \"listen to music\": a child with large headphones, eyes closed and smiling, with musical notes around.\n\nLabels, exactly these words, lowercase: help my mum, watch TV, listen to music."
+ },
+ {
+  "id": "u6-play-with-friends-write-an-email-help-my-parents",
+  "unit": 6,
+  "people": true,
+  "words": [
+   "play with friends",
+   "write an email",
+   "help my parents"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"play with friends\": three children playing with a ball together and laughing.\n2. \"write an email\": a child typing on a laptop, with a large envelope symbol flying out of the screen.\n3. \"help my parents\": a child carrying a basket of laundry while both parents, a man and a woman, fold clothes.\n\nLabels, exactly these words, lowercase: play with friends, write an email, help my parents."
+ },
+ {
+  "id": "u6-learn-English-get-up-have-breakfast",
+  "unit": 6,
+  "people": true,
+  "words": [
+   "learn English",
+   "get up",
+   "have breakfast"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"learn English\": a child at a desk with an open book and a speech bubble showing a small British flag drawn in the same limited palette.\n2. \"get up\": a child sitting up in bed and stretching, with an alarm clock ringing and morning sun in the window.\n3. \"have breakfast\": a child at a table eating from a bowl of cereal, with toast, a glass of milk and a small sun in the window.\n\nLabels, exactly these words, lowercase: learn English, get up, have breakfast."
+ },
+ {
+  "id": "u8-go-to-school-have-dinner-go-to-bed",
+  "unit": 8,
+  "people": true,
+  "words": [
+   "go to school",
+   "have dinner",
+   "go to bed"
+  ],
+  "text": "Match the drawing style of the attached sheets exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheets for style and layout only; do not copy the objects or characters on them.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. Draw people in exactly the same way as the characters on the attached people sheet: same faces, same outlines. Show only the people described. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"go to school\": a child with a backpack walking towards a school building with a flag.\n2. \"have dinner\": a family of three eating together at a table in the evening, with a dark window and a lamp.\n3. \"go to bed\": a child in pyjamas holding a teddy bear and climbing into bed.\n\nLabels, exactly these words, lowercase: go to school, have dinner, go to bed."
+ },
+ {
+  "id": "u8-in-the-morning-in-the-afternoon-in-the-evening",
+  "unit": 8,
+  "people": false,
+  "words": [
+   "in the morning",
+   "in the afternoon",
+   "in the evening"
+  ],
+  "text": "Match the drawing style of the attached sheet exactly: simple flat vector illustration, thick even black outlines, a limited palette of black, white, warm yellow and pale yellow, simple dot and stripe patterns, and the same label font. No gradients, no shadows, no 3D effects. Pure white background. Use the attached sheet for style and layout only; do not copy the objects or characters on it.\n\nCreate a printable sheet with 3 vocabulary flashcards for children aged 7–8.\n\nLAYOUT\nLandscape 4:3. 3 equal vertical cards side by side, separated by thin light grey dashed cutting lines.\nEach card has one compact picture in the upper part and one label centred below it. All pictures stay completely within the top 70% of the sheet. All labels stay completely within the bottom 22% of the sheet, with a clear white gap between pictures and labels. All pictures have a similar size and are aligned. All labels have the same font size and start on the same line; long labels may use two lines.\nEverything stays well inside its own card, with a wide white gap next to each cutting line. No title, no frames, no extra decorations.\nHigh resolution, clean sharp lines.\n\nPICTURE RULES\nEach picture must be obvious without reading the label. Use a few large, simple objects. No people, no hands, no body parts. All three cards show the same house, tree and horizon from the same view, so that only the sky and light are different. No words, letters or numbers inside the pictures.\n\nFrom left to right:\n1. \"in the morning\": the sun just rising low on the left, with an arrow pointing up beside it and an open curtain in the window.\n2. \"in the afternoon\": the sun high in the middle of the sky, bright, with short shadows.\n3. \"in the evening\": the sun setting half below the horizon on the right, with an arrow pointing down beside it and a lamp lit in the window.\n\nLabels, exactly these words, lowercase: in the morning, in the afternoon, in the evening."
+ }
+];
+const KEY = 'picture_prompts_done';
+let done = {};
+try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const count = () => { document.getElementById('count').textContent = `Done: ${SHEETS.filter(s => done[s.id]).length} of ${SHEETS.length} sheets`; };
+function copy(text) {
+  const old = () => { const a = el('textarea'); a.value = text; document.body.appendChild(a); a.select(); const ok = document.execCommand('copy'); a.remove(); return ok ? Promise.resolve() : Promise.reject(); };
+  return navigator.clipboard ? navigator.clipboard.writeText(text).catch(old) : old();
+}
+let unit;
+SHEETS.forEach((s, i) => {
+  const list = document.getElementById('list');
+  if (s.unit !== unit) list.appendChild(el('h2', '', 'Unit ' + (unit = s.unit)));
+  const box = el('section', 'sheet');
+  box.classList.toggle('done', !!done[s.id]);
+  const row = el('div', 'row');
+  const button = el('button', '', 'Copy');
+  button.addEventListener('click', () => copy(s.text).then(() => button.textContent = 'Copied ✓', () => { button.textContent = 'Open the text and copy it'; }));
+  const label = el('label');
+  const tick = el('input');
+  tick.type = 'checkbox';
+  tick.checked = !!done[s.id];
+  tick.addEventListener('change', () => {
+    done[s.id] = tick.checked;
+    try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+    box.classList.toggle('done', tick.checked);
+    count();
+  });
+  label.append(tick, ' Done');
+  row.append(el('b', '', `${i + 1}. ${s.words.join(' · ')}`), button, label);
+  const more = el('details');
+  more.append(el('summary', '', 'Show the text'), el('pre', '', s.text));
+  box.append(row, el('div', 'attach', 'Attach: ' + (s.people ? 'objects sheet + people sheet' : 'objects sheet')), more);
+  list.appendChild(box);
+});
+count();
+</script>
+<script>
+(() => {
+  const COMMON = `NOT chibi, NOT kawaii, NOT anime, NOT a 3D or Pixar look, NOT a vector icon: no huge shiny eyes, no blush stickers, no sparkles, no glossy highlights, no gradients, no rim light, no airbrushed smooth skin, no perfect symmetry. Children have natural proportions for seven- or eight-year-olds (the head is about one sixth of the body), small dark eyes and simple friendly smiles. Compositions feel natural and a little asymmetric, as if drawn by one illustrator by hand.
+BACKGROUND: pure flat white (#FFFFFF) everywhere, with no paper texture, no tint, no scenery behind the figures and no ground shadows. Keep a clear white gap around every figure and object; nothing touches another figure or the edges.
+NO TEXT: no words, letters, numbers, labels or signatures anywhere in the picture.`;
+
+  const STYLE_A = `STYLE: a hand-made illustration from a classic children's reader for seven- and eight-year-olds. A lively dark-brown ink line drawn with a dip pen or brush pen: the line changes thickness, wobbles a little and is sometimes left open. Inside the lines, flat gouache and watercolour washes that do not always fill the shapes exactly, with visible brush marks and a soft paper grain inside the coloured shapes only. Palette limited to tomato red, warm orange, mustard yellow, leaf green, teal, cobalt blue, soft pink, cream and dark brown. Flat light: no modelling, at most one flat darker patch for a shadow on clothes. A little more detail than a simple picture book: things show a few real details (seams, buttons, spokes, windows, bricks), and people may turn in three-quarter view and move.
+${COMMON}`;
+
+  const STYLE_B = `STYLE: a children's illustration printed as a risograph. Only four spot inks: tomato red, teal, mustard yellow and cobalt blue, plus the white of the paper. Where inks overlap they make darker mixes (red over blue makes a deep purple-brown, yellow over teal makes green). The ink layers are slightly out of register, shifted by one or two millimetres, and every coloured shape has visible print grain and a fine halftone texture. Shapes are simple and flat, with a bold, slightly uneven line printed in cobalt blue instead of black. A little detail where it helps: buttons, spokes, windows, bricks. People may turn in three-quarter view and move.
+${COMMON}`;
+
+  const CHARACTERS = `Create a character sheet. Landscape 16:9. Two children standing side by side with a wide empty gap between them, each one full-length from head to feet, both the same height, each filling about 80% of the picture height. Both turn slightly towards each other in a relaxed three-quarter view and smile.
+LEFT: Sam, an eight-year-old boy with short, messy straight black hair and warm light-brown skin. He wears a T-shirt with wide teal and cream stripes, navy-blue shorts, white socks and red trainers.
+RIGHT: Alice, an eight-year-old girl with black hair in two bunches tied with mustard-yellow ribbons and warm light-brown skin. She wears a white T-shirt under tomato-red dungarees with two round buttons, and yellow trainers.
+Nothing else in the picture.`;
+
+  const WORDS = `Use the attached character sheet for the style, the colours and for Sam and Alice: draw them exactly as they look there (same hair, same clothes, same proportions).
+Create a sheet of 6 separate pictures. Landscape 3:2. Two rows of three, with wide white gaps between them; every picture has about the same size and sits in its own space. No frames, no dividing lines.
+TOP ROW, left to right:
+1. a raincoat: a yellow hooded raincoat with toggle buttons and two pockets, on its own, no person;
+2. sun cream: a squeezy bottle of sun cream with a flip cap and a little cream coming out, plain with no writing on it;
+3. a hospital: a small two-storey hospital building with a wide front door, rows of windows, a plain white plus sign on a red square above the door, and an ambulance parked in front.
+BOTTOM ROW, left to right:
+4. Sam riding his bike: Sam on a teal bicycle seen from the side, pedalling, with a happy face;
+5. Alice cleaning her room: Alice putting toys (a ball and some blocks) into a toy box next to her bed;
+6. a farm: a red barn with a fence, a cow and two hens in front of it.`;
+
+  const SHEETS = [
+    { id: 'a-characters', title: 'A · Ink and gouache · Characters: Sam and Alice', attach: 'nothing', text: `${STYLE_A}\n${CHARACTERS}` },
+    { id: 'a-words', title: 'A · Ink and gouache · Words (6)', attach: 'the A characters picture', text: `${STYLE_A}\n${WORDS}` },
+    { id: 'b-characters', title: 'B · Risograph · Characters: Sam and Alice', attach: 'nothing', text: `${STYLE_B}\n${CHARACTERS}` },
+    { id: 'b-words', title: 'B · Risograph · Words (6)', attach: 'the B characters picture', text: `${STYLE_B}\n${WORDS}` },
+  ];
+
+  const U10 = `Use the attached picture of Sam and Alice for the style, the line, the colours and the characters. When Sam or Alice appear, keep their faces, hair and proportions exactly as there; they may wear the clothes the weather needs. Every picture on this sheet must look drawn by the same hand as the attached one.
+Create a sheet of separate pictures. Landscape 3:2. Two rows, with wide white gaps between the pictures; every picture has about the same size and sits in its own space. No frames, no dividing lines. Each picture must show its idea clearly at a glance, for seven-year-olds learning English. Small bits of setting that belong to the idea (a path, a puddle, hills, a table, a door) are fine, but no full background: the white stays around each picture.`;
+  const u10 = (id, title, files, rows) => ({ id, title, files, attach: 'prompts/sam-and-alice.webp',
+    text: `${STYLE_A}\n${U10}\n${rows}` });
+
+  const U10_SHEETS = [
+    u10('u10-weather', '1 · Weather (no people)', 'weather/raining, windy, hot, cold, snowing, sunny',
+`TOP ROW, left to right:
+1. raining: a grey-blue cloud with heavy raindrops falling into a puddle with small splashes;
+2. windy: a tree bending in a strong wind, leaves flying off it, curly wind lines;
+3. hot: a big blazing orange sun above a thermometer with the red line at the very top, and a melting ice-cream cone.
+BOTTOM ROW, left to right:
+4. cold: a thermometer with the line at the very bottom, icicles hanging above it and a few ice cubes;
+5. snowing: a grey cloud with big snowflakes falling onto snowy ground;
+6. sunny: a big round yellow sun with rays above low green hills with a few small flowers.`),
+    u10('u10-weather-people', '2 · Weather with Sam and Alice', 'weather/raining-2, windy-2, hot-2, cold-2, snowing-2, sunny-2',
+`TOP ROW, left to right:
+1. raining: Alice in a yellow raincoat and green rain boots under an open umbrella, rain falling, a puddle at her feet;
+2. windy: Sam holding his cap on his head with both hands, his scarf flying sideways, leaves blowing past;
+3. hot: Sam in his striped T-shirt and shorts, hot and tired, wiping his forehead, holding an ice lolly, a big sun above him.
+BOTTOM ROW, left to right:
+4. cold: Alice in a coat and scarf, shivering and hugging herself, a little cloud of breath, a frosty bare branch above;
+5. snowing: Sam in a woolly hat and coat, laughing and catching snowflakes in his hands, snow on the ground;
+6. sunny: Alice in a sun hat and sunglasses standing in a meadow with flowers, smiling up at the sun.`),
+    u10('u10-clothes', '3 · Clothes (no people)', 'clothes/jumper, raincoat, shorts, sun-cream, sunglasses, t-shirt',
+`Each thing on its own, seen from the front, no person.
+TOP ROW, left to right:
+1. a jumper: a knitted cobalt-blue jumper with a cream zigzag across the chest;
+2. a raincoat: a yellow hooded raincoat with toggle buttons and two pockets;
+3. shorts: teal shorts with a drawstring.
+BOTTOM ROW, left to right:
+4. sun cream: a squeezy bottle of sun cream with a flip cap and a little cream squeezed out, plain with no writing;
+5. sunglasses: round sunglasses with a tomato-red frame and dark lenses;
+6. a T-shirt: a white T-shirt with an orange star on the front.`),
+    u10('u10-warm-things', '4 · Warm things, sun hat, umbrella', 'clothes/woolly-hat; bank unit-11/scarf, gloves, boots; things/sun-hat, umbrella',
+`Each thing on its own, no person.
+TOP ROW, left to right:
+1. a woolly hat: a knitted hat with red and cream stripes and a big pompom;
+2. a scarf: a long knitted scarf with mustard and teal stripes and fringes, loosely curled;
+3. gloves: a pair of knitted tomato-red gloves.
+BOTTOM ROW, left to right:
+4. boots: a pair of green rain boots (wellingtons);
+5. a sun hat: a wide straw sun hat with a red band;
+6. an umbrella: an open umbrella with red and cream panels and a curved handle.`),
+    u10('u10-home', '5 · My hat, window, door, home, outside, book', 'things/my-hat, open-window, close-door; activities/go-home, go-outside, read-book',
+`TOP ROW, left to right:
+1. my hat: a blue cap flying away in the wind, with curly wind lines and a few leaves, no person;
+2. a window: an open window with both sides swung open and a curtain blowing in, a tree outside;
+3. a door: a closed wooden front door with a round handle and a doormat, no person.
+BOTTOM ROW, left to right:
+4. go home: Sam and Alice, seen from behind, walking along a path towards a small house with a red roof;
+5. go outside: Alice stepping out through an open door into a sunny garden;
+6. read a book: Sam sitting on a big cushion reading a picture book.`),
+    u10('u10-outdoor', '6 · Outdoor activities', 'activities/kite, snowman, ice-skating, swimming, bike, football',
+`TOP ROW, left to right:
+1. fly a kite: Alice on a grassy hill flying a red and yellow kite high in the wind;
+2. make a snowman: Sam and Alice building a snowman with a carrot nose and a scarf;
+3. go ice skating: Sam skating on ice with his arms out, in a woolly hat.
+BOTTOM ROW, left to right:
+4. go swimming: Alice swimming in a pool with goggles, splashing;
+5. ride a bike: Sam riding a teal bicycle along a path, seen from the side, with a helmet;
+6. play football: Sam kicking a football towards a small goal.`),
+    u10('u10-more', '7 · More activities (5)', 'activities/beach, picnic, watch-tv, play-game, coats',
+`Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. go to the beach: Sam and Alice on the sand with a bucket and spade, small sea waves, a striped beach umbrella;
+2. have a picnic: Sam and Alice sitting on a checked blanket with a basket, sandwiches and apples;
+3. watch TV: Sam sitting on a sofa watching a TV that shows a cartoon cat, no writing on the screen.
+BOTTOM ROW, left to right:
+4. play a game: Sam and Alice playing a board game at a table, with a dice and counters;
+5. wear coats: Sam and Alice in warm winter coats and scarves, buttoning up their coats.`),
+    u10('u10-coats', '8 · Coat and raincoat (2)', 'clothes/coat (new), clothes/raincoat (replaces)',
+`Two pictures side by side, with a wide white gap between them, each thing on its own, no person. They must look clearly different: one is for cold weather, the other for rain.
+LEFT: a coat: a thick warm winter coat in cobalt blue with big round buttons, a collar and two pockets, hanging on a wooden coat hanger;
+RIGHT: a raincoat: a shiny yellow rubber raincoat with a hood, snap buttons and a glossy, wet look, with a few raindrops running down it.`),
+  ];
+
+  // ── the cast: one fixed description per character, reused word for word in every later prompt ──
+  const CAST = {
+    mum: 'Mum: a slim woman of about 35, warm light-brown skin, black hair in a big round bun on top of her head, small gold hoop earrings; a mustard-yellow cardigan over a white top, a teal skirt to the knee, brown flat shoes.',
+    dad: 'Dad: a tall, broad man of about 38, warm light-brown skin, short black hair with a neat side parting and a short black beard, square dark-brown glasses; a tomato-red checked shirt with rolled-up sleeves, blue jeans, brown boots.',
+    grandma: 'Grandma: a small, round woman of about 70, light-brown skin, short curly white hair, one pair of round red glasses on her nose with a thin cord from them round her neck (no second pair); a leaf-green knitted cardigan with big buttons, a soft-pink flowered dress, a cream handbag on her arm.',
+    grandpa: 'Grandpa: a tall, thin man of about 72, light-brown skin, bald on top with a white moustache, a flat cobalt-blue cap; a cream shirt, a brown waistcoat, grey trousers, a wooden walking stick.',
+    brother: 'Big brother Jake: a lanky boy of about 14, warm light-brown skin, thick black hair standing up in spikes at the front; an orange hoodie, grey joggers, big white trainers, headphones round his neck.',
+    sister: 'Big sister Lily: a girl of about 12, warm light-brown skin, one long thick black plait over her shoulder with a red bobble; a cobalt-blue denim jacket over a yellow T-shirt, a teal skirt, white trainers.',
+    aunt: 'Aunt Rosa: a tall woman of about 35, medium-brown skin, big curly black hair in a wide cloud held back by an orange headband; a long tomato-red dress with white dots, a green bag across her body, sandals.',
+    uncle: 'Uncle Paul: a short, round, cheerful man of about 40, pale pink skin, curly ginger hair and a ginger beard; a teal T-shirt under green dungarees with a pencil in the pocket, brown boots.',
+    cousin: 'Cousin Ella: a small girl of about 5, light-brown skin, short curly brown hair in two little puffs; a soft-pink raincoat over yellow tights, red rain boots, holding a little toy rabbit.',
+    ben: 'Ben (friend): a boy of 8, pale skin with freckles, short straight ginger hair with a fringe; a leaf-green hoodie, blue jeans with a patched knee, orange trainers.',
+    ruby: 'Ruby (friend): a girl of 8, dark-brown skin, black hair in two high round puffs; an orange T-shirt with a white star, a cobalt-blue skirt, yellow socks, red shoes.',
+    zoe: 'Zoe (friend): a girl of 8, pale skin, straight light-brown hair cut in a short bob with a straight fringe, round teal glasses; a striped cream-and-red jumper, green trousers, white trainers.',
+    omar: 'Omar (friend): a boy of 8, olive-brown skin, short curly black hair, a gap-tooth smile; a mustard-yellow polo shirt, navy shorts, a red cap worn backwards, blue trainers.',
+    dog: 'Biscuit, the family dog: a medium dog, sandy-orange fur with a white chest, one ear up and one floppy ear, a red collar.',
+    cat: 'Pepper, the family cat: a grey striped tabby with white paws and a long curly tail, a teal collar with a little bell.',
+  };
+  CAST.sam = 'Sam: an eight-year-old boy with short, messy straight black hair and warm light-brown skin; a T-shirt with wide teal and cream stripes, navy-blue shorts, white socks and red trainers.';
+  CAST.alice = 'Alice (Sam’s sister): an eight-year-old girl with black hair in two bunches tied with mustard-yellow ribbons and warm light-brown skin; a white T-shirt under tomato-red dungarees with two round buttons, and yellow trainers.';
+  const lines = ids => ids.map((id, k) => `${k + 1}. ${CAST[id]}`).join('\n');
+  const CAST_INTRO = `Use the attached picture of Sam and Alice for the style, the line, the colours and the proportions. Every figure on this sheet must look drawn by the same hand as the attached one, with the same ink line and gouache.
+Create a character sheet: full-length figures from head to feet standing in one row on the same invisible ground line, left to right in the order below, with a wide empty white gap between them. Each one turns slightly in a relaxed three-quarter view and smiles. Real heights relative to Sam and Alice (eight-year-olds): adults about one and a half times as tall, grandparents a little shorter than the parents, children as described. Every person must be clearly different from the others and from Sam and Alice in hair shape, face, build and clothes; no two people share the same hairstyle or main colour.`;
+  const cast = (id, title, ids, files, extra = '') => ({ id, title, attach: 'prompts/sam-and-alice.webp', files,
+    text: `${STYLE_A}\n${CAST_INTRO}\nLandscape 16:9. ${ids.length} figures.\n${lines(ids)}${extra ? '\n' + extra : ''}\nNothing else in the picture.` });
+  const CAST_SHEETS = [
+    cast('cast-parents', 'Cast 1 · Mum, Dad, Grandma, Grandpa', ['mum', 'dad', 'grandma', 'grandpa'],
+      'bank/images/cast/mum, dad, grandma, grandpa (PNG)'),
+    cast('cast-relatives', 'Cast 2 · Brother, sister, aunt, uncle, cousin', ['brother', 'sister', 'aunt', 'uncle', 'cousin'],
+      'bank/images/cast/brother, sister, aunt, uncle, cousin (PNG)'),
+    cast('cast-friends', 'Cast 3 · Friends: Ben, Ruby, Zoe, Omar', ['ben', 'ruby', 'zoe', 'omar'],
+      'bank/images/cast/ben, ruby, zoe, omar (PNG)', 'All four are eight, the same age and about the same height as Sam and Alice.'),
+    { id: 'cast-pets', title: 'Cast 4 · Pets (6)', attach: 'prompts/sam-and-alice.webp',
+      files: 'bank/images/cast/dog, cat; bank/images/pets/rabbit, budgie, hamster, goldfish (PNG)',
+      text: `${STYLE_A}
+Use the attached picture of Sam and Alice for the style, the line and the colours: the animals must look drawn by the same hand. Friendly, simple animals with small dark eyes, NOT cartoon mascots: natural animal shapes, no human expressions, no clothes.
+Create a sheet of 6 separate animals. Landscape 3:2. Two rows of three, with wide white gaps between them; every animal has about the same size and sits in its own space, whole, from nose to tail.
+TOP ROW, left to right:
+1. ${CAST.dog} Sitting, looking up happily.
+2. ${CAST.cat} Sitting with its tail curled round its paws.
+3. a rabbit: a white rabbit with brown patches and long upright ears, nibbling a carrot.
+BOTTOM ROW, left to right:
+4. a budgie: a green and yellow budgie sitting on a small wooden perch;
+5. a hamster: a round golden hamster with white cheeks, holding a seed;
+6. a goldfish: an orange goldfish in a round glass bowl with a little green weed and two pebbles.
+Nothing else in the picture.` },
+  ];
+
+  // ── word bank, Units 7–15 ──
+  const BANK_INTRO = `Use the attached pictures for the style, the line and the colours: every picture on this sheet must look drawn by the same hand as them. When a person or animal from the cast appears, draw them exactly as in the attached pictures and as described below: same face, hair, build and clothes (only where the sheet says so do they wear something else).
+Create a sheet of separate pictures. Landscape 3:2. Two rows, with wide white gaps between the pictures; every picture has about the same size and sits in its own space. No frames, no dividing lines. Each picture must show its idea clearly at a glance, for seven- and eight-year-olds learning English. Small bits of setting that belong to the idea (a path, a table, a wall, grass) are fine, but no full background: the white stays around each picture.`;
+  const bank = (id, title, attach, files, rows) => ({ id, title, files,
+    attach: 'prompts/sam-and-alice.webp' + (attach ? ' + ' + attach : ''), text: `${STYLE_A}\n${BANK_INTRO}\n${rows}` });
+
+  const BANK_SHEETS = [
+    // ── Units 1–4 ──
+    bank('w-u01-class-1', 'Unit 1 · Classroom things 1 (5)', '',
+      'unit-01/classroom, table, computer, peg, pencil-case (new)',
+`Things in a primary school classroom, no people. Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a classroom: a small, bright classroom seen from the back: four little desks with chairs, a green board on the front wall, a window and a few children's drawings on the wall; no people;
+2. a table: one low wooden classroom table with four straight legs, a pot of crayons and a book on it;
+3. a computer: a school computer on a little desk: a screen showing a smiling cartoon sun, a keyboard and a mouse; no letters on the screen.
+BOTTOM ROW, left to right:
+4. a peg: a row of three coat pegs on a strip of wood on a wall, a small teal coat hanging on the middle one and a school bag on the next;
+5. a pencil case: a zipped tomato-red pencil case, half open, with pencils, a rubber and a ruler peeping out.`),
+
+    bank('w-u01-class-2', 'Unit 1 · Classroom things 2 (5)', '',
+      'unit-01/poster, picture, drawers, cupboard, cd-player (new)',
+`Things in a primary school classroom, no people. Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a poster: a big paper poster stuck to a wall with tape at the corners, showing a bright drawing of farm animals; no writing;
+2. a picture: a framed painting hanging on a nail on a wall, showing a house, a tree and the sun;
+3. drawers: a small wooden chest of three drawers with round knobs, the top drawer pulled open with paper and crayons inside.
+BOTTOM ROW, left to right:
+4. a cupboard: a tall classroom cupboard with two doors wide open, shelves with books, paint pots and boxes inside;
+5. a CD player: a small portable CD player in cream and teal with a handle, the lid open and a shiny CD inside, a few music notes floating above it.`),
+
+    bank('w-u02-feelings-1', 'Unit 2 · Feelings 1 (6)', 'prompts/cast-1-family.jpg + prompts/cast-3-friends.jpg',
+      'unit-02/hot, cold, hungry, thirsty, happy, sad (new)',
+`Each picture shows ONE child, head to knees, with ONE feeling that a seven-year-old can read at once from the face and the body; the face is big and clear, nothing covers it.
+${CAST.sam}
+${CAST.alice}
+${CAST.ben}
+${CAST.ruby}
+TOP ROW, left to right:
+1. hot: Sam in the sun, red cheeks, drops of sweat on his forehead, fanning his face with his hand, tongue a little out; a hot sun in the corner;
+2. cold: Alice in a woolly hat and scarf, shivering, hugging herself, teeth chattering, blue-ish nose, a few snowflakes around her;
+3. hungry: Ben holding his tummy with both hands, looking at an empty plate with a fork and knife, mouth open; a little rumble line by his tummy.
+BOTTOM ROW, left to right:
+4. thirsty: Ruby holding an empty glass upside down, tongue out, looking at a full jug of water on a table;
+5. happy: Alice laughing with both arms up, eyes closed in a big smile;
+6. sad: Sam with his head down, one tear on his cheek, holding a broken red kite with a torn sail.`),
+
+    bank('w-u02-feelings-2', 'Unit 2 · Feelings 2 (5)', 'prompts/cast-3-friends.jpg + prompts/cast-4-pets.jpg',
+      'unit-02/tired, angry, scared, brave, nervous (new)',
+`Each picture shows ONE child, head to knees, with ONE feeling that a seven-year-old can read at once from the face and the body; the face is big and clear, nothing covers it.
+${CAST.zoe}
+${CAST.omar}
+${CAST.alice}
+${CAST.ruby}
+${CAST.ben}
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. tired: Zoe in pyjamas, yawning with a big open mouth, rubbing one eye, holding a pillow;
+2. angry: Omar with arms crossed, a deep frown, red cheeks and puffed-out cheeks, a little cloud of steam over his head;
+3. scared: Alice with big wide eyes and an open mouth, both hands up near her cheeks (not covering her face), leaning back from a big black spider on a thread in front of her.
+BOTTOM ROW, left to right:
+4. brave: Ruby standing tall and smiling, hands on her hips, chin up, a towel tied as a red cape behind her;
+5. nervous: Ben standing on a small school stage holding a sheet of paper, biting his lip, knees together, eyes looking sideways, little wobbly lines around him.`),
+
+    bank('w-u03-sports', 'Unit 3 · Outdoor activities (4)', 'prompts/cast-3-friends.jpg',
+      'unit-03/ride-a-horse, skate, skateboard, play-tennis (new; ride a bike and play football come from the Unit 9 "Are you free?" sheet)',
+`${CAST.alice}
+${CAST.ruby}
+${CAST.ben}
+${CAST.omar}
+Each picture shows ONE child doing ONE activity, full-length, in movement, on a small patch of ground (grass or path). Four pictures: two in the top row and two in the bottom row.
+TOP ROW, left to right:
+1. ride a horse: Alice in a riding helmet sitting on a brown pony with a cream mane, holding the reins, the pony walking;
+2. skate: Ruby on roller skates with knee pads and a helmet, gliding with arms out for balance.
+BOTTOM ROW, left to right:
+3. skateboard: Ben riding a skateboard on a path, knees bent, arms out;
+4. play tennis: Omar hitting a yellow tennis ball with a racket, a bit of tennis net beside him.`),
+
+    bank('w-u03-where', 'Unit 3 · Behind, in front of, next to, between (4)', 'prompts/cast-4-pets.jpg',
+      'unit-03/behind, in-front-of, next-to, between (new)',
+`${CAST.dog}
+The same scene four times, drawn exactly the same, only the dog moves: a plain wooden toy box (a big cube, drawn from the front) standing on a strip of grass; in picture 4 there are TWO identical boxes. Biscuit the dog sits in a different place each time, always clearly visible, and nothing else changes. Four pictures in one row (or two rows of two), with wide white gaps between them.
+1. behind: Biscuit sits behind the box: only his head, ears and the tip of his tail show above and beside it;
+2. in front of: Biscuit sits in front of the box, his whole body in front of it, partly covering it;
+3. next to: Biscuit sits next to the box, on its right, touching it, the whole dog and the whole box visible;
+4. between: Biscuit sits between the two boxes, one box on his left and one on his right.
+No arrows, no writing.`),
+
+    bank('w-u04-food', 'Unit 4 · Food (6)', '',
+      'unit-04/salad, fries, pizza, milkshake, cheese-sandwich, chicken (new)',
+`Each food on its own, seen a little from above, on a plate or in its cup or box; no people, no hands.
+TOP ROW, left to right:
+1. salad: a bowl of green salad with lettuce leaves, red tomato slices, cucumber rounds and a few carrot sticks;
+2. fries: a tomato-red paper carton full of golden chips, a few fallen beside it;
+3. pizza: a round pizza on a wooden board with red tomato, white cheese and green leaves, one slice pulled a little out with stretchy cheese.
+BOTTOM ROW, left to right:
+4. a milkshake: a tall glass of pink strawberry milkshake with whipped cream on top, a cherry and a striped straw;
+5. a cheese sandwich: a sandwich cut into two triangles on a plate, yellow cheese and a lettuce leaf showing between the slices of bread;
+6. chicken: a plate with two golden roast chicken legs and a few green peas.`),
+
+    // ── Units 5–6 ──
+    bank('w-u05-subjects', 'Unit 5 · School subjects (6)', '',
+      'unit-05/art, maths, english, science, pe, music (new)',
+`Each school subject shown by a small group of two or three THINGS used in that lesson, no people, no hands. The things touch or overlap a little, like a still life, and the group must name the subject at a glance.
+TOP ROW, left to right:
+1. art: a paint palette with blobs of red, yellow and blue paint, a brush with a wet tip and a small painting on paper;
+2. maths: a ruler, a little stack of counting blocks and a sheet with big simple sums drawn as dots, no numbers;
+3. English: an open picture book with big letters A B C on the left page and a picture of a cat on the right.
+BOTTOM ROW, left to right:
+4. science: a magnifying glass over a leaf, a small glass jar with a ladybird inside and a test tube with green liquid;
+5. PE: a football, a skipping rope with wooden handles and a pair of trainers;
+6. music: a small drum with two sticks, a recorder and a few floating music notes.`),
+
+    bank('w-u05-rooms', 'Unit 5 · School places (5)', '',
+      'unit-05/playground, sports-field, art-room, computer-room, gym (new)',
+`Each place of a primary school as a small, simple scene with no people, seen from the front a little from above; each shows only what makes it that place. Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a playground: a school yard with ONE ordinary children's slide seen from the side (a ladder going up on the left, one straight chute coming down on the right, both standing on the ground; not a double slide, no twisted or merged parts), a wooden climbing frame beside it and hopscotch squares drawn in chalk on the ground, a bit of school wall behind;
+2. a sports field: green grass with white lines, a small goal with a net and a running track curving along one side;
+3. an art room: a big table with paint pots, brushes in a jar and an easel with a bright painting, children's drawings pinned on the wall.
+BOTTOM ROW, left to right:
+4. a computer room: a row of three desks with computers, keyboards and mice, chairs in front of them; each screen shows a simple children's picture: a cartoon cat, a house with a tree, and a colourful fish. No letters, numbers or plain geometric shapes on the screens;
+5. a gym: a wooden floor with a blue mat, a wooden climbing frame on the wall, a basketball hoop and a bench.`),
+
+    // single pictures redrawn after the first sheet (2026-12-04): the slide came out merged, the screens showed shapes
+    { id: 'w-u05-fix-playground', title: 'Unit 5 · Fix: playground (1)', files: 'unit-05/playground (replaces the one from the sheet)',
+      attach: 'prompts/sam-and-alice.webp + the School places sheet',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours: the picture must look drawn by the same hand as them, like the playground on the attached School places sheet.
+Draw ONE picture, square 1:1, on a white background with white space all round it; no frame.
+A school playground, no people, seen from the front a little from above:
+- ONE ordinary children's slide seen from the side: a ladder going up on the left, a small platform with a rail at the top, and one straight chute coming down to the right. Both the ladder and the end of the chute stand firmly on the ground. Not a double slide, no second chute, no twisted, bent or merged parts;
+- a wooden climbing frame beside it;
+- hopscotch squares drawn in chalk on the ground in front;
+- a bit of red brick school wall behind.
+Nothing else in the picture, no writing.` },
+    { id: 'w-u05-fix-computer-room', title: 'Unit 5 · Fix: computer room (1)', files: 'unit-05/computer-room (replaces the one from the sheet)',
+      attach: 'prompts/sam-and-alice.webp + the School places sheet',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours: the picture must look drawn by the same hand as them, like the computer room on the attached School places sheet.
+Draw ONE picture, square 1:1, on a white background with white space all round it; no frame.
+A computer room at school, no people, seen from the front a little from above: a long wooden desk with three computers in a row, each with a keyboard and a mouse, and a small chair in front of each (teal, mustard, teal).
+Each screen shows a simple, bright children's picture:
+- first screen: a smiling cartoon cat;
+- second screen: a little house with a red roof and a green tree;
+- third screen: a colourful fish in blue water.
+No letters, numbers or plain geometric shapes on the screens. Nothing else in the picture, no writing.` },
+
+    // single pictures redrawn after the first Unit 6 sheet (2026-12-04): the sink floated, the three children ran the same way
+    { id: 'w-u06-fix-help-mum', title: 'Unit 6 · Fix: help my mum (1)', files: 'unit-06/help-my-mum (replaces the one from the sheet)',
+      attach: 'prompts/sam-and-alice.webp + prompts/cast-1-family.jpg + the After school sheet',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours: the picture must look drawn by the same hand as them, like "help my mum" on the attached After school sheet.
+Draw ONE picture, square 1:1, on a white background with white space all round it; no frame.
+${CAST.sam}
+${CAST.mum}
+help my mum: a small bit of kitchen. A kitchen cupboard with two doors stands firmly on the floor; the sink is set into its worktop, with a tap, soap bubbles and a few plates. Mum stands at the sink washing a plate; Sam stands next to her drying a plate with a checked tea towel; a small stack of dry plates on the worktop. Both smiling, looking at each other. Nothing floats in the air: the cupboard, Mum and Sam all stand on the same floor.
+Nothing else in the picture, no writing.` },
+    { id: 'w-u06-fix-friends', title: 'Unit 6 · Fix: play with friends (1)', files: 'unit-06/play-with-friends (replaces the one from the sheet)',
+      attach: 'prompts/sam-and-alice.webp + prompts/cast-3-friends.jpg + the After school sheet',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours: the picture must look drawn by the same hand as them, like "play with friends" on the attached After school sheet.
+Draw ONE picture, landscape 3:2, on a white background with white space all round it; no frame.
+${CAST.sam}
+${CAST.ben}
+${CAST.ruby}
+play with friends: the three children playing tag on a patch of grass, each in a clearly DIFFERENT pose:
+- Ruby on the right, running away and looking back over her shoulder at Sam, laughing;
+- Sam in the middle, leaning forward with one arm stretched out to touch Ruby's back;
+- Ben on the left, jumping in the air with both arms up, cheering.
+No two children with the same legs or arms. Correct anatomy: two arms and two legs each, hands with five fingers.
+Nothing else in the picture, no writing.` },
+
+    bank('w-u06-after', 'Unit 6 · After school (5)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg + prompts/cast-3-friends.jpg',
+      'unit-06/help-my-mum, visit-my-grandma, listen-to-music, play-with-friends, write-an-email (new)',
+`${CAST.sam}
+${CAST.alice}
+${CAST.mum}
+${CAST.grandma}
+${CAST.ben}
+${CAST.ruby}
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. help my mum: Sam drying a plate with a tea towel next to Mum, who is washing dishes at the kitchen sink. The sink is set into a kitchen cupboard with doors that stands firmly on the floor, with a tap and a few dishes on the worktop; both smiling;
+2. visit my grandma: Alice at Grandma's open front door, hugging Grandma, who has just opened the door;
+3. listen to music: Alice sitting on a beanbag with big headphones on, eyes closed, nodding, little music notes floating around her head.
+BOTTOM ROW, left to right:
+4. play with friends: Sam, Ben and Ruby playing tag on the grass, each in a DIFFERENT pose: Ruby running away to the right and looking back over her shoulder, laughing; Sam leaning forward with one arm stretched out to touch her; Ben jumping in the air with both arms up, cheering. No two children with the same legs or arms;
+5. write an email: Sam sitting at a desk typing on a laptop, the screen showing a big white envelope; no words on the screen.`),
+
+    // ── Units 7–9 ──
+    bank('w-u07-party', 'Unit 7 · Presents and party food (6)', '',
+      'unit-07/chocolate, sweets, balloon, present, cake, card (new)',
+`Each thing on its own, seen a little from above or from the front, no person.
+TOP ROW, left to right:
+1. chocolate: a bar of chocolate in a tomato-red wrapper, half unwrapped, with silver foil and two squares broken off;
+2. sweets: a small heap of colourful wrapped sweets with twisted ends, a few unwrapped round ones among them;
+3. a balloon: one round mustard-yellow balloon on a curly string, a little shine drawn as a white dash.
+BOTTOM ROW, left to right:
+4. a present: a square box wrapped in teal paper with white dots, a big tomato-red ribbon and bow;
+5. a cake: a round birthday cake with white icing, pink drips, and five lit candles;
+6. a card: a folded greetings card standing up, with a drawn balloon and a heart on the front, no writing.`),
+
+    bank('w-u07-more', 'Unit 7 · Neighbour, pastries, nuts, tie, buy (5)', 'prompts/cast-1-family.jpg',
+      'unit-07/neighbour, pastries, nuts, tie, buy (new)',
+`${CAST.sam}
+${CAST.dad}
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a neighbour: an old man (not from the cast) with a grey beard and a green jumper, waving over a low garden fence next to the front door of his house;
+2. pastries: three pastries on a plate: a croissant, a round bun with icing and a jam pastry;
+3. nuts: a small wooden bowl full of mixed nuts in their shells: walnuts, hazelnuts and peanuts, with a few spilled beside it.
+BOTTOM ROW, left to right:
+4. a tie: a cobalt-blue tie with small yellow spots, lying flat;
+5. buy: Sam at a shop counter handing a coin to a smiling shopkeeper (not from the cast) and getting a small wrapped present; Dad stands behind Sam.`),
+
+    bank('w-u08-day', 'Unit 8 · Everyday activities (5)', 'prompts/cast-1-family.jpg',
+      'unit-08/get-up, have-breakfast, go-to-school, have-dinner, go-to-bed (new; go home already exists)',
+`A day in Sam’s life.
+${CAST.sam}
+${CAST.mum}
+${CAST.dad}
+${CAST.alice}
+Five pictures: three in the top row and two in the bottom row, centred. In every picture a small round wall clock shows the time clearly.
+TOP ROW, left to right:
+1. get up: Sam in teal pyjamas sitting up in bed, stretching his arms and yawning; the clock shows seven o’clock;
+2. have breakfast: Sam and Alice at a kitchen table eating cereal with milk, a glass of orange juice each; the clock shows half past seven;
+3. go to school: Sam with a red school bag on his back walking out of the front door, waving; the clock shows eight o’clock.
+BOTTOM ROW, left to right:
+4. have dinner: Sam, Alice, Mum and Dad round a table with plates of food and a bowl of rice; the clock shows six o’clock;
+5. go to bed: Sam in teal pyjamas lying in bed under a blanket, eyes closed, holding a toy bear; a small lamp is on; the clock shows nine o’clock.`),
+
+    bank('w-u08-times', 'Unit 8 · Times of the day (4)', '',
+      'unit-08/in-the-morning, in-the-afternoon, in-the-evening, at-night (new)',
+`The same small house with a tree and a garden path, drawn four times from the same place, only the sky and light change. No people.
+Four pictures in a row of two and a row of two, all the same size.
+TOP ROW, left to right:
+1. in the morning: a low pale-yellow sun just over the hills on the left, a soft pink and pale-blue sky, a bird singing on the tree;
+2. in the afternoon: a high round yellow sun, a bright blue sky, short shadows.
+BOTTOM ROW, left to right:
+3. in the evening: a big orange sun going down behind the hills on the right, an orange and purple sky, the windows lit warm yellow;
+4. at night: a dark cobalt-blue sky with a white crescent moon and stars, the windows lit, the tree dark.`),
+
+    bank('w-u09-jobs-1', 'Unit 9 · Jobs 1 (5)', '',
+      'unit-09/doctor, teacher, pilot, police-officer, firefighter (new style A; the Who Works Where pictures stay)',
+`Each person full-length, standing and turned slightly to the viewer, with one thing that shows the job; adults not from the cast, of different looks.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a doctor: a woman in a white coat with a stethoscope round her neck, holding a clipboard;
+2. a teacher: a man with glasses and a cardigan, pointing at a small blackboard with ABC on it;
+3. a pilot: a woman in a dark-blue pilot uniform with gold stripes and a pilot cap, pulling a small suitcase.
+BOTTOM ROW, left to right:
+4. a police officer: a man in a dark-blue police uniform and cap with a badge, holding a radio;
+5. a firefighter: a woman in a yellow fire suit with reflective stripes and a red helmet, holding a hose.`),
+
+    bank('w-u09-jobs-2', 'Unit 9 · Jobs 2 (5)', '',
+      'unit-09/train-driver, shopkeeper, cashier, banker, zookeeper (new style A)',
+`Each person full-length, standing and turned slightly to the viewer, with one thing that shows the job; adults not from the cast, of different looks.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a train driver: a man in a dark-blue cap and waistcoat, leaning out of the window of a small red train cab, waving;
+2. a shopkeeper: a woman in an apron behind a small shop counter with jars of sweets and a few loaves of bread;
+3. a cashier: a young man at a supermarket checkout with a till, passing an apple over the scanner.
+BOTTOM ROW, left to right:
+4. a banker: a woman in a smart grey suit at a desk, counting banknotes, a small safe behind her;
+5. a zookeeper: a man in a khaki shirt and shorts with a wide hat, holding a bucket of fish, a penguin at his feet.`),
+
+    bank('w-u09-jobs-3', 'Unit 9 · Jobs 3 (5)', '',
+      'unit-09/mechanic, office-worker, factory-worker, chef, farmer (new style A)',
+`Each person full-length, standing and turned slightly to the viewer, with one thing that shows the job; adults not from the cast, of different looks.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a mechanic: a man in blue overalls with an oil mark on his cheek, holding a big spanner, a car wheel beside him;
+2. an office worker: a woman in a shirt at a desk with a computer, talking on a phone, papers in a tray;
+3. a factory worker: a man in a hard hat, a hi-vis orange vest and goggles, pushing a trolley of boxes.
+BOTTOM ROW, left to right:
+4. a chef: a woman in a white chef’s jacket and tall white hat, stirring a big pot with a wooden spoon;
+5. a farmer: an old man in a straw hat, a checked shirt and green wellies, holding a pitchfork, a hen at his feet.`),
+
+    bank('w-u09-places-1', 'Unit 9 · Places 1 (5)', '',
+      'unit-09/hospital, school, airport, police-station, fire-station (new style A)',
+`Each building seen from the front, a little from the side, with a bit of pavement or grass; no people. Each one is easy to tell apart at a glance by its signs.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a hospital: a big white building with many windows and a red cross on the front, an ambulance at the door;
+2. a school: a red-brick building with a clock on top, a yellow school bus and a small playground fence;
+3. an airport: a long glass building with a control tower and a plane taking off behind it.
+BOTTOM ROW, left to right:
+4. a police station: a grey stone building with a blue lamp over the door and a police car outside;
+5. a fire station: a red building with two big open doors and a red fire engine inside.`),
+
+    bank('w-u09-places-2', 'Unit 9 · Places 2 (5)', '',
+      'unit-09/shop, station, zoo, supermarket, bank (new style A)',
+`Each building seen from the front, a little from the side, with a bit of pavement or grass; no people. Each one is easy to tell apart at a glance by its signs. No words on signs, except where written below.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a shop: a small corner shop with a striped awning and boxes of fruit outside;
+2. a station: a platform with a roof, a round clock and a train standing at it;
+3. a zoo: a big gate with an arch and a giraffe’s head looking over the fence.
+BOTTOM ROW, left to right:
+4. a supermarket: a wide building with big glass doors and a row of shopping trolleys outside;
+5. a bank: a grand building with columns and steps, a big coin sign over the door.`),
+
+    bank('w-u09-places-3', 'Unit 9 · Places 3 (5)', '',
+      'unit-09/garage, office, factory, restaurant, farm (new style A)',
+`Each building seen from the front, a little from the side, with a bit of pavement or grass; no people. Each one is easy to tell apart at a glance by its signs.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a garage: a workshop with a big open door, a car up on a lift and tyres stacked outside;
+2. an office: a tall glass office building with many identical windows;
+3. a factory: a wide brick building with a saw-tooth roof and two chimneys with smoke.
+BOTTOM ROW, left to right:
+4. a restaurant: a cosy building with a striped awning, tables and chairs outside and a sign with a fork and spoon;
+5. a farm: a red barn with a white fence, a tractor and a field.`),
+
+    bank('w-u09-things-1', 'Unit 9 · Job things 1 (5)', '',
+      'apps/who-works-where/images/items/doctor, teacher, pilot, police-officer, firefighter (replace yellow)',
+`For a guessing game: each picture is a small group of two or three THINGS that belong to one job, no people, no hands. The group must name the job at a glance. The things touch or overlap a little, like a still life.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a doctor: a white first-aid bag with a red cross, a stethoscope lying over it and a thermometer;
+2. a teacher: a small blackboard on an easel with ABC in chalk, a stack of books with a red apple on top;
+3. a pilot: a dark-blue pilot cap with gold wings, headphones with a microphone and a small white plane.
+BOTTOM ROW, left to right:
+4. a police officer: a dark-blue police cap with a badge, handcuffs and a walkie-talkie;
+5. a firefighter: a red fire helmet, a coiled fire hose and a red fire extinguisher.`),
+
+    bank('w-u09-things-2', 'Unit 9 · Job things 2 (5)', '',
+      'apps/who-works-where/images/items/train-driver, shopkeeper, cashier, banker, zookeeper (replace yellow)',
+`For a guessing game: each picture is a small group of two or three THINGS that belong to one job, no people, no hands. The group must name the job at a glance. The things touch or overlap a little, like a still life.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a train driver: the front of a small red train on rails, a driver’s cap and a railway signal with a green light;
+2. a shopkeeper: a T-shirt on a hanger with a price tag, a pile of folded clothes and a paper shopping bag;
+3. a cashier: a supermarket till with a receipt coming out, a hand scanner and a small box with a barcode.
+BOTTOM ROW, left to right:
+4. a banker: a stack of banknotes, a few gold coins and a small grey safe with a round handle;
+5. a zookeeper: a khaki wide hat, a bucket of bananas and a small monkey sitting next to it.`),
+
+    bank('w-u09-things-3', 'Unit 9 · Job things 3 (5)', '',
+      'apps/who-works-where/images/items/mechanic, office-worker, factory-worker, chef, farmer (replace yellow)',
+`For a guessing game: each picture is a small group of two or three THINGS that belong to one job, no people, no hands. The group must name the job at a glance. The things touch or overlap a little, like a still life.
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a mechanic: a car tyre, a big spanner and an open red toolbox;
+2. an office worker: a laptop on a desk, a row of folders and a mug;
+3. a factory worker: a yellow hard hat with goggles, two cogs and a box on a short conveyor belt.
+BOTTOM ROW, left to right:
+4. a chef: a tall white chef’s hat, a frying pan and a wooden spoon;
+5. a farmer: a straw hat, a pitchfork and a basket of carrots and cabbages.`),
+
+    bank('w-u09-free-1', 'Unit 9 · Are you free? Things to do (6)', 'prompts/cast-3-friends.jpg + prompts/cast-4-pets.jpg',
+      'apps/who-works-where/images/activities/dolls-house, pet, football, basketball, bike, swimming (replace yellow)',
+`Children having fun after school.
+${CAST.sam}
+${CAST.alice}
+${CAST.ben}
+${CAST.ruby}
+${CAST.dog}
+TOP ROW, left to right:
+1. play with my dolls house: Alice kneeling by a wooden dolls house with an open front, holding a small doll;
+2. play with my pet: Sam throwing a ball for Biscuit the dog on the grass, Biscuit jumping for it;
+3. play football: Ben kicking a black-and-white football, one leg up, the ball flying.
+BOTTOM ROW, left to right:
+4. play basketball: Ruby jumping to throw a basketball into a hoop;
+5. ride my bike: Sam riding a small red bike with a helmet on;
+6. go swimming: Alice in a swimsuit and goggles swimming in blue water, with splashes.`),
+
+    bank('w-u09-free-2', 'Unit 9 · Are you free? Busy (6)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg',
+      'apps/who-works-where/images/activities/read-book, draw-pictures, homework, music-lesson, grandparents, clean-room (replace yellow)',
+`Children at home, each one doing one thing.
+${CAST.sam}
+${CAST.alice}
+${CAST.grandma}
+${CAST.grandpa}
+TOP ROW, left to right:
+1. read a book: Alice sitting on a beanbag, reading an open picture book;
+2. draw pictures: Sam at a table drawing with coloured pencils, a drawing of a sun on the paper;
+3. do my homework: Sam at HOME, sitting at the kitchen table writing in an exercise book; behind him a bit of a home kitchen (a fridge with a drawing on it and a window with curtains), a glass of milk and his school bag on the floor; clearly not a school desk or a classroom.
+BOTTOM ROW, left to right:
+4. have a music lesson: Alice playing a small keyboard, a music stand with notes in front of her;
+5. visit my grandparents: Alice hugging Grandma at the open front door of a small house, Grandpa smiling and waving behind;
+6. clean up my room: Sam putting toys into a toy box, a broom leaning on the wall.`),
+
+    bank('w-u11-clothes', 'Unit 11 · Clothes (6)', '',
+      'unit-11/skirt, jeans, shirt (replace yellow); dress, trousers, hoodie (new)',
+`Each thing on its own, hanging straight and seen from the front, no person.
+TOP ROW, left to right:
+1. a skirt: a pleated cobalt-blue skirt;
+2. jeans: a pair of blue jeans with turned-up hems and stitched pockets;
+3. a shirt: a white shirt with a collar, long sleeves and a row of buttons.
+BOTTOM ROW, left to right:
+4. a dress: a yellow summer dress with small white flowers and short puffy sleeves;
+5. trousers: a pair of brown trousers with a belt;
+6. a hoodie: a tomato-red hoodie with a hood, drawstrings and a front pocket.`),
+
+    bank('w-u12-wedding', 'Unit 12 · Wedding (6)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg',
+      'unit-12/wedding, bride, guests, band, invitation (replace yellow); cake (new)',
+`The wedding of Aunt Rosa and Uncle Paul.
+${CAST.aunt}
+${CAST.uncle}
+${CAST.mum}
+${CAST.dad}
+${CAST.grandma}
+${CAST.grandpa}
+TOP ROW, left to right:
+1. a wedding: Aunt Rosa and Uncle Paul under an arch of flowers, holding hands and smiling. For the wedding Rosa wears a long white dress and a white flower in her big curly black hair instead of the headband; Paul wears a teal suit with a flower in the buttonhole, with the same ginger curls and beard;
+2. a bride: Aunt Rosa alone in the same white wedding dress, holding a bunch of flowers;
+3. guests: Mum, Dad, Grandma and Grandpa as wedding guests, standing close together, smiling and clapping, in their usual clothes; Grandma has a small flower on her cardigan.
+BOTTOM ROW, left to right:
+4. a band: three musicians (not from the cast) in matching waistcoats playing a guitar, a drum and a trumpet;
+5. an invitation: a wedding invitation card standing up next to its open envelope, decorated with flowers and two hearts, with no writing on it;
+6. a cake: a tall white wedding cake with three layers and pink sugar flowers.`),
+
+    bank('w-u12-ready', 'Unit 12 · Getting ready (5)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg',
+      'unit-12/make-a-cake, wash-the-car, brush-my-hair, take-photos (replace yellow); choose-a-dress (new)',
+`Sam’s family gets ready for the wedding.
+${CAST.sam}
+${CAST.alice}
+${CAST.mum}
+${CAST.dad}
+${CAST.sister}
+${CAST.brother}
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. make a cake: Alice and Mum at a kitchen table mixing cake mixture in a big bowl, with eggs and a bag of flour;
+2. wash the car: Dad and Sam washing a small red car with sponges, a bucket of soapy water and lots of bubbles;
+3. brush my hair: big sister Lily with her plait undone, brushing her long black hair in front of a mirror.
+BOTTOM ROW, left to right:
+4. take photos: big brother Jake taking a photo with a camera, one eye closed;
+5. choose a dress: Alice looking at two dresses on hangers, a yellow one and a pink one, thinking with a finger on her chin.`),
+
+    bank('w-u13-animals', 'Unit 13 · Farm animals (6)', '',
+      'unit-13/cow, goat, horse, sheep, donkey, goose (replace yellow)',
+`Real farm animals with natural shapes and small dark eyes, NOT cartoon mascots: no human expressions, no clothes. Each animal whole, standing on a little patch of grass, seen from the side or in three-quarter view.
+TOP ROW, left to right:
+1. a cow: a black-and-white cow with a pink nose and a small bell;
+2. a goat: a white goat with little horns and a beard;
+3. a horse: a chestnut-brown horse with a dark mane and tail.
+BOTTOM ROW, left to right:
+4. a sheep: a fluffy cream sheep with a dark face and legs;
+5. a donkey: a grey donkey with long ears and a white nose;
+6. a goose: a white goose with an orange beak and orange feet.`),
+
+    bank('w-u13-adjectives', 'Unit 13 · Loud, quiet, fast, slow (4)', '',
+      'unit-13/loud, quiet, fast, slow (replace yellow)',
+`Four pictures in two rows of two. Natural animals, NOT cartoon mascots. The meaning must be clear at once, and the pairs must be clear opposites.
+TOP ROW, left to right:
+1. loud: a white goose honking with its beak wide open, wings spread, big curved sound lines around its head;
+2. quiet: a fluffy sheep asleep, curled up on the grass with its eyes closed, everything calm and still.
+BOTTOM ROW, left to right:
+3. fast: a chestnut horse galloping with all four legs off the ground, its mane flying, speed lines and a puff of dust behind;
+4. slow: a tortoise and a snail creeping along a path, one after the other.`),
+
+    bank('w-u14-people', 'Unit 14 · Kind, naughty, wet, dry, dirty, photo (6)', 'prompts/cast-2-relatives.jpg + prompts/cast-3-friends.jpg + prompts/cast-4-pets.jpg',
+      'unit-14/kind, naughty, wet, dry, dirty (new); photo (replace yellow)',
+`${CAST.sister}
+${CAST.cousin}
+${CAST.dog}
+${CAST.ben}
+${CAST.omar}
+TOP ROW, left to right:
+1. kind: big sister Lily helping little cousin Ella up after she has fallen over, Ella’s toy rabbit on the ground, Lily kneeling and smiling gently;
+2. naughty: Biscuit the dog running away with a brown slipper in his mouth, a knocked-over plant pot and muddy paw prints behind him;
+3. wet: Ben soaking wet after the rain, his hair flat, water dripping from his green hoodie into a puddle.
+BOTTOM ROW, left to right:
+4. dry: Ben, now dry, wrapped in a big fluffy yellow towel, his ginger hair fluffed up, smiling;
+5. dirty: Omar after football, his yellow shirt, shorts and knees covered in brown mud, holding a muddy ball;
+6. a photo: an old printed photo with a white border lying on a table, showing a family on a beach as small simple figures.`),
+
+    bank('w-u14-tidy', 'Unit 14 · Fridge, tidy, untidy, floor, rubbish (5)', 'prompts/cast-1-family.jpg',
+      'unit-14/fridge (replace yellow); tidy, untidy, floor, rubbish (new)',
+`${CAST.mum}
+Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. a fridge: an open white fridge with milk, cheese, eggs, apples and a jug of orange juice on its shelves;
+2. tidy: a child’s small bedroom corner, very tidy: the bed neatly made, toys in a box, books in a straight row on a shelf;
+3. untidy: THE SAME bedroom corner from the same viewpoint, very untidy: the bed unmade, clothes, toys and books all over the place.
+BOTTOM ROW, left to right:
+4. a floor: Mum mopping a shiny wooden floor with a mop and a bucket, the clean floor clearly the main thing in the picture;
+5. rubbish: a full rubbish bin with a banana skin, an empty can, crumpled paper and an apple core, a few bits of rubbish on the ground beside it.`),
+
+    bank('w-u15-race', 'Unit 15 · Finish line and the race (2)', 'prompts/cast-3-friends.jpg',
+      'unit-15/finish-line, race (new)',
+`${CAST.ben}
+${CAST.ruby}
+${CAST.zoe}
+${CAST.omar}
+Two pictures side by side with a wide white gap between them.
+LEFT: a finish line: a red ribbon stretched between two white posts across a grass running track, with a few little coloured flags; no people;
+RIGHT: a race on sports day: Ruby, Omar, Zoe and Ben running towards the finish line. Ruby is first and breaks the red ribbon with her arms up, Omar is close behind her (second), then Zoe (third), then Ben (fourth), all clearly one behind the other. No numbers or writing anywhere.`),
+
+    bank('w-u15-ordinals', 'Unit 15 · First, second, third, fourth (4)', '',
+      'unit-15/first, second, third, fourth (new, instead of the medal emoji)',
+`Four prize rosettes for sports day, all the same size and shape, each a round pleated ribbon rosette with two ribbon tails hanging down, a big round middle with one large hand-painted number, seen from the front, no people.
+Four pictures in one row (or two rows of two), with wide white gaps between them.
+1. first: a mustard-gold rosette with the number 1 in the middle;
+2. second: a silver-grey rosette with the number 2;
+3. third: a warm bronze-orange rosette with the number 3;
+4. fourth: a teal rosette with the number 4.
+Only the numbers 1, 2, 3, 4: no other writing, no "st", "nd", "rd" or "th".`),
+  ];
+
+  // ── interface: icons and acting cues ──
+  const ICON_STYLE = `ICONS: every icon is ONE simple object, drawn big and bold with a thick dark-brown ink line and flat gouache colour, very few details, so it still reads at the size of a thumbnail. Front view, centred, no scenery, no people unless the icon says so, no shadows.`;
+  const CUE_INTRO = `Use the attached pictures for the style, the line and the colours. The characters are big brother Jake (spiky black hair, orange hoodie, grey joggers, white trainers) and Zoe (light-brown bob with a fringe, round teal glasses, red-and-cream striped jumper, green trousers, white trainers): draw them exactly as in the attached Jake and Zoe picture, unless a picture says what else they wear. Do NOT draw Jake or Alice.
+ACTING CUES: each picture shows ONE child doing ONE action that other children can copy. Show the child from head to knees or full-length, facing us or in three-quarter view, with the action big and clear: the hands, arms and head that do the action must be easy to see and must not cross over the face. Simple poses with correct anatomy: two arms, two hands with five fingers, nothing tangled. A tiny prop or bit of setting only where the action needs it.`;
+  const sheet = (n, extra = '') => `Create a sheet of ${n} separate pictures. Landscape 3:2. Two rows, with wide white gaps between them; every picture has about the same size and sits in its own space. No frames, no dividing lines.${extra ? ' ' + extra : ''}`;
+  const ui = (id, title, files, body) => ({ id, title, files,
+    attach: id.startsWith('ui-cues') ? 'prompts/cues-jake-and-zoe.jpg (style and characters)' : 'prompts/sam-and-alice.webp (style)', text: `${STYLE_A}\n${body}` });
+
+  const UI_SHEETS = [
+    ui('ui-icons', 'Icons · buttons (6)', 'shared/icons/words, practice, dialogues, pairs, listen, new (PNG)',
+`${ICON_STYLE}
+${sheet(6)}
+TOP ROW, left to right:
+1. words: an open picture book with a big simple sun picture on the left page;
+2. practice: a yellow pencil lying across an open lined notebook;
+3. dialogues: two speech bubbles overlapping, one teal and one tomato red, empty inside.
+BOTTOM ROW, left to right:
+4. pairs: two simple children seen from the front holding hands, one in teal and one in tomato red, no faces details beyond two dots and a smile;
+5. listen: a loudspeaker with three curved sound waves;
+6. new: two curved arrows chasing each other in a circle, mustard yellow.`),
+    ui('ui-rewards', 'Icons · rewards (4)', 'shared/icons/star, medal, trophy, party (PNG)',
+`${ICON_STYLE}
+Create a sheet of 4 separate pictures in two rows of two. Landscape 3:2, wide white gaps, no frames.
+TOP ROW, left to right:
+1. a star: a big mustard-yellow star with slightly rounded points;
+2. a medal: a round gold medal on a teal and tomato-red ribbon, plain with no number or writing.
+BOTTOM ROW, left to right:
+3. a trophy: a small gold cup with two handles on a brown base, plain;
+4. a party popper: a party popper with confetti and curly streamers bursting out.`),
+    ui('ui-cues-1', 'Cues 1 · Dialogue actions (6)', 'cues/look, thumbs-up, hands-on-head, microphone, show-weather, think',
+`${CUE_INTRO}
+${sheet(6)}
+TOP ROW, left to right:
+1. Look outside!: Zoe looking through a window frame, a hand above her eyes like a sun visor;
+2. Thumbs up!: Jake smiling and showing a big thumbs up with one hand;
+3. Hands on your head!: Zoe surprised, mouth open, both hands on top of her head.
+BOTTOM ROW, left to right:
+4. Hold your microphone!: Jake holding a toy microphone near his mouth like a TV presenter;
+5. Show the weather!: Zoe pointing with one arm stretched out to the side, like a weather presenter, her other hand on her hip;
+6. Think…: Jake thinking, looking up, one finger on his chin.`),
+    ui('ui-cues-2', 'Cues 2 · Yes, no, goodbye, clothes (6)', 'cues/shake-head, nod, wave, open-door, put-on, take-off',
+`${CUE_INTRO}
+${sheet(6)}
+TOP ROW, left to right:
+1. Shake your head!: Jake shaking his head for "no", little curved motion lines on both sides of his head;
+2. Nod your head!: Zoe nodding for "yes", smiling, little curved motion lines above and below her chin;
+3. Wave goodbye!: Jake waving one hand high, smiling.
+BOTTOM ROW, left to right:
+4. Open the door!: Zoe opening a wooden door by its round handle, the door half open;
+5. Put it on!: Jake putting on a warm blue coat, one arm already in a sleeve;
+6. Take it off!: Zoe taking off a woolly hat with both hands, her hair a little messy.`),
+    ui('ui-cues-3', 'Cues 3 · Home and weather actions (6)', 'cues/walk-home, run-home, catch-hat, rain, hold-hat, fan',
+`${CUE_INTRO}
+${sheet(6)}
+TOP ROW, left to right:
+1. Walk home!: Jake walking calmly, seen from the side, one foot in front of the other;
+2. Run home!: Zoe running fast, seen from the side, arms swinging, a few speed lines behind her;
+3. Catch the hat!: Jake jumping up with both arms stretched up to catch a blue cap flying above him.
+BOTTOM ROW, left to right:
+4. Hands over your head!: Zoe holding both hands flat over her head like a roof, a few raindrops falling around her;
+5. Hold your hat!: Jake holding his cap on his head with both hands, his hoodie blowing in the wind, wind lines;
+6. Fan yourself!: Zoe hot and red-cheeked, fanning her face with one open hand.`),
+    ui('ui-cues-4', 'Cues 4 · Cold, snow, sun (3)', 'cues/shiver, catch-snow, look-at-sun',
+`${CUE_INTRO}
+Create a sheet of 3 separate pictures in one row. Landscape 16:9, wide white gaps, no frames.
+LEFT TO RIGHT:
+1. Shiver!: Jake in a jumper, hugging himself and shivering, short wobbly lines around him;
+2. Catch the snow!: Zoe holding both open hands out in front of her, palms up, big snowflakes falling into them;
+3. Look at the sun!: Jake looking up, squinting and smiling, one hand shading his eyes, a small sun above him.`),
+    { id: 'ui-cues-sam', title: 'Cues · Sam instead of Jake (8)', attach: 'prompts/cues-sam-and-alice.jpg + prompts/sam-and-alice.webp',
+      files: 'cues/thumbs-up, microphone, think, shake-head, wave, put-on, shiver, look-at-sun (replace Jake)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours, and draw Sam exactly as in them: ${CAST.sam} Every picture must look like the attached acting cues of Sam and Alice: the same size of figure, the same simple pose style, the same white background.
+ACTING CUES: each picture shows Sam alone doing ONE action that other children can copy, full-length, facing us or in three-quarter view, with the action big and clear: the hands, arms and head that do the action are easy to see and do not cross over the face. Correct anatomy: two arms, two hands with five fingers, nothing tangled.
+Create a sheet of 8 separate pictures. Landscape 16:9. Two rows of four, with wide white gaps between them; every picture has about the same size. No frames, no dividing lines.
+TOP ROW, left to right:
+1. Thumbs up!: Sam smiling and showing a big thumbs up with one hand;
+2. Hold your microphone!: Sam holding a red toy microphone near his mouth like a TV presenter, the other hand open;
+3. Think…: Sam looking up, one finger on his chin;
+4. Shake your head!: Sam shaking his head for "no", a little frown, small curved motion lines on both sides of his head.
+BOTTOM ROW, left to right:
+5. Wave goodbye!: Sam waving one hand high, smiling;
+6. Put it on!: Sam putting on a warm blue coat over his striped T-shirt, one arm already in a sleeve;
+7. Shiver!: Sam in a blue jumper hugging himself and shivering, short wobbly lines around him;
+8. Look at the sun!: Sam looking up, squinting and smiling, one hand shading his eyes, a small sun above him.` },
+    ...[['ui-speakers-1', 'Speakers 1 · Sam, Alice, Mum, Dad (4)', ['sam', 'alice', 'mum', 'dad'], 'prompts/cast-1-family.jpg'],
+        ['ui-speakers-2', 'Speakers 2 · Grandma, Grandpa, Lily, Jake (4)', ['grandma', 'grandpa', 'sister', 'brother'], 'prompts/cast-1-family.jpg']]
+      .map(([id, title, who, sheetFile]) => ({ id, title, attach: `prompts/sam-and-alice.webp + ${sheetFile}`,
+        files: `bank/images/speakers/${who.join(', ')} (new)`,
+        text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours, and draw every person exactly as in them: same face, hair, build and clothes.
+SPEAKERS for little dialogues on screen: each person stands alone, full-length from the top of the head to the shoes, and talks to someone who stands to the RIGHT of the picture. ALL of them turn the same way: body and face in three-quarter view towards the right-hand side of the picture, eyes looking to the right, never at us. Mouth a little open as if speaking, a friendly face, one hand lifted a little with the open palm towards the right, the other arm relaxed. Feet on the ground, nothing in the hands, no props, no setting, no shadow. Correct anatomy: two arms, two hands with five fingers.
+Create a sheet of 4 separate figures. Landscape 16:9. One row of four, all standing on the same ground line, with wide white gaps between them; grown-ups taller than children, as in the attached pictures. No frames, no dividing lines.
+LEFT TO RIGHT:
+${who.map((w, k) => `${k + 1}. ${CAST[w]}`).join('\n')}` })),
+  ];
+
+  const KEY = 'picture_prompts_style_test_done';
+  let done = {};
+  try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  const render = (sheets, list) => { for (const s of sheets) {
+    const box = document.createElement('section');
+    box.className = 'sheet' + (done[s.id] ? ' done' : '');
+    box.innerHTML = `<div class="row"><b></b><button type="button">Copy</button><label><input type="checkbox"> Done</label></div>
+      <div class="attach"></div><details><summary>Show the text</summary><pre></pre></details>`;
+    box.querySelector('b').textContent = s.title;
+    box.querySelector('.attach').textContent = 'Attach: ' + s.attach + (s.files ? ' · Files after cutting: ' + s.files : '');
+    box.querySelector('pre').textContent = s.text;
+    const button = box.querySelector('button');
+    button.addEventListener('click', () => copy(s.text).then(() => { button.textContent = 'Copied ✓'; }, () => { button.textContent = 'Open the text and copy it'; }));
+    const tick = box.querySelector('input');
+    tick.checked = !!done[s.id];
+    tick.addEventListener('change', () => {
+      done[s.id] = tick.checked;
+      try { localStorage.setItem(KEY, JSON.stringify(done)); } catch (e) {}
+      box.classList.toggle('done', tick.checked);
+    });
+    list.appendChild(box);
+  } };
+  render(SHEETS, document.getElementById('test-list'));
+  render(U10_SHEETS, document.getElementById('u10-list'));
+  render(CAST_SHEETS, document.getElementById('cast-list'));
+  render(BANK_SHEETS, document.getElementById('bank-list'));
+  render(UI_SHEETS, document.getElementById('ui-list'));
+  document.getElementById('cast-lines').textContent = Object.values(CAST).join('\n\n');
+})();
+</script>
+</body>
+</html>
