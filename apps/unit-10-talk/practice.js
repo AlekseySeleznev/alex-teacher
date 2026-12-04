@@ -80,7 +80,7 @@ const WEATHER_ITEMS = {
       [`What’s the weather like on ${day}?`, `It’s ___ on ${day}.`],
     ]);
     const choices = shuffle([w, ...unlike(w, 2)]);
-    return { kind: 'choose', cards: [noLabel(sky(w))], lines: [ask, answer], talk: 'mum', keys: [w],
+    return { kind: 'choose', cards: [noLabel(sky(w))], lines: [ask, answer], talk: 'anyone', keys: [w],
       choices, answer: choices.indexOf(w), fill: w, say: answer.replace('___', w) };
   },
   find(w) {
@@ -91,7 +91,7 @@ const WEATHER_ITEMS = {
   isIt(w) {
     const asked = Math.random() < 0.5 ? w : unlike(w, 1)[0];
     const buttons = twoButtons('Yes, it is.', 'No, it isn’t.', asked === w);
-    return { kind: 'choose', cards: [noLabel(sky(w))], lines: [`Is it ${asked}?`, '___'], ...buttons, talk: 'mum', keys: asked === w ? [w] : [],
+    return { kind: 'choose', cards: [noLabel(sky(w))], lines: [`Is it ${asked}?`, '___'], ...buttons, talk: 'anyone', keys: asked === w ? [w] : [],
       say: `Is it ${asked}? ${buttons.fill}${asked === w ? '' : ` It’s ${w}.`}` };
   },
 };
@@ -163,7 +163,7 @@ function makeCan() {
   const lets = [...varied(yes, 1, keys, seen), ...varied(no, 1, keys, seen)].map(x => {
     const idea = `Let’s ${doing(x.id).label}!`;
     const buttons = twoButtons('Great idea!', `Oh no! It’s ${x.w}.`, x.yes);
-    return { kind: 'choose', ...buttons, ...cards(x), talk: 'mum', keys: [x.w, doing(x.id).label], lines: [`It’s ${x.w}.`, idea, '___'], say: `${idea} ${buttons.fill}` };
+    return { kind: 'choose', ...buttons, ...cards(x), talk: 'friends', keys: [x.w, doing(x.id).label], lines: [`It’s ${x.w}.`, idea, '___'], say: `${idea} ${buttons.fill}` };
   });
   return shuffle([...ask, ...lets]);
 }
@@ -181,7 +181,7 @@ function canItem(x, frame, weather = weatherCard(x.w)) {
 function bookWeather() {
   return BOOK_WEATHER.map(w => {
     const choices = shuffle([w, ...unlike(w, 2)]);
-    return { kind: 'choose', cards: [noLabel(weatherCard(w))], lines: ['What’s the weather like?', 'It’s ___.'], talk: 'mum', keys: [w],
+    return { kind: 'choose', cards: [noLabel(weatherCard(w))], lines: ['What’s the weather like?', 'It’s ___.'], talk: 'anyone', keys: [w],
       choices, answer: choices.indexOf(w), fill: w, say: `It’s ${w}.` };
   });
 }
@@ -194,6 +194,7 @@ function bookCan() { return BOOK_CAN.map(x => canItem(x, 'It’s {w}. Can we {a}
 function startExercise(ex, level = 'book') {
   const items = level === 'book' ? EXERCISES[ex].book() : EXERCISES[ex].make();
   if (!items.length) return;       // pictures still loading: the next tap works
+  items.forEach(castSpeakers);
   state = { screen: 'exercise', ex, level, items, i: 0 };
   history = [];
   freshItem();
@@ -315,16 +316,42 @@ function gapHtml(text, item) {
 // Who looks where: SPEAKERS says which way each picture faces. A speaker on the left must face right and one
 // on the right must face left; a picture that faces the other way is mirrored. A new picture only needs
 // its line here, with the way it faces.
+// size: how tall they are next to a grown-up (1), so a child is not drawn as tall as Mum.
+// faces 'front': the picture looks at us, so it cannot look at the other speaker even when mirrored.
+// Those only come on stage when the words name them (Dad); a picture turned to the side replaces them later.
 const SPEAKERS = {
-  sam: { src: '../../bank/images/cast/sam.png', faces: 'right' },
-  alice: { src: '../../bank/images/cast/alice.png', faces: 'left' },
-  mum: { src: '../../bank/images/cast/mum.png', faces: 'right' },
-  dad: { src: '../../bank/images/cast/dad.png', faces: 'right' },
+  sam:     { faces: 'right', size: .8, kid: true },
+  alice:   { faces: 'left',  size: .8, kid: true },
+  ben:     { faces: 'front', size: .8, kid: true },
+  ruby:    { faces: 'front', size: .8, kid: true },
+  zoe:     { faces: 'front', size: .8, kid: true },
+  omar:    { faces: 'left',  size: .8, kid: true },
+  sister:  { faces: 'right', size: .9, kid: true },
+  brother: { faces: 'right', size: .95, kid: true },
+  mum:     { faces: 'right', size: 1 },
+  dad:     { faces: 'right', size: 1 },
+  aunt:    { faces: 'front', size: 1 },
+  uncle:   { faces: 'front', size: .95 },
+  grandma: { faces: 'front', size: .88 },
+  grandpa: { faces: 'front', size: .97 },
 };
 function speakerHtml(who, side) {
   const p = SPEAKERS[who];
-  const mirror = p.faces !== (side === 'left' ? 'right' : 'left');
-  return `<img class="speaker ${side} ${mirror ? 'mirror' : ''}" src="${p.src}" alt="">`;
+  const mirror = p.faces !== 'front' && p.faces !== (side === 'left' ? 'right' : 'left');
+  return `<img class="speaker ${side} ${mirror ? 'mirror' : ''}" style="--size: ${p.size}" src="../../bank/images/cast/${who}.png" alt="">`;
+}
+// Who talks in an item. A child always asks on the left. When the words name Mum or Dad, they answer
+// and Sam or Alice asks; talk 'anyone' (no parent named) brings any child and anyone else from the cast,
+// talk 'friends' ("Let's …!") two children. Only pictures turned to the side, so the two look at each other.
+// Picked once per round, so a redraw keeps the same people.
+const TURNED = Object.keys(SPEAKERS).filter(id => SPEAKERS[id].faces !== 'front');
+const KIDS = TURNED.filter(id => SPEAKERS[id].kid);
+function castSpeakers(item) {
+  if (!item.talk) return;
+  if (item.talk === 'mum' || item.talk === 'dad') { item.asker = pickOne(['sam', 'alice']); return; }
+  item.asker = pickOne(KIDS);
+  const others = (item.talk === 'friends' ? KIDS : TURNED).filter(id => id !== item.asker);
+  item.talk = pickOne(others);
 }
 // a tick or a cross on the answer buttons (the same marks as on the cards)
 const ANSWER_MARKS = { 'Yes, you can.': 'yes', 'No, you can’t.': 'no', 'Great idea!': 'yes',
@@ -340,7 +367,7 @@ function talkStageHtml(item, cards, buttons) {
   const answer = item.alone ? item.lines.join(' ') : item.lines.find(t => t.includes('___'));
   const asked = item.alone ? '' : item.lines.filter(t => t !== answer).join(' ');
   return `<div class="talk-stage">
-    ${speakerHtml('sam', 'left')}
+    ${speakerHtml(item.asker || 'sam', 'left')}
     <div class="talk-mid">
       ${cards ? `<div class="cards">${cards}</div>` : ''}
       ${asked ? `<div class="row s0"><div class="say">${said(asked)}</div></div>` : ''}

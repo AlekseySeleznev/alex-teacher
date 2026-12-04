@@ -234,7 +234,9 @@ const WEAR_THINGS = {
   'sunglasses': { card: thing('clothes', 'sunglasses', 'sunglasses'), put: ['sunny', 'hot'], dont: ['raining', 'snowing'] },
   'woolly hat': { card: thing('clothes', 'woolly-hat', 'woolly hat'), put: ['cold', 'snowing', 'windy'], dont: ['hot', 'sunny'] },
 };
-WEAR_THINGS.hat = { card: thingCard('my-hat', { label: 'hat' }), put: ['windy'], dont: [] };
+// "It's windy. Put on your hat." (the book): the woolly hat picture, not 'my-hat', the cap blowing away,
+// which belongs to "My hat! Catch it!" and would say the opposite
+WEAR_THINGS.hat = { card: thing('clothes', 'woolly-hat', 'hat'), put: ['windy'], dont: [] };
 const wearCard = (name, extra = {}) => ({ ...WEAR_THINGS[name].card, ...extra });
 
 // Can we …? Yes in some weather, no in other weather.

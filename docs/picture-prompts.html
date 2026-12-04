@@ -1171,6 +1171,22 @@ BOTTOM ROW, left to right:
 5. ride my bike: Sam riding a small red bike with a helmet on;
 6. go swimming: Alice in a swimsuit and goggles swimming in blue water, with splashes.`),
 
+    bank('w-u09-days', 'Unit 9 · Days of the week (7)', '',
+      'unit-09/monday, tuesday, wednesday, thursday, friday, saturday, sunday (new; the Days tab in Words)',
+`A day cannot be drawn, so each picture shows WHERE the day is in the week. All seven pictures are the same object drawn exactly the same way, only the colour and the filled square change:
+a small tear-off wall calendar page with two metal rings at the top. Across the middle of the page, ONE row of exactly SEVEN equal squares side by side, outlined in dark-brown ink. In each picture exactly ONE square is filled with colour, counting from the left; the other six stay empty. The page's top strip has the same colour as the filled square. Under the row of squares, one small picture.
+Seven pictures: four in the top row and three in the bottom row, centred.
+TOP ROW, left to right:
+1. Monday: the 1st square filled tomato red; under it a small school bag;
+2. Tuesday: the 2nd square filled warm orange; under it a small school bag;
+3. Wednesday: the 3rd square filled mustard yellow; under it a small school bag;
+4. Thursday: the 4th square filled leaf green; under it a small school bag.
+BOTTOM ROW, left to right:
+5. Friday: the 5th square filled teal; under it a small school bag;
+6. Saturday: the 6th square filled cobalt blue; under it a small football and a smiling sun;
+7. Sunday: the 7th square filled soft pink; under it a small house with a heart above it.
+Count carefully: always seven squares, exactly one filled, in the right place. No letters, numbers or writing anywhere.`),
+
     bank('w-u09-free-2', 'Unit 9 · Are you free? Busy (6)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg',
       'apps/who-works-where/images/activities/read-book, draw-pictures, homework, music-lesson, grandparents, clean-room (replace yellow)',
 `Children at home, each one doing one thing.
@@ -1392,13 +1408,15 @@ BOTTOM ROW, left to right:
 7. Shiver!: Sam in a blue jumper hugging himself and shivering, short wobbly lines around him;
 8. Look at the sun!: Sam looking up, squinting and smiling, one hand shading his eyes, a small sun above him.` },
     ...[['ui-speakers-1', 'Speakers 1 · Sam, Alice, Mum, Dad (4)', ['sam', 'alice', 'mum', 'dad'], 'prompts/cast-1-family.jpg'],
-        ['ui-speakers-2', 'Speakers 2 · Grandma, Grandpa, Lily, Jake (4)', ['grandma', 'grandpa', 'sister', 'brother'], 'prompts/cast-1-family.jpg']]
+        ['ui-speakers-2', 'Speakers 2 · Grandma, Grandpa, Lily, Jake (4)', ['grandma', 'grandpa', 'sister', 'brother'], 'prompts/cast-1-family.jpg'],
+        ['ui-speakers-3', 'Speakers 3 · Ben, Ruby, Zoe, Omar (4)', ['ben', 'ruby', 'zoe', 'omar'], 'prompts/cast-3-friends.jpg'],
+        ['ui-speakers-4', 'Speakers 4 · Aunt Rosa, Uncle Paul (2)', ['aunt', 'uncle'], 'prompts/cast-2-relatives.jpg']]
       .map(([id, title, who, sheetFile]) => ({ id, title, attach: `prompts/sam-and-alice.webp + ${sheetFile}`,
         files: `bank/images/speakers/${who.join(', ')} (new)`,
         text: `${STYLE_A}
 Use the attached pictures for the style, the line and the colours, and draw every person exactly as in them: same face, hair, build and clothes.
 SPEAKERS for little dialogues on screen: each person stands alone, full-length from the top of the head to the shoes, and talks to someone who stands to the RIGHT of the picture. ALL of them turn the same way: body and face in three-quarter view towards the right-hand side of the picture, eyes looking to the right, never at us. Mouth a little open as if speaking, a friendly face, one hand lifted a little with the open palm towards the right, the other arm relaxed. Feet on the ground, nothing in the hands, no props, no setting, no shadow. Correct anatomy: two arms, two hands with five fingers.
-Create a sheet of 4 separate figures. Landscape 16:9. One row of four, all standing on the same ground line, with wide white gaps between them; grown-ups taller than children, as in the attached pictures. No frames, no dividing lines.
+Create a sheet of ${who.length} separate figures. Landscape 16:9. One row of ${['', 'one', 'two', 'three', 'four'][who.length]}, all standing on the same ground line, with wide white gaps between them; grown-ups taller than children, as in the attached pictures. No frames, no dividing lines.
 LEFT TO RIGHT:
 ${who.map((w, k) => `${k + 1}. ${CAST[w]}`).join('\n')}` })),
   ];

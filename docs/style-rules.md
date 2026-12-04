@@ -74,7 +74,13 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
 
 ## 6. Exercises with characters (Practice)
 
-- Speakers stand full-length at the sides: Sam on the left asks, Mum or Dad on the right answers.
+- Speakers stand full-length at the sides: a child on the left asks, someone on the right answers.
+  Each item says who may speak (`talk` in `practice.js`): a line that names Mum or Dad, or asks a parent's
+  permission or gives an instruction, keeps that parent (asked by Sam or Alice); "Let's …" is two children;
+  anything else (the weather) picks any child and any other cast member at random. Children are drawn
+  smaller than grown-ups (`size` in `SPEAKERS`).
+- Only pictures turned to the side come on stage at random. A picture that looks straight at us
+  (`faces: 'front'`) cannot look at the other speaker, even when mirrored.
 - **Speakers face each other.** Every speaker picture is listed in `SPEAKERS` with the way it faces; a
   picture that faces the wrong way for its side is mirrored. New speaker pictures are drawn facing right
   (prompts "Speakers 1/2").

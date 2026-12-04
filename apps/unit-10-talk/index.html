@@ -82,7 +82,7 @@
   /* Can we …? : who speaks, picture colours, cue pictures on the answers */
   /* talk exercises: Sam | pictures, bubbles, answers | Mum or Dad */
   .talk-stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.6vw; align-items: end; }
-  .speaker { height: min(66vh, 46vw); max-width: 15vw; object-fit: contain; object-position: bottom; align-self: end; }
+  .speaker { height: calc(min(66vh, 46vw) * var(--size, 1)); max-width: 15vw; object-fit: contain; object-position: bottom; align-self: end; }
   .speaker.mirror { transform: scaleX(-1); }
   .talk-mid { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
   .talk-mid .cards { flex: 1; min-height: 0; }
