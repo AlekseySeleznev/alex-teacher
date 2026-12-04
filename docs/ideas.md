@@ -55,6 +55,9 @@ Built 2026-12-04 in Units 9 and 10 (see Done). Still to do:
 
 ## Done
 
+- 2026-12-04 · Cheers for a right answer in Units 9 and 10 (`shared/cheer.js`): hop and nod, praise stamp,
+  confetti now and then; a big cheer with Sam and Alice on the Well done / Great talking! pages.
+
 - 2026-12-04 · Little surprises, first version: `shared/surprises.js` in Units 9 and 10 with the cast's
   pictures (the cat or dog hops across the bottom or peeks up, Sam or Alice leans in from a free side).
 - 2026-12-04 · Surprises sheet drawn and cut (`bank/images/surprises/`, source `_sources/bank/surprises-1.jpg`):

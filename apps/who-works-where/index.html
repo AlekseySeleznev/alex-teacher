@@ -196,6 +196,7 @@
 
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
 <script src="free.js"></script>
 <script src="pool.js"></script>
 <script src="words.js"></script>
@@ -381,6 +382,7 @@ function reveal() {
   state.solved = true;
   pluck();
   render();
+  cheer({ praiseBeside: '.answers' });   // the pictures reach the badges here: the praise goes after the answers
   surpriseMaybe();
 }
 
@@ -401,6 +403,7 @@ function forward() {
   if (s === 'meet') return state.step < MEET_STEPS - 1 ? go('meet', state.step + 1) : go('play');
   if (state.step < STEPS.length - 1) return go('play', state.step + 1);
   go('finish');
+  cheer({ big: true });
 }
 
 // only when there is time: Who Works Where? asks about another relative, Are You Free? swaps the roles

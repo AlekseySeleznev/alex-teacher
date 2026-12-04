@@ -121,6 +121,7 @@ function freeForward() {
   state.screen = 'finish';
   pluck();
   render();
+  cheer({ big: true });
 }
 
 // ── SCREENS ────────────────────────────────────────────────────

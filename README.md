@@ -45,6 +45,7 @@ Unit 9 and Unit 10 add the "picture book" look on top: `shared/picture-book.css`
 grammar and the unit cover) and `shared/picture-book.js` (`icon`, `where`, `bookmark`, `teacherBar`, Esc for the teacher's bar), and
 `shared/copy-panel.js`: the exercise-book sheet on the left of the pair screens; each unit's `copy.js` only holds its dialogues.
 `shared/surprises.js`: little surprises behind the lesson (a robin, a butterfly, a plane, a balloon, the pets, a snail; pictures in `bank/images/surprises/`); S shows the next one in turn, Shift+S switches them on and off.
+`shared/cheer.js`: a cheer for a right answer (the one who answered hops, a praise stamp, sometimes confetti); `cheer({ big: true })` on a finish page.
 The rules for that look are in [docs/style-rules.md](docs/style-rules.md).
 
 ## Word bank
@@ -86,7 +87,7 @@ the website is public.
 ## Publishing
 
 A push to `main` publishes the website to GitHub Pages: `index.html`, `menu.html`, `apps.js`, `apps/`,
-`bank/`, `shared/menu-button.js`, `shared/british-voice.js`, `shared/ui-sounds.js`, `shared/student-picker.js`, `shared/theme.css`, `shared/picture-book.css`, `shared/picture-book.js`, `shared/copy-panel.js`, `shared/surprises.js`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
+`bank/`, `shared/menu-button.js`, `shared/british-voice.js`, `shared/ui-sounds.js`, `shared/student-picker.js`, `shared/theme.css`, `shared/picture-book.css`, `shared/picture-book.js`, `shared/copy-panel.js`, `shared/surprises.js`, `shared/cheer.js`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
 apps need must be added there. If the GitHub repository is public, every committed file can still be
 read on GitHub.
 

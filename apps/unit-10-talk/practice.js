@@ -232,6 +232,7 @@ function solve() {
   state.solved = true;
   pluck();
   speak(state.items[state.i].say);
+  cheer();             // after the render that shows the right answer
   surpriseMaybe();
 }
 
@@ -273,7 +274,10 @@ function nextItem() {
     state.i++;
     freshItem();
     render();
-  } else showScreen('exdone', { ex: state.ex, level: state.level });
+  } else {
+    showScreen('exdone', { ex: state.ex, level: state.level });
+    cheer({ big: true });
+  }
 }
 
 function speak(text) {
@@ -417,7 +421,10 @@ function renderExDone() {
   const again = state.level === 'book'
     ? `<button class="back" data-act="exercise" data-id="${state.ex}" data-level="book">${icon('new')} Book again</button>`
     : `<button class="back" data-act="exercise" data-id="${state.ex}" data-level="book">${LEVELS.book}</button>`;
-  splash(`<h1>${icon('star')} Well done! ${icon('medal')}</h1><div class="line">${EXERCISES[state.ex].name} · ${LEVELS[state.level]}</div>`,
+  // Sam and Alice cheer at the sides (cheer({ big: true }) makes them hop, with confetti)
+  splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
+      <div class="middle"><h1>${icon('star')} Well done! ${icon('medal')}</h1><div class="line">${EXERCISES[state.ex].name} · ${LEVELS[state.level]}</div></div>
+      <img src="../../bank/images/cast/alice.png" alt=""></div>`,
     `${again}${nextButton(state.level === 'book' ? `${icon('star')} Extra ▶` : `${icon('star')} More Extra ▶`)}`,
     `<button class="back" data-act="quit-done">${icon('practice')} Exercises</button>`);
 }

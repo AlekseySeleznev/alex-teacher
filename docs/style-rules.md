@@ -111,6 +111,12 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
   changes (`shared/copy-panel.js`), and `render()` calls `sameScreen(key)` with what makes a new screen
   (screen, step, solved …), so a redraw of the same screen does not pop the bubbles or stamp the marks again.
   A new part of the app that keeps something on screen between steps must follow this too.
+- **A cheer for a right answer** (`shared/cheer.js`, called right after the render that shows it): the one
+  who answered hops, the one who asked nods, a praise word is stamped (Great!, Well done!, Super! … never the
+  same twice in a row) and now and then confetti bursts out of the right answer. At the end of an exercise or
+  a dialogue `cheer({ big: true })`: Sam and Alice hop, the title pops, confetti rains. About a second; it
+  never blocks Next and sits in its own layer, so a redraw does not replay it. The stamp goes on the
+  pictures' top-left corner, or beside the answers (`praiseBeside`) where the pictures reach the badges.
 - **Little surprises** (`shared/surprises.js`): now and then a robin, a butterfly, a paper plane, a balloon,
   the cat or the dog goes by, Sam or Alice leans in, or a snail sets off along the bottom. They live
   in a layer behind the app, so they never cover anything to read or press; they come only at calm moments
