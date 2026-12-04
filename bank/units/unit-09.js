@@ -33,7 +33,7 @@ addUnit({
       { en: "an office worker", image: "bank/images/unit-09/office-worker.jpg?v=2" },
       { en: "a factory worker", image: "bank/images/unit-09/factory-worker.jpg?v=2" },
       { en: "a chef", image: "bank/images/unit-09/chef.jpg?v=2" },
-      { en: "a farmer", image: "bank/images/unit-09/farmer.jpg?v=2" },
+      { en: "a farmer", image: "bank/images/unit-09/farmer.jpg?v=3" },
     ] },
     { name: "Where they work", from: "Who Works Where", words: [
       { en: "in a hospital", image: "bank/images/unit-09/hospital.jpg?v=2" },

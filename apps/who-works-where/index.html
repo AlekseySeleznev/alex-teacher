@@ -262,11 +262,13 @@ const MEET_STEPS = 2;
 // ── HELPERS ────────────────────────────────────────────────────
 // Our cast (bank/images/cast) and the style-A places and workers (bank/images/unit-09).
 // ?v=2: recut 2026-12-04 without scraps of neighbouring pictures.
+// pictures redrawn again after the recut (farmer: from the spare sheet, the first had a two-ended fork)
+const UNIT09_V = { farmer: 3 };
 const PICTURES = {
   family: id => `../../bank/images/cast/${id}.png`,
   kids: id => `../../bank/images/cast/${id}.png`,
-  places: id => `../../bank/images/unit-09/${id}.jpg?v=2`,
-  workers: id => `../../bank/images/unit-09/${id}.jpg?v=2`,
+  places: id => `../../bank/images/unit-09/${id}.jpg?v=${UNIT09_V[id] || 2}`,
+  workers: id => `../../bank/images/unit-09/${id}.jpg?v=${UNIT09_V[id] || 2}`,
 };
 // ?v= after a picture that was redrawn under the same name, so browsers do not show their old copy
 const REDRAWN = { items: '2', activities: '2' };
