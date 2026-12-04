@@ -1419,6 +1419,24 @@ SPEAKERS for little dialogues on screen: each person stands alone, full-length f
 Create a sheet of ${who.length} separate figures. Landscape 16:9. One row of ${['', 'one', 'two', 'three', 'four'][who.length]}, all standing on the same ground line, with wide white gaps between them; grown-ups taller than children, as in the attached pictures. No frames, no dividing lines.
 LEFT TO RIGHT:
 ${who.map((w, k) => `${k + 1}. ${CAST[w]}`).join('\n')}` })),
+    { id: 'ui-surprises', title: 'Surprises · bird, butterfly, snail, plane, balloon, walking cat (8)',
+      attach: 'prompts/sam-and-alice.webp + prompts/cast-4-pets.jpg',
+      files: 'bank/images/surprises/bird-1, bird-2, butterfly-1, butterfly-2, snail, plane, balloon, cat-walk (transparent PNG)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours; the cat is the family cat from the attached sheet: ${CAST.cat}
+LITTLE SURPRISES that cross a page of a children's picture book: small, friendly, funny, each one alone, side view, nothing else around it: no ground, no sky, no shadow, no motion lines, no text.
+Create a sheet of 8 separate pictures. Landscape 16:9. Two rows of four, with wide white gaps between them; plain white background. No frames, no dividing lines.
+Pictures 1 and 2 are TWO FRAMES of the same bird, and pictures 3 and 4 TWO FRAMES of the same butterfly, for a flip-book: exactly the same size, the same body in the same place, the same colours; only the wings change.
+TOP ROW, left to right:
+1. a small round robin-like bird flying to the RIGHT, wings raised high above its body;
+2. the same bird, same size and pose, wings pushed down below its body;
+3. a yellow-and-orange butterfly seen from above, flying to the RIGHT, wings wide open;
+4. the same butterfly, same size and place, wings almost closed, seen from the side.
+BOTTOM ROW, left to right:
+5. a cheerful snail crawling to the RIGHT, a swirly brown shell, little eye stalks, a tiny smile;
+6. a white paper plane folded from lined exercise-book paper, gliding to the RIGHT, nose a little down;
+7. a round tomato-red balloon on a thin curly string, a small white shine on it;
+8. the family cat walking to the RIGHT in side view, tail up with a curl at the tip, one front paw lifted, happy face.` },
   ];
 
   const KEY = 'picture_prompts_style_test_done';

@@ -106,6 +106,7 @@ const findPair = id => room.list.find(p => p.id === id);
 function callPair(id) {
   const s = findPair(id).s;
   startPair(s.length === 2 ? s : [s[0], '?'], id);
+  surpriseMaybe();     // a calm moment: the class waits for the pair
 }
 
 function callNext() {

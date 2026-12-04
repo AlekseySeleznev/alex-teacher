@@ -111,6 +111,13 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
   changes (`shared/copy-panel.js`), and `render()` calls `sameScreen(key)` with what makes a new screen
   (screen, step, solved …), so a redraw of the same screen does not pop the bubbles or stamp the marks again.
   A new part of the app that keeps something on screen between steps must follow this too.
+- **Little surprises** (`shared/surprises.js`): now and then a robin, a butterfly, a paper plane, a balloon,
+  the cat or the dog goes by, Sam or Alice leans in, or a snail sets off along the bottom. They live
+  in a layer behind the app, so they never cover anything to read or press; they come only at calm moments
+  (a right answer, a new pair: the app calls `surpriseMaybe()`), at most once every 2½ minutes, by chance,
+  never the same kind twice in a row. S shows the next one in turn (any keyboard layout), Shift+S switches them on and off.
+  Their pictures are transparent PNGs in our style (`bank/images/cast/`, `bank/images/surprises/`); an
+  animal that flaps has two frames of the same size, lined up, that take turns.
 
 ## 9. Pictures and files
 

@@ -232,6 +232,7 @@ function solve() {
   state.solved = true;
   pluck();
   speak(state.items[state.i].say);
+  surpriseMaybe();
 }
 
 function choose(k) {

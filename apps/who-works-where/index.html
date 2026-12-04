@@ -195,6 +195,7 @@
 <div id="copy-panel"></div>
 
 <script src="../../shared/picture-book.js"></script>
+<script src="../../shared/surprises.js"></script>
 <script src="free.js"></script>
 <script src="pool.js"></script>
 <script src="words.js"></script>
@@ -380,6 +381,7 @@ function reveal() {
   state.solved = true;
   pluck();
   render();
+  surpriseMaybe();
 }
 
 // Space, click or Next: first show the answer, then move on

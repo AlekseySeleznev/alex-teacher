@@ -1,0 +1,62 @@
+# Ideas and what to do next
+
+A list to pick from. When an idea is built, move it to "Done" with the date, or delete it.
+
+## Ideas
+
+### 1. Quiz mode
+
+A short whole-class quiz at the end of a unit (or a lesson), on the projector.
+
+- Questions from the unit's word bank and its dialogues: a picture → choose the word; a word → choose
+  the picture; a gap in a line → choose the word; "Yes, it is / No, it isn't" for a picture.
+- Three or four answer cards, numbered or coloured, so the class can show the answer on their
+  fingers or with coloured cards before the teacher reveals it.
+- Teams (rows or tables) or the whole class against Sam and Alice; points go to Eco-City if it fits.
+- 8–10 questions, the same picture-book stage and marks as the units (style rules §5–6).
+- Open: one mixed quiz per unit, or a review quiz across Units 9–11?
+
+### 2. Little surprises on screen
+
+Now and then something small and funny happens at the edge of the screen, to give the children a
+smile without stopping the lesson.
+
+Ideas for what happens:
+- a bird flies across the top; a butterfly or a bee loops by a picture;
+- the class cat walks along the bottom, stops, yawns and walks on; the dog chases its tail;
+- a snail crawls very slowly along the bottom over several screens;
+- Sam or Alice peeks in from the edge and waves, then hides;
+- the weather of Unit 10 leaks out: a cloud drifts by, a few snowflakes, a leaf blown by the wind;
+- a paper plane glides across; a balloon floats up and pops into confetti;
+- a sticker or a stamp ("Great!") on the corner of the exercise-book sheet after a good answer.
+
+Rules so it helps and does not distract:
+- **Rare and random:** at most once every few minutes, never twice in a row the same.
+- **Only at the edges** and never over text, pictures to answer or buttons; short (2–4 seconds).
+- **At calm moments:** after a right answer or between pairs, not while a child is answering.
+- **Our style:** drawn in style A (the cast's cat and dog, a bird, a butterfly …), not emoji.
+- **The teacher decides:** S shows the next surprise in turn, Shift+S switches them on and off (remembered);
+  off under `prefers-reduced-motion`.
+- **One shared file** (`shared/surprises.js`) so every unit gets them by adding one line.
+
+Built 2026-12-04 in Units 9 and 10 (see Done). Still to do:
+- weather from Unit 10 drifting by (a cloud, snowflakes, a leaf);
+- clickable: tapping the cat makes it meow and run off (needs the layer above the app for a moment);
+- a secret "spot the snail" game: who saw it first gets a point.
+
+## Next
+
+- Pictures from Gemini when the limits are back: Unit 2 Feelings 2, Unit 3 outdoor activities and
+  behind/in front of/next to/between, Unit 4 food, Days of the week (7), Speakers 1–4 (all the cast
+  turned to the side, so every speaker can come on stage in Unit 10 Practice).
+- Star Talk: one shared question pool per lesson that runs out; split Conversation and Grammar modes.
+- Unit 11 "What's the time?" in the picture-book look of Units 9 and 10.
+- Publishing: the GitHub token needs the `workflow` scope to push to `main`.
+
+## Done
+
+- 2026-12-04 · Little surprises, first version: `shared/surprises.js` in Units 9 and 10 with the cast's
+  pictures (the cat or dog hops across the bottom or peeks up, Sam or Alice leans in from a free side).
+- 2026-12-04 · Surprises sheet drawn and cut (`bank/images/surprises/`, source `_sources/bank/surprises-1.jpg`):
+  a robin and a butterfly flap across (two frames), a paper plane glides, a balloon floats up, the cat
+  strolls along the bottom, and a snail crawls along the very bottom for a minute and a half.
