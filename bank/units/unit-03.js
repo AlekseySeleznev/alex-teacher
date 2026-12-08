@@ -7,15 +7,15 @@ addUnit({
   groups: [
     { name: "Outdoor activities", from: "Dictation", words: [
       { en: "ride a bike", image: "apps/who-works-where/images/activities/bike.jpg?v=2" },
-      { en: "ride a horse" },
-      { en: "skate" },
-      { en: "skateboard" },
-      { en: "play tennis" },
+      { en: "ride a horse", image: "bank/images/unit-03/ride-a-horse.jpg" },
+      { en: "skate", image: "bank/images/unit-03/skate.jpg" },
+      { en: "skateboard", image: "bank/images/unit-03/skateboard.jpg" },
+      { en: "play tennis", image: "bank/images/unit-03/play-tennis.jpg" },
       { en: "play football", image: "apps/who-works-where/images/activities/football.jpg?v=2" },
-      { en: "behind" },
-      { en: "in front of" },
-      { en: "next to" },
-      { en: "between" },
+      { en: "behind", image: "bank/images/unit-03/behind.jpg" },
+      { en: "in front of", image: "bank/images/unit-03/in-front-of.jpg" },
+      { en: "next to", image: "bank/images/unit-03/next-to.jpg" },
+      { en: "between", image: "bank/images/unit-03/between.jpg" },
     ] },
   ],
   // speaking questions with model answers

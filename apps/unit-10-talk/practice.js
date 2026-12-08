@@ -256,7 +256,9 @@ function placeTile(t) {
 }
 
 // Space, → , the wheel button or Next: first a student (if the automatic picker is on),
-// then in "Order the words" each press puts the next word in its place, and once the answer is there, the next item
+// then in "Order the words" each press puts the next word in its place, in the other exercises the next
+// press shows the right answer (as Next does in Unit 9, so a clicker never gets stuck), and once the
+// answer is there, the next item
 function nextItem() {
   if (!state.asked && !state.solved && window.studentPicker) {
     state.asked = true;
@@ -267,7 +269,7 @@ function nextItem() {
     if (item.kind === 'order') {
       const t = item.tiles.findIndex((w, k) => !state.used.includes(k) && item.words[w] === item.words[state.placed]);
       if (t >= 0) placeTile(t);
-    }
+    } else if (item.answer >= 0) choose(item.answer);
     return;
   }
   if (state.i < state.items.length - 1) {

@@ -155,7 +155,8 @@ const pageHead = (title, info = '', teacher = backButton) =>
   `<header>${where(title, info ? `<span class="info">${info}</span>` : '')}</header>${teacherBar(teacher)}`;
 
 function renderClasses() {
-  splash(`<h1>Choose a class</h1><div class="class-row">${CLASSES.map(c =>
+  // what the class is chosen for, above the title (the dialogue itself is chosen per pair)
+  splash(`<div class="cover-unit">Dialogues in pairs</div><h1>Choose a class</h1><div class="class-row">${CLASSES.map(c =>
     `<button class="class-btn" data-act="class" data-c="${c}">${c}</button>`).join('')}</div>`,
     '', backButton);
 }

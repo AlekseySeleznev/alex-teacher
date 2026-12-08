@@ -154,7 +154,8 @@ const pageHead = (title, info = '', teacher = backButton) =>
   `<header>${where(title, info ? `<span class="info">${info}</span>` : '')}</header>${teacherBar(teacher)}`;
 
 function renderClasses() {
-  splash(`<h1>Choose a class</h1><div class="class-row">${CLASSES.map(c =>
+  // the dialogue chosen on the cover, above the title, so the teacher sees what the class is for
+  splash(`<div class="cover-unit">${TALKS[talkId].name}</div><h1>Choose a class</h1><div class="class-row">${CLASSES.map(c =>
     `<button class="class-btn" data-act="class" data-c="${c}">${c}</button>`).join('')}</div>`,
     '', backButton);
 }
@@ -178,7 +179,8 @@ function renderSetup() {
 function renderPool() {
   const done = room.list.filter(p => p.done).length;
   const chip = n => `<span class="chip ${isBoy(n) ? 'boy' : 'girl'}">${n}</span>`;
-  app.innerHTML = `${pageHead(`${room.cls} · ${TALKS[talkId].name}`, `${done} of ${room.list.length} done`,
+  // a short title: with the copy panel open, "2/1 · Who Works Where?" ran under the teacher's buttons
+  app.innerHTML = `${pageHead(`${room.cls} · Pairs`, `${TALKS[talkId].name} · ${done} of ${room.list.length} done`,
     `<button class="back" data-act="setup">Absent students</button><button class="back" data-act="make">New pairs</button>${backButton}`)}
     <div class="page">
       <div class="tiles">${room.list.map((p, i) => `<button class="tile ${p.done ? 'done' : ''}" data-act="call" data-id="${p.id}">

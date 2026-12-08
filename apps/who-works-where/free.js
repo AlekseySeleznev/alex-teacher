@@ -97,8 +97,15 @@ function pickFree(value) {
 }
 
 // Space, the wheel button or Next: one press, one step. forward() has already saved a step for Back.
+// On a choosing screen with nothing tapped, the first press writes one of the cards into the gap
+// (as Next shows the answer in Who Works Where?), so a clicker never leaves an empty gap behind.
 function freeForward() {
   if (state.phase === 'today') return freePhase('day');
+  if (freeChoosing()) {
+    const options = freeOptions();
+    state.picked = options[Math.floor(Math.random() * options.length)];
+    return render();
+  }
   if (state.phase === 'day') {
     if (!state.flipped) {                    // the friend's answer: yes or no
       state.flipped = true;

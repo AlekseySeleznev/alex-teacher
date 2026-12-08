@@ -28,7 +28,7 @@ function cheer({ big = false, praiseBeside = '' } = {}) {
     }
     praiseStamp(praiseBeside);
     if (Math.random() < CONFETTI_CHANCE) {
-      const right = app.querySelector('.choice.right, .option.right, .build');
+      const right = app.querySelector('.choice.right, .option.right, .qopt.right, .build');
       if (right) confettiBurst(right.getBoundingClientRect());
     }
   }, 30);
@@ -72,7 +72,7 @@ function praiseStamp(beside) {
   if (b && b.right + innerWidth * 0.02 + w < innerWidth * 0.97) {
     x = b.right + innerWidth * 0.02; y = b.top + b.height / 2 - h / 2;
   } else {
-    const pics = document.querySelector('#app .cards, #app .pictures');
+    const pics = document.querySelector('#app .cards, #app .pictures, #app .qopts');
     const r = pics ? pics.getBoundingClientRect() : { left: innerWidth * 0.5, top: innerHeight * 0.3 };
     x = Math.max(innerWidth * 0.01, r.left - w * 0.3); y = Math.max(innerHeight * 0.1, r.top + h * 0.15);
   }

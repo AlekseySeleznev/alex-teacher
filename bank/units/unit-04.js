@@ -6,12 +6,12 @@ addUnit({
   phonics: { sound: "Consonant blends", words: ["gr: grass, grapes", "br: brush, bread", "fr: frog, frisbee"] },
   groups: [
     { name: "Food", from: "Dictation", words: [
-      { en: "salad" },
-      { en: "fries" },
-      { en: "pizza" },
-      { en: "milkshake" },
-      { en: "cheese sandwich" },
-      { en: "chicken" },
+      { en: "salad", image: "bank/images/unit-04/salad.jpg" },
+      { en: "fries", image: "bank/images/unit-04/fries.jpg" },
+      { en: "pizza", image: "bank/images/unit-04/pizza.jpg" },
+      { en: "milkshake", image: "bank/images/unit-04/milkshake.jpg" },
+      { en: "cheese sandwich", image: "bank/images/unit-04/cheese-sandwich.jpg" },
+      { en: "chicken", image: "bank/images/unit-04/chicken.jpg" },
     ] },
     { name: "Numbers 20–100", from: "Dictation", words: [
       { en: "twenty", image: "bank/images/numbers/20.svg" },

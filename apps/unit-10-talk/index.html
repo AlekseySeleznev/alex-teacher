@@ -168,6 +168,8 @@
 <script src="pool.js"></script>
 <script src="words.js"></script>
 <script src="practice.js"></script>
+<script src="../../shared/quiz.js"></script>
+<script src="quiz.js"></script>
 <script src="../../shared/copy-panel.js"></script>
 <script src="copy.js"></script>
 <script src="../../shared/british-voice.js"></script>
@@ -376,7 +378,7 @@ function renderTalk() {
 const OTHER_SCREENS = {
   classes: renderClasses, setup: renderSetup, pool: renderPool, call: renderCall, alldone: renderAllDone,
   words: renderWords, word: renderWord, talk: renderTalk,
-  practice: renderPractice, exercise: renderExercise, exdone: renderExDone,
+  practice: renderPractice, exercise: renderExercise, exdone: renderExDone, quiz: renderQuiz,
 };
 
 function render() {
@@ -403,6 +405,7 @@ function render() {
           <button class="chapter" data-act="words">${icon('words')}<span>Words</span></button>
           <button class="chapter" data-act="practice">${icon('practice')}<span>Practice</span></button>
           <button class="chapter" data-act="next">${icon('dialogues')}<span>Dialogues</span><small>in pairs</small></button>
+          <button class="chapter" data-act="quiz">${icon('trophy')}<span>Quiz</span><small>in teams</small></button>
         </nav>
       </div>
       <img class="host" src="../../bank/images/cast/alice.png" alt="Alice">
@@ -415,6 +418,12 @@ function render() {
       <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
     more + nextButton('Next pair ▶'), backButton);
+}
+
+// the quiz (shared/quiz.js, questions in quiz.js): it takes the keys and clicks while it runs
+function openQuiz() {
+  showScreen('quiz');
+  startQuiz({ title: 'Weather quiz', make: makeQuiz, exit: () => showScreen('start') });
 }
 
 // ── INPUT ──────────────────────────────────────────────────────
@@ -464,6 +473,7 @@ function onMouse(e) {
   else if (act === 'talk') startTalk(el.dataset.id);
   else if (act === 'words') showWords();
   else if (act === 'practice') showScreen('practice');
+  else if (act === 'quiz') openQuiz();
   else if (act === 'exercise') startExercise(el.dataset.id, el.dataset.level);
   else if (act === 'pclass') choosePracticeClass(el.dataset.c);
   else if (act === 'quit-done') showScreen('practice');

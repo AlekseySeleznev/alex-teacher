@@ -46,15 +46,16 @@ grammar and the unit cover) and `shared/picture-book.js` (`icon`, `where`, `book
 `shared/copy-panel.js`: the exercise-book sheet on the left of the pair screens; each unit's `copy.js` only holds its dialogues.
 `shared/surprises.js`: little surprises behind the lesson (a robin, a butterfly, a plane, a balloon, the pets, a snail; pictures in `bank/images/surprises/`); S shows the next one in turn, Shift+S switches them on and off.
 `shared/cheer.js`: a cheer for a right answer (the one who answered hops, a praise stamp, sometimes confetti); `cheer({ big: true })` on a finish page.
+`shared/quiz.js`: the team quiz (a Quiz chapter on the Unit 9 and Unit 10 covers): 10 questions with numbered answers for fingers, 1–4 to choose, Space to show and go on, a click on a team for its point; each unit's `quiz.js` makes the questions.
 The rules for that look are in [docs/style-rules.md](docs/style-rules.md).
 
 ## Word bank
 
 `bank/units/unit-NN.js` holds one unit (title, grammar and phonics as in the book, words, questions), `bank/topics.js` holds lists that are not tied to a unit.
-View it in the menu: Word Bank. A new unit file also needs a `<script>` line in `apps/word-bank/index.html`.
+View it in the menu: Word Bank. A new unit file also needs a `<script>` line in `apps/word-bank/index.html` and `apps/spell-it/index.html`.
 
-The first version was copied from the lists inside the apps. **The apps do not read the bank yet**
-(only Word Bank does), so a change in the bank does not change a game.
+The first version was copied from the lists inside the apps. **Most apps do not read the bank yet**
+(only Word Bank and Spell It! do), so a change in the bank does not change the other games.
 
 The bank uses only our own pictures (yellow style, being replaced by the new style A since 2026-12-03). Our characters
 (Sam and Alice's family, friends and pets) are transparent PNGs in `bank/images/cast/` and `bank/images/pets/`. The Dictation pictures (with cartoon characters that
@@ -73,7 +74,8 @@ They can also use `shared/ui-sounds.js` (soft sounds, 🔔 button with `id="soun
 `shared/student-picker.js` (the 🎲 circle: boy (1–15), girl (16–33), boy, girl…, no repeats; the list is shared by
 all grade 1 apps while the browser tab is open). Grade 2 `apps/unit-10-talk` uses it in Practice: `data-hidden`,
 `studentPicker.show()` and `studentPicker.setClass({ name, boys, total, absent })` take the class size and today's
-absent students from the pairs settings (`pairs_cfg_…`, `pairs_absent_…`).
+absent students from the pairs settings (`pairs_cfg_…`, `pairs_absent_…`). `apps/spell-it` keeps the circle hidden,
+calls `studentPicker.pick()` itself and shows the student on its stage (events `studentpicker:picked` and `studentpicker:closed`).
 
 Grade 1 pictures use their own colourful picture-book style (not the yellow one); prompts are in
 `docs/grade-1-picture-prompts.html`, pictures go in `bank/grade-1/images/`. Until a picture exists the app shows the emoji.
@@ -87,7 +89,7 @@ the website is public.
 ## Publishing
 
 A push to `main` publishes the website to GitHub Pages: `index.html`, `menu.html`, `apps.js`, `apps/`,
-`bank/`, `shared/menu-button.js`, `shared/british-voice.js`, `shared/ui-sounds.js`, `shared/student-picker.js`, `shared/theme.css`, `shared/picture-book.css`, `shared/picture-book.js`, `shared/copy-panel.js`, `shared/surprises.js`, `shared/cheer.js`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
+`bank/`, `shared/menu-button.js`, `shared/british-voice.js`, `shared/ui-sounds.js`, `shared/student-picker.js`, `shared/theme.css`, `shared/picture-book.css`, `shared/picture-book.js`, `shared/copy-panel.js`, `shared/surprises.js`, `shared/cheer.js`, `shared/quiz.js`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
 apps need must be added there. If the GitHub repository is public, every committed file can still be
 read on GitHub.
 

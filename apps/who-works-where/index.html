@@ -92,6 +92,7 @@
   .slot.kid { color: var(--kid); }
   .slot .word { visibility: hidden; }
   .frame.open .slot .word { visibility: visible; }
+  .frame.open .slot { min-width: 0; }      /* "He’s", not "He ’s": a short word no longer sits in a wide gap */
   .frame.open { border-style: solid; border-color: var(--ok); }
   .glue { margin-left: -.4em; }
   /* the child's face sits above the his/her gap, so it is not read as a word in the sentence */
@@ -200,6 +201,8 @@
 <script src="free.js"></script>
 <script src="pool.js"></script>
 <script src="words.js"></script>
+<script src="../../shared/quiz.js"></script>
+<script src="quiz.js"></script>
 <script src="../../shared/copy-panel.js"></script>
 <script src="copy.js"></script>
 <script>
@@ -463,7 +466,7 @@ const backButton = '<button class="back" data-act="back">◀ Back</button>';
 
 const OTHER_SCREENS = {
   classes: renderClasses, setup: renderSetup, pool: renderPool, call: renderCall, alldone: renderAllDone,
-  words: renderWords, word: renderWord,
+  words: renderWords, word: renderWord, quiz: renderQuiz,
 };
 
 function render() {
@@ -489,6 +492,7 @@ function render() {
         <nav class="chapters">
           <button class="chapter" data-act="words">${icon('words')}<span>Words</span></button>
           ${chapter('jobs')}${chapter('free')}
+          <button class="chapter" data-act="quiz">${icon('trophy')}<span>Quiz</span><small>in teams</small></button>
         </nav>
       </div>
       <img class="host" src="${img('kids', 'alice')}" alt="Alice">
@@ -621,6 +625,12 @@ function renderPlay(kid) {
   talkScreen({ kid, pictures, scene: step !== 'who', asker, question, answer, answers, step: stepMark() });
 }
 
+// the quiz (shared/quiz.js, questions in quiz.js): it takes the keys and clicks while it runs
+function openQuiz() {
+  showScreen('quiz');
+  startQuiz({ title: 'Jobs quiz', make: makeQuiz, exit: () => showScreen('start') });
+}
+
 // ── INPUT ──────────────────────────────────────────────────────
 // a double click or a bouncing clicker must not jump over a screen
 const PAUSE_MS = 350;
@@ -668,6 +678,7 @@ function onMouse(e) {
   else if (act === 'talk') { chooseTalk(el.dataset.id); showScreen('classes'); }
   else if (act === 'pick') pickFree(el.dataset.v);
   else if (act === 'words') showWords();
+  else if (act === 'quiz') openQuiz();
   else if (act === 'tab') showWords(el.dataset.t);
   else if (act === 'word') showWord(state.tab, Number(el.dataset.i));
   else if (act === 'grid') showWords(state.tab);

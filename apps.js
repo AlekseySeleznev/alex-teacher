@@ -28,13 +28,14 @@ const APPS = [
   { section: 'words', folder: 'grammar-mini-games', icon: '🧩', name: 'Grammar Mini-Games', tag: 'A / An · Questions' },
 
   { section: 'speaking', folder: 'dialog-trainer',  icon: '💬', name: 'Dialog Trainer',      tag: 'F&F 2 dialogs' },
-  { section: 'speaking', folder: 'who-works-where', icon: '👩‍🚒', name: 'Unit 9 Are you free after school?', tag: 'Pair dialogues' },
+  { section: 'speaking', folder: 'who-works-where', icon: '👩‍🚒', name: 'Unit 9 Where does she work?', tag: 'Pair dialogues' },
   { section: 'speaking', folder: 'unit-10-talk',    icon: '🌦️', name: 'Unit 10 What’s the weather like?', tag: 'Dialogues · Practice' },
   { section: 'speaking', folder: 'routine-slots',   icon: '🎰', name: 'Daily Routine Slots', tag: 'Daily routines' },
   { section: 'speaking', folder: 'mystery-grid',    icon: '🔎', name: 'Mystery Grid',        tag: 'Daily routines' },
   { section: 'speaking', folder: 'who-am-i',        icon: '🕵️', name: 'Who Am I?',           tag: 'Daily routines' },
   { section: 'speaking', folder: 'class-log',       icon: '📓', name: 'Class Log',           tag: 'Daily routines' },
 
+  { section: 'games', folder: 'spell-it',        icon: '✏️', name: 'Spell It!',       tag: 'Picture → board · any unit' },
   { section: 'games', folder: 'bingo',           icon: '🎉', name: 'English Bingo',   tag: 'Word sets' },
   { section: 'games', folder: 'routine-builder', icon: '⏰', name: 'Routine Builder', tag: 'Daily routines' },
   { section: 'games', folder: 'pirate-game',     icon: '🏴‍☠️', name: 'Pirate Game',     tag: 'Review' },

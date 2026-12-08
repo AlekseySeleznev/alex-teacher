@@ -41,10 +41,15 @@ h2 { text-align: center; font-size: clamp(1.05rem, 2.8vh, 1.6rem); font-weight: 
   color: inherit; font-weight: 900; font-size: clamp(.95rem, 2.2vh, 1.3rem); text-decoration: none;
 }
 .grades a.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+/* a long section (more than five apps) takes two columns, with its cards side by side, so the whole
+   menu fits a 1366×768 projector without scrolling */
+section.wide { grid-column: span 2; display: grid; grid-template-columns: 1fr 1fr; align-content: start; column-gap: .8vw; }
+section.wide h2 { grid-column: 1 / -1; }
 .about { text-align: center; font-size: .95rem; font-weight: 700; }
 .about a { color: var(--muted); }
 @media (max-width: 1100px) { main { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 @media (max-width: 760px) { main { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) { section.wide { grid-column: auto; grid-template-columns: 1fr; } }
 @media (max-width: 560px) { main { grid-template-columns: 1fr; } body { padding: 16px; } }
 </style>
 </head>
@@ -67,13 +72,15 @@ const el = (tag, cls, text) => {
 const grade = new URLSearchParams(location.search).get('grade') === '1' ? 1 : 2;
 document.getElementById('grade-' + grade).classList.add('on');
 const sections = grade === 1 ? SECTIONS_GRADE_1 : SECTIONS;
-document.getElementById('menu').style.setProperty('--cols', Math.max(sections.length, 3));
+const appsIn = s => APPS.filter(a => a.section === s.id && (a.grade || 2) === grade);
+const isWide = s => appsIn(s).length > 5;
+document.getElementById('menu').style.setProperty('--cols', Math.max(sections.length + sections.filter(isWide).length, 3));
 
 for (const s of sections) {
-  const section = el('section');
+  const section = el('section', isWide(s) ? 'wide' : '');
   section.style.setProperty('--c', s.color);
   section.appendChild(el('h2', '', `${s.icon} ${s.title}`));
-  for (const app of APPS.filter(a => a.section === s.id && (a.grade || 2) === grade)) {
+  for (const app of appsIn(s)) {
     const card = el('a', 'card');
     // the full file name, so the menu also works when opened by double-click
     card.href = `apps/${app.folder}/index.html${app.query || ''}`;

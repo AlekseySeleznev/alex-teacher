@@ -8,6 +8,8 @@
 // The big number goes back to the corner by itself after a moment, so the question stays visible.
 // Apps call studentPicker.autoPick() on the first Space of a new card: it picks only while the switch next to the
 // circle says "Auto" (saved in localStorage 'studentPicker_auto'); turned off, the circle still picks on a click or R.
+// An app that shows the student itself listens for 'studentpicker:picked' (detail: the number, when it lands) and
+// 'studentpicker:closed' (the big number has gone); studentPicker.count() gives { picked, total }, reset() starts again.
 (() => {
   const script = document.currentScript;
   let FIRST = Number(script.dataset.first) || 15;
@@ -108,22 +110,32 @@
       sound('ding');
       showCorner();
       rolling = false;
+      document.dispatchEvent(new CustomEvent('studentpicker:picked', { detail: result }));
       const shownNow = result;
       setTimeout(() => { if (big.textContent === String(shownNow)) close(); }, 1600);
     };
     spin();
   }
 
-  function close() { if (!rolling) overlay.classList.remove('show'); }
   const isOpen = () => overlay.classList.contains('show');
+  function close() {
+    if (rolling || !isOpen()) return;
+    overlay.classList.remove('show');
+    document.dispatchEvent(new CustomEvent('studentpicker:closed'));
+  }
+
+  function reset() {
+    picked = [];
+    save();
+    showCorner();
+  }
+  const count = () => ({ picked: picked.length, total: Math.max(0, TOTAL - away.length) });
 
   circle.addEventListener('click', e => { e.stopPropagation(); circle.blur(); pick(); });
   corner.querySelector('.sp-reset').addEventListener('click', e => {
     e.stopPropagation();
     e.currentTarget.blur();
-    picked = [];
-    save();
-    showCorner();
+    reset();
     sound('click');
   });
   // the switch: does a new question pick a student by itself?
@@ -168,5 +180,5 @@
     showCorner();
   }
 
-  window.studentPicker = { pick, autoPick, isOpen, show, setClass };
+  window.studentPicker = { pick, autoPick, isOpen, show, setClass, count, reset };
 })();

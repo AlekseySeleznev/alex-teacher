@@ -6,15 +6,8 @@ A list to pick from. When an idea is built, move it to "Done" with the date, or 
 
 ### 1. Quiz mode
 
-A short whole-class quiz at the end of a unit (or a lesson), on the projector.
-
-- Questions from the unit's word bank and its dialogues: a picture → choose the word; a word → choose
-  the picture; a gap in a line → choose the word; "Yes, it is / No, it isn't" for a picture.
-- Three or four answer cards, numbered or coloured, so the class can show the answer on their
-  fingers or with coloured cards before the teacher reveals it.
-- Teams (rows or tables) or the whole class against Sam and Alice; points go to Eco-City if it fits.
-- 8–10 questions, the same picture-book stage and marks as the units (style rules §5–6).
-- Open: one mixed quiz per unit, or a review quiz across Units 9–11?
+Built 2026-12-06 in Units 9 and 10 (see Done). Still to do: the winners' points to Eco-City; a review
+quiz across Units 9–11; a Listen button that reads the question aloud.
 
 ### 2. Little surprises on screen
 
@@ -81,6 +74,11 @@ A quick game for two at the front of the class: who answers first and right.
 
 ## Done
 
+- 2026-12-06 · Quiz mode in Units 9 and 10 (`shared/quiz.js` + each unit's `quiz.js`): a Quiz chapter on the cover;
+  the class against Sam & Alice or 2–4 colour teams; 10 mixed questions (picture → words, word → pictures,
+  a gap, Yes/No) with answers numbered for fingers; the teacher clicks the class's answer (or 1–4), Space shows
+  it, a click on a team gives its point; scores with a trophy at the end. Still open: points to Eco-City,
+  a review quiz across units.
 - 2026-12-04 · Cheers for a right answer in Units 9 and 10 (`shared/cheer.js`): hop and nod, praise stamp,
   confetti now and then; a big cheer with Sam and Alice on the Well done / Great talking! pages.
 
