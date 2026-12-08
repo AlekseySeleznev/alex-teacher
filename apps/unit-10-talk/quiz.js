@@ -6,20 +6,20 @@ const QUIZ_KINDS = {
   // a weather picture: What's the weather like?
   weather() {
     const w = draw('quiz-weather', Object.keys(WEATHER));
-    return { ask: 'What’s the weather like?', pics: [srcOf(sky(w))],
+    return { weather: w, ask: 'What’s the weather like?', pics: [srcOf(sky(w))],
       options: [w, ...unlike(w, 3)].map(x => ({ text: `It’s ${x}.` })), answer: 0 };
   },
   // a weather picture: Is it …? Yes, it is. / No, it isn't.
   isIt() {
     const w = draw('quiz-weather', Object.keys(WEATHER));
     const yes = Math.random() < 0.5, said = yes ? w : unlike(w, 1)[0];
-    return { ask: `Is it ${said}?`, pics: [srcOf(sky(w))],
+    return { weather: w, ask: `Is it ${said}?`, pics: [srcOf(sky(w))],
       options: [{ text: 'Yes, it is.' }, { text: 'No, it isn’t.' }], answer: yes ? 0 : 1, fixed: true };
   },
   // a weather word: find its picture
   findWeather() {
     const w = draw('quiz-weather', Object.keys(WEATHER));
-    return { ask: `Find: It’s ${w}!`,
+    return { weather: w, ask: `Find: It’s ${w}!`,
       options: [w, ...unlike(w, 3)].map(x => ({ pic: srcOf(sky(x)), label: x })), answer: 0 };
   },
   // It's cold. Put on your ___. (one thing for this weather, three that are not)
@@ -28,8 +28,26 @@ const QUIZ_KINDS = {
     if (!fits.length) return null;
     const w = draw('quiz-wear', fits);
     const right = pickOne(toPutReady(w)), wrong = shuffle(notToPutReady(w)).slice(0, 3);
-    return { ask: `It’s ${w}. Put on your ___.`, pics: [srcOf(sky(w))],
+    return { weather: w, ask: `It’s ${w}. Put on your ___.`, pics: [srcOf(sky(w))],
       options: [right, ...wrong].map(t => ({ pic: srcOf(WEAR_THINGS[t].card), label: t })), answer: 0 };
+  },
+  // It's hot. Don't put on your ___. (one thing not for this weather, three that are)
+  dontPut() {
+    const fits = Object.keys(WEATHER).filter(w => notToPutReady(w).length && toPutReady(w).length >= 3);
+    if (!fits.length) return null;
+    const w = draw('quiz-dont', fits);
+    const right = pickOne(notToPutReady(w)), wrong = shuffle(toPutReady(w)).slice(0, 3);
+    return { weather: w, ask: `It’s ${w}. Don’t put on your ___.`, pics: [srcOf(sky(w))],
+      options: [right, ...wrong].map(t => ({ pic: srcOf(WEAR_THINGS[t].card), label: t })), answer: 0 };
+  },
+  // a weather and a thing: It's snowing. ___ your gloves. Put on / Don't put on
+  putOrNot() {
+    const pairs = Object.keys(WEAR_THINGS).filter(wearReady).flatMap(t =>
+      [...WEAR_THINGS[t].put.map(w => ({ t, w, put: true })), ...WEAR_THINGS[t].dont.map(w => ({ t, w, put: false }))]);
+    if (!pairs.length) return null;
+    const x = draw('quiz-put', pairs);
+    return { weather: x.w, ask: `It’s ${x.w}. ___ your ${x.t}.`, pics: [srcOf(sky(x.w)), srcOf(WEAR_THINGS[x.t].card)],
+      options: [{ text: 'Put on', label: 'Put on' }, { text: 'Don’t put on', label: 'Don’t put on' }], answer: x.put ? 0 : 1, fixed: true };
   },
   // It's windy. Let's ___! (one thing to do in this weather, three not)
   letsGo() {
@@ -39,7 +57,7 @@ const QUIZ_KINDS = {
     if (!fits.length) return null;
     const w = draw('quiz-lets', fits);
     const right = pickOne(yesIn(w)), wrong = shuffle(noIn(w)).slice(0, 3);
-    return { ask: `It’s ${w}. Let’s ___!`, pics: [srcOf(sky(w))],
+    return { weather: w, ask: `It’s ${w}. Let’s ___!`, pics: [srcOf(sky(w))],
       options: [right, ...wrong].map(id => ({ pic: srcOf(doing(id)), label: doing(id).label })), answer: 0 };
   },
   // It's hot. Can we go swimming? Yes, you can. / No, you can't.
@@ -49,7 +67,7 @@ const QUIZ_KINDS = {
       .filter(x => ready(doing(x.id)));
     if (!pairs.length) return null;
     const x = draw('quiz-can', pairs);
-    return { ask: `It’s ${x.w}. Can we ${doing(x.id).label}?`, pics: [srcOf(sky(x.w)), srcOf(doing(x.id))],
+    return { weather: x.w, ask: `It’s ${x.w}. Can we ${doing(x.id).label}?`, pics: [srcOf(sky(x.w)), srcOf(doing(x.id))],
       options: [{ text: 'Yes, you can.' }, { text: 'No, you can’t.' }], answer: x.yes ? 0 : 1, fixed: true };
   },
 };

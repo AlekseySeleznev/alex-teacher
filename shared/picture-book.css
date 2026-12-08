@@ -511,3 +511,52 @@ html.season-garland .cover > * { position: relative; z-index: 1; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* ── weather on the screen (shared/weather-fx.js): behind the app, around the cards ── */
+.weather-fx { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; animation: fx-in 1s ease both; }
+.weather-fx.going { animation: fx-out .7s ease forwards; }
+@keyframes fx-in { from { opacity: 0; } }
+@keyframes fx-out { to { opacity: 0; } }
+.weather-fx i { position: absolute; display: block; animation-iteration-count: infinite; animation-timing-function: linear; }
+/* rain: thin slanted streaks */
+.weather-fx .drop { top: -8vh; width: .5vh; height: var(--h); border-radius: 99px; rotate: 12deg;
+  background: linear-gradient(rgba(47, 111, 181, .1), rgba(47, 111, 181, .85)); animation-name: fx-rain; }
+@keyframes fx-rain { from { translate: 0 0; } to { translate: -24vh 118vh; } }
+/* snow: the snowflakes of the surprises, falling all the time */
+.weather-fx .flake { top: -3vh; width: var(--s); height: var(--s); border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 .25vh rgba(47, 111, 181, .4), 0 .3vh .6vh rgba(59, 42, 30, .15); animation-name: fx-snow; }
+@keyframes fx-snow { 0% { translate: 0 0; } 50% { translate: calc(var(--dx) * -1) 55vh; } 100% { translate: var(--dx) 108vh; } }
+/* wind: leaves tumble across and gusts swish by */
+.weather-fx .leaf { left: 0; width: var(--s); height: var(--s); background: center / contain no-repeat; animation-name: fx-leaf; animation-timing-function: ease-in-out; }
+@keyframes fx-leaf { 0% { translate: -10vw 0; rotate: 0deg; } 25% { translate: 22vw 8vh; rotate: 260deg; }
+  45% { translate: 44vw 2vh; rotate: 380deg; } 70% { translate: 72vw 14vh; rotate: 640deg; } 100% { translate: 112vw 10vh; rotate: 900deg; } }
+.weather-fx .gust { left: 0; width: var(--w); height: 3vh; border-top: .6vh solid rgba(47, 111, 181, .5); border-radius: 50%; animation-name: fx-gust; animation-timing-function: ease-in; }
+@keyframes fx-gust { 0% { translate: -25vw 0; opacity: 0; } 20% { opacity: 1; } 80% { opacity: 1; } 100% { translate: 110vw -2vh; opacity: 0; } }
+/* sun: a round sun in the top right corner, its rays turning slowly */
+.fx-sun { position: absolute; top: -11vh; right: -11vh; width: 36vh; height: 36vh; display: grid; place-items: center; }
+.fx-sun i { position: absolute; inset: 0; border-radius: 50%; animation: fx-turn 40s linear infinite;
+  background: repeating-conic-gradient(rgba(242, 169, 59, .55) 0 7deg, transparent 7deg 22.5deg);
+  -webkit-mask: radial-gradient(circle, transparent 36%, #000 37%, #000 60%, transparent 70%); mask: radial-gradient(circle, transparent 36%, #000 37%, #000 60%, transparent 70%); }
+.fx-sun b { width: 46%; height: 46%; border-radius: 50%; background: radial-gradient(circle at 40% 38%, #ffe27a, #f7c13b);
+  border: .5vh solid var(--ink, #3b2a1e); box-shadow: 0 0 6vh 2vh rgba(247, 193, 59, .45); }
+@keyframes fx-turn { to { rotate: 1turn; } }
+/* hot: an orange sun that glows, warm edges, and the air shimmering up from the bottom */
+.weather-fx.hot { background: radial-gradient(ellipse at 100% 0, rgba(240, 120, 40, .22), transparent 60%),
+  linear-gradient(to top, rgba(240, 120, 40, .12), transparent 30%); }
+.fx-sun.hot { width: 42vh; height: 42vh; }
+.fx-sun.hot b { background: radial-gradient(circle at 40% 38%, #ffd04d, #f08a24); animation: fx-glow 2.4s ease-in-out infinite; }
+.fx-sun.hot i { background: repeating-conic-gradient(rgba(240, 120, 40, .55) 0 7deg, transparent 7deg 22.5deg); }
+@keyframes fx-glow { 50% { box-shadow: 0 0 9vh 4vh rgba(240, 138, 36, .5); scale: 1.05; } }
+.weather-fx .heat { bottom: -6vh; width: 3vh; height: 16vh; opacity: 0; animation-name: fx-heat; animation-timing-function: ease-out;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 100'%3E%3Cpath d='M10 0q8 12.5 0 25t0 25 0 25 0 25' fill='none' stroke='%23f08a24' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E") center / contain no-repeat; }
+@keyframes fx-heat { 0% { translate: 0 0; opacity: 0; } 25% { opacity: .7; } 100% { translate: 0 -26vh; opacity: 0; } }
+/* cold: frost in the corners and little ice sparkles */
+.weather-fx.cold { background: radial-gradient(circle at 0 0, rgba(140, 195, 240, .8), transparent 32%), radial-gradient(circle at 100% 0, rgba(140, 195, 240, .8), transparent 32%),
+  radial-gradient(circle at 0 100%, rgba(140, 195, 240, .7), transparent 30%), radial-gradient(circle at 100% 100%, rgba(140, 195, 240, .7), transparent 30%); }
+.weather-fx .spark { width: var(--s); height: var(--s); background: rgba(47, 111, 181, .85); animation-name: fx-spark; animation-timing-function: ease-in-out;
+  clip-path: polygon(50% 0, 60% 40%, 100% 50%, 60% 60%, 50% 100%, 40% 60%, 0 50%, 40% 40%); }
+@keyframes fx-spark { 0%, 100% { opacity: 0; scale: .4; } 50% { opacity: 1; scale: 1; rotate: 45deg; } }
+@media (prefers-reduced-motion: reduce) {
+  .weather-fx, .weather-fx * { animation: none !important; }
+  .weather-fx :is(.drop, .flake, .leaf, .gust, .heat, .spark) { display: none; }
+}

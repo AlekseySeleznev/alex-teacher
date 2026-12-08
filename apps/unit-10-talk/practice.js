@@ -85,7 +85,7 @@ const WEATHER_ITEMS = {
   },
   find(w) {
     const choices = shuffle([w, ...unlike(w, 2)]);
-    return { kind: 'choose', pictures: true, cards: [], lines: ['Which picture?', `It’s ${w}.`],
+    return { kind: 'choose', pictures: true, cards: [], weather: w, lines: ['Which picture?', `It’s ${w}.`],
       choices: choices.map(c => noLabel(sky(c))), answer: choices.indexOf(w), say: `It’s ${w}.` };
   },
   isIt(w) {

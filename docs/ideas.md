@@ -72,6 +72,8 @@ A quick game for two at the front of the class: who answers first and right.
 
 ## Done
 
+- 2026-12-08 · Weather on the screen in Unit 10 (`shared/weather-fx.js`): while a question, an exercise or a dialogue
+  step is about one weather, rain falls, snow drifts, leaves blow, the sun shines or glows hot, frost sits in the corners.
 - 2026-12-08 · Word Quiz in the menu (Games, `apps/quiz/`): the same quiz for any units and word groups of the bank,
   chosen as in Spell It!; picture → 4 words or word → 4 pictures, wrong answers from the same group first.
 - 2026-12-08 · New Year in December (`shared/season.js` in Units 9, 10 and Spell it!): Sam and Alice in holiday

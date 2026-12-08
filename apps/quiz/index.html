@@ -52,6 +52,7 @@
 <script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>
+<script src="../../shared/weather-fx.js"></script>
 <script src="../../shared/quiz.js"></script>
 <script>
 // Word quiz: the whole-class quiz of Units 9 and 10 (shared/quiz.js) for any units of the word bank.
@@ -140,9 +141,11 @@ function makeQuiz() {
     const options = [w, ...wrong];
     const pictures = asked.has(w) ? !asked.get(w) : Math.random() < 0.5;
     asked.set(w, pictures);
+    // a weather word (Unit 10): the screen shows that weather around the cards, as a hint
+    const weather = w.en in WEATHER_FX ? w.en : null;
     return pictures
-      ? { ask: `Find: <b>${esc(w.en)}</b>`, options: options.map(x => ({ pic: x.src, label: esc(x.en) })), answer: 0 }
-      : { ask: 'Which word?', pics: [w.src], options: options.map(x => ({ text: esc(x.en) })), answer: 0 };
+      ? { weather, ask: `Find: <b>${esc(w.en)}</b>`, options: options.map(x => ({ pic: x.src, label: esc(x.en) })), answer: 0 }
+      : { weather, ask: 'Which word?', pics: [w.src], options: options.map(x => ({ text: esc(x.en) })), answer: 0 };
   });
 }
 
@@ -204,6 +207,8 @@ function renderWords() {
 function render() {
   // the Menu button would cover the footer, so it shows on the cover only
   document.body.classList.toggle('in-game', screen !== 'cover');
+  const q = screen === 'quiz' && quiz && quiz.phase === 'question' && quiz.questions[quiz.i];
+  weatherFx(q ? q.weather : null);
   if (screen === 'quiz') return renderQuiz();
   sameScreen([screen]);
   (screen === 'words' ? renderWords : renderCover)();

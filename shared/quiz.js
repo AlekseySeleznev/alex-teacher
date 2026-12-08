@@ -13,6 +13,7 @@
 //   ask: the question line; ___ is a gap. pics: pictures that go with the question (none, one or two).
 //   options: 2–4 answers; answer: the index of the right one. The options are shuffled unless fixed
 //   (Yes / No stay in that order). A picture answer's label shows only once the answer is out.
+//   weather (Unit 10): the weather the question is about; the app shows it around the cards (shared/weather-fx.js).
 //
 // The app: startQuiz({ title, make, exit }); make() returns the questions, exit() goes back to the cover.
 // While the quiz runs, the app's screen is 'quiz' and its render() calls renderQuiz() (so the Menu button,

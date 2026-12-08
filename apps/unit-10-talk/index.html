@@ -165,6 +165,7 @@
 <script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>
+<script src="../../shared/weather-fx.js"></script>
 <script src="data.js"></script>
 <script src="pool.js"></script>
 <script src="words.js"></script>
@@ -382,8 +383,29 @@ const OTHER_SCREENS = {
   practice: renderPractice, exercise: renderExercise, exdone: renderExDone, quiz: renderQuiz,
 };
 
+// the weather this screen is about: shared/weather-fx.js shows it around the cards as a hint
+// (in a dialogue it stays from the step that showed it until a new weather comes)
+const weatherOf = cards => (cards || []).filter(c => c && c.group === 'weather').map(c => c.id).pop();
+function weatherNow() {
+  if (state.screen === 'quiz') {
+    const q = quiz && quiz.phase === 'question' && quiz.questions[quiz.i];
+    return q ? q.weather : null;
+  }
+  if (state.screen === 'exercise') {
+    const item = state.items[state.i];
+    return item.weather || weatherOf(item.cards || [item.card]);
+  }
+  if (state.screen === 'talk') {
+    const steps = stepsNow();
+    for (let k = state.step; k >= 0; k--) { const w = weatherOf(steps[k].cards); if (w) return w; }
+  }
+  if (state.screen === 'word' && state.tab === 'weather') return wordList('weather')[state.i].name;
+  return null;
+}
+
 function render() {
   if (revealTimer) stopReveal();
+  weatherFx(weatherNow());
   // a redraw of the same screen (a tap, a wrong answer) does not replay its entrance animations
   sameScreen([state.screen, state.ex, state.level, state.i, state.step, state.solved, state.pairId, state.tab, state.turn]);
   // the Menu button would cover the Back button, so it shows on the start screen only
