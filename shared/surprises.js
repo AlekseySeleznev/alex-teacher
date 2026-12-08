@@ -1,7 +1,10 @@
 // Little surprises: now and then something small and funny happens on the paper behind the lesson —
-// a robin flaps across the top, a butterfly flutters by, a paper plane glides, a balloon floats up, the cat
-// strolls along the bottom, the dog hops past or peeks up, Sam or Alice leans in, or a snail sets off on a
-// very slow trip along the bottom (it takes a minute and a half: who spots it first?).
+// a robin (or three) flaps across the top, a butterfly flutters by, a paper plane glides or loops the loop,
+// a balloon or a bunch of them floats up, the cat strolls along the bottom, the dog or the rabbit hops past,
+// a pet or one of Sam's friends pops up from the bottom edge, Sam or Alice leans in, snowflakes drift down,
+// soap bubbles wobble up, a bee buzzes by, a leaf tumbles in the wind, a little cloud drifts along the top,
+// a frog hops, a kite rises, three ducklings waddle past, the dog chases the cat, or a snail sets off on a very slow trip along the bottom (it takes a minute and a
+// half: who spots it first?).
 // They live in a layer BEHIND the app (#app and #copy-panel sit above it), so they never cover text,
 // pictures or buttons: they only show on the bare paper and through the cast's transparent edges.
 //
@@ -20,6 +23,8 @@ const SURPRISE_ROOT = (document.currentScript?.src || '').replace(/shared\/surpr
 const CAST_DIR = SURPRISE_ROOT + 'bank/images/cast/', SURPRISE_DIR = SURPRISE_ROOT + 'bank/images/surprises/';
 
 let surpriseLast = Date.now() - SURPRISE_GAP / 2, surpriseKindLast = null;
+// kinds that come first half of the time (shared/season.js: snow, a sleigh … in December)
+const SURPRISE_FAVOURITES = [];
 const surprisesOn = () => { try { return localStorage.getItem(SURPRISE_KEY) !== 'off'; } catch (e) { return true; } };
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const pickSome = list => list[Math.floor(Math.random() * list.length)];
@@ -62,6 +67,23 @@ const sideIsFree = side => [0.35, 0.55, 0.75].every(f => !seenAt(innerWidth * (s
 const spotIsFree = x => [x + 2, x + 6, x + 10].every(vx => [0.82, 0.92].every(f => !seenAt(innerWidth * vx / 100, innerHeight * f)));
 
 const PETS = { cat: 'left', dog: 'right' };      // the way each sitting pet picture looks
+// everyone who can pop up from the bottom edge, and the way their picture looks
+const PEEKERS = { cat: [cast('cat'), 'left'], dog: [cast('dog'), 'right'],
+  hamster: [SURPRISE_ROOT + 'bank/images/pets/hamster.png', 'front'], rabbit: [SURPRISE_ROOT + 'bank/images/pets/rabbit.png', 'right'] };
+// Sam's friends who can rise from the bottom, say hello and sink again (all of them look at the class)
+const FRIENDS = ['sam', 'alice', 'ben', 'ruby', 'zoe', 'omar'];
+const BALLOON_HUES = [0, 130, 200, 300];        // red, green, blue, pink: hue turns of the one red balloon
+
+// many small things (snowflakes, bubbles) in one box over the whole page
+function surpriseMany(cls, n, make) {
+  const box = document.createElement('div');
+  box.className = `surprise-pic many ${cls}`;
+  for (let k = 0; k < n; k++) box.append(make(k));
+  surpriseLayer().append(box);
+  return box;
+}
+const dot = (cls, style) => Object.assign(document.createElement('i'), { className: cls, style });
+
 const SURPRISE_KINDS = {
   // a robin flaps across the top in gentle waves
   bird() {
@@ -100,11 +122,108 @@ const SURPRISE_KINDS = {
   },
   // a sitting pet pops up from the bottom edge, looks around and sinks again
   peek() {
-    const pet = pickSome(Object.keys(PETS));
+    const [src, faces] = PEEKERS[pickSome(Object.keys(PEEKERS))];
     const spots = [8, 22, 36, 50, 64, 78].filter(x => spotIsFree(x));
     if (!spots.length) return 0;
-    surprisePic([cast(pet)], PETS[pet], leftOrRight(), 'peek').style.left = pickSome(spots) + 'vw';
+    surprisePic([src], faces, faces === 'front' ? 'front' : leftOrRight(), 'peek').style.left = pickSome(spots) + 'vw';
     return 4200;
+  },
+  // the rabbit hops across the bottom, a little faster than the dog
+  bunny() {
+    const go = leftOrRight();
+    surprisePic([PEEKERS.rabbit[0]], 'right', go, `hop bunny ${go}`);
+    return 6000;
+  },
+  // one of Sam's friends rises from the bottom edge, waves hello with a little sway and sinks again
+  friend() {
+    const spots = [6, 20, 34, 48, 62, 76].filter(x => spotIsFree(x));
+    if (!spots.length) return 0;
+    const who = pickSome(FRIENDS);
+    surprisePic([cast(who)], 'front', 'front', 'rise').style.left = pickSome(spots) + 'vw';
+    return 4600;
+  },
+  // three robins fly across together, one after another
+  flock() {
+    const go = leftOrRight(), top = between(3, 12);
+    [0, 1, 2].forEach(k => {
+      const bird = surprisePic([drawn('bird-1'), drawn('bird-2')], 'right', go, `fly ${go}`);
+      Object.assign(bird.style, { top: top + [0, 5, -3][k] + 'vh', height: [9, 7.5, 8][k] + 'vh', animationDelay: k * .5 + 's', animationFillMode: 'both' });
+    });
+    return 7200;
+  },
+  // a bunch of balloons in different colours floats up together
+  balloons() {
+    const x = between(10, 70);
+    [...BALLOON_HUES].sort(() => Math.random() - 0.5).slice(0, 3).forEach((hue, k) => {
+      const b = surprisePic([drawn('balloon')], 'right', 'right', 'float');
+      Object.assign(b.style, { left: x + k * 5 + 'vw', height: [20, 17, 22][k] + 'vh', animationDelay: k * .35 + 's', animationFillMode: 'both', filter: `hue-rotate(${hue}deg)` });
+    });
+    return 9000;
+  },
+  // the paper plane loops the loop across the top half (always left to right: going the other way
+  // it would fly upside down)
+  loop() {
+    const w = innerWidth, h = innerHeight, y = h * between(.21, .27), r = h * .09, mid = w * between(.4, .6);
+    const path = `M ${-w * .12} ${y} L ${mid} ${y} A ${r} ${r} 0 1 1 ${mid + 1} ${y} L ${w * 1.12} ${y + h * .12}`;
+    surprisePic([drawn('plane')], 'right', 'right', 'loop').style.offsetPath = `path('${path}')`;
+    return 6000;
+  },
+  // a bumblebee buzzes across in little loops
+  bee() {
+    const go = leftOrRight();
+    surprisePic([drawn('bee-1'), drawn('bee-2')], 'right', go, `buzz ${go}`).style.top = between(8, 40) + 'vh';
+    return 8000;
+  },
+  // a leaf is blown across the page, tumbling (Unit 10: windy)
+  leaf() {
+    const go = leftOrRight();
+    surprisePic([drawn('leaf')], 'right', go, `tumble ${go}`).style.top = between(4, 22) + 'vh';
+    return 6500;
+  },
+  // a sleepy little cloud drifts slowly along the top
+  cloud() {
+    const go = leftOrRight();
+    surprisePic([drawn('cloud')], 'right', go, `drift ${go}`).style.top = between(1, 8) + 'vh';
+    return 20000;
+  },
+  // a frog hops along the bottom in big jumps, with a rest between them
+  frog() {
+    const go = leftOrRight();
+    surprisePic([drawn('frog')], 'right', go, `leap ${go}`);
+    return 8000;
+  },
+  // a kite rises from the bottom corner, dances in the wind and flies off at the top
+  kite() {
+    const go = leftOrRight();
+    surprisePic([drawn('kite')], 'right', go, `kite ${go}`);
+    return 9000;
+  },
+  // three ducklings waddle along the bottom in a line
+  ducklings() {
+    const go = leftOrRight();
+    [0, 1, 2].forEach(k => Object.assign(surprisePic([drawn('duckling')], 'right', go, `waddle ${go}`).style,
+      { height: [12, 10, 10][k] + 'vh', animationDelay: k * .9 + 's', animationFillMode: 'both' }));
+    return 11000;
+  },
+  // the cat runs across the bottom, and the dog runs after it
+  chase() {
+    const go = leftOrRight();
+    surprisePic([drawn('cat-walk')], 'right', go, `run ${go}`);
+    Object.assign(surprisePic([drawn('dog-run')], 'right', go, `run dog ${go}`).style, { animationDelay: '.5s', animationFillMode: 'both' });
+    return 5800;
+  },
+  // a few snowflakes drift down over the page (Unit 10 weather)
+  snow() {
+    surpriseMany('snow', 26, () => dot('flake', `left:${between(0, 100)}vw; --s:${between(1.3, 2.6)}vh; --dx:${between(-6, 6)}vw;
+      animation-duration:${between(6, 9)}s; animation-delay:${between(0, 2.5)}s`));
+    return 11500;
+  },
+  // soap bubbles wobble up from the bottom
+  bubbles() {
+    const x = between(10, 80);
+    surpriseMany('bubbles', 12, () => dot('bubble', `left:${x + between(-8, 8)}vw; --s:${between(3, 7)}vh; --dx:${between(-5, 5)}vw;
+      animation-duration:${between(5, 7.5)}s; animation-delay:${between(0, 2)}s`));
+    return 9500;
   },
   // Sam (from the left) or Alice (from the right) leans in from the edge, sways, and goes
   lean() {
@@ -124,7 +243,8 @@ const SURPRISE_KINDS = {
 function showSurprise(kind) {
   if (reducedMotion() || document.querySelector('#surprises .surprise-pic')) return false;
   // a kind that does not fit this screen (no room) returns 0, and the next one is tried
-  const kinds = kind ? [kind] : Object.keys(SURPRISE_KINDS).filter(k => k !== surpriseKindLast).sort(() => Math.random() - 0.5);
+  let kinds = kind ? [kind] : Object.keys(SURPRISE_KINDS).filter(k => k !== surpriseKindLast).sort(() => Math.random() - 0.5);
+  if (!kind && Math.random() < 0.5) kinds = [...kinds.filter(k => SURPRISE_FAVOURITES.includes(k)), ...kinds.filter(k => !SURPRISE_FAVOURITES.includes(k))];
   let ms = 0;
   for (kind of kinds) if ((ms = SURPRISE_KINDS[kind]())) break;
   if (!ms) return false;
@@ -144,7 +264,10 @@ function surpriseMaybe() {
 // S shows the next surprise in turn, so all of them can be seen one by one; Shift+S switches the
 // surprises at calm moments on and off. A short note at the bottom says which.
 const SURPRISE_NAMES = { bird: 'Robin', butterfly: 'Butterfly', plane: 'Paper plane', balloon: 'Balloon',
-  stroll: 'Cat walks', hop: 'Dog hops', peek: 'Pet peeks up', lean: 'Sam or Alice leans in', snail: 'Snail' };
+  stroll: 'Cat walks', hop: 'Dog hops', peek: 'Pet peeks up', lean: 'Sam or Alice leans in', snail: 'Snail',
+  bunny: 'Rabbit hops', friend: 'A friend says hello', flock: 'Three robins', balloons: 'Bunch of balloons',
+  loop: 'Plane loops the loop', snow: 'Snowflakes', bubbles: 'Soap bubbles', bee: 'Bumblebee', leaf: 'Leaf in the wind',
+  cloud: 'Little cloud', frog: 'Frog hops', kite: 'Kite', ducklings: 'Ducklings', chase: 'Dog chases the cat' };
 let surpriseTurn = 0;
 function nextSurprise() {
   const kinds = Object.keys(SURPRISE_KINDS), kind = kinds[surpriseTurn % kinds.length];

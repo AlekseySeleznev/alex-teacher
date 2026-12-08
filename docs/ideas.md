@@ -32,8 +32,7 @@ Rules so it helps and does not distract:
   off under `prefers-reduced-motion`.
 - **One shared file** (`shared/surprises.js`) so every unit gets them by adding one line.
 
-Built 2026-12-04 in Units 9 and 10 (see Done). Still to do:
-- weather from Unit 10 drifting by (a cloud, snowflakes, a leaf);
+Built 2026-12-04 in Units 9 and 10, 23 kinds since 2026-12-08 (see Done). Still to do:
 - clickable: tapping the cat makes it meow and run off (needs the layer above the app for a moment);
 - a secret "spot the snail" game: who saw it first gets a point.
 
@@ -74,6 +73,9 @@ A quick game for two at the front of the class: who answers first and right.
 
 ## Done
 
+- 2026-12-08 · New Year in December (`shared/season.js` in Units 9, 10 and Spell it!): Sam and Alice in holiday
+  clothes everywhere, a garland over the cover, a sleigh, a reindeer and a present among the surprises, snow more
+  often. Pictures cut from _sources/season/new-year-1.jpg and -2.jpg.
 - 2026-12-06 · Quiz mode in Units 9 and 10 (`shared/quiz.js` + each unit's `quiz.js`): a Quiz chapter on the cover;
   the class against Sam & Alice or 2–4 colour teams; 10 mixed questions (picture → words, word → pictures,
   a gap, Yes/No) with answers numbered for fingers; the teacher clicks the class's answer (or 1–4), Space shows
@@ -82,6 +84,12 @@ A quick game for two at the front of the class: who answers first and right.
 - 2026-12-04 · Cheers for a right answer in Units 9 and 10 (`shared/cheer.js`): hop and nod, praise stamp,
   confetti now and then; a big cheer with Sam and Alice on the Well done / Great talking! pages.
 
+- 2026-12-08 · Sheet "Surprises 2" drawn and cut (`bank/images/surprises/`, source `_sources/bank/surprises-2.jpg`):
+  a bumblebee buzzes by in loops (two frames), a leaf tumbles in the wind, a sleepy cloud drifts along the top,
+  a frog hops in four big jumps, a kite rises from a corner, three ducklings waddle past, the dog chases the cat.
+- 2026-12-08 · Seven more surprises from pictures we had: the rabbit hops past, the hamster or the rabbit
+  peeks up, one of Sam's friends rises from the bottom and sways hello, three robins, a bunch of balloons
+  in three colours, the paper plane loops the loop, snowflakes drift down, soap bubbles wobble up.
 - 2026-12-04 · Little surprises, first version: `shared/surprises.js` in Units 9 and 10 with the cast's
   pictures (the cat or dog hops across the bottom or peeks up, Sam or Alice leans in from a free side).
 - 2026-12-04 · Surprises sheet drawn and cut (`bank/images/surprises/`, source `_sources/bank/surprises-1.jpg`):

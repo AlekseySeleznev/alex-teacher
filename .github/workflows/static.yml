@@ -38,7 +38,7 @@ jobs:
         run: |
           mkdir -p _site/shared
           cp -R index.html menu.html apps.js apps bank _site/
-          cp shared/menu-button.js shared/british-voice.js shared/ui-sounds.js shared/student-picker.js shared/theme.css shared/picture-book.css shared/picture-book.js shared/copy-panel.js shared/surprises.js shared/cheer.js shared/quiz.js _site/shared/
+          cp shared/menu-button.js shared/british-voice.js shared/ui-sounds.js shared/student-picker.js shared/theme.css shared/picture-book.css shared/picture-book.js shared/copy-panel.js shared/surprises.js shared/cheer.js shared/quiz.js shared/season.js _site/shared/
           cp -R shared/fonts _site/shared/
           cp -R shared/icons _site/shared/
       - name: Upload artifact

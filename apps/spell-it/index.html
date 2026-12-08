@@ -95,6 +95,7 @@
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
 <script src="../../shared/british-voice.js"></script>
 <script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/student-picker.js" data-hidden></script>
@@ -212,7 +213,19 @@ const UNITS = BANK.units.filter(u => u.grade === 2).map(u => ({
 const GROUPS = Object.fromEntries(UNITS.flatMap(u => u.groups.map(g => [g.key, { ...g, unit: u.number }])));
 
 let chosen = (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
-const chosenWords = () => chosen.flatMap(k => GROUPS[k].words);
+// One picture, one word: in Unit 9 "hospital" and "in a hospital" share a picture, so only the plainer
+// (shorter) word comes; on a tie the first in the book stays (Unit 9 "dad", not Unit 15 "man").
+// A word with two pictures (hot, cold, cake) comes once too.
+const pictureOf = src => src.split('?')[0];
+function chosenWords() {
+  const byPicture = new Map();
+  for (const w of chosen.flatMap(k => GROUPS[k].words)) {
+    const had = byPicture.get(pictureOf(w.src));
+    if (!had || w.en.length < had.en.length) byPicture.set(pictureOf(w.src), w);
+  }
+  const seen = new Set();
+  return [...byPicture.values()].filter(w => !seen.has(w.en.toLowerCase()) && seen.add(w.en.toLowerCase()));
+}
 
 let coverPics = [];
 let bag = [], lastWord = null;

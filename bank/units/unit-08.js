@@ -8,7 +8,7 @@ addUnit({
     { name: "Everyday activities", from: "Dictation", words: [
       { en: "get up", image: "bank/images/unit-08/get-up.jpg", emoji: "⏰" },
       { en: "have breakfast", image: "bank/images/unit-08/have-breakfast.jpg", emoji: "🥣" },
-      { en: "go to school", image: "bank/images/unit-08/go-to-school.jpg", emoji: "🏫" },
+      { en: "go to school", image: "bank/images/unit-08/go-to-school.jpg?v=2", emoji: "🏫" },
       { en: "go home", image: "apps/unit-10-talk/images/activities/go-home.jpg", emoji: "🏠" },
       { en: "have dinner", image: "bank/images/unit-08/have-dinner.jpg", emoji: "🍽️" },
       { en: "go to bed", image: "bank/images/unit-08/go-to-bed.jpg", emoji: "🛏️" },

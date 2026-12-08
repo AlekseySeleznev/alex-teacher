@@ -1030,10 +1030,25 @@ Five pictures: three in the top row and two in the bottom row, centred. In every
 TOP ROW, left to right:
 1. get up: Sam in teal pyjamas sitting up in bed, stretching his arms and yawning; the clock shows seven o’clock;
 2. have breakfast: Sam and Alice at a kitchen table eating cereal with milk, a glass of orange juice each; the clock shows half past seven;
-3. go to school: Sam with a red school bag on his back walking out of the front door, waving; the clock shows eight o’clock.
+3. go to school: Sam with a red school bag on his back walking along a path to his red-brick school with a clock tower, waving; the school door is open and the clock on the tower shows eight o’clock.
 BOTTOM ROW, left to right:
 4. have dinner: Sam, Alice, Mum and Dad round a table with plates of food and a bowl of rice; the clock shows six o’clock;
 5. go to bed: Sam in teal pyjamas lying in bed under a blanket, eyes closed, holding a toy bear; a small lamp is on; the clock shows nine o’clock.`),
+
+    // a single picture redrawn after the first Unit 8 sheet (2026-12-08): "go to school" showed Sam walking out of
+    // his front door, which on its own (Spell It!, the word bank) reads as "go out", not "school"
+    { id: 'w-u08-fix-go-to-school', title: 'Unit 8 · Fix: go to school (1)',
+      files: 'unit-08/go-to-school (replaces the one from the sheet; its address in bank/units/unit-08.js gets ?v=2)',
+      attach: 'prompts/sam-and-alice.webp + bank/images/unit-09/school.jpg + the Everyday activities sheet',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours: the picture must look drawn by the same hand as them, like the pictures on the attached Everyday activities sheet.
+Draw ONE picture, square 1:1, on a white background with white space all round it; no frame.
+${CAST.sam}
+go to school: the picture must say "school" at a glance, not "going out of the house".
+- On the right, filling about half of the picture: the same red-brick school with a clock tower as in the attached school picture: the tower in the middle with a big round clock, rows of windows, a double front door at the top of three steps. The door is open. The clock on the tower clearly shows eight o’clock (short hand on 8, long hand on 12; no numbers on the clock face).
+- On the left: Sam walking along a short pale path towards the school steps, seen from the side in three-quarter view, one foot forward, a red school bag on his back, smiling and waving at the school.
+- A few small green bushes along the path.
+No house, no front door of a home, no wall clock indoors, no other people, no bus. Nothing else in the picture, no writing.` },
 
     bank('w-u08-times', 'Unit 8 · Times of the day (4)', '',
       'unit-08/in-the-morning, in-the-afternoon, in-the-evening, at-night (new)',
@@ -1437,6 +1452,45 @@ BOTTOM ROW, left to right:
 6. a white paper plane folded from lined exercise-book paper, gliding to the RIGHT, nose a little down;
 7. a round tomato-red balloon on a thin curly string, a small white shine on it;
 8. the family cat walking to the RIGHT in side view, tail up with a curl at the tip, one front paw lifted, happy face.` },
+    { id: 'ui-surprises-2', title: 'Surprises 2 · bee, leaf, cloud, frog, kite, duckling, running dog (8)',
+      attach: 'prompts/sam-and-alice.webp + prompts/cast-4-pets.jpg + bank/images/surprises (the first sheet)',
+      files: 'bank/images/surprises/bee-1, bee-2, leaf, cloud, frog, kite, duckling, dog-run (transparent PNG)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours; the dog is the family dog from the attached sheet: ${CAST.dog}
+MORE LITTLE SURPRISES that cross a page of a children's picture book, in the same style and at the same scale as the attached first sheet (the robin, the snail, the paper plane): small, friendly, funny, each one alone, side view, nothing else around it: no ground, no sky, no shadow, no motion lines, no text.
+Create a sheet of 8 separate pictures. Landscape 16:9. Two rows of four, with wide white gaps between them; plain white background. No frames, no dividing lines.
+Pictures 1 and 2 are TWO FRAMES of the same bee for a flip-book: exactly the same size, the same body in the same place, the same colours; only the wings change.
+TOP ROW, left to right:
+1. a round fuzzy bumblebee with yellow and dark-brown stripes, flying to the RIGHT, wings raised up, a tiny smile;
+2. the same bee, same size and pose, wings pushed down;
+3. one green-and-yellow leaf with a short stem, a little curled, as if blown by the wind;
+4. a small fluffy white cloud with a soft blue-grey outline and a sleepy, happy face.
+BOTTOM ROW, left to right:
+5. a little green frog in the middle of a hop to the RIGHT, legs stretched out behind, big happy eyes;
+6. a diamond kite in red and yellow with a long tail of little bows, flying up to the RIGHT, its string trailing down;
+7. a fluffy yellow duckling walking to the RIGHT, one foot lifted;
+8. the family dog running to the RIGHT in side view, ears flying back, tongue out, all four paws off the ground.` },
+    // December: shared/season.js shows these instead of the everyday Sam and Alice, all through the month
+    { id: 'season-new-year-cast', title: 'New Year 1 · Sam and Alice in winter holiday clothes (2)',
+      attach: 'bank/images/cast/sam.png + bank/images/cast/alice.png',
+      files: 'bank/images/season/new-year/sam, alice (transparent PNG; the same pose as the everyday ones)',
+      text: `${STYLE_A}
+Use the two attached pictures for the style, the line, the colours and the proportions, and draw Sam and Alice EXACTLY as in them: the same face, hair, skin, height and build, the SAME POSE and the SAME DIRECTION. Sam stands as in his picture, turned a little to the right; Alice stands as in her picture, turned a little to the left. The outline of each figure (head, arms, legs, feet) must stay where it is in the attached picture, because the new picture replaces the old one on screen. Only the clothes change, to festive winter-holiday clothes for a New Year party:
+1. Sam: a red knitted Santa hat with a white fluffy brim and a white pompom on his messy black hair; a leaf-green knitted jumper with a band of white snowflakes and little red reindeer across the chest; a red-and-white striped scarf; navy-blue trousers; his red trainers.
+2. Alice: her two bunches now tied with red-and-white striped ribbons, and a little brown reindeer-antler headband with two tiny bells; a tomato-red knitted jumper dress with white snowflakes and a white fluffy hem; a leaf-green scarf; white tights; her yellow trainers.
+Friendly and cosy, nothing scary, no religious symbols. Correct anatomy: two arms, two hands with five fingers.
+Create a sheet of 2 separate figures. Landscape 16:9. Sam on the left, Alice on the right, full-length from the top of the hat to the shoes, standing on the same ground line, with a wide white gap between them. Plain white background, no shadow, no snow on the ground, no frames, no text. Nothing else in the picture.` },
+    { id: 'season-new-year-things', title: 'New Year 2 · Garland, sleigh, reindeer, present (4)',
+      attach: 'prompts/sam-and-alice.webp + bank/images/surprises (the first sheet)',
+      files: 'bank/images/season/new-year/garland, sleigh, reindeer, present (transparent PNG)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours, at the same scale as the little surprises of the attached sheet (the robin, the paper plane). Friendly, cosy, funny; nothing scary, no religious symbols, no text.
+Create a sheet of separate pictures. Landscape 16:9. Plain white background, wide white gaps between the pictures, no frames, no dividing lines, no shadows, no ground.
+TOP: across the whole width of the sheet, one long garland of round light bulbs on a dark-brown wire that hangs in four gentle, even swags, both ends at the same height; the bulbs in tomato red, mustard yellow, leaf green and cobalt blue in turn, each with a tiny white shine.
+BOTTOM ROW, three pictures, left to right:
+1. a little red wooden sleigh full of wrapped presents, pulled by one small brown reindeer, flying to the RIGHT in side view, the reindeer's legs stretched out as if galloping in the air; a few tiny gold stars behind it;
+2. a small brown reindeer with little antlers, a red nose and a red collar with one gold bell, walking to the RIGHT in side view, one front leg lifted;
+3. one wrapped present: a square box in tomato red with a wide leaf-green ribbon and a big bow on top, a little gift tag hanging from it.` },
   ];
 
   const KEY = 'picture_prompts_style_test_done';
