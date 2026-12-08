@@ -6,8 +6,7 @@ A list to pick from. When an idea is built, move it to "Done" with the date, or 
 
 ### 1. Quiz mode
 
-Built 2026-12-06 in Units 9 and 10 (see Done). Still to do: the winners' points to Eco-City; a review
-quiz across Units 9–11; a Listen button that reads the question aloud.
+Built 2026-12-06 in Units 9 and 10 (see Done). Still to do: the winners' points to Eco-City; a Listen button that reads the question aloud.
 
 ### 2. Little surprises on screen
 
@@ -73,11 +72,13 @@ A quick game for two at the front of the class: who answers first and right.
 
 ## Done
 
+- 2026-12-08 · Word Quiz in the menu (Games, `apps/quiz/`): the same quiz for any units and word groups of the bank,
+  chosen as in Spell It!; picture → 4 words or word → 4 pictures, wrong answers from the same group first.
 - 2026-12-08 · New Year in December (`shared/season.js` in Units 9, 10 and Spell it!): Sam and Alice in holiday
   clothes everywhere, a garland over the cover, a sleigh, a reindeer and a present among the surprises, snow more
   often. Pictures cut from _sources/season/new-year-1.jpg and -2.jpg.
 - 2026-12-06 · Quiz mode in Units 9 and 10 (`shared/quiz.js` + each unit's `quiz.js`): a Quiz chapter on the cover;
-  the class against Sam & Alice or 2–4 colour teams; 10 mixed questions (picture → words, word → pictures,
+  the whole class together (a point for each right first try, by itself) or 2–4 colour teams; 10 mixed questions (picture → words, word → pictures,
   a gap, Yes/No) with answers numbered for fingers; the teacher clicks the class's answer (or 1–4), Space shows
   it, a click on a team gives its point; scores with a trophy at the end. Still open: points to Eco-City,
   a review quiz across units.

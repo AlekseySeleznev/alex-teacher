@@ -1,12 +1,13 @@
 // Quiz: a short whole-class quiz on the projector, in teams. Used by Unit 9 and Unit 10 (a "Quiz" chapter
 // on the cover); each unit's quiz.js makes the questions from its own words and rules.
 //
-// How it goes: the teacher picks the teams (the class against Sam and Alice, or 2–4 colour teams), then
+// How it goes: the teacher picks the teams (the whole class together, or 2–4 colour teams), then
 // 10 questions come one by one. The answers are numbered 1–4, so the class shows the answer on their
 // fingers. The teacher clicks the answer the class chose (or presses 1–4): a right one turns green and
 // gets a cheer, a wrong one fades and the class can try again. Space shows the answer, Space again goes on.
 // After the answer the teacher clicks the teams that got it right (+1; a second click takes it back).
-// At the end: the scores, the winner gets the trophy, and confetti for everybody.
+// The whole class plays as one team: a right answer on the first try gives the point by itself (a click on
+// the chip still takes it back or gives it). At the end: the scores, the winner gets the trophy, and confetti.
 //
 // A question: { ask, pics: [src …], options: [{ text } or { pic, label }], answer, fixed }
 //   ask: the question line; ___ is a gap. pics: pictures that go with the question (none, one or two).
@@ -24,9 +25,9 @@ const QUIZ_TEAMS_KEY = 'quiz_teams';
 const QUIZ_LENGTH = 10;
 const QUIZ_ROOT = (document.currentScript?.src || '').replace(/shared\/quiz\.js.*$/, '');
 const QUIZ_CAST = QUIZ_ROOT + 'bank/images/cast/';
-// "class": the whole class against Sam and Alice; a number: that many colour teams
+// "class": the whole class as one team, its points come by themselves; a number: that many colour teams
 const QUIZ_TEAM_SETS = {
-  class: [{ name: 'Class', colour: 'green' }, { name: 'Sam & Alice', colour: 'red', faces: ['sam', 'alice'] }],
+  class: [{ name: 'Class', colour: 'green' }],
   2: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }],
   3: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }, { name: 'Blue', colour: 'blue' }],
   4: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }, { name: 'Blue', colour: 'blue' }, { name: 'Yellow', colour: 'yellow' }],
@@ -100,6 +101,8 @@ function quizChoose(k) {
 // cheers only when the class found it; Space just shows the answer
 function quizReveal(found) {
   quiz.revealed[quiz.i] = true;
+  // the whole class: right on the first try is a point
+  if (quiz.teams === 'class' && found && !quiz.tried[quiz.i].length) quiz.points[quiz.i] = [0];
   quizDraw();
   if (found && typeof cheer === 'function') cheer();
   if (typeof surpriseMaybe === 'function') surpriseMaybe();
@@ -157,7 +160,7 @@ function quizSetupHtml() {
           <p class="quiz-how">${QUIZ_LENGTH} questions · show the answer on your fingers: 1, 2, 3 or 4</p></div>
         <img src="${QUIZ_CAST}alice.png" alt=""></div>
       <div class="quiz-team-row">
-        ${choice('class', 'Class', 'against Sam &amp; Alice')}${choice(2, '2 teams', 'Green · Red')}
+        ${choice('class', 'Class', 'all together')}${choice(2, '2 teams', 'Green · Red')}
         ${choice(3, '3 teams', 'Green · Red · Blue')}${choice(4, '4 teams', '+ Yellow')}
       </div>
     </div>
@@ -195,9 +198,9 @@ function quizQuestionHtml() {
 }
 
 function quizScoresHtml() {
-  const totals = quizTotals(), best = Math.max(...totals);
+  const totals = quizTotals(), best = Math.max(...totals), out = quiz.teams === 'class' ? ` <small>of ${quiz.questions.length}</small>` : '';
   const rows = quizTeams().map((t, k) => `<div class="score-row team-${t.colour} ${totals[k] === best && best > 0 ? 'best' : ''}">
-      ${quizFaces(t)}<span>${t.name}</span><b>${totals[k]}</b>${totals[k] === best && best > 0 ? icon('trophy') : ''}</div>`).join('');
+      ${quizFaces(t)}<span>${t.name}</span><b>${totals[k]}${out}</b>${totals[k] === best && best > 0 ? icon('trophy') : ''}</div>`).join('');
   return `${teacherBar('<button class="back" data-q="back">◀ Back</button>')}
     <div class="splash">
       <div class="hosts"><img src="${QUIZ_CAST}sam.png" alt="">

@@ -53,10 +53,10 @@ The rules for that look are in [docs/style-rules.md](docs/style-rules.md).
 ## Word bank
 
 `bank/units/unit-NN.js` holds one unit (title, grammar and phonics as in the book, words, questions), `bank/topics.js` holds lists that are not tied to a unit.
-View it in the menu: Word Bank. A new unit file also needs a `<script>` line in `apps/word-bank/index.html` and `apps/spell-it/index.html`.
+View it in the menu: Word Bank. A new unit file also needs a `<script>` line in `apps/word-bank/index.html`, `apps/spell-it/index.html` and `apps/quiz/index.html`.
 
 The first version was copied from the lists inside the apps. **Most apps do not read the bank yet**
-(only Word Bank and Spell It! do), so a change in the bank does not change the other games.
+(only Word Bank, Spell It! and Word Quiz do), so a change in the bank does not change the other games.
 
 The bank uses only our own pictures (yellow style, being replaced by the new style A since 2026-12-03). Our characters
 (Sam and Alice's family, friends and pets) are transparent PNGs in `bank/images/cast/` and `bank/images/pets/`. The Dictation pictures (with cartoon characters that

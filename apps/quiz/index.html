@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Word Quiz</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .back { white-space: nowrap; }
+  .next { white-space: nowrap; }
+  .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
+
+  /* the cover: room above it for the teacher's bar */
+  .cover { margin-top: 5vh; }
+  .cover-words { max-width: 50vw; font-size: 2.6vh; font-weight: 800; color: var(--muted); line-height: 1.3; }
+
+  /* choosing the words (as in Spell It!): one row per unit (the number takes the whole unit), its groups beside it */
+  .units { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4vh 3vw; width: 100%; max-width: 190vh; margin: 0 auto; }
+  .unit-row { display: flex; align-items: center; gap: 1vw; min-width: 0; }
+  .unit-num { flex: none; width: 6.6vh; height: 6.6vh; border-radius: 50%; border: var(--line-w) solid var(--ink); background: var(--card); font-size: 3.2vh; font-weight: 900; }
+  .unit-num.some { box-shadow: inset 0 -1.4vh 0 var(--accent); }
+  .unit-num.on { background: var(--ink); color: var(--card); }
+  .grps { display: flex; flex-wrap: wrap; gap: .8vh .6vw; min-width: 0; }
+  .grp { padding: .8vh 1.1vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .grp small { margin-left: .4em; font-size: .8em; font-weight: 800; }
+  .grp.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+</style>
+<!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
+<link rel="stylesheet" href="../../shared/picture-book.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- the words and pictures come from the word bank; a new unit file needs a line here too -->
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/units/unit-01.js"></script>
+<script src="../../bank/units/unit-02.js"></script>
+<script src="../../bank/units/unit-03.js"></script>
+<script src="../../bank/units/unit-04.js"></script>
+<script src="../../bank/units/unit-05.js"></script>
+<script src="../../bank/units/unit-06.js"></script>
+<script src="../../bank/units/unit-07.js"></script>
+<script src="../../bank/units/unit-08.js"></script>
+<script src="../../bank/units/unit-09.js"></script>
+<script src="../../bank/units/unit-10.js"></script>
+<script src="../../bank/units/unit-11.js"></script>
+<script src="../../bank/units/unit-12.js"></script>
+<script src="../../bank/units/unit-13.js"></script>
+<script src="../../bank/units/unit-14.js"></script>
+<script src="../../bank/units/unit-15.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/quiz.js"></script>
+<script>
+// Word quiz: the whole-class quiz of Units 9 and 10 (shared/quiz.js) for any units of the word bank.
+// The teacher chooses the units or word groups (as in Spell It!), then 10 questions come:
+// a picture with 4 words to choose from, or a word with 4 pictures. The wrong answers come from the
+// same word group first, so the class tells apart words that belong together.
+
+const app = document.getElementById('app');
+const KEYS = { groups: 'wordquiz_groups' };
+const DEFAULT_GROUPS = ['11|Clothes'];
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* then it lasts until reload */ }
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+// ── WORDS FROM THE BANK ────────────────────────────────────────
+// every grade 2 group that has pictures; a word without a picture stays out
+const UNITS = BANK.units.filter(u => u.grade === 2).map(u => ({
+  number: u.number, title: u.title,
+  groups: u.groups.map(g => ({
+    key: u.number + '|' + g.name, name: g.name,
+    words: g.words.filter(w => w.image).map(w => ({ en: w.en, src: '../../' + w.image, group: u.number + '|' + g.name })),
+  })).filter(g => g.words.length),
+})).filter(u => u.groups.length);
+const GROUPS = Object.fromEntries(UNITS.flatMap(u => u.groups.map(g => [g.key, { ...g, unit: u.number }])));
+
+let chosen = (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
+// One picture, one word, and one word, one picture (as in Spell It!): the plainer (shorter) word stays,
+// so no two answers can both be right.
+const pictureOf = src => src.split('?')[0];
+function chosenWords() {
+  const byPicture = new Map();
+  for (const w of chosen.flatMap(k => GROUPS[k].words)) {
+    const had = byPicture.get(pictureOf(w.src));
+    if (!had || w.en.length < had.en.length) byPicture.set(pictureOf(w.src), w);
+  }
+  const seen = new Set();
+  return [...byPicture.values()].filter(w => !seen.has(w.en.toLowerCase()) && seen.add(w.en.toLowerCase()));
+}
+
+let coverPics = [];
+function wordsChanged() {
+  chosen = UNITS.flatMap(u => u.groups.map(g => g.key)).filter(k => chosen.includes(k));   // in the book's order
+  save(KEYS.groups, chosen);
+  coverPics = shuffle(chosenWords().map(w => w.src)).slice(0, 4);
+}
+wordsChanged();
+
+function toggleGroup(key) {
+  chosen = chosen.includes(key) ? chosen.filter(k => k !== key) : [...chosen, key];
+  wordsChanged();
+  render();
+}
+function toggleUnit(number) {
+  const keys = UNITS.find(u => u.number === number).groups.map(g => g.key);
+  const all = keys.every(k => chosen.includes(k));
+  chosen = all ? chosen.filter(k => !keys.includes(k)) : [...new Set([...chosen, ...keys])];
+  wordsChanged();
+  render();
+}
+
+// ── THE QUESTIONS ──────────────────────────────────────────────
+// 10 words, each once (with few words, a word comes again the other way round);
+// picture → words and word → pictures take turns in a random order
+function makeQuiz() {
+  const words = chosenWords();
+  let list = shuffle(words);
+  while (list.length < QUIZ_LENGTH) list = list.concat(shuffle(words));
+  const asked = new Map();
+  return list.slice(0, QUIZ_LENGTH).map(w => {
+    const others = words.filter(x => x !== w);
+    const wrong = [...shuffle(others.filter(x => x.group === w.group)), ...shuffle(others.filter(x => x.group !== w.group))].slice(0, 3);
+    const options = [w, ...wrong];
+    const pictures = asked.has(w) ? !asked.get(w) : Math.random() < 0.5;
+    asked.set(w, pictures);
+    return pictures
+      ? { ask: `Find: <b>${esc(w.en)}</b>`, options: options.map(x => ({ pic: x.src, label: esc(x.en) })), answer: 0 }
+      : { ask: 'Which word?', pics: [w.src], options: options.map(x => ({ text: esc(x.en) })), answer: 0 };
+  });
+}
+
+// ── STATE ──────────────────────────────────────────────────────
+// cover -> words (choose) -> quiz (shared/quiz.js) -> cover
+let screen = 'cover';
+function showScreen(s) { screen = s; render(); }
+
+function begin() {
+  if (chosenWords().length < 2) return showScreen('words');
+  chosenWords().forEach(w => { new Image().src = w.src; });
+  screen = 'quiz';
+  startQuiz({ title: 'Word quiz', make: makeQuiz, exit: () => showScreen('cover') });
+}
+
+function forward() {
+  if (screen === 'cover') return begin();
+  if (screen === 'words') return showScreen('cover');
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
+
+function renderCover() {
+  const words = chosenWords();
+  const names = chosen.map(k => `Unit ${GROUPS[k].unit}: ${esc(GROUPS[k].name)}`);
+  const summary = names.length > 3 ? names.slice(0, 3).join(' · ') + ` · and ${names.length - 3} more` : names.join(' · ');
+  app.innerHTML = `
+    <div class="cover">
+      <img class="host" src="../../bank/images/cast/sam.png" alt="Sam">
+      <div class="cover-middle">
+        <div class="cover-unit">Look · Think · Show</div>
+        <h1 class="cover-title">Word quiz</h1>
+        ${coverPics.length ? `<div class="cover-pics">${coverPics.map(src => `<img src="${src}" alt="">`).join('')}</div>` : ''}
+        <nav class="chapters">
+          <button class="chapter" data-act="words">${icon('words')}<span>Words</span><small>${words.length} chosen</small></button>
+          <button class="chapter main" data-act="next">${icon('trophy')}<span>Quiz</span><small>${QUIZ_LENGTH} questions</small></button>
+        </nav>
+        <p class="cover-words">${words.length < 2 ? 'Choose some words first.' : summary}</p>
+      </div>
+      <img class="host" src="../../bank/images/cast/alice.png" alt="Alice">
+    </div>`;
+}
+
+function renderWords() {
+  const n = chosenWords().length;
+  app.innerHTML = `<header>${where('Choose the words', `<span class="info">${n} words · a number takes the whole unit</span>`)}</header>
+    ${teacherBar('<button class="back" data-act="cover">◀ Back</button>')}
+    <div class="page"><div class="units" style="grid-template-rows: repeat(${Math.ceil(UNITS.length / 2)}, auto)">${UNITS.map(u => {
+      const on = u.groups.filter(g => chosen.includes(g.key)).length;
+      return `<div class="unit-row">
+        <button class="unit-num ${on === u.groups.length ? 'on' : on ? 'some' : ''}" data-act="unit" data-u="${u.number}" title="Unit ${u.number}: ${esc(u.title)}">${u.number}</button>
+        <div class="grps">${u.groups.map(g => `<button class="grp ${chosen.includes(g.key) ? 'on' : ''}" data-act="group" data-k="${esc(g.key)}"
+          aria-pressed="${chosen.includes(g.key)}">${esc(g.name)}<small>${g.words.length}</small></button>`).join('')}</div></div>`;
+    }).join('')}</div></div>
+    <footer><button class="back" data-act="clear">Clear</button>${nextButton('Done ▶', n >= 2)}</footer>`;
+}
+
+function render() {
+  // the Menu button would cover the footer, so it shows on the cover only
+  document.body.classList.toggle('in-game', screen !== 'cover');
+  if (screen === 'quiz') return renderQuiz();
+  sameScreen([screen]);
+  (screen === 'words' ? renderWords : renderCover)();
+}
+
+// ── INPUT (the quiz takes its own keys and clicks while it runs) ──
+const PAUSE_MS = 350;
+let lastInput = -PAUSE_MS;
+function tooSoon() {
+  const now = performance.now();
+  if (now - lastInput < PAUSE_MS) return true;
+  lastInput = now;
+  return false;
+}
+
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  el.blur();
+  const act = el.dataset.act;
+  // quick taps one after another are normal when choosing
+  if (act === 'group') return toggleGroup(el.dataset.k);
+  if (act === 'unit') return toggleUnit(Number(el.dataset.u));
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'cover') showScreen('cover');
+  else if (act === 'words') showScreen('words');
+  else if (act === 'clear') { chosen = []; wordsChanged(); render(); }
+});
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['ArrowLeft', 'Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat || tooSoon()) return;
+  if (ahead) forward(); else if (screen === 'words') showScreen('cover');
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+render();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

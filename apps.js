@@ -35,6 +35,7 @@ const APPS = [
   { section: 'speaking', folder: 'who-am-i',        icon: '🕵️', name: 'Who Am I?',           tag: 'Daily routines' },
   { section: 'speaking', folder: 'class-log',       icon: '📓', name: 'Class Log',           tag: 'Daily routines' },
 
+  { section: 'games', folder: 'quiz',            icon: '🏆', name: 'Word Quiz',       tag: 'Class or teams · any unit' },
   { section: 'games', folder: 'spell-it',        icon: '✏️', name: 'Spell It!',       tag: 'Picture → board · any unit' },
   { section: 'games', folder: 'bingo',           icon: '🎉', name: 'English Bingo',   tag: 'Word sets' },
   { section: 'games', folder: 'routine-builder', icon: '⏰', name: 'Routine Builder', tag: 'Daily routines' },
