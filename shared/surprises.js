@@ -11,7 +11,9 @@
 // The app calls surpriseMaybe() at calm moments (a right answer, a new pair); a surprise comes at most
 // once every few minutes, by chance, never the same kind twice in a row.
 // Teacher: S shows the next surprise in turn (to see them all), Shift+S switches them on and off (remembered).
-// Off under prefers-reduced-motion. Needs shared/picture-book.css (the .surprise-pic styles).
+// Off under prefers-reduced-motion. Styles: shared/surprises.css, loaded from here.
+// Grade 1 apps: <script src="…/surprises.js" data-cast="grade-1" data-key="KeyF"> — Leo, Mia and the grade 1
+// friends instead of Sam's, and F instead of S (S is "listen" there). The app's own boxes need z-index 1.
 // Pictures: bank/images/cast/ and bank/images/surprises/ (transparent PNGs; sheet "Surprises" in
 // docs/picture-prompts.html). New kinds: add a function to SURPRISE_KINDS that puts its element in the
 // layer and returns how long it runs (0 when it does not fit the screen).
@@ -21,6 +23,12 @@ const SURPRISE_GAP = 90 * 1000;       // at least this long between two surprise
 const SURPRISE_CHANCE = 0.5;          // the chance at a calm moment once the gap has passed
 const SURPRISE_ROOT = (document.currentScript?.src || '').replace(/shared\/surprises\.js.*$/, '');
 const CAST_DIR = SURPRISE_ROOT + 'bank/images/cast/', SURPRISE_DIR = SURPRISE_ROOT + 'bank/images/surprises/';
+const SURPRISE_SCRIPT = document.currentScript?.dataset || {};
+const SURPRISE_GRADE_1 = SURPRISE_SCRIPT.cast === 'grade-1';
+const SURPRISE_KEY_CODE = SURPRISE_SCRIPT.key || 'KeyS';
+if (!document.querySelector('link[href$="shared/surprises.css"]')) {
+  document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SURPRISE_ROOT + 'shared/surprises.css' }));
+}
 
 let surpriseLast = Date.now() - SURPRISE_GAP / 2, surpriseKindLast = null;
 // kinds that come first half of the time (shared/season.js: snow, a sleigh … in December)
@@ -71,7 +79,13 @@ const PETS = { cat: 'left', dog: 'right' };      // the way each sitting pet pic
 const PEEKERS = { cat: [cast('cat'), 'left'], dog: [cast('dog'), 'right'],
   hamster: [SURPRISE_ROOT + 'bank/images/pets/hamster.png', 'front'], rabbit: [SURPRISE_ROOT + 'bank/images/pets/rabbit.png', 'right'] };
 // Sam's friends who can rise from the bottom, say hello and sink again (all of them look at the class)
-const FRIENDS = ['sam', 'alice', 'ben', 'ruby', 'zoe', 'omar'];
+const SURPRISE_G1 = SURPRISE_ROOT + 'bank/grade-1/images/';
+const SURPRISE_FRIENDS = SURPRISE_GRADE_1
+  ? ['people/leo', 'people/mia', 'friends/girl-long-curly-brown', 'friends/boy-short-curly-blond', 'friends/girl-short-straight-brown',
+     'friends/boy-long-straight-brown', 'friends/girl-long-straight-blond', 'friends/boy-short-straight-blond'].map(n => SURPRISE_G1 + n + '.png')
+  : ['sam', 'alice', 'ben', 'ruby', 'zoe', 'omar'].map(cast);
+// who leans in from the left and from the right
+const SURPRISE_LEANERS = SURPRISE_GRADE_1 ? { left: SURPRISE_G1 + 'people/leo.png', right: SURPRISE_G1 + 'people/mia.png' } : { left: cast('sam'), right: cast('alice') };
 const BALLOON_HUES = [0, 130, 200, 300];        // red, green, blue, pink: hue turns of the one red balloon
 
 // many small things (snowflakes, bubbles) in one box over the whole page
@@ -138,8 +152,8 @@ const SURPRISE_KINDS = {
   friend() {
     const spots = [6, 20, 34, 48, 62, 76].filter(x => spotIsFree(x));
     if (!spots.length) return 0;
-    const who = pickSome(FRIENDS);
-    surprisePic([cast(who)], 'front', 'front', 'rise').style.left = pickSome(spots) + 'vw';
+    const who = pickSome(SURPRISE_FRIENDS);
+    surprisePic([who], 'front', 'front', 'rise').style.left = pickSome(spots) + 'vw';
     return 4600;
   },
   // three robins fly across together, one after another
@@ -230,7 +244,7 @@ const SURPRISE_KINDS = {
     const sides = ['left', 'right'].filter(sideIsFree);
     if (!sides.length) return 0;
     const side = pickSome(sides), looks = side === 'left' ? 'right' : 'left';
-    surprisePic([cast(side === 'left' ? 'sam' : 'alice')], looks, looks, `lean ${side}`);
+    surprisePic([SURPRISE_LEANERS[side]], looks, looks, `lean ${side}`);
     return 4200;
   },
   // a snail crawls all the way along the bottom, through the next screens too
@@ -264,7 +278,7 @@ function surpriseMaybe() {
 // S shows the next surprise in turn, so all of them can be seen one by one; Shift+S switches the
 // surprises at calm moments on and off. A short note at the bottom says which.
 const SURPRISE_NAMES = { bird: 'Robin', butterfly: 'Butterfly', plane: 'Paper plane', balloon: 'Balloon',
-  stroll: 'Cat walks', hop: 'Dog hops', peek: 'Pet peeks up', lean: 'Sam or Alice leans in', snail: 'Snail',
+  stroll: 'Cat walks', hop: 'Dog hops', peek: 'Pet peeks up', lean: SURPRISE_GRADE_1 ? 'Leo or Mia leans in' : 'Sam or Alice leans in', snail: 'Snail',
   bunny: 'Rabbit hops', friend: 'A friend says hello', flock: 'Three robins', balloons: 'Bunch of balloons',
   loop: 'Plane loops the loop', snow: 'Snowflakes', bubbles: 'Soap bubbles', bee: 'Bumblebee', leaf: 'Leaf in the wind',
   cloud: 'Little cloud', frog: 'Frog hops', kite: 'Kite', ducklings: 'Ducklings', chase: 'Dog chases the cat' };
@@ -285,7 +299,7 @@ function surpriseNote(text) {
   setTimeout(() => note.remove(), 2200);
 }
 document.addEventListener('keydown', e => {
-  if (e.code !== 'KeyS' || e.repeat) return;
+  if (e.code !== SURPRISE_KEY_CODE || e.repeat) return;
   if (e.metaKey || e.ctrlKey || e.altKey || e.target.closest?.('input, textarea')) return;
   e.preventDefault();
   if (!e.shiftKey) { nextSurprise(); return; }

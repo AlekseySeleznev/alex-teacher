@@ -48,4 +48,5 @@ const APPS = [
   { grade: 1, section: 'g1-grammar', folder: 'grade-1-review-3', icon: '🥪', name: 'Review 3', tag: 'his / her · I’ve got' },
   { grade: 1, section: 'g1-grammar', folder: 'grade-1-unit-10', icon: '👧', name: 'Unit 10 A new friend!', tag: 'He’s got · She’s got · It’s got' },
   { grade: 1, section: 'g1-words',   folder: 'word-bank', query: '?grade=1', icon: '📖', name: 'Word Bank', tag: 'Grade 1 words' },
+  { grade: 1, section: 'g1-words',   folder: 'reveal',    query: '?grade=1', icon: '🧩', name: 'Reveal!',   tag: 'Hidden picture · Grade 1 words' },
 ];

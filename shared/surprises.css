@@ -1,0 +1,132 @@
+/* Little surprises (shared/surprises.js loads this file itself, so every app that uses them has the styles,
+   grade 1 apps too, which do not use picture-book.css). */
+/* ── little surprises (shared/surprises.js) ─────────────────────
+   a layer behind the app: they show only on the bare paper and never cover anything to read or press */
+#surprises { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
+#app, #copy-panel { z-index: 1; }
+.surprise-pic { position: absolute; }
+.surprise-pic img { display: block; height: 100%; }
+.surprise-pic img.flip { transform: scaleX(-1); }
+/* two frames of a flip-book take turns (wings up, wings down) */
+.surprise-pic.flap img + img { position: absolute; left: 0; top: 0; }
+.surprise-pic.flap img:first-child { animation: surprise-frame-a .32s steps(1) infinite; }
+.surprise-pic.flap img + img { animation: surprise-frame-b .32s steps(1) infinite; }
+.surprise-pic.flutter img { animation-duration: .2s !important; }
+@keyframes surprise-frame-a { 0% { opacity: 1; } 50% { opacity: 0; } }
+@keyframes surprise-frame-b { 0% { opacity: 0; } 50% { opacity: 1; } }
+/* going left = the same path played backwards (the picture itself is mirrored) */
+.surprise-pic:is(.hop, .fly, .flutter, .glide, .walk).left { animation-direction: reverse; }
+/* a robin flaps across the top in waves */
+.surprise-pic.fly { left: 0; height: 9vh; animation: surprise-fly 6s linear forwards; }
+@keyframes surprise-fly { 0% { translate: -15vw 0; } 25% { translate: 20vw -2.5vh; } 50% { translate: 50vw 2vh; }
+  75% { translate: 80vw -2.5vh; } 100% { translate: 110vw 0; } }
+/* a butterfly flutters by, up and down */
+.surprise-pic.flutter { left: 0; height: 8vh; animation: surprise-flutter 9s ease-in-out forwards; }
+@keyframes surprise-flutter { 0% { translate: -12vw 0; } 18% { translate: 14vw -6vh; } 34% { translate: 30vw 5vh; }
+  50% { translate: 46vw -4vh; } 66% { translate: 63vw 6vh; } 82% { translate: 83vw -3vh; } 100% { translate: 110vw 0; } }
+/* a paper plane glides down across the page */
+.surprise-pic.glide { left: 0; height: 8vh; animation: surprise-glide 5s ease-in-out forwards; }
+@keyframes surprise-glide { 0% { translate: -20vw 0; rotate: -4deg; } 100% { translate: 110vw 28vh; rotate: 8deg; } }
+/* a balloon floats up and sways */
+.surprise-pic.float { bottom: 0; height: 20vh; transform-origin: 50% 100%; animation: surprise-float 8s ease-in forwards; }
+@keyframes surprise-float { 0% { translate: 0 100%; rotate: 0deg; } 25% { rotate: 4deg; } 50% { rotate: -4deg; }
+  75% { rotate: 4deg; } 100% { translate: 4vw -110vh; rotate: 0deg; } }
+/* the cat strolls along the bottom with a little bob */
+.surprise-pic.walk { left: 0; bottom: 1vh; height: 17vh; animation: surprise-across 10s linear forwards; }
+.surprise-pic.walk img { animation: surprise-step .45s ease-in-out infinite; }
+@keyframes surprise-step { 0%, 100% { translate: 0 0; rotate: 0deg; } 50% { translate: 0 -.8vh; rotate: 1.5deg; } }
+/* a snail crawls very slowly along the very bottom */
+.surprise-pic.crawl { left: 0; bottom: .5vh; height: 6.5vh; animation: surprise-crawl 90s linear forwards; }
+.surprise-pic.crawl img { transform-origin: 0 100%; animation: surprise-inch 1.6s ease-in-out infinite; }
+@keyframes surprise-crawl { from { translate: -10vw 0; } to { translate: 104vw 0; } }
+@keyframes surprise-inch { 0%, 100% { scale: 1 1; } 50% { scale: 1.06 .96; } }
+/* the dog hops across the bottom */
+.surprise-pic.hop { left: 0; bottom: 1.5vh; height: 19vh; animation: surprise-across 7s linear forwards; }
+.surprise-pic.hop img { animation: surprise-bounce .5s ease-in-out infinite; }
+@keyframes surprise-across { from { translate: -30vw 0; } to { translate: 105vw 0; } }
+@keyframes surprise-bounce { 0%, 100% { translate: 0 0; } 50% { translate: 0 -3.5vh; } }
+/* a pet pops up from the bottom edge, looks this way and that, and sinks */
+.surprise-pic.peek { bottom: 0; height: 22vh; transform-origin: 50% 100%; animation: surprise-peek 4.2s ease-in-out forwards; }
+@keyframes surprise-peek {
+  0% { translate: 0 100%; } 18% { translate: 0 22%; rotate: 0deg; } 35% { rotate: -7deg; } 52% { rotate: 7deg; }
+  68% { translate: 0 22%; rotate: 0deg; } 100% { translate: 0 100%; }
+}
+/* Sam or Alice leans in from the side */
+.surprise-pic.lean { bottom: 0; height: 62vh; animation: 4.2s ease-in-out forwards; }
+.surprise-pic.lean.left { left: 0; transform-origin: 0 100%; animation-name: surprise-lean-left; }
+.surprise-pic.lean.right { right: 0; transform-origin: 100% 100%; animation-name: surprise-lean-right; }
+@keyframes surprise-lean-left {
+  0% { translate: -100% 0; rotate: 0deg; } 22% { translate: -38% 0; rotate: 9deg; } 40% { rotate: 6deg; }
+  58% { rotate: 10deg; } 76% { translate: -38% 0; rotate: 9deg; } 100% { translate: -100% 0; rotate: 0deg; }
+}
+@keyframes surprise-lean-right {
+  0% { translate: 100% 0; rotate: 0deg; } 22% { translate: 38% 0; rotate: -9deg; } 40% { rotate: -6deg; }
+  58% { rotate: -10deg; } 76% { translate: 38% 0; rotate: -9deg; } 100% { translate: 100% 0; rotate: 0deg; }
+}
+/* the rabbit: smaller and quicker than the dog */
+.surprise-pic.hop.bunny { height: 17vh; animation-duration: 6s; }
+.surprise-pic.hop.bunny img { animation-duration: .42s; }
+/* a friend rises from the bottom edge (head and shoulders), sways hello and sinks */
+.surprise-pic.rise { bottom: 0; height: 52vh; transform-origin: 50% 100%; animation: surprise-rise 4.6s ease-in-out forwards; }
+@keyframes surprise-rise {
+  0% { translate: 0 100%; } 20% { translate: 0 64%; rotate: 0deg; } 34% { rotate: -4deg; } 48% { rotate: 4deg; }
+  62% { rotate: -3deg; } 76% { translate: 0 64%; rotate: 0deg; } 100% { translate: 0 100%; }
+}
+/* the paper plane follows a path with a loop in it (set by surprises.js for this screen size) */
+.surprise-pic.loop { left: 0; top: 0; height: 8vh; offset-rotate: auto; animation: surprise-loop 6s ease-in-out forwards; }
+@keyframes surprise-loop { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+/* many little things over the whole page: snowflakes, soap bubbles */
+.surprise-pic.many { inset: 0; }
+.surprise-pic.many i { position: absolute; width: var(--s); height: var(--s); border-radius: 50%; animation: linear forwards; opacity: 0; }
+.surprise-pic.many .flake { top: -3vh; background: #fff; box-shadow: 0 0 0 .25vh rgba(47, 111, 181, .4), 0 .3vh .6vh rgba(59, 42, 30, .15); animation-name: surprise-snow; }
+@keyframes surprise-snow { 0% { translate: 0 0; opacity: 0; } 8% { opacity: 1; } 50% { translate: calc(var(--dx) * -1) 55vh; }
+  90% { opacity: 1; } 100% { translate: var(--dx) 108vh; opacity: 0; } }
+.surprise-pic.many .bubble { bottom: -8vh; border: .25vh solid rgba(47, 111, 181, .5); background: radial-gradient(circle at 32% 30%,
+  rgba(255, 255, 255, .95) 0 14%, rgba(255, 255, 255, .25) 16%, rgba(120, 190, 230, .12) 70%); animation-name: surprise-bubble; animation-timing-function: ease-out; }
+@keyframes surprise-bubble { 0% { translate: 0 0; opacity: 0; scale: .6; } 10% { opacity: 1; scale: 1; } 35% { translate: var(--dx) -30vh; }
+  65% { translate: calc(var(--dx) * -1) -62vh; opacity: 1; } 100% { translate: var(--dx) -95vh; opacity: 0; scale: 1.1; } }
+/* sheet "Surprises 2": going left plays the same path backwards (the picture itself is mirrored) */
+.surprise-pic:is(.buzz, .tumble, .drift, .leap, .waddle, .run).left { animation-direction: reverse; }
+/* a bumblebee buzzes across in little loops, its wings a blur */
+.surprise-pic.buzz { left: 0; height: 9vh; animation: surprise-buzz 8s linear forwards; }
+.surprise-pic.buzz img { animation-duration: .1s !important; }
+@keyframes surprise-buzz { 0% { translate: -12vw 0; } 15% { translate: 15vw -5vh; } 21% { translate: 13vw -11vh; }
+  27% { translate: 9vw -6vh; } 40% { translate: 35vw 3vh; } 55% { translate: 56vw -6vh; } 61% { translate: 54vw -12vh; }
+  67% { translate: 50vw -6vh; } 80% { translate: 76vw 2vh; } 100% { translate: 112vw -3vh; } }
+/* a leaf tumbles across in the wind */
+.surprise-pic.tumble { left: 0; height: 7vh; animation: surprise-tumble 6.5s ease-in-out forwards; }
+@keyframes surprise-tumble { 0% { translate: -10vw 0; rotate: 0deg; } 25% { translate: 22vw 8vh; rotate: 260deg; }
+  45% { translate: 44vw 2vh; rotate: 380deg; } 70% { translate: 72vw 14vh; rotate: 640deg; } 100% { translate: 110vw 10vh; rotate: 900deg; } }
+/* a sleepy little cloud drifts slowly along the top */
+.surprise-pic.drift { left: 0; height: 13vh; animation: surprise-drift 20s linear forwards; }
+.surprise-pic.drift img { animation: surprise-bob 4s ease-in-out infinite; }
+@keyframes surprise-drift { from { translate: -22vw 0; } to { translate: 105vw 0; } }
+@keyframes surprise-bob { 0%, 100% { translate: 0 0; } 50% { translate: 0 1vh; } }
+/* a frog hops along the bottom: four big jumps with a rest after each */
+.surprise-pic.leap { left: 0; bottom: 1vh; height: 13vh; animation: surprise-leap 8s linear forwards; }
+@keyframes surprise-leap {
+  0% { translate: -15vw 0; } 4% { translate: -6vw -12vh; } 8% { translate: 2vw -16vh; } 12% { translate: 11vw -12vh; } 16%, 25% { translate: 20vw 0; }
+  29% { translate: 29vw -12vh; } 33% { translate: 37vw -16vh; } 37% { translate: 46vw -12vh; } 41%, 50% { translate: 55vw 0; }
+  54% { translate: 64vw -12vh; } 58% { translate: 72vw -16vh; } 62% { translate: 81vw -12vh; } 66%, 75% { translate: 90vw 0; }
+  79% { translate: 99vw -12vh; } 83% { translate: 107vw -16vh; } 87%, 100% { translate: 125vw 0; }
+}
+/* a kite rises from a bottom corner, dances in the wind and flies off at the top */
+.surprise-pic.kite { bottom: 0; height: 22vh; --dir: 1; animation: surprise-kite 9s ease-in-out forwards; }
+.surprise-pic.kite.right { left: 0; }
+.surprise-pic.kite.left { right: 0; --dir: -1; }
+@keyframes surprise-kite { 0% { translate: calc(var(--dir) * -12vw) 25vh; rotate: 0deg; }
+  30% { translate: calc(var(--dir) * 18vw) -30vh; rotate: calc(var(--dir) * 8deg); }
+  50% { translate: calc(var(--dir) * 34vw) -46vh; rotate: calc(var(--dir) * -6deg); }
+  70% { translate: calc(var(--dir) * 54vw) -40vh; rotate: calc(var(--dir) * 7deg); }
+  100% { translate: calc(var(--dir) * 112vw) -90vh; rotate: calc(var(--dir) * -4deg); } }
+/* ducklings waddle along the bottom in a line */
+.surprise-pic.waddle { left: 0; bottom: 1vh; height: 10vh; animation: surprise-across 11s linear forwards; }
+.surprise-pic.waddle img { transform-origin: 50% 100%; animation: surprise-waddle .4s ease-in-out infinite alternate; }
+@keyframes surprise-waddle { from { rotate: -6deg; } to { rotate: 6deg; } }
+/* the cat runs across the bottom with the dog after it */
+.surprise-pic.run { left: 0; bottom: 1vh; height: 15vh; animation: surprise-across 5s linear forwards; }
+.surprise-pic.run.dog { height: 16vh; }
+.surprise-pic.run img { animation: surprise-gallop .3s ease-in-out infinite; }
+@keyframes surprise-gallop { 0%, 100% { translate: 0 0; } 50% { translate: 0 -1.6vh; } }
+.surprise-note { position: fixed; left: 50%; bottom: 3vh; translate: -50% 0; z-index: 50; padding: .8vh 1.6vw;
+  font-weight: 800; font-size: 2.4vh; color: var(--card, #fff); background: var(--ink, #2b2118); border-radius: 99px; pointer-events: none; }

@@ -121,6 +121,8 @@ main { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 2vw; min-height
 .k-be { color: var(--be); } .k-leo { color: var(--leo); } .k-mia { color: var(--mia); }
 .k-got { color: var(--got); } .k-art { color: var(--art); } .k-yes { color: var(--yes); } .k-no { color: var(--no); }
 
+/* above the little surprises (shared/surprises.js), which pass behind */
+header, #lines, main, #box, footer { position: relative; z-index: 1; }
 footer { display: flex; justify-content: center; align-items: center; gap: .8vw; }
 .dot { width: 1.6vh; height: 1.6vh; border-radius: 50%; background: var(--line); }
 .dot.done { background: var(--soft); }
@@ -162,7 +164,7 @@ footer { display: flex; justify-content: center; align-items: center; gap: .8vw;
 </main>
 
 <div id="box"></div>
-<footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–4: round · S: listen</span></footer>
+<footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–4: round · S: listen · F: surprise</span></footer>
 
 <div id="end">
   <h2>🎉 Well done!</h2>
@@ -177,6 +179,7 @@ footer { display: flex; justify-content: center; align-items: center; gap: .8vw;
 <script src="../../bank/grade-1/topics.js"></script>
 <script src="../../shared/british-voice.js"></script>
 <script src="../../shared/ui-sounds.js"></script>
+<script src="../../shared/surprises.js" data-cast="grade-1" data-key="KeyF"></script>
 <script>
 // Words and pictures come from the grade 1 word bank (bank/grade-1/).
 const group = name => BANK.topics.find(g => g.grade === 1 && g.name === name).words;
@@ -320,7 +323,7 @@ function nextCard() {
 function step() {
   if (ended()) return;
   if (!asked && shown === 0 && window.studentPicker) { asked = true; if (studentPicker.autoPick()) return; }
-  if (!open) { setShown(gapCount(cards[index])); draw(false); uiSound.pop(); return; }
+  if (!open) { setShown(gapCount(cards[index])); draw(false); uiSound.pop(); surpriseMaybe(); return; }
   nextCard();
 }
 
@@ -331,7 +334,7 @@ function oneWord() {
   asked = true;
   setShown(shown + 1);
   draw(false);
-  open ? uiSound.pop() : uiSound.tick();
+  open ? (uiSound.pop(), surpriseMaybe()) : uiSound.tick();
 }
 
 function back() {

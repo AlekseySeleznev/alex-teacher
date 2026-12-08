@@ -82,6 +82,8 @@
 <script src="../../bank/units/unit-13.js"></script>
 <script src="../../bank/units/unit-14.js"></script>
 <script src="../../bank/units/unit-15.js"></script>
+<script src="../../bank/grade-1/unit-09.js"></script>
+<script src="../../bank/grade-1/unit-10.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
 <script src="../../shared/surprises.js"></script>
@@ -93,14 +95,19 @@
 // the clicker or the wheel button (or a click on the picture) opens one tile at random, ← closes it again.
 // The class guesses the word; the teacher clicks the word they say (or presses 1–5). A right word opens the
 // whole picture with a cheer, a wrong one fades. Fewer tiles open = more stars (3, 2 or 1; a wrong word
-// costs one). 10 pictures, then Sam and Alice show the stars. The class plays together, or in 2–4 teams:
+// costs one). 10 pictures, then Sam and Alice (grade 1: Leo and Mia) show the stars. The class plays together, or in 2–4 teams:
 // then the teacher clicks the team that found the word and it gets the stars.
 
-const KEYS = { groups: 'reveal_groups', teams: 'reveal_teams' };
-const DEFAULT_GROUPS = ['11|Clothes'];
+// ?grade=1 plays with the grade 1 words (its own chosen words; Leo and Mia host instead of Sam and Alice)
+const GRADE = new URLSearchParams(location.search).get('grade') === '1' ? 1 : 2;
+const KEYS = { groups: GRADE === 1 ? 'reveal_groups_grade1' : 'reveal_groups', teams: 'reveal_teams' };
+const DEFAULT_GROUPS = GRADE === 1 ? ['10|Friends', '10|Things', '10|Animals', '10|Shapes'] : ['11|Clothes'];
 const ROUNDS = 10;
 const OPTIONS = 5;
 const CAST = '../../bank/images/cast/';
+const HOSTS = GRADE === 1
+  ? [{ src: '../../bank/grade-1/images/people/leo.png', name: 'Leo' }, { src: '../../bank/grade-1/images/people/mia.png', name: 'Mia' }]
+  : [{ src: CAST + 'sam.png', name: 'Sam' }, { src: CAST + 'alice.png', name: 'Alice' }];
 const TEAM_SETS = {
   class: [{ name: 'Class', colour: 'green' }],
   2: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }],
@@ -129,10 +136,11 @@ function speak(text) {
 }
 
 // ── WORDS FROM THE BANK ────────────────────────────────────────
-// every grade 2 group that has pictures; a word without a picture stays out
-const UNITS = BANK.units.filter(u => u.grade === 2).map(u => ({
+// every group of this grade that has pictures; a word without a picture stays out
+const UNITS = BANK.units.filter(u => u.grade === GRADE).map(u => ({
   number: u.number, title: u.title,
-  groups: u.groups.map(g => ({
+  // grade 1 "Hair": its pictures are the friends, and one face fits several words (long, curly, brown)
+  groups: u.groups.filter(g => !(GRADE === 1 && g.name === 'Hair')).map(g => ({
     key: u.number + '|' + g.name, name: g.name,
     words: g.words.filter(w => w.image).map(w => ({ en: w.en, src: '../../' + w.image, group: u.number + '|' + g.name })),
   })).filter(g => g.words.length),
@@ -331,7 +339,7 @@ function renderCover() {
   const choice = (id, label) => `<button class="pclass ${teams === String(id) ? 'on' : ''}" data-act="teams" data-t="${id}">${label}</button>`;
   app.innerHTML = `${teacherBar(choice('class', 'Class') + choice(2, '2 teams') + choice(3, '3 teams') + choice(4, '4 teams'))}
     <div class="cover">
-      <img class="host" src="${CAST}sam.png" alt="Sam">
+      <img class="host" src="${HOSTS[0].src}" alt="${HOSTS[0].name}">
       <div class="cover-middle">
         <div class="cover-unit">Look · Guess · Say</div>
         <h1 class="cover-title">Reveal!</h1>
@@ -342,7 +350,7 @@ function renderCover() {
         </nav>
         <p class="cover-words">${words.length < 2 ? 'Choose some words first.' : summary}</p>
       </div>
-      <img class="host" src="${CAST}alice.png" alt="Alice">
+      <img class="host" src="${HOSTS[1].src}" alt="${HOSTS[1].name}">
     </div>`;
 }
 
@@ -422,9 +430,9 @@ function renderFinish() {
       ${icon('star')}<span>${t.name}</span><b>${sums[k]}${out}</b>${sums[k] === best && best > 0 && teams !== 'class' ? icon('trophy') : ''}</div>`).join('');
   app.innerHTML = `${teacherBar('<button class="back" data-act="prev">◀ Back</button>')}
     <div class="splash">
-      <div class="hosts"><img src="${CAST}sam.png" alt="">
+      <div class="hosts"><img src="${HOSTS[0].src}" alt="">
         <div class="middle"><h1 class="stamp-title">Well done, everybody!</h1><div class="scores">${rows}</div></div>
-        <img src="${CAST}alice.png" alt=""></div>
+        <img src="${HOSTS[1].src}" alt=""></div>
     </div>
     <footer><span></span><div class="splash-buttons">
       <button class="back" data-act="again">${icon('new')} New game</button>
