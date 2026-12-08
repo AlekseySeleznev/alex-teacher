@@ -7,7 +7,7 @@ addUnit({
   groups: [
     { name: "School subjects", from: "Dictation", words: [
       { en: "art", image: "bank/images/unit-05/art.jpg" },
-      { en: "maths", image: "bank/images/unit-05/maths.jpg" },
+      { en: "maths", image: "bank/images/unit-05/maths.jpg?v=2" },
       { en: "English", image: "bank/images/unit-05/english.jpg" },
       { en: "science", image: "bank/images/unit-05/science.jpg" },
       { en: "PE", image: "bank/images/unit-05/pe.jpg" },

@@ -909,7 +909,7 @@ BOTTOM ROW, left to right:
 `Each school subject shown by a small group of two or three THINGS used in that lesson, no people, no hands. The things touch or overlap a little, like a still life, and the group must name the subject at a glance.
 TOP ROW, left to right:
 1. art: a paint palette with blobs of red, yellow and blue paint, a brush with a wet tip and a small painting on paper;
-2. maths: a ruler, a little stack of counting blocks and a sheet with big simple sums drawn as dots, no numbers;
+2. maths: a ruler, a little stack of counting blocks and a small green chalkboard with ONE big, neat sum in white chalk: 2 + 3 = 5 (the only exception to NO TEXT);
 3. English: an open picture book with big letters A B C on the left page and a picture of a cat on the right.
 BOTTOM ROW, left to right:
 4. science: a magnifying glass over a leaf, a small glass jar with a ladybird inside and a test tube with green liquid;
@@ -1037,6 +1037,16 @@ BOTTOM ROW, left to right:
 
     // a single picture redrawn after the first Unit 8 sheet (2026-12-08): "go to school" showed Sam walking out of
     // his front door, which on its own (Spell It!, the word bank) reads as "go out", not "school"
+    { id: 'w-u05-fix-maths', title: 'Unit 5 · Fix: maths (1)',
+      files: 'unit-05/maths (replaces the one from the sheet; its address in bank/units/unit-05.js gets ?v=2)',
+      attach: 'prompts/sam-and-alice.webp + the School subjects sheet',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours: the picture must look drawn by the same hand as the attached School subjects sheet.
+Draw ONE picture, square 1:1, on a white background with white space all round it; no frame, no people, no hands.
+maths: a small still life of three things that touch or overlap a little and say "maths lesson" at a glance:
+- in the middle, a small green school chalkboard in a wooden frame, standing upright, with ONE big, neat sum written across it in white chalk: 2 + 3 = 5. Exactly these five signs in one straight line, big and clear, nothing else on the board: no dots, no fractions, no lines under the numbers, no second sum. This sum is the ONLY exception to the NO TEXT rule;
+- in front of the board on the left, a little stack of five coloured counting cubes (red, blue, green, yellow, orange);
+- lying in front on the right, a yellow wooden ruler with simple marks.` },
     { id: 'w-u08-fix-go-to-school', title: 'Unit 8 · Fix: go to school (1)',
       files: 'unit-08/go-to-school (replaces the one from the sheet; its address in bank/units/unit-08.js gets ?v=2)',
       attach: 'prompts/sam-and-alice.webp + bank/images/unit-09/school.jpg + the Everyday activities sheet',
@@ -1229,6 +1239,54 @@ BOTTOM ROW, left to right:
 4. a dress: a yellow summer dress with small white flowers and short puffy sleeves;
 5. trousers: a pair of brown trousers with a belt;
 6. a hoodie: a tomato-red hoodie with a hood, drawstrings and a front pocket.`),
+
+    // Unit 11 app (apps/unit-11-wear): more clothes for This is / These are. Cut each picture to
+    // apps/unit-11-wear/images/clothes/<name>.jpg and take "todo: true" off its line in apps/unit-11-wear/data.js.
+    bank('w-u11-more', 'Unit 11 · More clothes (6)', 'the Unit 11 Clothes sheet',
+      'apps/unit-11-wear/images/clothes/cap, jacket, sandals, slippers, pyjamas, mittens (new)',
+`Each thing on its own, seen from the front, no person, drawn like the clothes on the attached Unit 11 Clothes sheet.
+TOP ROW, left to right:
+1. a cap: one tomato-red baseball cap with a short peak, seen from the front and a little from the side;
+2. a jacket: one short cobalt-blue denim jacket with a collar, two chest pockets and a row of buttons, hanging straight;
+3. sandals: a PAIR of brown leather summer sandals with open toes and buckles, side by side.
+BOTTOM ROW, left to right:
+4. slippers: a PAIR of soft pink slippers with a little pompom on each, side by side;
+5. pyjamas: ONE set of pyjamas, a top with buttons and long trousers, light blue with small yellow stars, laid out flat together;
+6. mittens: a PAIR of green knitted mittens (a thumb and one big part for the fingers, no separate fingers), side by side.`),
+
+    bank('w-u11-pairs', 'Unit 11 · One or a pair (6)', 'the Unit 11 Clothes sheet',
+      'apps/unit-11-wear/images/clothes/socks, shoes, trainers, sock, shoe, trainer (new)',
+`This sheet teaches "these are socks" and "this is a sock": the top row shows PAIRS, the bottom row shows ONE of the same thing.
+Each bottom picture is EXACTLY the same thing as the one above it (same colours, same pattern, same size), only one of it.
+No person, no feet, no legs.
+TOP ROW, left to right:
+1. socks: a PAIR of striped socks, mustard yellow and teal stripes, lying side by side;
+2. shoes: a PAIR of black school shoes with a strap and a buckle, side by side;
+3. trainers: a PAIR of white trainers with cobalt-blue stripes and laces, side by side.
+BOTTOM ROW, left to right:
+4. a sock: ONE sock, the same as in picture 1, alone in the middle of its space;
+5. a shoe: ONE shoe, the same as in picture 2, alone;
+6. a trainer: ONE trainer, the same as in picture 3, alone.`),
+
+    bank('w-u11-many', 'Unit 11 · One or many (6)', 'the Unit 11 Clothes sheet + apps/unit-11-wear/images/clothes/gloves.jpg, boots.jpg, t-shirt.jpg, scarf.jpg + the More clothes sheet',
+      'apps/unit-11-wear/images/clothes/glove, boot, t-shirts, caps, scarves, dresses (new)',
+`This sheet teaches "this is a …" and "these are …". Each thing must be EXACTLY the same as the attached picture of it (the same colours, pattern and shape): only how many of them changes.
+No person, no hands, no feet.
+TOP ROW, left to right:
+1. a glove: ONE glove, the same as the attached gloves, alone;
+2. a boot: ONE boot, the same as the attached boots, standing alone;
+3. T-shirts: TWO T-shirts, the same as the attached T-shirt (white with an orange star), side by side, one a little behind the other.
+BOTTOM ROW, left to right:
+4. caps: TWO red caps, the same as the cap on the More clothes sheet, side by side;
+5. scarves: THREE scarves, the same as the attached striped scarf, hanging side by side;
+6. dresses: TWO dresses, the same as the yellow flowered dress on the Clothes sheet, hanging side by side.`),
+
+    bank('w-u11-many-2', 'Unit 11 · One or many 2 (2)', 'the Unit 11 Clothes sheet',
+      'apps/unit-11-wear/images/clothes/hoodies, skirts (new)',
+`Two pictures side by side. Each thing must be EXACTLY the same as on the attached Unit 11 Clothes sheet; only how many changes.
+No person.
+1. hoodies: TWO hoodies, the same tomato-red hoodie as on the sheet, hanging side by side;
+2. skirts: TWO skirts, the same pleated cobalt-blue skirt as on the sheet, hanging side by side.`),
 
     bank('w-u12-wedding', 'Unit 12 · Wedding (6)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg',
       'unit-12/wedding, bride, guests, band, invitation (replace yellow); cake (new)',

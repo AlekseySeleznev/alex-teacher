@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reveal!</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .next { white-space: nowrap; }
+  .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
+  .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+  .small-btn.armed { background: var(--no); border-color: var(--no); color: #fff; }
+  .pclass { padding: .6vh 1.2vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .4vh solid var(--line-2); border-radius: 99px; }
+  .pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+  /* the cover: room above it for the teacher's bar */
+  .cover { margin-top: 5vh; }
+  .cover-words { max-width: 50vw; font-size: 2.6vh; font-weight: 800; color: var(--muted); line-height: 1.3; }
+
+  /* choosing the words (as in Spell It! and Word Quiz): one row per unit, its groups beside it */
+  .units { display: grid; grid-auto-flow: column; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4vh 3vw; width: 100%; max-width: 190vh; margin: 0 auto; }
+  .unit-row { display: flex; align-items: center; gap: 1vw; min-width: 0; }
+  .unit-num { flex: none; width: 6.6vh; height: 6.6vh; border-radius: 50%; border: var(--line-w) solid var(--ink); background: var(--card); font-size: 3.2vh; font-weight: 900; }
+  .unit-num.some { box-shadow: inset 0 -1.4vh 0 var(--accent); }
+  .unit-num.on { background: var(--ink); color: var(--card); }
+  .grps { display: flex; flex-wrap: wrap; gap: .8vh .6vw; min-width: 0; }
+  .grp { padding: .8vh 1.1vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .grp small { margin-left: .4em; font-size: .8em; font-weight: 800; }
+  .grp.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+
+  /* a round: the covered picture on the left, the words to choose on the right */
+  .reveal { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 40vw); gap: 3vw; align-items: center; justify-content: center; }
+  .frame { --pic: min(64vh, 50vw); position: relative; width: var(--pic); height: var(--pic); padding: 2vh; overflow: hidden;
+    background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft);
+    cursor: pointer; transition: box-shadow .3s; }
+  .frame > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+  .frame.solved { box-shadow: 0 0 0 .8vh var(--ok); cursor: default; }
+  .frame.fresh { animation: settle .45s ease-out both; }
+  /* the cover of honeycomb tiles in paper and gouache tones; a tile that opens shrinks away with a little turn */
+  .tiles { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .tiles polygon { stroke: var(--ink); stroke-width: 2px; stroke-linejoin: round; vector-effect: non-scaling-stroke;
+    transform-box: fill-box; transform-origin: center; transition: transform .4s cubic-bezier(.5, -.4, .6, 1), opacity .4s; }
+  .tiles .t0 { fill: var(--accent); } .tiles .t1 { fill: #f6c95e; } .tiles .t2 { fill: #ecad2c; }
+  .tiles polygon.open { transform: scale(0) rotate(50deg); opacity: 0; }
+  .tiles.still polygon { transition: none; }
+  @media (prefers-reduced-motion: reduce) { .tiles polygon { transition: opacity .2s; } .tiles polygon.open { transform: none; } }
+
+  .side { min-height: 0; display: flex; flex-direction: column; gap: 2vh; }
+  .worth { display: flex; align-items: center; gap: 1vw; font-size: 3vh; font-weight: 900; color: var(--muted); }
+  .worth .stars { display: flex; gap: .4vw; }
+  .worth .icon { height: 5.4vh; margin: 0; transition: opacity .3s, filter .3s, transform .3s; }
+  .worth .icon.off { opacity: .25; filter: grayscale(1); transform: scale(.8); }
+  .worth .count { margin-left: auto; font-size: 2.6vh; }
+  .side .qopts { grid-auto-rows: minmax(9vh, auto); }
+  .qopt { cursor: pointer; }
+  .side.solved .qopt { cursor: default; }
+  @media (hover: hover) { .side:not(.solved) .qopt:not(.wrong):hover { background: var(--pale); } }
+  .team-chip { cursor: pointer; }
+  .team-chip .icon { height: 3.4vh; margin: 0 0 0 -.3vw; }
+  .gain { font-size: 3vh; font-weight: 900; color: var(--ok); white-space: nowrap; }
+</style>
+<!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
+<link rel="stylesheet" href="../../shared/picture-book.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- the words and pictures come from the word bank; a new unit file needs a line here too -->
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/units/unit-01.js"></script>
+<script src="../../bank/units/unit-02.js"></script>
+<script src="../../bank/units/unit-03.js"></script>
+<script src="../../bank/units/unit-04.js"></script>
+<script src="../../bank/units/unit-05.js"></script>
+<script src="../../bank/units/unit-06.js"></script>
+<script src="../../bank/units/unit-07.js"></script>
+<script src="../../bank/units/unit-08.js"></script>
+<script src="../../bank/units/unit-09.js"></script>
+<script src="../../bank/units/unit-10.js"></script>
+<script src="../../bank/units/unit-11.js"></script>
+<script src="../../bank/units/unit-12.js"></script>
+<script src="../../bank/units/unit-13.js"></script>
+<script src="../../bank/units/unit-14.js"></script>
+<script src="../../bank/units/unit-15.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script>
+// Reveal! A picture from the word bank lies under a cover of honeycomb tiles. Each press of →, Space,
+// the clicker or the wheel button (or a click on the picture) opens one tile at random, ← closes it again.
+// The class guesses the word; the teacher clicks the word they say (or presses 1–5). A right word opens the
+// whole picture with a cheer, a wrong one fades. Fewer tiles open = more stars (3, 2 or 1; a wrong word
+// costs one). 10 pictures, then Sam and Alice show the stars. The class plays together, or in 2–4 teams:
+// then the teacher clicks the team that found the word and it gets the stars.
+
+const KEYS = { groups: 'reveal_groups', teams: 'reveal_teams' };
+const DEFAULT_GROUPS = ['11|Clothes'];
+const ROUNDS = 10;
+const OPTIONS = 5;
+const CAST = '../../bank/images/cast/';
+const TEAM_SETS = {
+  class: [{ name: 'Class', colour: 'green' }],
+  2: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }],
+  3: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }, { name: 'Blue', colour: 'blue' }],
+  4: [{ name: 'Green', colour: 'green' }, { name: 'Red', colour: 'red' }, { name: 'Blue', colour: 'blue' }, { name: 'Yellow', colour: 'yellow' }],
+};
+
+function load(key) {
+  try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+}
+function save(key, value) {
+  try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* then it lasts until reload */ }
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+function speak(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/’/g, "'"));
+    u.lang = 'en-GB';
+    u.rate = 0.85;
+    const voice = britishVoice();
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  } catch (e) { /* no voice is fine */ }
+}
+
+// ── WORDS FROM THE BANK ────────────────────────────────────────
+// every grade 2 group that has pictures; a word without a picture stays out
+const UNITS = BANK.units.filter(u => u.grade === 2).map(u => ({
+  number: u.number, title: u.title,
+  groups: u.groups.map(g => ({
+    key: u.number + '|' + g.name, name: g.name,
+    words: g.words.filter(w => w.image).map(w => ({ en: w.en, src: '../../' + w.image, group: u.number + '|' + g.name })),
+  })).filter(g => g.words.length),
+})).filter(u => u.groups.length);
+const GROUPS = Object.fromEntries(UNITS.flatMap(u => u.groups.map(g => [g.key, { ...g, unit: u.number }])));
+
+let chosen = (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
+// one picture, one word, and one word, one picture (as in Spell It!): the plainer (shorter) word stays
+const pictureOf = src => src.split('?')[0];
+function chosenWords() {
+  const byPicture = new Map();
+  for (const w of chosen.flatMap(k => GROUPS[k].words)) {
+    const had = byPicture.get(pictureOf(w.src));
+    if (!had || w.en.length < had.en.length) byPicture.set(pictureOf(w.src), w);
+  }
+  const seen = new Set();
+  return [...byPicture.values()].filter(w => !seen.has(w.en.toLowerCase()) && seen.add(w.en.toLowerCase()));
+}
+
+let coverPics = [];
+function wordsChanged() {
+  chosen = UNITS.flatMap(u => u.groups.map(g => g.key)).filter(k => chosen.includes(k));   // in the book's order
+  save(KEYS.groups, chosen);
+  coverPics = shuffle(chosenWords().map(w => w.src)).slice(0, 4);
+}
+wordsChanged();
+
+function toggleGroup(key) {
+  chosen = chosen.includes(key) ? chosen.filter(k => k !== key) : [...chosen, key];
+  wordsChanged();
+  render();
+}
+function toggleUnit(number) {
+  const keys = UNITS.find(u => u.number === number).groups.map(g => g.key);
+  const all = keys.every(k => chosen.includes(k));
+  chosen = all ? chosen.filter(k => !keys.includes(k)) : [...new Set([...chosen, ...keys])];
+  wordsChanged();
+  render();
+}
+
+let teams = String(load(KEYS.teams) || 'class');
+if (!(teams in TEAM_SETS)) teams = 'class';
+const teamList = () => TEAM_SETS[teams];
+
+// ── THE TILES ──────────────────────────────────────────────────
+// a honeycomb over a 100 × 100 square: pointy-top hexagons, 4 across, every other row shifted half a tile;
+// the rows sit in the middle, so no tile is only a thin strip at the top or bottom (22 tiles)
+const TILES = (() => {
+  const across = 4, w = 100 / across, r = w / Math.sqrt(3), step = 1.5 * r;
+  const rows = Math.ceil((100 - r) / step) + 1, top = 50 - (rows - 1) * step / 2;
+  const list = [];
+  for (let row = 0; row < rows; row++) {
+    const shift = row % 2 ? 0 : w / 2;
+    for (let cx = shift; cx - w / 2 < 100 - 0.01; cx += w) {
+      const cy = top + row * step;
+      const pts = [0, 1, 2, 3, 4, 5].map(k => {
+        const a = Math.PI / 180 * (60 * k - 90);
+        return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
+      }).join(' ');
+      list.push({ pts, tone: (row + Math.round(cx / w)) % 3 });
+    }
+  }
+  return list;
+})();
+
+// ── THE GAME ───────────────────────────────────────────────────
+// a round: { word, options, order (the tiles in the order they open), opened, tried, solved, found, stars, got }
+let state = { screen: 'cover' };
+let game = null;
+
+function makeRound(w, words) {
+  const others = words.filter(x => x !== w);
+  const wrong = [...shuffle(others.filter(x => x.group === w.group)), ...shuffle(others.filter(x => x.group !== w.group))].slice(0, OPTIONS - 1);
+  return { word: w, options: shuffle([w, ...wrong]), order: shuffle(TILES.map((_, k) => k)), opened: 0,
+    tried: [], solved: false, found: false, stars: 0, got: [] };
+}
+
+function startGame() {
+  const words = chosenWords();
+  if (words.length < 2) return showScreen('words');
+  words.forEach(w => { new Image().src = w.src; });
+  let list = shuffle(words);
+  while (list.length < ROUNDS) list = list.concat(shuffle(words));
+  game = { rounds: list.slice(0, ROUNDS).map(w => makeRound(w, words)), i: 0 };
+  state = { screen: 'round', fresh: true };
+  render();
+}
+
+const round = () => game.rounds[game.i];
+// the stars this picture is worth now: few tiles open = 3, about half = 2, more = 1; each wrong word costs one
+function worth(r) {
+  const part = r.opened / TILES.length;
+  const base = part <= 1 / 3 ? 3 : part <= 2 / 3 ? 2 : 1;
+  return Math.max(1, base - r.tried.length);
+}
+const totals = () => teamList().map((_, t) => game.rounds.reduce((sum, r) => sum + (r.got.includes(t) ? r.stars : 0), 0));
+
+function openTile() {
+  const r = round();
+  if (r.solved) return;
+  if (r.opened >= TILES.length) return showPicture(false);
+  r.opened++;
+  paint();
+}
+
+function closeTile() {
+  const r = round();
+  if (r.solved || !r.opened) return;
+  r.opened--;
+  paint();
+}
+
+// the right word opens everything with a cheer; "Show the picture" opens it without stars
+function showPicture(found) {
+  const r = round();
+  if (r.solved) return;
+  Object.assign(r, { solved: true, found, stars: found ? worth(r) : 0 });
+  if (found && teams === 'class') r.got = [0];
+  paint(true);
+  speak(r.word.en);
+  if (found) { pluck(); cheer(); }
+  surpriseMaybe();
+}
+
+function choose(k) {
+  const r = round();
+  if (r.solved || k >= r.options.length || r.tried.includes(k)) return;
+  if (r.options[k] === r.word) return showPicture(true);
+  r.tried.push(k);
+  paint();
+  const el = app.querySelector(`.qopt[data-k="${k}"]`);
+  if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    el.classList.add('shake');
+    el.addEventListener('animationend', () => el.classList.remove('shake'), { once: true });
+  }
+}
+
+// a click on a team after the picture is open gives it the stars (a second click takes them back)
+function givePoint(t) {
+  const r = round();
+  if (!r.solved || !r.stars) return;
+  r.got = r.got.includes(t) ? r.got.filter(x => x !== t) : [...r.got, t];
+  paint();
+}
+
+function nextRound() {
+  if (game.i < game.rounds.length - 1) { game.i++; state = { screen: 'round', fresh: true }; return render(); }
+  state = { screen: 'finish' };
+  render();
+  cheer({ big: true });
+}
+
+function prevRound() {
+  if (game.i > 0) { game.i--; state = { screen: 'round', fresh: true }; return render(); }
+  showScreen('cover');
+}
+
+// another picture for this round (one that is not in the game yet, when there is one)
+function otherPicture() {
+  const words = chosenWords();
+  const used = new Set(game.rounds.map(r => r.word));
+  const fresh = words.filter(w => !used.has(w));
+  const pool = fresh.length ? fresh : words.filter(w => w !== round().word);
+  if (!pool.length) return;
+  game.rounds[game.i] = makeRound(shuffle(pool)[0], words);
+  state = { screen: 'round', fresh: true };
+  render();
+}
+
+function showScreen(screen) {
+  state = { screen };
+  render();
+}
+
+function forward() {
+  const s = state.screen;
+  if (s === 'cover') return startGame();
+  if (s === 'words') return showScreen('cover');
+  if (s !== 'round') return;
+  if (!round().solved) return openTile();
+  if (!tooSoon()) nextRound();
+}
+
+function back() {
+  const s = state.screen;
+  if (s === 'words') return showScreen('cover');
+  if (s === 'round') return closeTile();
+  if (s === 'finish') { state = { screen: 'round' }; render(); }
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+function renderCover() {
+  const words = chosenWords();
+  const names = chosen.map(k => `Unit ${GROUPS[k].unit}: ${esc(GROUPS[k].name)}`);
+  const summary = names.length > 3 ? names.slice(0, 3).join(' · ') + ` · and ${names.length - 3} more` : names.join(' · ');
+  const choice = (id, label) => `<button class="pclass ${teams === String(id) ? 'on' : ''}" data-act="teams" data-t="${id}">${label}</button>`;
+  app.innerHTML = `${teacherBar(choice('class', 'Class') + choice(2, '2 teams') + choice(3, '3 teams') + choice(4, '4 teams'))}
+    <div class="cover">
+      <img class="host" src="${CAST}sam.png" alt="Sam">
+      <div class="cover-middle">
+        <div class="cover-unit">Look · Guess · Say</div>
+        <h1 class="cover-title">Reveal!</h1>
+        ${coverPics.length ? `<div class="cover-pics">${coverPics.map(src => `<img src="${src}" alt="">`).join('')}</div>` : ''}
+        <nav class="chapters">
+          <button class="chapter" data-act="words">${icon('words')}<span>Words</span><small>${words.length} chosen</small></button>
+          <button class="chapter main" data-act="next">${icon('star')}<span>Play</span><small>${ROUNDS} pictures</small></button>
+        </nav>
+        <p class="cover-words">${words.length < 2 ? 'Choose some words first.' : summary}</p>
+      </div>
+      <img class="host" src="${CAST}alice.png" alt="Alice">
+    </div>`;
+}
+
+function renderWords() {
+  const n = chosenWords().length;
+  app.innerHTML = `<header>${where('Choose the words', `<span class="info">${n} words · a number takes the whole unit</span>`)}</header>
+    ${teacherBar('<button class="back" data-act="cover">◀ Back</button>')}
+    <div class="page"><div class="units" style="grid-template-rows: repeat(${Math.ceil(UNITS.length / 2)}, auto)">${UNITS.map(u => {
+      const on = u.groups.filter(g => chosen.includes(g.key)).length;
+      return `<div class="unit-row">
+        <button class="unit-num ${on === u.groups.length ? 'on' : on ? 'some' : ''}" data-act="unit" data-u="${u.number}" title="Unit ${u.number}: ${esc(u.title)}">${u.number}</button>
+        <div class="grps">${u.groups.map(g => `<button class="grp ${chosen.includes(g.key) ? 'on' : ''}" data-act="group" data-k="${esc(g.key)}"
+          aria-pressed="${chosen.includes(g.key)}">${esc(g.name)}<small>${g.words.length}</small></button>`).join('')}</div></div>`;
+    }).join('')}</div></div>
+    <footer><button class="back" data-act="clear">Clear</button>${nextButton('Done ▶', n >= 2)}</footer>`;
+}
+
+const stars = (n, of = 3) => Array.from({ length: of }, (_, k) => icon('star').replace('class="icon"', `class="icon ${k < n ? '' : 'off'}"`)).join('');
+
+function renderRound() {
+  const r = round();
+  const tiles = TILES.map((t, k) => `<polygon class="t${t.tone}" data-tile="${k}" points="${t.pts}"/>`).join('');
+  const opts = r.options.map((o, k) => `<button class="qopt" data-act="opt" data-k="${k}"><b class="qn">${k + 1}</b><span>${esc(o.en)}</span></button>`).join('');
+  app.innerHTML = `<header>${where('Reveal!', bookmark(game.i + 1, game.rounds.length))}</header>
+    ${teacherBar(`<button class="small-btn" data-act="show">Show the picture</button>
+      <button class="small-btn" data-act="picture">${icon('new')} New picture</button>
+      <button class="small-btn" data-act="leave">Leave game</button>
+      <button class="back" data-act="prev">◀ Back</button>`)}
+    <section class="reveal">
+      <div class="frame ${state.fresh ? 'fresh' : ''}" data-act="tile" aria-label="The hidden picture">
+        <img src="${r.word.src}" alt="">
+        <svg class="tiles still" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">${tiles}</svg>
+      </div>
+      <div class="side">
+        <div class="worth"><span class="stars"></span><span class="count"></span></div>
+        <div class="qopts">${opts}</div>
+      </div>
+    </section>
+    <footer><div class="team-chips"></div><div class="splash-buttons"><span class="gain"></span><span class="go"></span></div></footer>`;
+  paint();
+  // the tiles that are already open do not fly away again; from now on they move
+  requestAnimationFrame(() => requestAnimationFrame(() => { const s = app.querySelector('.tiles'); if (s) s.classList.remove('still'); }));
+}
+
+// a press only changes the tiles, the stars and the buttons, so nothing else on the screen moves
+function paint(all = false) {
+  const r = round();
+  const open = new Set(r.order.slice(0, r.solved ? TILES.length : r.opened));
+  const late = r.order.slice(r.opened);
+  app.querySelectorAll('.tiles polygon').forEach(p => {
+    const k = Number(p.dataset.tile);
+    // when the picture opens all at once, the closed tiles go one after another
+    p.style.transitionDelay = all && late.includes(k) ? `${late.indexOf(k) * 25}ms` : '';
+    p.classList.toggle('open', open.has(k));
+  });
+  app.querySelector('.frame').classList.toggle('solved', r.solved);
+  app.querySelector('.side').classList.toggle('solved', r.solved);
+  app.querySelectorAll('.qopt').forEach(el => {
+    const k = Number(el.dataset.k), right = r.options[k] === r.word;
+    el.classList.toggle('right', r.solved && right);
+    el.classList.toggle('wrong', r.tried.includes(k) || (r.solved && !right));
+  });
+  const n = r.solved ? r.stars : worth(r);
+  app.querySelector('.worth .stars').innerHTML = stars(n);
+  app.querySelector('.worth .count').textContent = r.solved ? (r.found ? 'Found it!' : 'Here it is!') : `${r.opened} of ${TILES.length} open`;
+  const sums = totals();
+  app.querySelector('.team-chips').innerHTML = teamList().map((t, k) => `<button class="team-chip team-${t.colour} ${r.got.includes(k) ? 'got' : ''}
+      ${r.solved && r.stars ? '' : 'wait'}" data-act="point" data-t="${k}">${icon('star')}<span>${t.name}</span><b>${sums[k]}</b></button>`).join('');
+  app.querySelector('.gain').textContent = r.solved && r.stars && teams !== 'class' && !r.got.length ? `+${r.stars} for the team that found it` : '';
+  const last = game.i === game.rounds.length - 1;
+  app.querySelector('.go').innerHTML = nextButton(r.solved ? (last ? 'Stars ▶' : 'Next picture ▶') : 'Open a tile ▶');
+}
+
+function renderFinish() {
+  const sums = totals(), best = Math.max(...sums), out = teams === 'class' ? ` <small>of ${game.rounds.length * 3}</small>` : '';
+  const rows = teamList().map((t, k) => `<div class="score-row team-${t.colour} ${sums[k] === best && best > 0 ? 'best' : ''}">
+      ${icon('star')}<span>${t.name}</span><b>${sums[k]}${out}</b>${sums[k] === best && best > 0 && teams !== 'class' ? icon('trophy') : ''}</div>`).join('');
+  app.innerHTML = `${teacherBar('<button class="back" data-act="prev">◀ Back</button>')}
+    <div class="splash">
+      <div class="hosts"><img src="${CAST}sam.png" alt="">
+        <div class="middle"><h1 class="stamp-title">Well done, everybody!</h1><div class="scores">${rows}</div></div>
+        <img src="${CAST}alice.png" alt=""></div>
+    </div>
+    <footer><span></span><div class="splash-buttons">
+      <button class="back" data-act="again">${icon('new')} New game</button>
+      <button class="next ready" data-act="cover">Finish ▶</button></div></footer>`;
+}
+
+const SCREENS = { cover: renderCover, words: renderWords, round: renderRound, finish: renderFinish };
+
+function render() {
+  sameScreen([state.screen, game && game.i]);
+  // the Menu button would cover the footer, so it shows on the cover only
+  document.body.classList.toggle('in-game', state.screen !== 'cover');
+  SCREENS[state.screen]();
+  state.fresh = false;
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+function onMouse(e) {
+  const middle = e.button === 1;
+  const el = middle && state.screen === 'round' ? null : e.target.closest('[data-act]');
+  if (!el) { if (middle && state.screen === 'round') forward(); return; }
+  el.blur();
+  const act = el.dataset.act;
+  // quick taps one after another are normal when choosing, giving stars or opening tiles
+  if (act === 'group') return toggleGroup(el.dataset.k);
+  if (act === 'unit') return toggleUnit(Number(el.dataset.u));
+  if (act === 'point') return givePoint(Number(el.dataset.t));
+  if (act === 'tile') return round().solved ? null : openTile();
+  if (act === 'opt') return choose(Number(el.dataset.k));
+  if (act === 'teams') { teams = el.dataset.t; save(KEYS.teams, teams); return render(); }
+  if (act === 'leave') return confirmed(el, 'Click again to leave') ? showScreen('cover') : null;
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'cover') showScreen('cover');
+  else if (act === 'words') showScreen('words');
+  else if (act === 'clear') { chosen = []; wordsChanged(); render(); }
+  else if (act === 'show') showPicture(false);
+  else if (act === 'picture') otherPicture();
+  else if (act === 'prev') state.screen === 'finish' ? back() : prevRound();
+  else if (act === 'again') startGame();
+}
+
+// the left button arrives as "click", the middle one (the wheel) as "auxclick"
+document.addEventListener('click', e => { if (e.button === 0) onMouse(e); });
+document.addEventListener('auxclick', e => { if (e.button === 1) { e.preventDefault(); onMouse(e); } });
+// stops the browser's auto-scroll mode on a middle press
+document.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  // 1–5 by the key's place, so they work with a Thai keyboard layout too
+  const digit = /^(Digit|Numpad)[1-9]$/.test(e.code) ? Number(e.code.slice(-1)) : 0;
+  if (digit && state.screen === 'round') { e.preventDefault(); return choose(digit - 1); }
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['ArrowLeft', 'Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat) return;
+  // in a round, quick presses open or close one tile each; only the step to the next picture keeps the pause
+  if (state.screen === 'round') return ahead ? forward() : back();
+  if (tooSoon()) return;
+  if (ahead) forward(); else back();
+});
+// a focused button must not be "clicked" a second time when Space is released
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+render();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

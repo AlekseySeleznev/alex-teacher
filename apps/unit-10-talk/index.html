@@ -162,12 +162,15 @@
 <div id="copy-panel"></div>
 
 <script src="../../shared/picture-book.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
 <script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>
 <script src="../../shared/weather-fx.js"></script>
 <script src="data.js"></script>
+<script src="../../shared/pair-pool.js"></script>
 <script src="pool.js"></script>
+<script src="../../shared/word-review.js"></script>
 <script src="words.js"></script>
 <script src="practice.js"></script>
 <script src="../../shared/quiz.js"></script>
@@ -178,49 +181,8 @@
 <script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/student-picker.js" data-hidden></script>
 <script>
-// ── HELPERS ────────────────────────────────────────────────────
-const app = document.getElementById('app');
+// ── HELPERS (the shared ones: ../../shared/lesson-kit.js) ──────
 const img = (group, id) => `images/${group}/${id}.jpg`;
-
-function shuffle(list) {
-  const a = list.slice();
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
-// a shuffled bag: everything comes up once before anything repeats
-const bags = {};
-function draw(key, items) {
-  if (!bags[key] || !bags[key].length) bags[key] = shuffle(items);
-  return bags[key].pop();
-}
-
-// soft notes only
-let audio;
-function pluck(notes = [523.25, 783.99], peak = 0.12, wave = 'triangle') {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    notes.forEach((freq, i) => {
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      const t = audio.currentTime + i * 0.11;
-      osc.type = wave;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t);
-      osc.stop(t + 0.55);
-    });
-  } catch (e) { /* no sound is fine */ }
-}
-
-const mark = path => `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
-const MARKS = { yes: mark('M5 12.5l4.5 4.5L19 7.5'), no: mark('M6.5 6.5l11 11M17.5 6.5l-11 11') };
 
 // ── WHICH DIALOGUE ─────────────────────────────────────────────
 const TALK_KEY = 'unit10_talk';
@@ -327,7 +289,6 @@ function back() {
 }
 
 // ── SCREENS ────────────────────────────────────────────────────
-const label = s => (typeof s === 'number' ? '#' + s : s);
 // role 0 starts the dialogue; in round 2 the other student does
 const student = role => (role + state.turn) % 2;
 // the colour goes with the role, not the student: teal starts (left), tomato answers (right)
@@ -337,13 +298,6 @@ const badge = i => `<div class="who s${roleOf(i)}">${label(state.students[i])}</
 // Every screen has the same grammar: where we are at the top left, the stage in the middle,
 // one "go on" button at the bottom right, and the teacher's buttons in a quiet bar at the top right
 // (it lights up under the mouse, or with Esc).
-
-function splash(html, buttons, teacher = '') {
-  app.innerHTML = `${teacherBar(teacher)}<div class="splash">${html}</div>
-    <footer><span class="footer-left"></span><div class="splash-buttons">${buttons}</div></footer>`;
-}
-const nextButton = text => `<button class="next ready" data-act="next">${text}</button>`;
-const backButton = '<button class="back" data-act="back">◀ Back</button>';
 
 // a line comes from its speaker's side of the stage; 'both' sits in the middle
 function lineHtml({ who, text, tone }) {
@@ -450,27 +404,6 @@ function openQuiz() {
 }
 
 // ── INPUT ──────────────────────────────────────────────────────
-// a double click or a bouncing clicker must not jump over a step
-const PAUSE_MS = 350;
-let lastInput = -PAUSE_MS;
-function tooSoon() {
-  const now = performance.now();
-  if (now - lastInput < PAUSE_MS) return true;
-  lastInput = now;
-  return false;
-}
-
-let armedTimer = null;
-
-// two taps, so one accidental touch does not throw work away
-function confirmed(el, question) {
-  if (el.classList.contains('armed')) { clearTimeout(armedTimer); return true; }
-  const text = el.textContent;
-  el.classList.add('armed');
-  el.textContent = question;
-  armedTimer = setTimeout(() => { el.classList.remove('armed'); el.textContent = text; }, 3000);
-  return false;
-}
 
 // on these screens a click on empty space also moves on; on the lists it must not
 const CLICK_ANYWHERE = ['start', 'word', 'call', 'talk', 'finish'];

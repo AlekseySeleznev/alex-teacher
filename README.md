@@ -47,6 +47,9 @@ grammar and the unit cover) and `shared/picture-book.js` (`icon`, `where`, `book
 `shared/surprises.js`: little surprises behind the lesson (23 kinds: robins, a butterfly, a bee, a paper plane, balloons, a kite, a leaf, a cloud, the pets, a frog, ducklings, Sam's friends, snow, soap bubbles, a snail; pictures in `bank/images/surprises/`, `bank/images/cast/`, `bank/images/pets/`); S shows the next one in turn, Shift+S switches them on and off.
 `shared/cheer.js`: a cheer for a right answer (the one who answered hops, a praise stamp, sometimes confetti); `cheer({ big: true })` on a finish page.
 `shared/quiz.js`: the team quiz (a Quiz chapter on the Unit 9 and Unit 10 covers): 10 questions with numbered answers for fingers, 1–4 to choose, Space to show and go on, a click on a team for its point; each unit's `quiz.js` makes the questions.
+`shared/lesson-kit.js`: the small helpers every unit app uses (`app`, `shuffle`, `draw`, `pluck`, the ✓/✗ marks, `label`, `splash`, the Next and Back buttons, the pause after a press).
+`shared/pair-pool.js`: the pair pool of the units (choose the class, mark absent students, make pairs, call the next pair); each unit's `pool.js` gives its storage key and its "your turn" screen.
+`shared/word-review.js`: the Words chapter (a grid of pictures, then one big word at a time); each unit's `words.js` gives its tabs and words.
 `shared/season.js`: in December Sam and Alice wear New Year clothes everywhere, a garland hangs over the cover and a sleigh, a reindeer and a present join the surprises (pictures in `bank/images/season/new-year/`; `?season=new-year` to try it in another month, `?season=none` to switch it off).
 The rules for that look are in [docs/style-rules.md](docs/style-rules.md).
 
@@ -90,7 +93,7 @@ the website is public.
 ## Publishing
 
 A push to `main` publishes the website to GitHub Pages: `index.html`, `menu.html`, `apps.js`, `apps/`,
-`bank/`, `shared/menu-button.js`, `shared/british-voice.js`, `shared/ui-sounds.js`, `shared/student-picker.js`, `shared/theme.css`, `shared/picture-book.css`, `shared/picture-book.js`, `shared/copy-panel.js`, `shared/surprises.js`, `shared/cheer.js`, `shared/quiz.js`, `shared/season.js`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
+`bank/`, every `.js` and `.css` file in `shared/`, `shared/icons/` and `shared/fonts/` (see `.github/workflows/static.yml`). A new top-level file that the
 apps need must be added there. If the GitHub repository is public, every committed file can still be
 read on GitHub.
 

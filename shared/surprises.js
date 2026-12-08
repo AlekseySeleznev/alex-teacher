@@ -17,8 +17,8 @@
 // layer and returns how long it runs (0 when it does not fit the screen).
 
 const SURPRISE_KEY = 'surprises_on';
-const SURPRISE_GAP = 150 * 1000;      // at least this long between two surprises
-const SURPRISE_CHANCE = 0.35;         // the chance at a calm moment once the gap has passed
+const SURPRISE_GAP = 90 * 1000;       // at least this long between two surprises
+const SURPRISE_CHANCE = 0.5;          // the chance at a calm moment once the gap has passed
 const SURPRISE_ROOT = (document.currentScript?.src || '').replace(/shared\/surprises\.js.*$/, '');
 const CAST_DIR = SURPRISE_ROOT + 'bank/images/cast/', SURPRISE_DIR = SURPRISE_ROOT + 'bank/images/surprises/';
 
