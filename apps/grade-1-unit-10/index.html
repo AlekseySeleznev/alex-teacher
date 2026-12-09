@@ -21,7 +21,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 
 header { display: flex; align-items: center; gap: 1vw; }
 #rounds { display: flex; flex-wrap: wrap; gap: .6vh .6vw; flex: 1; min-width: 0; }
-#rounds button { display: flex; align-items: center; gap: .5vw; padding: .8vh 1vw; border: 3px solid var(--line); border-radius: 99px; background: #fff; font-size: clamp(.75rem, min(2.2vh, 1.15vw), 1.4rem); white-space: nowrap; }
+#rounds button { display: flex; align-items: center; gap: .4vw; padding: .7vh .8vw; border: 3px solid var(--line); border-radius: 99px; background: #fff; font-size: clamp(.75rem, min(2.2vh, 1vw), 1.4rem); white-space: nowrap; }
 #rounds button b { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; background: var(--line); }
 #rounds button.on { border-color: var(--ink); background: var(--ink); color: #fff; }
 #rounds button.on b { background: #fff; color: var(--ink); }
@@ -76,6 +76,17 @@ main { display: flex; align-items: center; justify-content: center; gap: 2vw; mi
 
 /* Shapes, "What is it?": three shapes, one fits the sentence */
 .shape-row { display: flex; align-items: center; justify-content: center; gap: 3vw; width: 100%; height: 100%; }
+/* round 8: the picture and three big choices */
+.choose { display: flex; align-items: center; justify-content: center; gap: 5vw; height: 100%; min-height: 0; }
+.choose #card { max-height: 100%; }
+.choices { display: flex; flex-direction: column; gap: 3vh; }
+.choice { min-width: min(24vw, 40vh); padding: 1.4vh 3vw; border: 6px solid var(--c); border-radius: 99px; background: #fff; color: var(--c);
+  font-size: clamp(1.6rem, min(8vh, 6vw), 5.5rem); font-weight: 800; box-shadow: 0 6px 0 var(--c); transition: opacity .3s, transform .3s, background .3s, color .3s; }
+.choice:hover { transform: translateY(-2px); }
+.choice.right { background: var(--c); color: #fff; transform: scale(1.08); }
+.choice.dim, .choice.wrong { opacity: .25; }
+.choice.shake { animation: shake .45s ease-in-out; }
+@keyframes shake { 20%, 60% { translate: -1.2vw 0; } 40%, 80% { translate: 1.2vw 0; } }
 .shape-row .frame { width: min(28vw, 42vh); max-height: 100%; aspect-ratio: 1; }
 
 /* sentences */
@@ -117,7 +128,7 @@ footer { display: flex; justify-content: center; align-items: center; gap: .8vw;
 <div id="lines"></div>
 <main id="stage" data-season-keep></main>
 <div id="box"></div>
-<footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–7: round · S: listen · F: surprise</span></footer>
+<footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–8: round · S: listen · F: surprise</span></footer>
 <div id="end" class="season-garland-here">
   <h2>🎉 Well done!</h2>
   <div>
@@ -364,6 +375,41 @@ function shapes() {
   return sayIt.flatMap((card, i) => [card, findIt[i]]);
 }
 
+// ── round 8: He, she or it? ── a picture and "___'s got four legs."; the class (or a student) chooses
+// He, She or It on the screen: a right choice opens the sentence, a wrong one shakes and fades
+function heSheIt() {
+  const items = shuffle([
+    ...shuffle(FRIENDS).slice(0, 2).map(f => ({ kind: 'hair', word: f })),
+    ...shuffle(EYES).slice(0, 2).map(f => ({ kind: 'eyes', word: f })),
+    ...['leo', 'mia'].map(o => ({ kind: 'clothes', word: PEOPLE[o], owner: o })),
+    ...shuffle(ANIMALS).slice(0, 2).map(a => ({ kind: 'legs', word: a })),
+    ...shuffle(SHAPES.filter(s => s.sides)).slice(0, 2).map(s => ({ kind: 'sides', word: s })),
+  ]);
+  const wantYes = shuffle(items.map((_, i) => i % 3 !== 0));     // about two in three are "'s got"
+  return items.map(({ kind, word, owner }, i) => {
+    let yes = wantYes[i], phrase, thing;
+    const who = kind === 'clothes' ? (owner === 'leo' ? 'he' : 'she') : word.who || 'it';
+    if (kind === 'hair') {
+      const h = any(word.hair);
+      phrase = `${yes ? h : OPPOSITE[h]} hair`;
+    } else if (kind === 'eyes') {
+      phrase = `${yes ? word.eyes : any(['brown', 'green', 'blue'].filter(c => c !== word.eyes))} eyes`;
+    } else if (kind === 'clothes') {
+      // his or her own thing on the badge; "hasn't got" names one of the other child's things
+      thing = any(CLOTHES.filter(c => c.owner === owner));
+      phrase = clothesPhrase(yes ? thing : any(CLOTHES.filter(c => c.owner !== owner)));
+    } else {
+      const n = word[kind];
+      const counts = kind === 'legs' ? [4, 2] : [4, 3];
+      if (!counts.includes(n)) yes = false;                           // a fish has no legs
+      phrase = `${NUMBER[yes ? n : any(counts.filter(c => c !== n))]} ${kind}`;
+    }
+    return { word, thing, who, eyes: kind === 'eyes', tried: [], lines: [{ parts: [
+      key(cap(who), who), yes ? mark('’s got', 'got') : mark(' hasn’t got', 'no'), ` ${phrase}.`,
+    ] }] };
+  });
+}
+
 const ROUNDS = [
   { title: 'Who is it?', box: [], make: whoIsIt },
   { title: 'got / hasn’t got', box: [mark('He’s got', 'he'), mark('She’s got', 'she'), mark('It’s got', 'it'), mark('hasn’t got', 'no')],
@@ -378,9 +424,10 @@ const ROUNDS = [
       ...[...new Set(cards.map(c => clothesPhrase(c.word)))].map(t => mark(t, 'plain'))] },
   { title: 'Shapes', box: [mark('It’s got', 'it'), ...['long', 'short', 'triangle', 'rectangle', 'square', 'diamond'].map(w => mark(w, 'name'))],
     pick: [['triangle', 'rectangle', 'square', 'diamond']], make: shapes, longLines: true },
+  { title: 'He, she or it?', box: [], make: heSheIt },
 ];
 // how each round shows its picture
-const STAGES = ['friends', 'card', 'order', 'card', 'card', 'pair', 'shapes'];
+const STAGES = ['friends', 'card', 'order', 'card', 'card', 'pair', 'shapes', 'choose'];
 
 // shown = how many answer words are open; open = all of them; asked = a student was picked for this card
 let round = 0, cards = [], index = 0, shown = 0, open = false, asked = false;
@@ -413,6 +460,17 @@ function step() {
   if (!asked && shown === 0 && window.studentPicker) { asked = true; if (studentPicker.autoPick()) return; }
   if (!open) { setShown(gapCount(cards[index])); draw(false); uiSound.pop(); surpriseMaybe(); return; }
   nextCard();
+}
+
+// round 8: a click on He / She / It
+function choose(w) {
+  const card = cards[index];
+  if (ended() || open) return;
+  asked = true;
+  if (w === card.who) { setShown(gapCount(card)); draw(false); uiSound.pop(); surpriseMaybe(); return; }
+  if (!card.tried.includes(w)) card.tried.push(w);
+  else card.tried.push(card.tried.splice(card.tried.indexOf(w), 1)[0]);
+  draw(false); uiSound.tick();
 }
 
 // →: open one more word of the answer; when all are open, the next card
@@ -474,6 +532,21 @@ function drawStage(card, fresh) {
     const pair = el('div', 'pair');
     pair.append(picture(card.person, 'person'), bigCard(card, fresh));
     return stage.appendChild(pair);
+  }
+  if (kind === 'choose') {
+    const wrap = el('div', 'choose');
+    const buttons = el('div', 'choices');
+    for (const w of ['he', 'she', 'it']) {
+      const b = el('button', 'choice', cap(w));
+      b.type = 'button';
+      b.style.setProperty('--c', `var(--${w})`);
+      if (open) b.classList.add(w === card.who ? 'right' : 'dim');
+      else if (card.tried.includes(w)) b.classList.add('wrong', ...(w === card.tried.at(-1) && !fresh ? ['shake'] : []));
+      b.addEventListener('click', e => { e.stopPropagation(); b.blur(); choose(w); });
+      buttons.appendChild(b);
+    }
+    wrap.append(bigCard(card, fresh), buttons);
+    return stage.appendChild(wrap);
   }
   if (kind === 'shapes') {
     if (!card.choices) return stage.appendChild(bigCard(card, fresh));
