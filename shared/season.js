@@ -1,7 +1,7 @@
-// Seasons: all through December the apps dress up for the New Year. Sam and Alice wear their winter holiday
+// Seasons: from December 1st to January 14th the apps dress up for the New Year. Sam and Alice wear their winter holiday
 // clothes wherever they appear (the cover, finish pages, the quiz, Practice speakers, surprises), a garland of
 // lights hangs over the cover, and a sleigh, a reindeer, a present and the snowflakes come as surprises more often.
-// From January 1st everything is as usual again by itself.
+// From January 15th everything is as usual again by itself.
 //
 // Pictures: bank/images/season/new-year/ (sheets "New Year 1" and "New Year 2" in docs/picture-prompts.html).
 // Only the pictures listed in "drawn" are used (add a name there once its picture is cut), so nothing changes
@@ -12,7 +12,7 @@
 
 const SEASON_ROOT = (document.currentScript?.src || '').replace(/shared\/season\.js.*$/, '');
 const SEASONS = {
-  'new-year': { months: [11],                       // December (January is 0)
+  'new-year': { from: [12, 1], to: [1, 14],          // [month, day], both days included; it goes over the New Year
     dress: ['sam', 'alice', 'leo', 'mia'], garland: true, surprises: ['sleigh', 'reindeer', 'present'], favourites: ['snow'],
     drawn: ['sam', 'alice', 'garland', 'sleigh', 'reindeer', 'present',   // cut 2026-12-08 from _sources/season/
       'leo', 'mia'] },   // grade 1, cut 2026-12-09 (prompt in docs/grade-1-picture-prompts.html)
@@ -20,8 +20,12 @@ const SEASONS = {
 const SEASON = (() => {
   const asked = new URLSearchParams(location.search).get('season');
   if (asked) return SEASONS[asked] ? asked : '';
-  const month = new Date().getMonth();
-  return Object.keys(SEASONS).find(id => SEASONS[id].months.includes(month)) || '';
+  const now = new Date(), today = (now.getMonth() + 1) * 100 + now.getDate();
+  const on = ({ from, to }) => {
+    const a = from[0] * 100 + from[1], b = to[0] * 100 + to[1];
+    return a <= b ? today >= a && today <= b : today >= a || today <= b;
+  };
+  return Object.keys(SEASONS).find(id => on(SEASONS[id])) || '';
 })();
 const SEASON_DIR = SEASON_ROOT + `bank/images/season/${SEASON}/`;
 const seasonHas = {};                  // picture name -> true once it has loaded
