@@ -368,16 +368,7 @@ body.same-screen #app :is(.say, .card, .mark, .talk-card, .word-card, .tile, .ch
 .score-row.best { background: var(--pale); }
 .score-row .icon { height: 6vh; margin: 0; }
 
-/* ── seasons (shared/season.js): html[data-season] while one is on ──
-   New Year: a garland of lights hangs over the unit's cover, a sleigh flies a little bigger than the robin */
-html.season-garland .cover { position: relative; }
-/* the garland keeps the picture's own proportions (2063 × 222), so the bulbs stay round; on a very wide
-   screen it stops at 150vh wide (16vh high) and stays above the unit's title */
-html.season-garland .cover::before { content: ""; position: absolute; left: 50%; translate: -50% 0; top: -1.2vh;
-  width: min(94%, 150vh); aspect-ratio: 2063 / 222; z-index: 0;
-  pointer-events: none; background: url("../bank/images/season/new-year/garland.png") center top / 100% 100% no-repeat; }
-html.season-garland .cover > * { position: relative; z-index: 1; }
-.surprise-pic.fly.sleigh { height: 13vh; }
+/* ── seasons: in shared/season.css (shared/season.js loads it) ── */
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }

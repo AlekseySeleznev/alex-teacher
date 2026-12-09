@@ -115,10 +115,10 @@ footer { display: flex; justify-content: center; align-items: center; gap: .8vw;
   <button type="button" class="tool" id="shuffle" title="New pictures (N)">🔀</button>
 </header>
 <div id="lines"></div>
-<main id="stage"></main>
+<main id="stage" data-season-keep></main>
 <div id="box"></div>
 <footer><span id="dots"></span><span class="hint">Space: student → answer → next · →: one word · 1–7: round · S: listen · F: surprise</span></footer>
-<div id="end">
+<div id="end" class="season-garland-here">
   <h2>🎉 Well done!</h2>
   <div>
     <button type="button" id="again">🔀 Again</button>
@@ -132,6 +132,7 @@ footer { display: flex; justify-content: center; align-items: center; gap: .8vw;
 <script src="../../shared/british-voice.js"></script>
 <script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/surprises.js" data-cast="grade-1" data-key="KeyF"></script>
+<script src="../../shared/season.js"></script>
 <script>
 // Words and pictures come from the grade 1 word bank (bank/grade-1/unit-10.js).
 const UNIT = BANK.units.find(u => u.grade === 1 && u.number === 10);

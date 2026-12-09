@@ -7,13 +7,15 @@
 // Only the pictures listed in "drawn" are used (add a name there once its picture is cut), so nothing changes
 // and nothing is asked from the server until they exist.
 // To see it in another month: add ?season=new-year to the address; ?season=none switches it off.
-// Load it after shared/surprises.js. Styles: html[data-season] rules in shared/picture-book.css.
+// Load it after shared/surprises.js. Styles: shared/season.css (loaded from here).
+// Grade 1 apps: their "Well done!" screen has class="season-garland-here" (the garland hangs over it).
 
 const SEASON_ROOT = (document.currentScript?.src || '').replace(/shared\/season\.js.*$/, '');
 const SEASONS = {
   'new-year': { months: [11],                       // December (January is 0)
-    dress: ['sam', 'alice'], garland: true, surprises: ['sleigh', 'reindeer', 'present'], favourites: ['snow'],
-    drawn: ['sam', 'alice', 'garland', 'sleigh', 'reindeer', 'present'] },   // cut 2026-12-08 from _sources/season/
+    dress: ['sam', 'alice', 'leo', 'mia'], garland: true, surprises: ['sleigh', 'reindeer', 'present'], favourites: ['snow'],
+    drawn: ['sam', 'alice', 'garland', 'sleigh', 'reindeer', 'present',   // cut 2026-12-08 from _sources/season/
+      'leo', 'mia'] },   // grade 1, cut 2026-12-09 (prompt in docs/grade-1-picture-prompts.html)
 };
 const SEASON = (() => {
   const asked = new URLSearchParams(location.search).get('season');
@@ -28,7 +30,10 @@ const seasonHas = {};                  // picture name -> true once it has loade
 function seasonDress(root) {
   const pictures = root.tagName === 'IMG' ? [root] : root.querySelectorAll('img');
   for (const picture of pictures) {
-    const m = (picture.getAttribute('src') || '').match(/bank\/images\/cast\/([a-z-]+)\.png/);
+    // a lesson about what someone wears keeps the everyday clothes (<main data-season-keep>)
+    if (picture.closest('[data-season-keep]')) continue;
+    // Sam, Alice … (bank/images/cast/) and the grade 1 Leo and Mia (bank/grade-1/images/people/)
+    const m = (picture.getAttribute('src') || '').match(/bank\/(?:images\/cast|grade-1\/images\/people)\/([a-z-]+)\.png/);
     if (m && seasonHas[m[1]]) picture.src = SEASON_DIR + m[1] + '.png';
   }
 }
@@ -59,6 +64,9 @@ const SEASON_SURPRISE_NAMES = { sleigh: 'Sleigh', reindeer: 'Reindeer', present:
 
 if (SEASON) {
   const season = SEASONS[SEASON];
+  if (!document.querySelector('link[href$="shared/season.css"]')) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SEASON_ROOT + 'shared/season.css' }));
+  }
   document.documentElement.dataset.season = SEASON;
   if (typeof SURPRISE_FAVOURITES !== 'undefined') SURPRISE_FAVOURITES.push(...season.favourites);
   season.drawn.forEach(name => {
