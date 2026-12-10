@@ -1,5 +1,6 @@
 // Grade 1, Unit 10. Pictures are transparent PNGs in bank/grade-1/images/.
 // Friends: our own 8 children (names are ours, not the book's); "hair" = length, texture, colour.
+// 5 girls and 3 boys: the long-haired brown child was drawn as a "boy" but looks like a girl, so she is Nina.
 // Eyes: 6 children who differ only in eye colour. Animals: "legs" and Shapes: "sides" are for "It's got four …".
 addUnit({
   grade: 1,
@@ -14,17 +15,17 @@ addUnit({
       { en: "blond", image: "bank/grade-1/images/friends/girl-short-curly-blond.png" },
       { en: "brown", image: "bank/grade-1/images/friends/girl-short-straight-brown.png" },
       { en: "curly", image: "bank/grade-1/images/friends/boy-short-curly-brown.png" },
-      { en: "straight", image: "bank/grade-1/images/friends/boy-long-straight-brown.png" },
+      { en: "straight", image: "bank/grade-1/images/friends/girl-long-straight-brown.png" },
     ] },
     { name: "Friends", from: "Unit 10", words: [
       { en: "Lily", who: "she", hair: ["long", "straight", "blond"], image: "bank/grade-1/images/friends/girl-long-straight-blond.png" },
       { en: "Rosa", who: "she", hair: ["long", "curly", "brown"], image: "bank/grade-1/images/friends/girl-long-curly-brown.png" },
       { en: "Kim", who: "she", hair: ["short", "curly", "blond"], image: "bank/grade-1/images/friends/girl-short-curly-blond.png" },
       { en: "Amy", who: "she", hair: ["short", "straight", "brown"], image: "bank/grade-1/images/friends/girl-short-straight-brown.png" },
-      { en: "Tom", who: "he", hair: ["short", "straight", "blond"], image: "bank/grade-1/images/friends/boy-short-straight-blond.png" },
+      { en: "Jack", who: "he", hair: ["short", "straight", "blond"], image: "bank/grade-1/images/friends/boy-short-straight-blond.png" },
       { en: "Ben", who: "he", hair: ["short", "curly", "brown"], image: "bank/grade-1/images/friends/boy-short-curly-brown.png" },
       { en: "Max", who: "he", hair: ["short", "curly", "blond"], image: "bank/grade-1/images/friends/boy-short-curly-blond.png" },
-      { en: "Sam", who: "he", hair: ["long", "straight", "brown"], image: "bank/grade-1/images/friends/boy-long-straight-brown.png" },
+      { en: "Nina", who: "she", hair: ["long", "straight", "brown"], image: "bank/grade-1/images/friends/girl-long-straight-brown.png" },
     ] },
     { name: "Eyes", from: "Unit 10", words: [
       { en: "brown eyes", who: "she", eyes: "brown", image: "bank/grade-1/images/friends/girl-brown-eyes.png" },

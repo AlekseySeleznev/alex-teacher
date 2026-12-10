@@ -82,7 +82,7 @@ const PEEKERS = { cat: [cast('cat'), 'left'], dog: [cast('dog'), 'right'],
 const SURPRISE_G1 = SURPRISE_ROOT + 'bank/grade-1/images/';
 const SURPRISE_FRIENDS = SURPRISE_GRADE_1
   ? ['people/leo', 'people/mia', 'friends/girl-long-curly-brown', 'friends/boy-short-curly-blond', 'friends/girl-short-straight-brown',
-     'friends/boy-long-straight-brown', 'friends/girl-long-straight-blond', 'friends/boy-short-straight-blond'].map(n => SURPRISE_G1 + n + '.png')
+     'friends/girl-long-straight-brown', 'friends/girl-long-straight-blond', 'friends/boy-short-straight-blond'].map(n => SURPRISE_G1 + n + '.png')
   : ['sam', 'alice', 'ben', 'ruby', 'zoe', 'omar'].map(cast);
 // who leans in from the left and from the right
 const SURPRISE_LEANERS = SURPRISE_GRADE_1 ? { left: SURPRISE_G1 + 'people/leo.png', right: SURPRISE_G1 + 'people/mia.png' } : { left: cast('sam'), right: cast('alice') };

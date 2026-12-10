@@ -30,9 +30,10 @@ header { display: flex; align-items: center; gap: 1vw; }
 
 #box { display: flex; justify-content: center; flex-wrap: wrap; gap: 1vw; }
 #box:empty { display: none; }
-#box span { padding: .5vh 1.4vw; border-radius: 12px; background: #fff; border: 3px dashed var(--line); font-size: clamp(1.1rem, 3.6vh, 2.2rem); }
-#box span { transition: opacity .3s; }
-#box span.out { opacity: .25; }
+#box > span { padding: .5vh 1.4vw; border-radius: 12px; background: #fff; border: 3px dashed var(--line); font-size: clamp(1.1rem, 3.6vh, 2.2rem); }
+#box > span { transition: opacity .3s; }
+#box > span.out { opacity: .25; }
+#box > .row { flex-basis: 100%; height: 0; }
 
 main { display: flex; align-items: center; justify-content: center; gap: 2vw; min-height: 0; }
 
@@ -412,8 +413,10 @@ function heSheIt() {
 
 const ROUNDS = [
   { title: 'Who is it?', box: [], make: whoIsIt },
-  { title: 'got / hasn’t got', box: [mark('He’s got', 'he'), mark('She’s got', 'she'), mark('It’s got', 'it'), mark('hasn’t got', 'no')],
-    pick: [['He’s got', 'She’s got', 'It’s got', 'hasn’t got']], make: gotOrNot },
+  { title: 'got / hasn’t got',
+    // every answer the cards can need: He / She / It with ’s got and with hasn’t got
+    box: [true, false].flatMap(has => [...['he', 'she', 'it'].map(w => mark(subject(w, has), w)), ...(has ? [mark('', 'row')] : [])]),
+    pick: [['He’s got', 'She’s got', 'It’s got', 'He hasn’t got', 'She hasn’t got', 'It hasn’t got']], make: gotOrNot },
   { title: 'Word order', box: [], make: wordOrder },
   { title: 'Yes or No?', box: [mark('Yes!', 'yes'), mark('No!', 'no')], pick: [['Yes!', 'No!']], make: yesOrNo },
   { title: 'My friend', box: ['long', 'short', 'curly', 'straight', 'blond', 'brown'].map(w => mark(w, 'name')),
@@ -441,7 +444,13 @@ function startRound(r) {
   document.body.classList.toggle('long-lines', !!ROUNDS[r].longLines);
   $('box').textContent = '';
   const box = typeof ROUNDS[r].box === 'function' ? ROUNDS[r].box(cards) : ROUNDS[r].box;
-  for (const [text, colour] of box) $('box').appendChild(el('span', 'k-' + colour, text));
+  for (const [text, colour] of box) {
+    if (colour === 'row') { $('box').appendChild(el('i', 'row')); continue; } // the next words start a new row
+    // a box word may be made of coloured bits, like a key: "He" + " hasn’t got"
+    const span = el('span', 'k-' + colour, Array.isArray(text) ? '' : text);
+    if (Array.isArray(text)) for (const [bit, c] of text) span.appendChild(el('span', 'k-' + c, bit));
+    $('box').appendChild(span);
+  }
   draw(true);
 }
 
