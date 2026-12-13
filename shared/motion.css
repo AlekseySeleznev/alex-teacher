@@ -14,14 +14,6 @@
     100% { opacity: 1; clip-path: inset(0 -10% 0 0); transform: none; }
   }
 
-  /* 5 ── a speech bubble puffs up from its speaker's side, then its words come in reading time */
-  .say.puff { animation: bubble-puff .38s cubic-bezier(.3, 1.4, .5, 1) var(--d, 0ms) both; }
-  .row.s0 .say.puff { transform-origin: 0 60%; }
-  .row.s1 .say.puff { transform-origin: 100% 60%; }
-  @keyframes bubble-puff { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
-  .say .wd { display: inline-block; animation: word-in .32s ease var(--d, 0ms) both; white-space: pre; }
-  @keyframes word-in { from { opacity: 0; transform: translateY(.25em); } to { opacity: 1; transform: none; } }
-
   /* 2 ── a picture comes alive when its word is right: one small movement that fits the thing */
   .alive-bob { animation: alive-bob .9s ease-in-out 2; }
   .alive-sway { animation: alive-sway 1s ease-in-out 2; transform-origin: 50% 10%; }
@@ -100,6 +92,3 @@
     animation: drop-run var(--t, 3s) cubic-bezier(.5, 0, .9, .6) both; }
   @keyframes drop-run { from { transform: translateY(0); } to { transform: translateY(112vh); } }
 }
-
-/* 12 ── the brush: a soft trail of paint behind the mouse, so the class sees where the teacher points */
-#brush-trail { position: fixed; inset: 0; z-index: 60; pointer-events: none; }

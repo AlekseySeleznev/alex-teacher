@@ -1,11 +1,9 @@
 // Motion: small animations that help the lesson, in the picture-book style. Every one is about a second, calm,
 // never stops the lesson, and is off under prefers-reduced-motion. Styles: shared/motion.css (loaded from here).
 // Load it after shared/picture-book.js. What it does by itself on every page that loads it:
-//   - a speech bubble puffs up from its speaker's side and its words come in reading time (5)
 //   - the bookmark ribbon slides down when the step changes (7)
 //   - going from the cover to a chapter and back turns a page (6)
 //   - new pictures appear like a wash of paint (8, CSS only)
-//   - a soft trail of paint behind the mouse (12); Shift+B switches it off and on (saved)
 //   - now and then a few snowflakes (December, January) or raindrops (May to October) over a cover (14)
 // What the apps call:
 //   inkHtml(text)             letters written one after another, as with a pen (1)
@@ -91,39 +89,6 @@ function motionFly(el, from, duration = 420) {
     { duration, easing: 'cubic-bezier(.3, .7, .4, 1)' });
 }
 
-// ── 5. speech bubbles in reading time ──────────────────────────
-// Each bubble puffs up after the one before; its words come one after another (about 2.5 words a second).
-function motionBubbles(root) {
-  let wait = 0;
-  root.querySelectorAll('.say').forEach(say => {
-    if (say.dataset.told) return;
-    say.dataset.told = '1';
-    say.style.setProperty('--d', wait + 'ms');
-    say.classList.add('puff');
-    let k = 0;
-    const walker = document.createTreeWalker(say, NodeFilter.SHOW_TEXT);
-    const texts = [];
-    while (walker.nextNode()) texts.push(walker.currentNode);
-    texts.forEach(t => {
-      if (t.parentElement.closest('.gap, .ink, .mark, svg')) return;
-      const parts = t.textContent.split(/(\s+)/);
-      if (parts.length < 2 && !t.textContent.trim()) return;
-      const frag = document.createDocumentFragment();
-      parts.forEach(p => {
-        if (!p) return;
-        if (/^\s+$/.test(p)) { frag.append(p); return; }
-        const w = document.createElement('span');
-        w.className = 'wd';
-        w.textContent = p;
-        w.style.setProperty('--d', wait + 250 + 300 * k++ + 'ms');
-        frag.append(w);
-      });
-      t.replaceWith(frag);
-    });
-    wait += 250 + 300 * k + 150;
-  });
-}
-
 // ── 9. the star jar ────────────────────────────────────────────
 const STAR_PATH = 'M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20l1.4-6.4L2.7 9.2l6.5-.7z';
 function starJarHtml(n, of) {
@@ -174,24 +139,11 @@ function motionHighFive(left, right) {
   setTimeout(() => { document.body.appendChild(clap); setTimeout(() => clap.remove(), 950); }, 300);
 }
 
-// ── after every redraw: bubbles, the bookmark, the page turn ───
-let motionLastMark = null, motionWasCover = null, motionLastLines = '';
-// what the bubbles say, without the filled-in gaps: a gap filled on the same step must not replay them
-function motionLines(app) {
-  return [...app.querySelectorAll('.say')].map(s => {
-    const c = s.cloneNode(true);
-    c.querySelectorAll('.filled, .gap, .ink, .mark, .choice').forEach(x => x.remove());
-    return c.textContent.replace(/\s+/g, ' ').trim();
-  }).join('|');
-}
+// ── after every redraw: the bookmark, the page turn ───
+let motionLastMark = null, motionWasCover = null;
 function motionAfterRender() {
   const app = document.getElementById('app');
   if (!app || motionOff()) return;
-  // 5: bubbles of a new step (a redraw of the same screen keeps them still)
-  const lines = motionLines(app);
-  if (!sameScreenNow() && lines !== motionLastLines) motionBubbles(app);
-  else app.querySelectorAll('.say:not([data-told])').forEach(s => { s.dataset.told = '1'; });
-  motionLastLines = lines;
   // 7: the ribbon, when its number changes
   const mark = app.querySelector('.bookmark');
   const now = mark ? mark.textContent : null;
@@ -215,54 +167,6 @@ function motionAfterRender() {
     motionAfterRender();
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
-})();
-
-// ── 12. the brush trail ────────────────────────────────────────
-(() => {
-  const KEY = 'motion_brush';
-  let on = true;
-  try { on = localStorage.getItem(KEY) !== 'off'; } catch (e) { /* private window */ }
-  let canvas = null, ctx = null, dots = [], running = false;
-  const COLOURS = ['#f2b53a', '#23746f', '#c9452a', '#2f6fb5'];
-  let colour = COLOURS[0], lastColourChange = 0;
-  function setup() {
-    canvas = document.createElement('canvas');
-    canvas.id = 'brush-trail';
-    document.body.appendChild(canvas);
-    ctx = canvas.getContext('2d');
-    const size = () => { canvas.width = innerWidth * devicePixelRatio; canvas.height = innerHeight * devicePixelRatio; };
-    size();
-    addEventListener('resize', size);
-  }
-  function frame() {
-    const now = performance.now();
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    dots = dots.filter(d => now - d.t < 650);
-    dots.forEach(d => {
-      const age = (now - d.t) / 650;
-      ctx.globalAlpha = (1 - age) * .35;
-      ctx.fillStyle = d.c;
-      ctx.beginPath();
-      ctx.arc(d.x * devicePixelRatio, d.y * devicePixelRatio, d.r * (1 - age * .5) * devicePixelRatio, 0, Math.PI * 2);
-      ctx.fill();
-    });
-    if (dots.length) requestAnimationFrame(frame); else { running = false; ctx.clearRect(0, 0, canvas.width, canvas.height); }
-  }
-  addEventListener('mousemove', e => {
-    if (!on || motionOff() || document.body.classList.contains('hide-cursor')) return;
-    if (!canvas) setup();
-    const now = performance.now();
-    if (now - lastColourChange > 4000) { colour = COLOURS[Math.floor(Math.random() * COLOURS.length)]; lastColourChange = now; }
-    const last = dots[dots.length - 1];
-    if (last && Math.hypot(last.x - e.clientX, last.y - e.clientY) < 6) return;
-    dots.push({ x: e.clientX, y: e.clientY, t: now, r: innerHeight * .012 + Math.random() * innerHeight * .006, c: colour });
-    if (!running) { running = true; requestAnimationFrame(frame); }
-  }, { passive: true });
-  addEventListener('keydown', e => {
-    if (!(e.shiftKey && e.code === 'KeyB')) return;
-    on = !on;
-    try { localStorage.setItem(KEY, on ? 'on' : 'off'); } catch (err) { /* lasts until reload */ }
-  });
 })();
 
 // ── 14. weather of the season over a cover ─────────────────────
