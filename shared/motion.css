@@ -1,0 +1,105 @@
+/* Animations of shared/motion.js (loaded from there). Every one is short, calm and off under prefers-reduced-motion.
+   A redraw of the same screen (body.same-screen, shared/picture-book.js) never replays them. */
+
+@property --wash { syntax: '<percentage>'; inherits: false; initial-value: 100%; }
+
+@media (prefers-reduced-motion: no-preference) {
+
+  /* 1 ── ink: letters are written one after another, as with a pen (the delay comes in --d) */
+  .ink { display: inline-block; animation: ink-in .42s cubic-bezier(.3, .7, .4, 1) var(--d, 0ms) both; }
+  .ink-space { display: inline-block; width: .3em; }
+  @keyframes ink-in {
+    0% { opacity: 0; clip-path: inset(0 100% 0 0); transform: translateY(.06em) rotate(-2deg); filter: blur(.04em); }
+    60% { opacity: 1; filter: none; }
+    100% { opacity: 1; clip-path: inset(0 -10% 0 0); transform: none; }
+  }
+
+  /* 5 ── a speech bubble puffs up from its speaker's side, then its words come in reading time */
+  .say.puff { animation: bubble-puff .38s cubic-bezier(.3, 1.4, .5, 1) var(--d, 0ms) both; }
+  .row.s0 .say.puff { transform-origin: 0 60%; }
+  .row.s1 .say.puff { transform-origin: 100% 60%; }
+  @keyframes bubble-puff { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
+  .say .wd { display: inline-block; animation: word-in .32s ease var(--d, 0ms) both; white-space: pre; }
+  @keyframes word-in { from { opacity: 0; transform: translateY(.25em); } to { opacity: 1; transform: none; } }
+
+  /* 2 ── a picture comes alive when its word is right: one small movement that fits the thing */
+  .alive-bob { animation: alive-bob .9s ease-in-out 2; }
+  .alive-sway { animation: alive-sway 1s ease-in-out 2; transform-origin: 50% 10%; }
+  .alive-puff { animation: alive-puff .8s ease-out 2; }
+  .alive-tick { animation: alive-tick 1.2s steps(6) 1; transform-origin: 50% 50%; }
+  .alive-wave { animation: alive-wave 1s ease-in-out 2; }
+  .alive-bounce { animation: alive-bounce .7s cubic-bezier(.3, .7, .4, 1) 2; transform-origin: 50% 100%; }
+  @keyframes alive-bob { 50% { transform: translateY(-4%) rotate(-2deg); } }
+  @keyframes alive-sway { 25% { transform: rotate(5deg); } 75% { transform: rotate(-5deg); } }
+  @keyframes alive-puff { 40% { transform: scale(1.1, .94); } 70% { transform: scale(.97, 1.04); } }
+  @keyframes alive-tick { to { transform: rotate(12deg); } }
+  @keyframes alive-wave { 25% { transform: translateX(-3%) skewX(3deg); } 75% { transform: translateX(3%) skewX(-3deg); } }
+  @keyframes alive-bounce { 30% { transform: translateY(-8%) scale(1.03, .97); } 55% { transform: translateY(0) scale(1.04, .95); } 75% { transform: translateY(-2%); } }
+
+  /* 3 ── one or many: copies fan out from a "these" picture and come back; a "this" picture shows a ring */
+  .many-ghost { position: fixed; pointer-events: none; z-index: 40; object-fit: contain; }
+  .one-ring { position: fixed; pointer-events: none; z-index: 40; border: .6vh solid var(--accent, #f2b53a); border-radius: 50%;
+    animation: one-ring .9s ease-out both; }
+  @keyframes one-ring { from { opacity: 1; transform: scale(.6); } to { opacity: 0; transform: scale(1.15); } }
+
+  /* 6 ── a page of the book turns: going from the cover to a chapter and back */
+  #app.page-turn { animation: page-turn .55s cubic-bezier(.3, .7, .4, 1) both; transform-origin: 0 50%; }
+  #app.page-back { animation: page-back .55s cubic-bezier(.3, .7, .4, 1) both; transform-origin: 100% 50%; }
+  @keyframes page-turn { from { opacity: .2; transform: perspective(160vh) rotateY(-24deg); box-shadow: inset 4vw 0 4vw -2vw rgba(59, 42, 30, .25); } to { opacity: 1; transform: none; } }
+  @keyframes page-back { from { opacity: .2; transform: perspective(160vh) rotateY(24deg); } to { opacity: 1; transform: none; } }
+
+  /* 7 ── the bookmark ribbon slides down when the step changes */
+  .bookmark.ribbon { animation: ribbon .5s cubic-bezier(.3, 1.3, .5, 1) both; transform-origin: 50% 0; }
+  @keyframes ribbon { from { transform: scaleY(.2) translateY(-30%); } to { transform: none; } }
+
+  /* 8 ── a new picture appears like a wash of paint spreading from the middle */
+  :is(.card, .word-card, .word-big, .choice.pic, .quiz-pic, .quiz-opt, .talk-card) img, .dictation-image, .person-big, .cover-pics img {
+    -webkit-mask-image: radial-gradient(circle at 50% 50%, #000 var(--wash), transparent calc(var(--wash) + 18%));
+    mask-image: radial-gradient(circle at 50% 50%, #000 var(--wash), transparent calc(var(--wash) + 18%));
+    animation: wash .7s ease-out both;
+  }
+  @keyframes wash { from { --wash: 0%; filter: saturate(.4) blur(.3vh); } to { --wash: 100%; filter: none; } }
+  body.same-screen #app :is(.card, .word-card, .word-big, .choice.pic, .quiz-pic, .quiz-opt, .talk-card) img,
+  body.same-screen .dictation-image, body.same-screen #app .person-big { animation: none; -webkit-mask-image: none; mask-image: none; }
+
+  /* 9 ── the star jar on a "Well done!" page: one star for each answer right the first time */
+  .star-jar { position: relative; display: flex; flex-direction: column; align-items: center; gap: .6vh; }
+  .star-jar svg { height: 20vh; width: auto; overflow: visible; }
+  .star-jar b { font-size: 3.2vh; font-weight: 900; }
+  .jar-star { position: fixed; z-index: 45; width: 5vh; height: 5vh; pointer-events: none; }
+  .star-jar .jar-pile path { animation: pile-in .3s cubic-bezier(.3, 1.4, .5, 1) var(--d) both; }
+  @keyframes pile-in { from { opacity: 0; transform: translateY(-3vh) scale(.4); } to { opacity: 1; transform: none; } }
+
+  /* 10 ── the teams' scores as columns: a ball of the team's colour drops in for each point */
+  .score-cols .ball { animation: ball-drop .5s cubic-bezier(.4, 0, .6, 1.4) var(--d) both; }
+  @keyframes ball-drop { from { opacity: 0; transform: translateY(-40vh); } 70% { opacity: 1; } to { transform: none; } }
+
+  /* 11 ── Sam, Alice and the speakers react: wondering after a wrong answer, a high five after three right in a row */
+  .wonder { animation: wonder 1.1s ease-in-out; transform-origin: 50% 100%; }
+  @keyframes wonder { 20% { transform: rotate(-4deg); } 45% { transform: rotate(3deg) translateY(-1%); } 70% { transform: rotate(-2deg); } }
+  .speaker.mirror.wonder { animation-name: wonder-m; }
+  @keyframes wonder-m { 20% { transform: scaleX(-1) rotate(-4deg); } 45% { transform: scaleX(-1) rotate(3deg) translateY(-1%); } 70% { transform: scaleX(-1) rotate(-2deg); } }
+  .high-five-l { animation: five-l .9s cubic-bezier(.3, .7, .4, 1); }
+  .high-five-r { animation: five-r .9s cubic-bezier(.3, .7, .4, 1); }
+  .speaker.mirror.high-five-l { animation-name: five-lm; }
+  .speaker.mirror.high-five-r { animation-name: five-rm; }
+  @keyframes five-l { 40% { transform: translate(5vw, -4vh) rotate(6deg); } }
+  @keyframes five-r { 40% { transform: translate(-5vw, -4vh) rotate(-6deg); } }
+  @keyframes five-lm { 0%, 100% { transform: scaleX(-1); } 40% { transform: translate(5vw, -4vh) scaleX(-1) rotate(-6deg); } }
+  @keyframes five-rm { 0%, 100% { transform: scaleX(-1); } 40% { transform: translate(-5vw, -4vh) scaleX(-1) rotate(6deg); } }
+  .five-clap { position: fixed; z-index: 45; pointer-events: none; font-size: 6vh; font-weight: 900; color: var(--role-b, #c9452a);
+    animation: five-clap .9s ease-out both; }
+  @keyframes five-clap { from { opacity: 0; transform: translate(-50%, 0) scale(.4); } 40% { opacity: 1; transform: translate(-50%, -2vh) scale(1.1); } to { opacity: 0; transform: translate(-50%, -6vh) scale(1); } }
+
+  /* 14 ── weather of the season, now and then over the cover: a few snowflakes, raindrops running down the edges */
+  .sky-bit { position: fixed; z-index: 30; pointer-events: none; top: -6vh; }
+  .sky-bit.snow { width: 2.4vh; height: 2.4vh; border-radius: 50%; background: #fff; box-shadow: 0 0 .6vh rgba(59, 42, 30, .25);
+    animation: snow-fall var(--t, 9s) linear both; }
+  @keyframes snow-fall { to { transform: translate(var(--dx, 4vw), 112vh); } }
+  .sky-bit.drop { width: .9vh; height: 3vh; border-radius: 50% 50% 50% 50% / 70% 70% 30% 30%; background: rgba(47, 111, 181, .45);
+    animation: drop-run var(--t, 3s) cubic-bezier(.5, 0, .9, .6) both; }
+  @keyframes drop-run { from { transform: translateY(0); } to { transform: translateY(112vh); } }
+}
+
+/* 12 ── the brush: a soft trail of paint behind the mouse, so the class sees where the teacher points */
+#brush-trail { position: fixed; inset: 0; z-index: 60; pointer-events: none; }

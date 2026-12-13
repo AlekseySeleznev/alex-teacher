@@ -7,15 +7,25 @@
 // A new picture is used only once its name is in DRAWN (add it after cutting the file), so until then the app
 // shows the words alone and asks the server for nothing that is not there.
 const DRAWN = [
-  // 'characters/astronaut', 'actions/sleep', …
+  'characters/vampire', 'characters/ghost', 'characters/owl', 'characters/superhero', 'characters/astronaut',
+  'characters/night-guard', 'characters/baker', 'characters/baby', 'characters/rooster', 'characters/fisherman',
+  'actions/sleep', 'actions/fly', 'actions/go-to-the-moon', 'actions/look-at-the-stars', 'actions/go-to-work',
+  'actions/play', 'actions/catch-mice', 'actions/say-boo', 'actions/make-bread', 'actions/teach-english',
+  'actions/check-notebooks', 'actions/help-sick-people', 'actions/feed-the-chickens', 'actions/pick-corn',
+  'actions/milk-the-cow', 'actions/go-for-a-walk', 'actions/eat-a-bone', 'actions/watch-the-house',
+  'actions/wake-everyone-up', 'actions/eat-seeds', 'actions/go-to-the-sea', 'actions/catch-fish',
+  'actions/cook-fish',
+  'actions/fly-over-the-city', 'actions/help-people', 'actions/catch-bad-guys', 'actions/drink-milk', 'actions/have-a-bath', 'actions/cry',
+  // still to draw: the times of day ('times/morning', …)
 ];
 
 const BANK = '../../bank/images/';
+// times of day: the clearer pictures in images/times/ once drawn (listed in DRAWN as 'times/morning' …), the Unit 8 ones until then
 const TIMES = [
-  { id: 'morning',   pic: BANK + 'unit-08/in-the-morning.jpg',   label: 'In the morning',   phrase: 'in the morning' },
-  { id: 'afternoon', pic: BANK + 'unit-08/in-the-afternoon.jpg', label: 'In the afternoon', phrase: 'in the afternoon' },
-  { id: 'evening',   pic: BANK + 'unit-08/in-the-evening.jpg',   label: 'In the evening',   phrase: 'in the evening' },
-  { id: 'night',     pic: BANK + 'unit-08/at-night.jpg',         label: 'At night',         phrase: 'at night' },
+  { id: 'morning',   pic: DRAWN.includes('times/morning') ? 'images/times/morning.jpg' : BANK + 'unit-08/in-the-morning.jpg',   label: 'In the morning',   phrase: 'in the morning' },
+  { id: 'afternoon', pic: DRAWN.includes('times/afternoon') ? 'images/times/afternoon.jpg' : BANK + 'unit-08/in-the-afternoon.jpg', label: 'In the afternoon', phrase: 'in the afternoon' },
+  { id: 'evening',   pic: DRAWN.includes('times/evening') ? 'images/times/evening.jpg' : BANK + 'unit-08/in-the-evening.jpg',   label: 'In the evening',   phrase: 'in the evening' },
+  { id: 'night',     pic: DRAWN.includes('times/night') ? 'images/times/night.jpg' : BANK + 'unit-08/at-night.jpg',         label: 'At night',         phrase: 'at night' },
 ];
 
 // what each clue shows: a bank picture, or the name of a new one (images/actions/NAME.jpg)

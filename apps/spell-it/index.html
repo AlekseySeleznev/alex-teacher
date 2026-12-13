@@ -58,7 +58,8 @@
   .word.lined .ch::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: .02em; height: .11em; border-radius: 99px; background: var(--accent); }
   .word .ch.shut { color: transparent; }
   /* the answer: the letters come one after another (→ opens them one at a time) */
-  .word .pop { animation: letter-in .4s cubic-bezier(.3, 1.5, .6, 1) both; animation-delay: calc(var(--i) * 60ms); }
+  /* written in, as with a pen (ink-in: shared/motion.css) */
+  .word .pop { animation: ink-in .42s cubic-bezier(.3, .7, .4, 1) both; animation-delay: calc(var(--i) * 70ms); }
   @keyframes letter-in { from { opacity: 0; transform: translateY(2.4vh) scale(.6); } to { opacity: 1; transform: none; } }
   .listen { flex: none; border: none; background: none; padding: 0; }
   .listen .icon { height: 7vh; margin: 0; }
@@ -93,6 +94,7 @@
 <!-- real names, when the (unpublished) roster has them; without it the game shows numbers -->
 <script src="../../shared/roster.js"></script>
 <script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
 <script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>

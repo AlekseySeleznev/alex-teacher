@@ -53,7 +53,7 @@ section.wide h2 { grid-column: 1 / -1; }
 @media (max-width: 560px) { main { grid-template-columns: 1fr; } body { padding: 16px; } }
 </style>
 </head>
-<body>
+<body class="lesson-menu">
 <h1>🏫 Classroom Menu</h1>
 <nav class="grades"><a href="menu.html" id="grade-2">Grade 2</a><a href="menu.html?grade=1" id="grade-1">Grade 1</a></nav>
 <main id="menu"></main>
@@ -92,5 +92,6 @@ for (const s of sections) {
   document.getElementById('menu').appendChild(section);
 }
 </script>
+<script src="shared/motion.js"></script>
 </body>
 </html>

@@ -422,3 +422,16 @@ body.same-screen #app :is(.say, .card, .mark, .talk-card, .word-card, .tile, .ch
   .weather-fx, .weather-fx * { animation: none !important; }
   .weather-fx :is(.drop, .flake, .leaf, .gust, .heat, .spark) { display: none; }
 }
+
+/* the scores of two or more teams as columns: one ball for each point (they drop in: shared/motion.css) */
+.score-cols { display: flex; align-items: flex-end; justify-content: center; gap: 2.4vw; }
+.score-col { display: flex; flex-direction: column; align-items: center; gap: .6vh; color: var(--team); font-weight: 900; }
+.score-col > b { font-size: 6vh; line-height: 1; }
+.score-col > .icon { height: 5vh; margin: 0; }
+.score-col .tube { display: flex; flex-direction: column-reverse; align-items: center; gap: .4vh; width: 9vh; height: 40vh; padding: .6vh;
+  border: .5vh solid var(--ink); border-top: none; border-radius: 0 0 3vh 3vh; background: rgba(255, 255, 255, .55); }
+.score-col .ball { flex: none; width: calc(min(7.4vh, 38vh / var(--most) - .4vh)); aspect-ratio: 1; border-radius: 50%;
+  background: var(--team); border: .3vh solid var(--ink); }
+.score-col .team-name { display: flex; align-items: center; gap: .4vw; font-size: 3.2vh; }
+.score-col .team-name img { height: 5vh; width: auto; }
+.score-col.best .tube { box-shadow: 0 0 0 .6vh var(--accent); }

@@ -200,7 +200,14 @@ function quizQuestionHtml() {
 
 function quizScoresHtml() {
   const totals = quizTotals(), best = Math.max(...totals), out = quiz.teams === 'class' ? ` <small>of ${quiz.questions.length}</small>` : '';
-  const rows = quizTeams().map((t, k) => `<div class="score-row team-${t.colour} ${totals[k] === best && best > 0 ? 'best' : ''}">
+  // two or more teams: a column each, a ball of the team's colour drops in for every point (shared/motion.css)
+  const teams = quizTeams(), most = Math.max(4, best);
+  const cols = teams.length > 1 ? `<div class="score-cols" style="--most:${most}">${teams.map((t, k) => `
+      <div class="score-col team-${t.colour} ${totals[k] === best && best > 0 ? 'best' : ''}">
+        <b>${totals[k]}</b>${totals[k] === best && best > 0 ? icon('trophy') : ''}
+        <div class="tube">${Array.from({ length: totals[k] }, (_, j) => `<i class="ball" style="--d:${450 + j * 320 + k * 90}ms"></i>`).join('')}</div>
+        <div class="team-name">${quizFaces(t)}<span>${t.name}</span></div></div>`).join('')}</div>` : '';
+  const rows = cols || quizTeams().map((t, k) => `<div class="score-row team-${t.colour} ${totals[k] === best && best > 0 ? 'best' : ''}">
       ${quizFaces(t)}<span>${t.name}</span><b>${totals[k]}${out}</b>${totals[k] === best && best > 0 ? icon('trophy') : ''}</div>`).join('');
   return `${teacherBar('<button class="back" data-q="back">◀ Back</button>')}
     <div class="splash">

@@ -157,10 +157,31 @@ function clock({ h, m }, halves = false) {
     ['hour', (h % 12) * 30 + m / 2, 58, 17, '#17150f'],
   ]) {
     const [x, y] = point(degrees, length);
-    svg('line', { class: name, x1: 150, y1: 150, x2: x, y2: y, stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round' }, root);
+    svg('line', { class: name, 'data-deg': degrees, x1: 150, y1: 150, x2: x, y2: y, stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round' }, root);
   }
   svg('circle', { cx: 150, cy: 150, r: 11, fill: '#17150f' }, root);
   return root;
+}
+
+// the hands turn smoothly from where they were to the new time (the long way round never)
+let handsWere = null;
+function turnHands(face) {
+  const now = {};
+  face.querySelectorAll('line[data-deg]').forEach(line => { now[line.getAttribute('class')] = Number(line.dataset.deg); });
+  const was = handsWere;
+  handsWere = now;
+  if (!was || matchMedia('(prefers-reduced-motion: reduce)').matches) return face;
+  face.querySelectorAll('line[data-deg]').forEach(line => {
+    const name = line.getAttribute('class');
+    if (was[name] === undefined) return;
+    let turn = ((now[name] - was[name]) % 360 + 360) % 360;   // forward, unless going back is shorter
+    if (turn > 180) turn -= 360;
+    if (!turn) return;
+    Object.assign(line.style, { transformBox: 'view-box', transformOrigin: '150px 150px' });
+    line.animate([{ transform: `rotate(${-turn}deg)` }, { transform: 'none' }],
+      { duration: Math.min(900, 250 + Math.abs(turn) * 4), easing: 'cubic-bezier(.3, .7, .4, 1)' });
+  });
+  return face;
 }
 
 // ── screens ──
@@ -243,7 +264,7 @@ function showSay() {
   board.append(question, stage, answer);
   let open = false;
 
-  const drawClock = () => stage.replaceChildren(clock(time, round.halves));
+  const drawClock = () => stage.replaceChildren(turnHands(clock(time, round.halves)));
   const look = () => {
     clearTimeout(timer);
     drawClock();
@@ -347,7 +368,7 @@ function showSet() {
 
   const stage = el('div', 'stage');
   const message = el('p', 'sentence');
-  const draw = () => stage.querySelector('svg').replaceWith(clock(made));
+  const draw = () => stage.querySelector('svg').replaceWith(turnHands(clock(made)));
   const change = (key, delta) => {
     if (step !== 'make') return;
     if (key === 'h') made.h = delta > 0 ? nextHour(made.h) : prevHour(made.h);
@@ -389,7 +410,7 @@ function showSet() {
     if (step === 'done') return move(1);
     if (step === 'read') {
       step = 'make';
-      stage.append(clock(made), controls);
+      stage.append(turnHands(clock(made)), controls);
       board.replaceChildren(el('p', 'note', '🕒 Clock maker: move the hands.'), stage, message);
       main.textContent = '✔ Check';
       answer.hidden = false;
@@ -420,6 +441,7 @@ document.addEventListener('mousedown', e => { if (e.button === 1 && forward) { e
 
 showStart();
 </script>
+<script src="../../shared/motion.js"></script>
 <script src="../../shared/menu-button.js"></script>
 </body>
 </html>

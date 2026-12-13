@@ -242,14 +242,14 @@ function startExercise(ex, level = 'book') {
   const items = level === 'book' ? EXERCISES[ex].book() : EXERCISES[ex].make();
   if (!items.length) return;       // pictures still loading: the next tap works
   items.forEach(castSpeakers);
-  state = { screen: 'exercise', ex, level, items, i: 0 };
+  state = { screen: 'exercise', ex, level, items, i: 0, stars: 0, streak: 0 };
   history = [];
   freshItem();
   render();
 }
 
 function freshItem() {
-  Object.assign(state, { solved: false, tried: [], used: [], placed: 0, shake: null, asked: false });
+  Object.assign(state, { solved: false, tried: [], used: [], placed: 0, shake: null, asked: false, missed: false });
 }
 
 // ── STUDENT PICKER (../../shared/student-picker.js) ────────────────
@@ -277,29 +277,51 @@ function choosePracticeClass(c) {
 
 function solve() {
   state.solved = true;
+  // a star for the jar when it was right the first time; three in a row: the speakers give a high five
+  const first = !state.tried.length && !state.missed;
+  if (first) state.stars++;
+  state.streak = first ? state.streak + 1 : 0;
   pluck();
   speak(state.items[state.i].say);
   cheer();             // after the render that shows the right answer
   surpriseMaybe();
+  setTimeout(solvedMotion, 0);
+}
+
+// shared/motion.js after the render that shows the right answer: the picture comes alive (and in Unit 11 shows
+// one or many), the speakers give each other a high five after three right answers in a row
+function solvedMotion() {
+  if (typeof motionAlive !== 'function') return;
+  const item = state.items[state.i];
+  const pic = document.querySelector('.exercise .choice.pic.right img') || document.querySelector('.exercise .card img, .exercise .person-big');
+  if (!(typeof oneManyNow === 'function' && oneManyNow(item, pic))) motionAlive(pic, item.say);
+  if (state.streak && state.streak % 3 === 0) motionHighFive(document.querySelector('.speaker.left'), document.querySelector('.speaker.right'));
 }
 
 function choose(k) {
   const item = state.items[state.i];
   if (state.solved || state.tried.includes(k)) return;
   if (k === item.answer) solve();
-  else { state.tried.push(k); state.shake = k; }
+  else { state.tried.push(k); state.shake = k; state.streak = 0; }
   render();
+  // a wrong answer: the one who answers wonders for a moment
+  if (k !== item.answer && typeof motionWonder === 'function') motionWonder(document.querySelector('.speaker.right'));
 }
 
 function placeTile(t) {
   const item = state.items[state.i];
   if (state.solved || state.used.includes(t)) return;
+  // the word flies from its tile to its place in the sentence (shared/motion.js)
+  const tile = document.querySelector(`[data-act="tile"][data-t="${t}"]`);
+  const from = tile && tile.getBoundingClientRect();
   if (item.words[item.tiles[t]] === item.words[state.placed]) {
     state.used.push(t);
     state.placed++;
     if (state.placed === item.words.length) solve();
-  } else state.shake = t;
+  } else { state.shake = t; state.missed = true; }
   render();
+  const placed = document.querySelectorAll('.built');
+  if (from && placed.length === state.placed && typeof motionFly === 'function' && !state.shake) motionFly(placed[placed.length - 1], from);
 }
 
 // Space, → , the wheel button or Next: first a student (if the automatic picker is on),
@@ -324,8 +346,9 @@ function nextItem() {
     freshItem();
     render();
   } else {
-    showScreen('exdone', { ex: state.ex, level: state.level });
+    showScreen('exdone', { ex: state.ex, level: state.level, stars: state.stars, of: state.items.length });
     cheer({ big: true });
+    if (typeof starJar === 'function') starJar(document.querySelector('.star-jar'));
   }
 }
 
@@ -358,7 +381,8 @@ function renderPractice() {
 }
 
 function gapHtml(text, item) {
-  const filled = `<b class="filled">${item.fill}</b>`;
+  // the answer is written in, letter by letter, as with a pen (shared/motion.js)
+  const filled = `<b class="filled">${typeof inkHtml === 'function' ? inkHtml(item.fill) : item.fill}</b>`;
   return text.replace('___', state.solved ? filled : '<span class="gap">&nbsp;</span>');
 }
 
@@ -480,8 +504,17 @@ function renderExDone() {
     : `<button class="back" data-act="exercise" data-id="${state.ex}" data-level="book">${LEVELS.book}</button>`;
   // Sam and Alice cheer at the sides (cheer({ big: true }) makes them hop, with confetti)
   splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
-      <div class="middle"><h1>${icon('star')} Well done! ${icon('medal')}</h1><div class="line">${EXERCISES[state.ex].name} · ${LEVELS[state.level]}</div></div>
+      <div class="middle"><h1>${icon('star')} Well done! ${icon('medal')}</h1><div class="line">${EXERCISES[state.ex].name} · ${LEVELS[state.level]}</div>
+        ${typeof starJarHtml === 'function' && state.of ? starJarHtml(state.stars, state.of) : ''}</div>
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
     `${again}${nextButton(state.level === 'book' ? `${icon('star')} Extra ▶` : `${icon('star')} More Extra ▶`)}`,
     `<button class="back" data-act="quit-done">${icon('practice')} Exercises</button>`);
+}
+
+// "This is / These are": the right picture shows one (a ring round it) or many (copies fan out), shared/motion.js
+function oneManyNow(item, pic) {
+  const id = item.keys && item.keys[0];
+  if (!pic || !id || !CLOTHES[id] || !/\b(This is|These are|This isn|These aren)/.test(item.say)) return false;
+  motionOneMany(pic, isMany(id));
+  return true;
 }

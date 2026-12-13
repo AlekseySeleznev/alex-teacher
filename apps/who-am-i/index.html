@@ -24,6 +24,14 @@
   .secret { position: absolute; top: -2.6vh; right: 1.4vw; padding: .4vh 1vw; font-size: 2.6vh; font-weight: 900; letter-spacing: .18em;
     color: var(--role-b); background: var(--paper); border: .5vh solid var(--role-b); border-radius: var(--hand-2); transform: rotate(4deg); }
   .ask { margin-top: .6vh; padding-right: 9vw; font-size: min(5vh, 2.8vw); font-weight: 900; text-align: center; line-height: 1.1; white-space: nowrap; }
+  /* the guessed character, shown big in the middle for a few seconds: flies out of its card and back */
+  .spot { position: fixed; inset: 0; z-index: 35; display: grid; place-items: center; background: rgba(59, 42, 30, .3); cursor: pointer; }
+  .spot .big { display: flex; flex-direction: column; align-items: center; gap: 1vh; padding: 3vh 4vw 2.4vh; background: var(--card);
+    border: .8vh solid var(--ok); border-radius: var(--hand); box-shadow: 1vh 1.4vh 0 var(--ink-soft); will-change: transform; }
+  .spot img { height: 58vh; max-width: 60vw; object-fit: contain; animation: spot-sway 2.6s ease-in-out .8s infinite alternate; }
+  .spot b { font-size: 7vh; font-weight: 900; line-height: 1.1; color: var(--ok); white-space: nowrap; }
+  @keyframes spot-sway { from { transform: translateY(0) rotate(-1.5deg); } to { transform: translateY(-1.6vh) rotate(1.5deg); } }
+  @media (prefers-reduced-motion: reduce) { .spot img { animation: none; } }
   .ask.solved { color: var(--ok); animation: settle .45s ease-out both; }
   .suspects { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.8vh 1vw; }
   .suspects .card { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: .3vh;
@@ -37,12 +45,16 @@
   .suspects .mark { position: absolute; right: -1.4vh; top: -1.4vh; width: 7vh; height: 7vh; padding: .8vh; border-radius: 50%; }
 
   .clues { min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.4vh; }
-  .clue { min-height: 0; display: grid; grid-template-columns: 36% minmax(0, 1fr); padding: 0; overflow: hidden; text-align: left;
+  .clue { min-height: 0; display: grid; grid-template-columns: 40% minmax(0, 1fr); padding: 0; overflow: hidden; text-align: left;
     background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
   .clue:nth-child(2n) { border-radius: var(--hand-2); }
-  .time { min-width: 0; min-height: 0; display: flex; align-items: center; gap: .8vw; padding: .8vh .8vw; border-right: var(--line-w) solid var(--ink); }
-  .time img { flex: none; height: 100%; max-height: min(12vh, 8vw); aspect-ratio: 1; object-fit: cover; border-radius: 1vh; background: #fff; }
-  .time b { font-size: min(3.4vh, 1.8vw); font-weight: 900; line-height: 1.1; }
+  /* the time of day: a big picture filling the column, its name in a band underneath */
+  .time { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: var(--line-w) solid var(--ink); }
+  .time img { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: #fff; }
+  .time b { flex: none; padding: .5vh .6vw .6vh; text-align: center; font-size: min(3.2vh, 1.9vw); font-weight: 900; line-height: 1.1;
+    white-space: nowrap; border-top: var(--line-w) solid var(--ink); }
+  .time:not(:has(img)) { justify-content: center; }
+  .time:not(:has(img)) b { border-top: 0; }
   .clue.morning .time { background: #fde3bf; }
   .clue.afternoon .time { background: #d6edf0; }
   .clue.evening .time { background: #f6d9cb; }
@@ -126,6 +138,7 @@
 </div>
 
 <script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>
 <script src="data.js"></script>
@@ -171,6 +184,7 @@ function pickSuspects() {
 }
 
 function next() {
+  closeSpot(true);
   let n;
   do { n = Math.floor(Math.random() * CHARACTERS.length); } while (n === idx && CHARACTERS.length > 1);
   idx = n; revealed = false;
@@ -300,6 +314,7 @@ function swapRoles() {
 }
 
 function setMode(m) {
+  closeSpot(true);
   mode = m;
   try { localStorage.setItem('who.mode', m); } catch {}
   const dlg = m === 'dialog';
@@ -325,6 +340,56 @@ function reveal() {
   renderGo();
   [523, 659, 784, 1047].forEach((f, k) => tone(f, .35, k * .1));
   if (typeof cheer === 'function') cheer({ big: true });
+  showSpot();
+}
+
+// ---------- the guessed character, big in the middle ----------
+const SPOT_MS = 3200;
+let spot = null;
+function spotFrom(big) {
+  // the transform that puts the big picture over the small one in the right card (null if that card is not on screen)
+  const small = document.querySelector('.suspects .card.yes img');
+  const a = small && small.getBoundingClientRect();
+  if (!a || !a.width) return null;
+  const r = big.getBoundingClientRect(), b = big.querySelector('img').getBoundingClientRect();
+  const s = a.height / b.height, cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  const tx = a.left + a.width / 2 - cx - s * (b.left + b.width / 2 - cx);
+  const ty = a.top + a.height / 2 - cy - s * (b.top + b.height / 2 - cy);
+  return `translate(${tx}px, ${ty}px) scale(${s})`;
+}
+function showSpot() {
+  closeSpot(true);
+  const ch = CHARACTERS[idx], src = characterPic(ch);
+  if (!src) return;                                   // no picture yet: the card and the title are enough
+  const small = document.querySelector('.suspects .card.yes img');
+  const el = document.createElement('div');
+  el.className = 'spot';
+  el.innerHTML = `<div class="big">${picTag(src)}<b>${iAm(ch)}</b></div>`;
+  const img = el.querySelector('img');
+  if (small && small.naturalWidth) img.style.aspectRatio = `${small.naturalWidth} / ${small.naturalHeight}`;
+  document.body.append(el);
+  const big = el.firstElementChild;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const from = still ? null : spotFrom(big);
+  el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' });
+  if (from) big.animate([{ transform: from, opacity: .7 }, { transform: 'scale(1.04)', opacity: 1, offset: .75 }, { transform: 'none' }],
+    { duration: 800, easing: 'cubic-bezier(.22, .8, .3, 1)' });
+  else big.animate([{ transform: 'scale(.85)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'ease-out' });
+  el.addEventListener('click', () => closeSpot());
+  spot = { el, big, timer: setTimeout(() => closeSpot(), SPOT_MS) };
+}
+function closeSpot(instant = false) {
+  if (!spot) return;
+  const { el, big, timer } = spot;
+  spot = null;
+  clearTimeout(timer);
+  if (instant) { el.remove(); return; }
+  const to = matchMedia('(prefers-reduced-motion: reduce)').matches ? null : spotFrom(big);
+  el.style.pointerEvents = 'none';
+  big.querySelector('img').style.animation = 'none';
+  big.animate(to ? [{ transform: 'none' }, { transform: to, opacity: .4 }] : [{ opacity: 1 }, { opacity: 0 }],
+    { duration: 600, easing: 'cubic-bezier(.5, 0, .75, .4)', fill: 'forwards' });
+  el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
 }
 
 function toggleQA() {
@@ -364,6 +429,7 @@ $('bar').addEventListener('click', e => {
 document.addEventListener('keydown', e => {
   if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
+  if (spot) { closeSpot(k === 'n' || k === 'd'); if (k !== 'n' && k !== 'd') return; }
   if (k === 'r') reveal();
   else if (k === 'n') next();
   else if (k === 'm') toggleSound();

@@ -613,6 +613,9 @@ function showAnswer() {
         const span = document.createElement('span');
         span.className = ch === ' ' ? 'letter space' : 'letter';
         span.textContent = ch === ' ' ? ' ' : ch;
+        // written in, letter by letter, as with a pen (shared/motion.css)
+        if (ch !== ' ') { span.classList.add('ink'); span.style.setProperty('--d', `${70 * display.children.length}ms`);
+            span.addEventListener('animationend', () => span.classList.remove('ink'), { once: true }); }  // "Spell it" lights them later
         display.appendChild(span);
     });
 
