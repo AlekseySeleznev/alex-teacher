@@ -2,6 +2,8 @@
 const dictationData = {
     "1": {
         title: "Unit 1. Our new things",
+        // pictures from the word bank in our own style: bank/images/unit-01/<word>.jpg
+        bank: "unit-01",
         words: [
             "classroom", "table", "computer", "peg", "pencil case",
             "poster", "picture", "drawers", "cupboard", "CD player"

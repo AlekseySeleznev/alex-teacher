@@ -1,0 +1,97 @@
+/* Dictation in the picture-book look of the grade 2 apps (shared/theme.css + shared/picture-book.css).
+   Linked last: css/style.css keeps the layout of the dictation screens, this file gives them the shared look.
+   The menu page (index.html) uses only this file on top of the shared ones. */
+
+/* the old green names now point at the shared colours, so css/style.css follows them */
+:root {
+  --green-900: var(--ink); --green-700: var(--ink); --green-600: var(--deep); --green-300: var(--accent);
+  --text: var(--ink); --text-soft: var(--muted); --bg: var(--paper); --warn: var(--no);
+  --frame-shadow: .3vh .6vh 0 var(--ink-soft);
+}
+
+body { display: block; padding: 0; min-height: 0; color: var(--ink); }
+#app { align-items: center; justify-content: center; }
+h1, h2 { color: var(--ink); }
+p { color: var(--muted); font-size: 2.8vh; }
+
+/* buttons: the shared ones (.next.ready mustard for the way on, .back quiet); a plain button has no green */
+:where(#app) button { background: transparent; color: var(--ink); box-shadow: none; padding: 1.4vh 2.6vw; font-size: 3vh; font-weight: 900; }
+:where(#app) button:hover { background-color: transparent; transform: none; }
+#app .next { font-size: 3.6vh; padding: 1.6vh 3vw; }
+#app .back { font-size: 2.8vh; padding: 1.2vh 2vw; }
+.button-group { gap: 1.6vw; align-items: center; }
+
+/* ── the sheet in the middle (first screen, roller, pencils down) ── */
+.container {
+  background: rgba(255, 255, 255, .6); border: var(--line-w) solid var(--ink); border-radius: var(--hand);
+  box-shadow: .4vh .7vh 0 var(--ink-soft); padding: 3.4vh 3vw; max-width: 130vh; animation: screen-in .45s ease both;
+}
+/* the picture screens take the whole page */
+.container.wide { max-width: none; width: 100%; height: 100%; display: flex; flex-direction: column; justify-content: center;
+  padding: 1.4vh 2vw; background: transparent; border: none; box-shadow: none; }
+
+/* first screen */
+.instruction-text { font-size: 2.6vh; margin: 0 0 1vh; }
+#date-display { font-size: 4.2vh; font-weight: 900; color: var(--ink); background: var(--card); border: .4vh dashed var(--edge);
+  border-radius: var(--hand-2); padding: 1vh 2.4vw; margin: 0 0 2vh; }
+.unit-title { font-size: 4.6vh; margin: 0 0 2.4vh; }
+.good-luck-text { font-size: 4vh; margin: 2vh 0 2vh; color: var(--role-a); }
+.key-hint { font-size: 1.9vh; margin: 2.4vh 0 0; color: var(--muted); }
+.choose-rows { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
+.choose-row { display: flex; align-items: center; gap: .8vw; }
+.choose-label { width: 7vw; text-align: right; font-size: 2.8vh; font-weight: 900; color: var(--muted); }
+.choose-note { width: 21vw; text-align: left; font-size: 2.3vh; font-weight: 800; color: var(--muted); }
+#app .pick { min-width: 8vw; padding: .9vh 1.4vw; font-size: 3vh; background: var(--card); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+#app .pick.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+
+/* the pictures: one ink frame */
+.dictation-image, .picture-fallback { background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: var(--frame-shadow); }
+
+/* the timer: mustard, warm brick red with stripes in the last seconds */
+.progress-container { height: 3.4vh; background: var(--soft); border: .35vh solid var(--ink); border-radius: var(--hand-2); }
+.progress-bar { background-color: var(--accent); border-radius: 0; }
+.progress-bar.paused { background-color: var(--edge); }
+#pause-note { font-size: 2.8vh; color: var(--no); }
+.dot { width: 1.8vh; height: 1.8vh; background: var(--dot); }
+.dot.done { background: var(--accent); }
+.dot.current { background: var(--ink); }
+
+/* the student's number: a big circle, blue for a boy and pink for a girl (as on the pair screens) */
+.student-box { width: 30vh; height: 30vh; margin: 2vh auto; border-radius: 50%; font-size: 15vh; font-weight: 900; color: var(--ink);
+  background: var(--card); border: .7vh solid var(--ink); box-shadow: .4vh .7vh 0 var(--ink-soft); min-height: 0; }
+.student-box.boy { background: #dcecfb; border-color: #2f6fb5; }
+.student-box.girl { background: #fbe1ec; border-color: #c2457f; }
+
+/* the answer and spelling */
+.answer-text { color: var(--ink); font-size: min(11vh, 7vw); }
+.answer-text .letter.on { color: var(--role-b); }
+.answer-text.finale .letter { color: var(--ink); }
+#check-word-title { font-size: 3.4vh; color: var(--muted); }
+
+/* pencils down */
+.big-icon { height: 22vh; width: auto; margin-bottom: 1vh; }
+
+/* the finish page: Sam and Alice (shared .hosts and .stamp-title) */
+#screen-finish p { font-size: 3vh; font-weight: 800; }
+#screen-finish .button-group { margin-top: 2vh; }
+
+#toast { background: var(--ink); font-size: 2.4vh; }
+
+/* ── the menu: a cover with the units ── */
+.menu-page .cover-title { margin-bottom: .6vh; }
+.unit-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vh 1vw; width: min(62vw, 120vh); }
+.unit-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3vh; min-height: 10.5vh;
+  padding: 1vh .8vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand);
+  box-shadow: inset 0 .6vh 0 rgba(255, 255, 255, .55), 0 .7vh 0 #cdb991, 0 1vh 1vh rgba(59, 42, 30, .16);
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+.unit-btn:nth-child(2n) { border-radius: var(--hand-2); }
+.unit-btn b { font-size: 3.2vh; font-weight: 900; line-height: 1.1; }
+.unit-btn span { font-size: 1.9vh; font-weight: 800; line-height: 1.15; color: var(--muted); }
+.unit-btn.extra { background: var(--pale); }
+.unit-btn.extra b { font-size: 2.4vh; }
+@media (hover: hover) { .unit-btn:hover { transform: translateY(-.4vh); } }
+.unit-btn:active { transform: translateY(.6vh); box-shadow: 0 .1vh 0 #cdb991; }
+.menu-page .cover .host { height: 56vh; }
+@media (prefers-reduced-motion: reduce) { .unit-btn { transition: none; } }

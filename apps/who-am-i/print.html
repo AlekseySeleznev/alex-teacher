@@ -36,7 +36,7 @@ th, td { border-right: 1pt solid var(--line); border-bottom: 1pt solid var(--lin
 th:last-child, td:last-child { border-right: none; }
 tr:last-child td { border-bottom: none; }
 thead th { height: 11mm; font-size: 12.5pt; font-weight: 800; border-bottom: 1.5pt solid var(--ink); }
-thead th .ic { font-size: 15pt; margin-right: 1.5mm; }
+thead th .ic { height: 8mm; width: 8mm; object-fit: cover; border-radius: 1.5mm; vertical-align: middle; margin-right: 1.5mm; }
 th.c { width: 23%; background: #f1f2f7; }
 th.morning   { background: #ffe2b3; }
 th.afternoon { background: #cdeefd; }
@@ -45,10 +45,10 @@ th.night     { background: #d5d8f3; }
 
 td.who { text-align: left; padding: 0 3mm; background: #fafbfd; }
 td.who .wrap { display: flex; align-items: center; gap: 3mm; }
-td.who .em { font-size: 30pt; line-height: 1; }
+td.who .em { height: 18mm; width: 18mm; object-fit: contain; }
 td.who .nm { font-size: 14pt; font-weight: 800; }
 td.who .no { font-size: 9pt; color: #9aa0b8; font-weight: 700; display: block; }
-td .em2 { font-size: 16pt; line-height: 1; display: block; margin-bottom: .8mm; }
+td .em2 { height: 10mm; width: 10mm; object-fit: contain; display: block; margin: 0 auto .8mm; }
 td .tx { display: block; font-size: 11.5pt; font-weight: 700; line-height: 1.15; padding: 0 2mm; }
 
 /* option: hide the character column (worksheet for guessing) */
@@ -65,7 +65,7 @@ body.no-names td.who .wrap::after { content: 'Who am I? ____________'; font-size
 </head>
 <body>
 <div class="bar">
-  <button onclick="window.print()">🖨 Print</button>
+  <button onclick="window.print()">Print</button>
   <label><input type="checkbox" id="hide"> Hide the characters (guessing worksheet)</label>
   <span style="opacity:.7">A4 landscape · 8 characters per page</span>
 </div>
@@ -82,18 +82,18 @@ for (let p = 0; p < total; p++) {
   const sheet = document.createElement('section');
   sheet.className = 'sheet';
   sheet.innerHTML = `
-    <h1>🕵️ Who Am I? <small>Page ${p + 1} / ${total}</small></h1>
+    <h1>Who Am I? <small>Page ${p + 1} / ${total}</small></h1>
     <table>
       <thead><tr>
         <th class="c">Character</th>
-        ${TIMES.map(t => `<th class="${t.id}"><span class="ic">${t.ic}</span>${t.label}</th>`).join('')}
+        ${TIMES.map(t => `<th class="${t.id}">${picTag(t.pic, 'ic')}${t.label}</th>`).join('')}
       </tr></thead>
       <tbody>
         ${chunk.map((c, i) => `<tr>
-          <td class="who"><div class="wrap"><span class="em">${c.emoji}</span>
+          <td class="who"><div class="wrap">${picTag(characterPic(c), 'em')}
             <span><span class="no">${p * PER_PAGE + i + 1}</span><span class="nm">${c.name}</span></span></div></td>
-          ${TIMES.map(t => { const [em, verb] = c.clues[t.id];
-            return `<td><span class="em2">${em}</span><span class="tx">I ${verb}<br>${t.phrase}.</span></td>`; }).join('')}
+          ${TIMES.map(t => { const verb = c.clues[t.id];
+            return `<td>${picTag(actionPic(verb), 'em2')}<span class="tx">I ${verb}<br>${t.phrase}.</span></td>`; }).join('')}
         </tr>`).join('')}
         ${Array.from({ length: PER_PAGE - chunk.length }, () => `<tr><td class="who"></td>${TIMES.map(() => '<td></td>').join('')}</tr>`).join('')}
       </tbody>

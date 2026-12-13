@@ -66,6 +66,15 @@ read at button size; they become transparent PNGs in <code>shared/icons/</code> 
 <code>apps/unit-10-talk/images/cues/</code>. Attach the file named on each card (in <code>prompts/</code>). Save results in
 <code>_sources/interface/</code>. Arrows (◀ ▶) stay as text: they must be sharp at every size.</p>
 <div id="ui-list"></div>
+<h2>🕵️ Who Am I?: characters and clues</h2>
+<p>For <code>apps/who-am-i/</code>: the secret characters and the pictures of what they do. Until a picture is drawn the app
+shows the words alone. Save results in <code>_sources/who-am-i/</code> (or drop them in <code>temp/</code>); Claude cuts the
+<b>characters</b> into transparent PNGs in <code>apps/who-am-i/images/characters/</code> and the <b>clues</b> into square white
+JPGs in <code>apps/who-am-i/images/actions/</code>, then adds their names to <code>DRAWN</code> in <code>apps/who-am-i/data.js</code>.
+Already drawn and reused: Sam (schoolboy), the cat, the dog, teacher, doctor and farmer (Unit 9), and get up, have breakfast,
+go to school, go home, have dinner, go to bed, the hospital and play football (Units 8–10).
+A clue picture must not give the character away: it shows the thing or a cast member, never the secret character.</p>
+<div id="who-list"></div>
 </section>
 <h2>Yellow style (current)</h2>
 <p id="count"></p>
@@ -1551,6 +1560,84 @@ BOTTOM ROW, three pictures, left to right:
 3. one wrapped present: a square box in tomato red with a wide leaf-green ribbon and a big bow on top, a little gift tag hanging from it.` },
   ];
 
+
+  // ── Who Am I? (apps/who-am-i/): secret characters and their clues ──
+  const WHO_CHARS_INTRO = `Use the attached picture of Sam and Alice for the style, the line, the colours and the proportions: every figure must look drawn by the same hand.
+SECRET CHARACTERS for a guessing game for seven- and eight-year-olds: friendly, funny and warm, never scary. Each one stands alone, full-length from head to feet (or from the top of the head to the bottom of the sheet or tail), turned slightly in a relaxed three-quarter view, smiling. Each must be recognised at a glance by its clothes or shape alone, with no writing, numbers, logos or flags anywhere. Correct anatomy: two arms, two hands with five fingers.
+Create a character sheet. Landscape 16:9. One row of five, standing on the same invisible ground line, with wide white gaps between them; grown-ups about one and a half times as tall as Sam, children and animals as described. No frames, no dividing lines.`;
+  const whoChars = (id, title, files, rows) => ({ id, title, attach: 'prompts/sam-and-alice.webp', files,
+    text: `${STYLE_A}\n${WHO_CHARS_INTRO}\nLEFT TO RIGHT:\n${rows}\nNothing else in the picture.` });
+  const WHO_ACTIONS_INTRO = `CLUES for a guessing game: each picture shows ONE thing someone does at a time of day, clear at a glance for seven-year-olds. Show the thing, or a person from the cast doing it, but never a vampire, ghost, superhero, astronaut or other costume character: the picture is a clue, not the answer.`;
+  const whoActions = (id, title, attach, files, rows) => bank(id, title, attach, `apps/who-am-i/images/actions/${files} (square JPG)`,
+    `${WHO_ACTIONS_INTRO}\n${rows}`);
+
+  const WHO_SHEETS = [
+    whoChars('who-chars-1', 'Who Am I? 1 · Vampire, ghost, owl, superhero, astronaut (5)',
+      'apps/who-am-i/images/characters/vampire, ghost, owl, superhero, astronaut (transparent PNG)',
+`1. a vampire: a friendly little vampire boy of about eight, as tall as Sam, pale skin, black hair slicked back to a point on his forehead, a big grin with two tiny white fangs; a black cape with a tomato-red lining and a high stand-up collar, a red waistcoat, black trousers and shoes; one hand holding the edge of the cape out like a wing;
+2. a ghost: a small round friendly ghost, about as tall as Sam, a floating white sheet with a soft wavy bottom edge, no legs, two dark oval eyes and a little round open mouth, both arms raised as if saying "boo", floating a little above the ground line;
+3. an owl: a brown tawny owl with cream speckles on its chest and two big round eyes, standing on a short piece of branch, half as tall as Sam;
+4. a superhero: a girl superhero of about eight, as tall as Sam, warm light-brown skin, a short black ponytail, a cobalt-blue suit with a plain mustard-yellow star on the chest, a tomato-red cape blowing to one side, a small red eye mask, red boots, hands on her hips;
+5. an astronaut: a woman astronaut, as tall as Mum, in a puffy white spacesuit with teal and orange patches and a small backpack, round helmet with the visor up so we see her smiling face, holding one big glove up in a wave.`),
+    whoChars('who-chars-2', 'Who Am I? 2 · Night guard, baker, baby, rooster, fisherman (5)',
+      'apps/who-am-i/images/characters/night-guard, baker, baby, rooster, fisherman (transparent PNG)',
+`1. a night guard: a tall man of about 45, dark-brown skin, a short grey beard, a dark navy-blue uniform with a peaked cap and a plain round badge, a bunch of keys on his belt, holding a switched-on torch with a short beam of light;
+2. a baker: a round, cheerful woman baker of about 40, pale pink skin, rosy cheeks, a tall white baker's hat, a white jacket and a white apron with flour on it, holding a wooden tray with three golden loaves of bread;
+3. a baby: a baby of about one year sitting on the ground, light-brown skin, a little curl of black hair, a mustard-yellow babygro, holding a teal rattle up and laughing;
+4. a rooster: a proud rooster with a big red comb, orange and brown feathers and a long dark-green tail, standing tall with his chest out and his beak open as if crowing, about as tall as Sam's knees;
+5. a fisherman: an old fisherman of about 65, pale skin, a bushy white beard, a yellow raincoat and a yellow sou'wester hat, green rubber boots, a fishing rod over his shoulder.`),
+    whoActions('who-clues-1', 'Who Am I? clues 1 · Sleep, fly, Moon, stars, work, play (6)', 'prompts/cast-1-family.jpg',
+      'sleep, fly, go-to-the-moon, look-at-the-stars, go-to-work, play',
+`TOP ROW, left to right:
+1. sleep: ${CAST.sam} Fast asleep on a sofa under a blanket in the daytime, eyes closed, mouth a little open, sunshine coming through a window behind; no "Z" letters;
+2. fly: a small dark-brown bat flying across a big round pale-yellow full moon, wings wide open;
+3. go to the Moon: a white and red rocket with round windows taking off towards a cream crescent moon, puffs of smoke under it.
+BOTTOM ROW, left to right:
+4. look at the stars: a brass telescope on three wooden legs pointing up at a small patch of dark-blue night sky full of bright yellow stars;
+5. go to work: a front door opening onto a dark evening street, with a navy cap, a torch and a bunch of keys on a hook beside it;
+6. play: a ball of tomato-red wool unrolling across the floor, its thread looping in big curls.`),
+    whoActions('who-clues-2', 'Who Am I? clues 2 · Mice, BOO, bread, English, notebooks, sick people (6)', 'prompts/cast-1-family.jpg',
+      'catch-mice, say-boo, make-bread, teach-english, check-notebooks, help-sick-people',
+`TOP ROW, left to right:
+1. catch mice: a little grey mouse with a long tail running towards a small arched mouse hole at the bottom of a wall;
+2. say "BOO!": ${CAST.brother} Jumping back in fright with both hands up, eyes wide and mouth open, his spiky hair standing straight up; nothing else around him and no writing;
+3. make bread: a round ball of dough on a floury wooden board with a rolling pin, and two golden loaves just out of the oven beside it.
+BOTTOM ROW, left to right:
+4. teach English: a green classroom board with a big red apple drawn on it in chalk, a wooden pointer and an open picture book on the desk in front; no letters anywhere;
+5. check notebooks: a pile of exercise books, the top one open with wavy lines of scribble (not real letters) and a red pen drawing a big red tick on the page;
+6. help sick people: a green first-aid box with a white plus sign, a roll of bandage, a thermometer and a plaster, on a little table.`),
+    whoActions('who-clues-3', 'Who Am I? clues 3 · Chickens, corn, cow, walk, bone, house (6)', 'prompts/cast-1-family.jpg + prompts/cast-4-pets.jpg',
+      'feed-the-chickens, pick-corn, milk-the-cow, go-for-a-walk, eat-a-bone, watch-the-house',
+`TOP ROW, left to right:
+1. feed the chickens: two brown hens pecking grain scattered on the ground next to a tin bowl full of grain;
+2. pick corn: a wicker basket full of yellow corn cobs with green leaves, two tall green corn plants behind it;
+3. milk the cow: a brown-and-white cow seen from the side with a metal bucket of milk under it and a small wooden milking stool.
+BOTTOM ROW, left to right:
+4. go for a walk: ${CAST.grandpa} Walking happily along a park path past a tree, seen from the side; no dog;
+5. eat a bone: a big white bone in a red dog bowl on the floor;
+6. watch the house: a small house at night with a red roof, one lit window, a bright lamp over the front door and a closed garden gate; a small patch of dark-blue sky behind it.`),
+    whoActions('who-clues-4', 'Who Am I? clues 4 · City, help, bad guys, milk, bath, cry (6)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg + prompts/cast-3-friends.jpg',
+      'fly-over-the-city, help-people, catch-bad-guys, drink-milk, have-a-bath, cry',
+`TOP ROW, left to right:
+1. fly over the city: a little town of roofs, chimneys and tall buildings seen from high above, a flock of birds flying over it; no person;
+2. help people: ${CAST.ben} Carrying two heavy shopping bags for ${CAST.grandma} Both smile;
+3. catch bad guys: a funny cartoon robber in a black eye mask, a black-and-white striped jumper and a flat cap, holding a sack, caught in a big rope net and looking surprised; friendly, not scary.
+BOTTOM ROW, left to right:
+4. drink milk: a baby's bottle full of milk with a soft teat, on its own;
+5. have a bath: a white bathtub on little feet, full of bubbles, with a yellow rubber duck; no person;
+6. cry: ${CAST.cousin} Crying loudly with big tears, mouth wide open, holding her toy rabbit.`),
+    whoActions('who-clues-5', 'Who Am I? clues 5 · Wake up, seeds, sea, fish (5)', 'prompts/cast-1-family.jpg',
+      'wake-everyone-up, eat-seeds, go-to-the-sea, catch-fish, cook-fish',
+`Five pictures: three in the top row and two in the bottom row, centred.
+TOP ROW, left to right:
+1. wake everyone up: ${CAST.sam} In pyjamas, sitting up in bed with messy hair and wide eyes, both hands over his ears, the sun just rising in the window behind him;
+2. eat seeds: a little heap of seeds and grain on the ground with a few sunflower seeds;
+3. go to the sea: a small wooden fishing boat with a red sail on blue waves, a seagull above it.
+BOTTOM ROW, left to right:
+4. catch fish: a bent fishing rod with a silver fish on the line jumping out of the water with a splash;
+5. cook fish: a whole fish frying in a black pan on a stove, with a lemon slice and a little steam.`),
+  ];
+
   const KEY = 'picture_prompts_style_test_done';
   let done = {};
   try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -1578,6 +1665,7 @@ BOTTOM ROW, three pictures, left to right:
   render(CAST_SHEETS, document.getElementById('cast-list'));
   render(BANK_SHEETS, document.getElementById('bank-list'));
   render(UI_SHEETS, document.getElementById('ui-list'));
+  render(WHO_SHEETS, document.getElementById('who-list'));
   document.getElementById('cast-lines').textContent = Object.values(CAST).join('\n\n');
 })();
 </script>

@@ -10,15 +10,23 @@ const unitId = (requestedUnit && dictationData[requestedUnit]) ? requestedUnit :
 const currentUnit = dictationData[unitId];
 const wordsList = currentUnit.words;
 const TOTAL_WORDS = wordsList.length;
-const TIME_PER_WORD = 25;            // seconds
+// Time per word grows with the word: a short word like "zoo" needs less than "have a music lesson".
+// 14 seconds plus 2 per letter, between 20 and 50 seconds, times the pace chosen on the first screen.
+const PACES = { less: 0.8, normal: 1, more: 1.25 };
+const PACE_KEY = 'dictation.pace';
+let pace = 'normal';
+try { if (PACES[localStorage.getItem(PACE_KEY)]) pace = localStorage.getItem(PACE_KEY); } catch (e) { /* private window */ }
+const letters = word => word.replace(/[^A-Za-z]/g, '').length;
+const secondsFor = index => Math.round(Math.min(50, Math.max(20, 14 + 2 * letters(wordsList[index]))) * PACES[pace]);
+let wordMs = 25000;                  // the time of the word on screen
 const LOW_TIME_MS = 5000;            // bar turns warm in the last 5 seconds
 const PENCILS_DOWN_MS = 3500;        // how long "Pencils down!" stays on screen
 const SPELL_STEP_MS = 700;           // pause between spelled letters
 
 let currentWordIndex = 0;
 let activeScreen = 'screen-welcome';
-let group1 = []; // Students 1-15
-let group2 = []; // Students 16-33
+let group1 = []; // boys of the class (1 .. boys), minus the ones absent today
+let group2 = []; // girls (boys + 1 .. total), minus the absent ones
 let studentForWord = {};   // word index -> student chosen for it (so ← → never re-rolls)
 
 // Timer state (timestamp based, so it never drifts)
@@ -35,7 +43,13 @@ let finaleTimer = null;
 
 // Helper function to build the correct image path: a unit may name its own
 // folder (imageFolder), otherwise images/unit<N>/ (or images/final/)
+// A unit with "bank" takes its pictures from the word bank instead: bank/images/<bank>/<word>.jpg
+// ("pencil case" -> pencil-case.jpg, "CD player" -> cd-player.jpg).
 function getImagePath(index) {
+    if (currentUnit.bank) {
+        const file = wordsList[index].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        return `../../bank/images/${currentUnit.bank}/${file}.jpg`;
+    }
     const folder = currentUnit.imageFolder || ((unitId === 'final') ? 'final' : `unit${unitId}`);
     return `images/${folder}/${index + 1}.jpg`;
 }
@@ -119,7 +133,7 @@ function getFormattedDate() {
 }
 
 // Set the correct title and the actual date on the welcome screen
-document.title = `${currentUnit.title} – Zen Dictation`;
+document.title = `${currentUnit.title} – Dictation`;
 document.getElementById('welcome-subtitle').innerText = currentUnit.title;
 document.getElementById('date-display').innerText = getFormattedDate();
 preloadImages();
@@ -258,16 +272,77 @@ function requestExit() {
     }
 }
 
+// ── THE CLASS ──
+// The class sizes (how many, how many boys) and today's absent students come from the pair screens
+// (Pair Maker, Units 9–11: the same "pairs_..." keys); the dictation only reads them.
+const CLASSES = ['2/1', '2/2', '2/3'];
+const CLASS_KEY = 'dictation.class';
+const pairsKey = (name, c) => 'pairs_' + name + '_' + c.replace('/', '_');
+function readJson(key) {
+    try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; }
+}
+function todayStamp() {
+    const d = new Date();
+    return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate();
+}
+function classInfo(c) {
+    const v = readJson(pairsKey('cfg', c));
+    const cfg = v && v.total >= 2 && v.total <= 40 && v.boys >= 0 && v.boys <= v.total ? v : { total: 33, boys: 15 };
+    const away = readJson(pairsKey('absent', c));
+    const absent = away && away.date === todayStamp() && Array.isArray(away.list) ? away.list.filter(n => n <= cfg.total) : [];
+    return { total: cfg.total, boys: cfg.boys, absent };
+}
+let className = CLASSES[0];
+try { if (CLASSES.includes(localStorage.getItem(CLASS_KEY))) className = localStorage.getItem(CLASS_KEY); } catch (e) { /* private window */ }
+let room = classInfo(className);
+
+const range = (a, b) => Array.from({ length: Math.max(0, b - a + 1) }, (_, i) => a + i);
+const boysHere = () => range(1, room.boys).filter(n => !room.absent.includes(n));
+const girlsHere = () => range(room.boys + 1, room.total).filter(n => !room.absent.includes(n));
+
+function chooseClass(c) {
+    if (!CLASSES.includes(c)) return;
+    className = c;
+    room = classInfo(c);
+    try { localStorage.setItem(CLASS_KEY, c); } catch (e) { /* lasts until reload */ }
+    renderWelcomeChoices();
+}
+function choosePace(p) {
+    if (!PACES[p]) return;
+    pace = p;
+    try { localStorage.setItem(PACE_KEY, p); } catch (e) { /* lasts until reload */ }
+    renderWelcomeChoices();
+}
+// the class and pace buttons on the first screen
+function renderWelcomeChoices() {
+    document.querySelectorAll('[data-class]').forEach(b => b.classList.toggle('on', b.dataset.class === className));
+    document.querySelectorAll('[data-pace]').forEach(b => b.classList.toggle('on', b.dataset.pace === pace));
+    const here = room.total - room.absent.length;
+    document.getElementById('class-note').textContent = room.absent.length
+        ? `${here} of ${room.total} here today` : `${room.total} students`;
+    const times = wordsList.map((_, i) => secondsFor(i));
+    document.getElementById('pace-note').textContent = `${Math.min(...times)}–${Math.max(...times)} seconds a word`;
+}
+
 function initStudents() {
-    group1 = Array.from({length: 15}, (_, i) => i + 1);      // Students 1-15
-    group2 = Array.from({length: 18}, (_, i) => i + 16);     // Students 16-33
+    room = classInfo(className);   // absent students marked on the pair screens since the page opened
+    group1 = boysHere();
+    group2 = girlsHere();
     studentForWord = {};
     resetSpellSession();   // a new run through the words: the "Thai tune at least once" counter starts over
 }
 
-// Returns the current pool based on word index (odd words = group1, even words = group2)
+// Boys and girls take turns: word 1 a boy, word 2 a girl … (a class with no boys or no girls uses the other group)
 function getStudentPool() {
-    return currentWordIndex % 2 === 0 ? group1 : group2;
+    const boysTurn = currentWordIndex % 2 === 0;
+    if (boysTurn ? !boysHere().length : !girlsHere().length) return boysTurn ? group2 : group1;
+    return boysTurn ? group1 : group2;
+}
+// everyone in the group has had a turn: they all come again
+function refillPool() {
+    const pool = getStudentPool();
+    const fresh = pool === group1 ? boysHere() : girlsHere();
+    pool.push(...fresh.filter(n => !pool.includes(n)));
 }
 
 // Removes a student from the specified pool
@@ -306,7 +381,8 @@ function startWordTimer() {
     isPaused = false;
     lowWarned = false;
     setPausedUI(false);
-    remainingMs = TIME_PER_WORD * 1000;
+    wordMs = secondsFor(currentWordIndex) * 1000;
+    remainingMs = wordMs;
     wordDeadline = Date.now() + remainingMs;
     renderTimer(remainingMs);
     timerInterval = setInterval(tick, 100);
@@ -314,7 +390,7 @@ function startWordTimer() {
 
 function renderTimer(leftMs) {
     const bar = document.getElementById('timer-bar');
-    bar.style.width = (leftMs / (TIME_PER_WORD * 1000) * 100) + '%';
+    bar.style.width = (leftMs / wordMs * 100) + '%';
     bar.classList.toggle('low', leftMs <= LOW_TIME_MS);
 }
 
@@ -421,12 +497,14 @@ function startCheckPhase() {
         // Coming back to a word: show the same student again instead of rolling a new one
         display.innerText = assigned;
         display.setAttribute('data-chosen', assigned);
+        markBoyGirl(assigned);
         document.getElementById('btn-roll').classList.add('hidden');
         document.getElementById('btn-reroll').classList.remove('hidden');
         document.getElementById('btn-confirm-student').classList.remove('hidden');
     } else {
-        display.innerText = "-";
+        display.innerText = "?";
         display.removeAttribute('data-chosen');
+        markBoyGirl(null);
         document.getElementById('btn-roll').classList.remove('hidden');
         document.getElementById('btn-reroll').classList.add('hidden');
         document.getElementById('btn-confirm-student').classList.add('hidden');
@@ -448,16 +526,11 @@ function rollStudent() {
     isRolling = true;
     releaseAssigned();
 
-    if (getStudentPool().length === 0) {
-        // If pool is empty, restore it
-        if (currentWordIndex % 2 === 0) {
-            group1 = Array.from({length: 15}, (_, i) => i + 1);
-        } else {
-            group2 = Array.from({length: 18}, (_, i) => i + 16);
-        }
-    }
+    if (getStudentPool().length === 0) refillPool();
+    if (getStudentPool().length === 0) { isRolling = false; return; }   // nobody here today
 
     const display = document.getElementById('student-number');
+    markBoyGirl(null);   // no colour while the numbers run
     let counter = 0;
 
     document.getElementById('btn-roll').classList.add('hidden');
@@ -466,8 +539,8 @@ function rollStudent() {
 
     let intervalTime = 50;
     let rollInterval = function() {
-        // Show random number from full range (1-33) for scrolling effect
-        let tempRandom = Math.floor(Math.random() * 33) + 1;
+        // Show random numbers of the class for the scrolling effect
+        let tempRandom = Math.floor(Math.random() * room.total) + 1;
         display.innerText = tempRandom;
         counter++;
 
@@ -477,6 +550,7 @@ function rollStudent() {
 
             display.innerText = chosenStudent;
             display.setAttribute('data-chosen', chosenStudent);
+            markBoyGirl(chosenStudent);
             Sound.land();
 
             isRolling = false;
@@ -490,6 +564,13 @@ function rollStudent() {
     setTimeout(rollInterval, intervalTime);
 }
 
+// the number's circle: blue for a boy, pink for a girl (as on the pair screens)
+function markBoyGirl(n) {
+    const box = document.getElementById('student-number');
+    box.classList.toggle('boy', n !== null && n <= room.boys);
+    box.classList.toggle('girl', n !== null && n > room.boys);
+}
+
 function confirmStudent() {
     const chosen = parseInt(document.getElementById('student-number').getAttribute('data-chosen'));
     if (studentForWord[currentWordIndex] === undefined) {
@@ -501,7 +582,7 @@ function confirmStudent() {
 }
 
 function mainButtonLabel() {
-    return currentWordIndex === TOTAL_WORDS - 1 ? 'Finish ✓' : 'Next Word →';
+    return currentWordIndex === TOTAL_WORDS - 1 ? 'Finish ▶' : 'Next word ▶';
 }
 
 function showCheckWordScreen() {
@@ -512,7 +593,7 @@ function showCheckWordScreen() {
     showPicture('check-img', 'check-fallback', currentWordIndex);
     answerShown = false;
     document.getElementById('answer-display').innerText = "";
-    document.getElementById('btn-answer').textContent = 'Show the Answer';
+    document.getElementById('btn-answer').textContent = 'Show the answer';
     document.getElementById('btn-spell').classList.add('hidden');
 }
 
@@ -629,6 +710,7 @@ function nextCheckWord() {
         cancelSpell();
         showScreen('screen-finish');
         Sound.finish();
+        if (typeof cheer === 'function') cheer({ big: true });
     }
 }
 
@@ -646,3 +728,6 @@ function resetApp() {
     initStudents();
     showScreen('screen-welcome');
 }
+
+// the class and pace on the first screen (after the class code above has run)
+renderWelcomeChoices();

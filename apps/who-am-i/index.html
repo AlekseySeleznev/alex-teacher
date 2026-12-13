@@ -4,234 +4,163 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Who Am I?</title>
+<link rel="stylesheet" href="../../shared/theme.css">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-:root {
-  --bg: #14152b; --surface: #1d1f3d; --card: #262a52; --line: #34386a;
-  --green: #22c55e; --gold: #fbbf24; --accent3: #2dd4bf; --accent4: #818cf8;
-  --text: #f3f4f6; --muted: #9ca3af; --radius: 22px;
-}
-html, body {
-  height: 100%;
-  font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
-  background: radial-gradient(ellipse at top, #22245a 0%, var(--bg) 60%);
-  color: var(--text); user-select: none; overflow: hidden;
-}
-button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
-.app { height: 100vh; display: flex; flex-direction: column; padding: 2vh 2vw; gap: 2vh; }
+  /* header: where we are, and the teacher's quiet bar */
+  .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
+  header { padding-right: 58vw; }
+  .teacher .small-btn { display: inline-flex; align-items: center; gap: .4vw; font-weight: 800; white-space: nowrap; }
+  .teacher .small-btn .icon { height: 3vh; margin: 0; }
+  .teacher .gap-l { margin-left: .8vw; }
+  /* on a 4:3 projector the teacher's bar needs the room of the subtitle */
+  @media (max-aspect-ratio: 3/2) { header .info { display: none; } }
+  kbd { font: inherit; font-size: .72em; font-weight: 800; opacity: .7; margin-left: .3em; }
 
-header { display: flex; align-items: center; justify-content: space-between; }
-h1 { font-size: clamp(22px, 3vw, 44px); color: var(--gold); }
-.tools { display: flex; gap: 10px; }
-.tool {
-  background: var(--card); border: 2px solid var(--line); border-radius: 14px;
-  padding: 8px 14px; font-size: clamp(14px, 1.3vw, 18px); color: var(--muted);
-}
-.tool:hover { color: var(--text); border-color: var(--accent4); }
-.tool kbd { font: inherit; font-size: .8em; background: var(--surface); border-radius: 6px; padding: 1px 6px; margin-left: 4px; }
+  /* the board: the suspects' file on the left, the four clues on the right */
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 2vw; }
 
-.main { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1.3fr; gap: 2vw; }
+  .dossier { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; padding: 2vh 1.4vw 2.2vh;
+    background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .4vh .7vh 0 var(--ink-soft); }
+  .secret { position: absolute; top: -2.6vh; right: 1.4vw; padding: .4vh 1vw; font-size: 2.6vh; font-weight: 900; letter-spacing: .18em;
+    color: var(--role-b); background: var(--paper); border: .5vh solid var(--role-b); border-radius: var(--hand-2); transform: rotate(4deg); }
+  .ask { margin-top: .6vh; padding-right: 9vw; font-size: min(5vh, 2.8vw); font-weight: 900; text-align: center; line-height: 1.1; white-space: nowrap; }
+  .ask.solved { color: var(--ok); animation: settle .45s ease-out both; }
+  .suspects { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 1.8vh 1vw; }
+  .suspects .card { position: relative; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: .3vh;
+    padding: .8vh .5vw 1vh; background: var(--card); container-type: inline-size; transition: opacity .4s, transform .4s; }
+  .suspects .card span { font-size: min(3.8vh, 15cqw); font-weight: 900; line-height: 1.05; }
+  /* a character whose picture is not drawn yet: the name alone, bigger */
+  .suspects .card:not(:has(img)) { justify-content: center; }
+  .suspects .card:not(:has(img)) span { font-size: min(5vh, 18cqw); }
+  .suspects .card.yes { z-index: 1; transform: scale(1.06); }
+  .suspects .card.faded { opacity: .35; }
+  .suspects .mark { position: absolute; right: -1.4vh; top: -1.4vh; width: 7vh; height: 7vh; padding: .8vh; border-radius: 50%; }
 
-/* ---------- character ---------- */
-.dossier {
-  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2vh;
-  border-radius: 28px; background: linear-gradient(180deg, #2b2f63, #1f2250);
-  border: 4px solid var(--line); position: relative; overflow: hidden;
-  transition: border-color .4s, box-shadow .4s;
-}
-.dossier .stamp {
-  position: absolute; top: 2vh; left: 2vw; font-weight: 900; letter-spacing: .2em;
-  color: #fca5a5; border: 3px solid #fca5a5; padding: 4px 14px; border-radius: 8px;
-  transform: rotate(-8deg); font-size: clamp(14px, 1.6vw, 24px); opacity: .8;
-}
-.dossier.revealed { border-color: var(--gold); box-shadow: 0 0 60px -10px var(--gold); }
-.dossier.revealed .stamp { display: none; }
-.who {
-  font-size: clamp(120px, 22vw, 340px); line-height: 1;
-  display: none;
-}
-.dossier.revealed .who { display: block; animation: appear .7s ease-out; }
-@keyframes appear { from { opacity: 0; transform: scale(.4) rotate(-10deg); } 70% { transform: scale(1.12); } }
-.qmark {
-  font-size: clamp(120px, 20vw, 300px); line-height: 1; font-weight: 900; color: var(--gold);
-  text-shadow: 0 0 30px rgba(251,191,36,.6); pointer-events: none;
-  animation: wobble 2.4s ease-in-out infinite;
-}
-@keyframes wobble { 50% { transform: rotate(8deg) scale(1.05); } }
-.dossier.revealed .qmark { display: none; }
-.name { font-size: clamp(28px, 3.6vw, 60px); font-weight: 900; min-height: 1.2em; color: var(--gold); }
-.reveal {
-  padding: 1.6vh 3vw; border-radius: 999px; font-size: clamp(22px, 2.6vw, 40px); font-weight: 900;
-  color: #4a1d00; background: linear-gradient(180deg, #fde047, #f59e0b);
-  box-shadow: 0 7px 0 #b45309;
-}
-.reveal:active { transform: translateY(5px); box-shadow: 0 2px 0 #b45309; }
-.reveal small { font-size: .5em; opacity: .7; margin-left: 8px; }
+  .clues { min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.4vh; }
+  .clue { min-height: 0; display: grid; grid-template-columns: 36% minmax(0, 1fr); padding: 0; overflow: hidden; text-align: left;
+    background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .clue:nth-child(2n) { border-radius: var(--hand-2); }
+  .time { min-width: 0; min-height: 0; display: flex; align-items: center; gap: .8vw; padding: .8vh .8vw; border-right: var(--line-w) solid var(--ink); }
+  .time img { flex: none; height: 100%; max-height: min(12vh, 8vw); aspect-ratio: 1; object-fit: cover; border-radius: 1vh; background: #fff; }
+  .time b { font-size: min(3.4vh, 1.8vw); font-weight: 900; line-height: 1.1; }
+  .clue.morning .time { background: #fde3bf; }
+  .clue.afternoon .time { background: #d6edf0; }
+  .clue.evening .time { background: #f6d9cb; }
+  .clue.night .time { background: #dcdcee; }
+  .hint { position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; gap: 1.2vw; padding: .8vh 1.4vw; }
+  .hint > img { flex: none; height: 100%; max-height: 14vh; aspect-ratio: 1; object-fit: contain; }
+  .tx { font-size: min(5vh, 2.7vw); font-weight: 900; line-height: 1.1; }
+  .qa { margin-top: .5vh; font-size: 2.6vh; font-weight: 800; line-height: 1.2; color: var(--muted); }
+  .qa b { color: var(--role-a); }
+  /* with the sentences shown, the clue makes room for them */
+  #app.qa-on .hint > img { max-height: 9vh; }
+  #app.qa-on .tx { font-size: min(4vh, 2.2vw); }
+  #app.qa-on .qa { font-size: 2.3vh; }
+  /* the flap over a clue: lifted with a click (or 1–4) */
+  .flap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1.2vw; color: var(--ink);
+    background: var(--soft) repeating-linear-gradient(135deg, transparent 0 1.4vh, rgba(59, 42, 30, .06) 1.4vh 2.8vh);
+    transition: opacity .35s, transform .35s, background-color .2s; }
+  .flap b { font-size: 7vh; font-weight: 900; line-height: 1; }
+  .flap small { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+  @media (hover: hover) { .clue:not(.open):hover .flap { background-color: #f3e6c6; } }
+  .clue.open .flap { opacity: 0; transform: translateX(30%); pointer-events: none; }
 
-/* ---------- clues ---------- */
-.clues { display: grid; grid-template-rows: repeat(4, 1fr); gap: 1.6vh; min-height: 0; }
-.clue {
-  display: grid; grid-template-columns: minmax(170px, 34%) 1fr; border-radius: var(--radius);
-  overflow: hidden; border: 3px solid var(--line); background: var(--card); text-align: left;
-  min-height: 0; transition: border-color .2s, transform .2s;
-}
-.clue:hover { border-color: var(--accent3); }
-.clue .time {
-  display: flex; align-items: center; justify-content: center; gap: 10px; padding: 0 1vw;
-  font-weight: 800; font-size: clamp(16px, 1.9vw, 30px); text-align: center;
-}
-.clue .time .ic { font-size: 1.5em; }
-.clue.morning .time   { background: linear-gradient(180deg, #fde68a, #fb923c); color: #4a2306; }
-.clue.afternoon .time { background: linear-gradient(180deg, #7dd3fc, #38bdf8); color: #0c3049; }
-.clue.evening .time   { background: linear-gradient(180deg, #f472b6, #7c3aed); color: #fff; }
-.clue.night .time     { background: linear-gradient(180deg, #312e81, #0b0a26); color: #e0e7ff; }
-.clue .hint {
-  display: flex; align-items: center; gap: 1.4vw; padding: 0 2vw; position: relative;
-}
-.clue .cover {
-  position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
-  background: repeating-linear-gradient(45deg, #2e3366, #2e3366 14px, #282c5a 14px, #282c5a 28px);
-  font-size: clamp(18px, 2vw, 30px); font-weight: 800; color: var(--muted);
-  transition: opacity .35s, transform .35s;
-}
-.clue.open .cover { opacity: 0; transform: translateX(30%); pointer-events: none; }
-.clue .em { font-size: clamp(36px, 4.6vw, 76px); line-height: 1; }
-.clue .tx { font-size: clamp(22px, 2.8vw, 46px); font-weight: 800; }
-.clue .qa { font-size: clamp(14px, 1.4vw, 22px); color: var(--muted); font-weight: 600; margin-top: 4px; }
-.clue .qa b { color: #c7d2fe; }
+  /* the dialogue: Student A on the left (teal), Student B on the right (tomato); the bubbles come from their side */
+  .dlg { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto repeat(5, minmax(0, 1fr)); column-gap: 3vw; row-gap: .9vh; padding: 1.4vh 1.6vw;
+    background: rgba(255, 255, 255, .45); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .4vh .7vh 0 var(--ink-soft); }
+  .dlg::after { content: ""; position: absolute; left: 50%; top: 2vh; bottom: 2vh; border-left: .4vh dashed var(--ink-soft); }
+  .side { display: flex; align-items: center; gap: 1vw; font-size: 3.6vh; font-weight: 900; line-height: 1.1; }
+  .side small { display: block; font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+  .side.right { flex-direction: row-reverse; text-align: right; }
+  .side .who { width: 7vh; height: 7vh; font-size: 3.4vh; }
+  .side .secret-pic { flex: none; display: grid; place-items: center; width: 9vh; height: 9vh; border: .4vh dashed var(--ink); border-radius: var(--hand-2);
+    background: var(--card); font-size: 5vh; font-weight: 900; overflow: hidden; }
+  .side .secret-pic img { width: 100%; height: 100%; object-fit: contain; }
+  .side .secret-pic.shown { border-style: solid; border-color: var(--ok); animation: settle .45s ease-out both; }
+  .side .secret-pic span { font-size: 2vh; text-align: center; line-height: 1; }
+  .cell { min-width: 0; min-height: 0; }
+  .cell.s0 { justify-content: flex-start; padding-left: 2.4vh; }
+  .cell.s1 { justify-content: flex-end; padding-right: 2.4vh; }
+  .dlg .say { display: flex; align-items: center; gap: 1vw; max-width: 100%; padding: .7vh 1.4vw; background: var(--card);
+    font-size: min(4.2vh, 2.3vw); font-weight: 900; line-height: 1.12; opacity: 0; translate: 0 1vh; transition: opacity .3s, translate .3s; }
+  .dlg .say.show { opacity: 1; translate: 0 0; }
+  .dlg .say img { flex: none; width: 7.5vh; height: 7.5vh; object-fit: contain; }
+  .dlg .say.now { box-shadow: 0 0 0 .6vh var(--ink-soft); }
 
-/* ---------- suspects ---------- */
-.suspects { display: flex; align-items: center; justify-content: center; gap: 1.4vw; flex-wrap: wrap; }
-.suspects .lbl { color: var(--muted); font-weight: 700; font-size: clamp(14px, 1.4vw, 20px); }
-.sus {
-  display: flex; align-items: center; gap: 8px; padding: .6vh 1.2vw; border-radius: 999px;
-  background: var(--surface); border: 2px solid var(--line); font-size: clamp(14px, 1.5vw, 22px); font-weight: 700;
-}
-.sus .e { font-size: 1.4em; }
-.sus.hit { border-color: var(--gold); background: #4a3a0a; }
-.hidden { display: none !important; }
-
-/* ---------- mode switch ---------- */
-.modes { display: flex; background: var(--surface); border: 2px solid var(--line); border-radius: 14px; padding: 3px; }
-.mode {
-  background: none; padding: 6px 14px; border-radius: 10px; font-size: clamp(14px, 1.3vw, 18px);
-  font-weight: 700; color: var(--muted);
-}
-.mode.on { background: var(--accent4); color: #1e1b4b; }
-
-/* ---------- dialog mode ---------- */
-.dialog {
-  flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr;
-  grid-template-rows: auto repeat(5, 1fr); column-gap: 0; row-gap: 1.2vh;
-  border-radius: 28px; overflow: hidden; padding-bottom: 1.4vh;
-  background: linear-gradient(90deg, #1b2a52 0 50%, #2e1f4f 50% 100%);
-  border: 4px solid var(--line); position: relative;
-}
-.dialog::after {   /* the line between the two halves */
-  content: ''; position: absolute; top: 2vh; bottom: 2vh; left: 50%; width: 4px; margin-left: -2px;
-  background: repeating-linear-gradient(180deg, var(--line) 0 14px, transparent 14px 26px);
-}
-.side-head {
-  display: flex; align-items: center; justify-content: center; gap: 1vw; padding: 1.4vh 1vw;
-  font-size: clamp(18px, 2.2vw, 34px); font-weight: 900;
-}
-.side-head .av { font-size: 1.9em; line-height: 1; }
-.side-head.a { color: #93c5fd; }
-.side-head.b { color: #f0abfc; }
-.side-head .role { display: block; font-size: .5em; font-weight: 700; opacity: .75; letter-spacing: .08em; text-transform: uppercase; }
-.side-head.b .av { min-width: 1.2em; text-align: center; color: var(--gold); }
-.side-head.b.revealed .av { animation: appear .7s ease-out; }
-
-.cell { display: flex; align-items: center; padding: 0 2vw; min-height: 0; }
-.side-head.a, .cell.a { grid-column: 1; }
-.side-head.b, .cell.b { grid-column: 2; }
-.cell.a { justify-content: flex-end; }
-.cell.b { justify-content: flex-start; }
-/* swapped: the asker's half moves to the right, the secret character's half to the left */
-.dialog.swapped { background: linear-gradient(90deg, #2e1f4f 0 50%, #1b2a52 50% 100%); }
-.dialog.swapped .side-head.a, .dialog.swapped .cell.a { grid-column: 2; }
-.dialog.swapped .side-head.b, .dialog.swapped .cell.b { grid-column: 1; }
-.dialog.swapped .cell.a { justify-content: flex-start; }
-.dialog.swapped .cell.b { justify-content: flex-end; }
-.dialog.swapped .cell.a .bubble { border-bottom-right-radius: 22px; border-bottom-left-radius: 6px; }
-.dialog.swapped .cell.b .bubble { border-bottom-left-radius: 22px; border-bottom-right-radius: 6px; }
-.bubble {
-  position: relative; display: flex; align-items: center; gap: 1vw;
-  padding: 1vh 1.6vw; border-radius: 22px; max-width: 100%;
-  font-size: clamp(18px, 2.4vw, 40px); font-weight: 800; line-height: 1.15;
-  opacity: 0; transform: translateY(14px) scale(.96); transition: opacity .35s, transform .35s;
-}
-.bubble.show { opacity: 1; transform: none; }
-.bubble .bi { font-size: 1.5em; line-height: 1; flex: none; }
-.cell.a .bubble { background: #3b82f6; color: #fff; border-bottom-right-radius: 6px; }
-.cell.b .bubble { background: #f0abfc; color: #3b0a45; border-bottom-left-radius: 6px; }
-.cell .bubble.now { box-shadow: 0 0 0 4px var(--gold), 0 0 30px -4px var(--gold); }
-.cell.final .bubble { background: var(--gold); color: #4a1d00; }
-.dialog-bar { display: flex; align-items: center; justify-content: center; gap: 1.4vw; }
-.step-btn {
-  padding: 1.2vh 2.4vw; border-radius: 999px; font-size: clamp(18px, 2vw, 30px); font-weight: 900;
-  background: var(--card); border: 3px solid var(--line); color: var(--muted);
-}
-.step-btn.go { color: #4a1d00; background: linear-gradient(180deg, #fde047, #f59e0b); border-color: #f59e0b; box-shadow: 0 6px 0 #b45309; }
-.step-btn.go:active { transform: translateY(4px); box-shadow: 0 2px 0 #b45309; }
-.step-btn small { font-size: .55em; opacity: .7; margin-left: 6px; }
-.dialog.swapping .side-head { animation: flip .6s; }
-@keyframes flip { 50% { transform: rotateX(90deg); } }
-.step-btn.swap { color: #c7d2fe; border-color: var(--accent4); }
-.dialog-bar .who-turn { font-size: clamp(16px, 1.8vw, 26px); font-weight: 800; min-width: 12em; text-align: center; }
+  /* footer: whose turn, the quiet swap, and the one way on */
+  footer { padding-left: 8vw; }
+  .turn { font-size: 2.8vh; font-weight: 800; color: var(--muted); }
+  .turn b.a { color: var(--role-a); }
+  .turn b.b { color: var(--role-b); }
+  .swap { margin-left: auto; padding: 1.2vh 1.8vw; font-size: 2.8vh; font-weight: 900; color: var(--muted);
+    background: transparent; border: .3vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .swap .icon { height: 3.4vh; margin: 0 .3vw 0 0; }
+  .next kbd { font-size: .55em; }
+  .dlg.swapping .side { animation: flip .6s; }
+  @keyframes flip { 50% { transform: rotateX(90deg); } }
 </style>
+<link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
 <body>
-<div class="app">
-  <header>
-    <h1>🕵️ Who Am I?</h1>
-    <div class="tools">
-      <div class="modes">
-        <button class="mode" data-mode="clues">🔎 Clues</button>
-        <button class="mode" data-mode="dialog">💬 Dialog</button>
-      </div>
-      <button class="tool" id="btn-qa">💬 Sentences <kbd>Enter</kbd></button>
-      <button class="tool" id="btn-next">🔄 Next character <kbd>N</kbd></button>
-      <button class="tool" id="btn-sound">🔊 Sound <kbd>M</kbd></button>
-    </div>
-  </header>
+<div id="app">
+  <header id="head"></header>
+  <div id="bar"></div>
 
-  <div class="main">
-    <div class="dossier" id="dossier">
-      <div class="stamp">TOP SECRET</div>
-      <div class="who" id="who"></div>
-      <div class="qmark">?</div>
-      <div class="name" id="name"></div>
-      <button class="reveal" id="btn-reveal">Reveal <small>R</small></button>
-    </div>
-    <div class="clues" id="clues"></div>
-  </div>
+  <main class="board" id="board">
+    <section class="dossier">
+      <div class="secret">TOP SECRET</div>
+      <h3 class="ask" id="ask">Who is it?</h3>
+      <div class="suspects" id="suspects"></div>
+    </section>
+    <section class="clues" id="clues"></section>
+  </main>
 
-  <div class="dialog hidden" id="dialog"></div>
-  <div class="dialog-bar hidden" id="dialog-bar">
-    <div class="who-turn" id="who-turn"></div>
-    <button class="step-btn swap" id="btn-swap">🔄 Swap roles <small>S</small></button>
-    <button class="step-btn go" id="btn-step">Next ▶ <small>Space</small></button>
-  </div>
+  <main class="dlg" id="dialog" hidden></main>
 
-  <div class="suspects" id="suspects"></div>
+  <footer>
+    <div class="turn" id="turn"></div>
+    <button class="swap" id="btn-swap" hidden></button>
+    <button class="next ready" id="btn-go"></button>
+  </footer>
 </div>
 
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
 <script src="data.js"></script>
 <script>
-const SUSPECTS = 6;          // how many names to show at the bottom (incl. the answer)
+const SUSPECTS = 6;          // how many characters to show in the file (incl. the answer)
+const TICK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // ---------- state ----------
 let idx = -1, revealed = false, showQA = false, soundOn = true, suspects = [];
 try { showQA = localStorage.getItem('who.qa') === '1'; soundOn = localStorage.getItem('who.sound') !== '0'; } catch {}
 
 const $ = id => document.getElementById(id);
+const article = name => /^[aeiou]/i.test(name) ? 'an' : 'a';
+const iAm = ch => `I'm ${article(ch.name)} ${ch.name.toLowerCase()}!`;
+
+$('head').innerHTML = where('Who Am I?', '<div class="info">Daily routines</div>');
+
+function renderBar() {
+  $('bar').innerHTML = teacherBar(`
+    <button class="small-btn ${mode === 'clues' ? 'armed' : ''}" data-mode="clues">Clues</button>
+    <button class="small-btn ${mode === 'dialog' ? 'armed' : ''}" data-mode="dialog">${icon('dialogues')}Dialogue</button>
+    ${mode === 'clues' ? `<button class="small-btn gap-l ${showQA ? 'armed' : ''}" id="btn-qa">Sentences <kbd>Enter</kbd></button>` : ''}
+    <button class="small-btn ${mode === 'clues' ? '' : 'gap-l'}" id="btn-next">${icon('new')}Next character <kbd>N</kbd></button>
+    <button class="small-btn" id="btn-sound">${icon('listen')}Sound ${soundOn ? 'on' : 'off'} <kbd>M</kbd></button>`);
+}
 
 function renderSuspects() {
-  $('suspects').innerHTML = `<span class="lbl">Who is it?</span>` + suspects.map(i => {
+  $('suspects').innerHTML = suspects.map(i => {
     const c = CHARACTERS[i];
-    return `<div class="sus ${revealed && i === idx ? 'hit' : ''}"><span class="e">${c.emoji}</span>${c.name}</div>`;
+    const cls = !revealed ? '' : i === idx ? 'yes' : 'faded';
+    return `<div class="card ${cls}">${picTag(characterPic(c))}<span>${c.name}</span>${cls === 'yes' ? TICK : ''}</div>`;
   }).join('');
+  const ask = $('ask');
+  ask.textContent = revealed ? iAm(CHARACTERS[idx]) : 'Who is it?';
+  ask.classList.toggle('solved', revealed);
 }
 
 function pickSuspects() {
@@ -248,25 +177,21 @@ function next() {
   swapped = false;            // a new character starts with Student A asking again
   pickSuspects();
   const ch = CHARACTERS[idx];
-  $('dossier').classList.remove('revealed');
-  $('who').textContent = '';   // the picture is only put in on Reveal
-  $('name').textContent = '';
-  $('btn-reveal').classList.remove('hidden');
   $('clues').innerHTML = '';
-  TIMES.forEach(t => {
-    const [em, verb] = ch.clues[t.id];
+  TIMES.forEach((t, k) => {
+    const verb = ch.clues[t.id];
     const b = document.createElement('button');
     b.className = `clue ${t.id}`;
     b.innerHTML = `
-      <div class="time"><span class="ic">${t.ic}</span>${t.label}</div>
-      <div class="hint">
-        <div class="em">${em}</div>
-        <div>
-          <div class="tx">I ${verb}</div>
-          <div class="qa ${showQA ? '' : 'hidden'}"><b>When do you ${verb}?</b> — I ${verb} ${t.phrase}!</div>
-        </div>
-        <div class="cover">Tap to open</div>
-      </div>`;
+      <span class="time">${picTag(t.pic)}<b>${t.label}</b></span>
+      <span class="hint">
+        ${picTag(actionPic(verb))}
+        <span>
+          <span class="tx" style="display:block">I ${verb}</span>
+          <span class="qa" style="display:block" ${showQA ? '' : 'hidden'}><b>When do you ${verb}?</b> — I ${verb} ${t.phrase}!</span>
+        </span>
+        <span class="flap"><b>?</b><small>Click to open <kbd>${k + 1}</kbd></small></span>
+      </span>`;
     b.addEventListener('click', () => {
       b.blur();
       if (!b.classList.contains('open')) { b.classList.add('open'); tone(660, .12); tone(990, .16, .07); }
@@ -275,6 +200,7 @@ function next() {
   });
   renderSuspects();
   buildDialog();
+  renderGo();
 }
 
 // ---------- dialog mode ----------
@@ -285,43 +211,66 @@ const asker = () => swapped ? 'Student B' : 'Student A';
 const answerer = () => swapped ? 'Student A' : 'Student B';
 try { mode = localStorage.getItem('who.mode') === 'dialog' ? 'dialog' : 'clues'; } catch {}
 
-function article(name) { return /^[aeiou]/i.test(name) ? 'an' : 'a'; }
-
+// Student A always stands on the left (teal), Student B on the right (tomato); when they swap roles,
+// the questions move to the right half and the answers to the left, so the children stay where they stand
 function buildDialog() {
   const ch = CHARACTERS[idx];
-  let html = `
-    <div class="side-head a" style="grid-row:1"><span class="av">🙋</span><span>${asker()}<span class="role">asks</span></span></div>
-    <div class="side-head b" id="b-head" style="grid-row:1"><span class="av" id="b-av">?</span><span>${answerer()}<span class="role">secret character</span></span></div>`;
+  const askSide = swapped ? 's1' : 's0', ansSide = swapped ? 's0' : 's1';
+  const col = s => s === 's0' ? 1 : 2;
+  const head = (s, letter, name, role, secret) => `
+    <div class="side ${s === 's0' ? 'left' : 'right'}" style="grid-row:1;grid-column:${col(s)}">
+      <span class="who ${s}">${letter}</span><span>${name}<small>${role}</small></span>
+      ${secret ? '<span class="secret-pic" id="b-pic">?</span>' : ''}</div>`;
+  const cell = (s, row, stepNo, inner, cls = '') => `
+    <div class="cell row ${s}" style="grid-row:${row};grid-column:${col(s)}"><div class="say ${cls}" data-step="${stepNo}">${inner}</div></div>`;
+  let html = head('s0', 'A', 'Student A', swapped ? 'secret character' : 'asks', swapped)
+           + head('s1', 'B', 'Student B', swapped ? 'asks' : 'secret character', !swapped);
   TIMES.forEach((t, i) => {
-    const [em, verb] = ch.clues[t.id];
-    html += `
-      <div class="cell a" style="grid-row:${i + 2}"><div class="bubble" data-step="${i * 2 + 1}"><span class="bi">${t.ic}</span>What do you do ${t.phrase}?</div></div>
-      <div class="cell b" style="grid-row:${i + 2}"><div class="bubble" data-step="${i * 2 + 2}"><span class="bi">${em}</span>I ${verb} ${t.phrase}.</div></div>`;
+    const verb = ch.clues[t.id];
+    html += cell(askSide, i + 2, i * 2 + 1, `${picTag(t.pic)}<span>What do you do ${t.phrase}?</span>`)
+          + cell(ansSide, i + 2, i * 2 + 2, `${picTag(actionPic(verb))}<span>I ${verb} ${t.phrase}.</span>`);
   });
-  html += `
-    <div class="cell a final" style="grid-row:${TIMES.length + 2}"><div class="bubble" data-step="${LAST_STEP - 1}"><span class="bi">🤔</span>Are you a … ?</div></div>
-    <div class="cell b final" style="grid-row:${TIMES.length + 2}"><div class="bubble" data-step="${LAST_STEP}"><span class="bi">${ch.emoji}</span>Yes! I'm ${article(ch.name)} ${ch.name.toLowerCase()}!</div></div>`;
+  html += cell(askSide, TIMES.length + 2, LAST_STEP - 1, `<span>Are you ${article(ch.name)} … ?</span>`)
+        + cell(ansSide, TIMES.length + 2, LAST_STEP, `${picTag(characterPic(ch))}<span>Yes! ${iAm(ch)}</span>`, 'final');
   $('dialog').innerHTML = html;
-  $('dialog').classList.toggle('swapped', swapped);
   step = LAST_STEP - 1;        // the whole dialog is shown at once; only the final answer waits for Reveal
   // lines pop in one after another, quickly
-  $('dialog').querySelectorAll('.bubble').forEach(b => { b.style.transitionDelay = +b.dataset.step < LAST_STEP ? `${b.dataset.step * 70}ms` : '0ms'; });
+  $('dialog').querySelectorAll('.say').forEach(b => { b.style.transitionDelay = +b.dataset.step < LAST_STEP ? `${b.dataset.step * 70}ms` : '0ms'; });
   void $('dialog').offsetWidth;
   renderDialog();
 }
 
 function renderDialog() {
-  $('dialog').querySelectorAll('.bubble').forEach(b => {
+  $('dialog').querySelectorAll('.say').forEach(b => {
     const s = +b.dataset.step;
     b.classList.toggle('show', s <= step);
     b.classList.toggle('now', s === LAST_STEP - 1 && step === s);
+    b.classList.toggle('good', s === LAST_STEP && step >= s);
   });
   const done = step >= LAST_STEP;
   const ch = CHARACTERS[idx];
-  $('b-av').textContent = done ? ch.emoji : '?';
-  $('b-head').classList.toggle('revealed', done);
-  $('who-turn').textContent = done ? '🎉 Well done!' : `🙋 ${asker()} asks · 🗣 ${answerer()} answers`;
-  $('btn-step').innerHTML = done ? 'Next character ▶ <small>Space</small>' : 'Reveal 🎉 <small>Space</small>';
+  const pic = $('b-pic');
+  pic.innerHTML = !done ? '?' : (picTag(characterPic(ch)) || `<span>${ch.name}</span>`);
+  pic.classList.toggle('shown', done);
+  const a = swapped ? 'b' : 'a', b = swapped ? 'a' : 'b';
+  $('turn').innerHTML = done ? 'Well done! Swap roles, or meet the next character.'
+    : `<b class="${a}">${asker()}</b> asks · <b class="${b}">${answerer()}</b> answers`;
+  renderGo();
+}
+
+// the one way on: Reveal, then Next character
+function renderGo() {
+  const dlg = mode === 'dialog';
+  const done = dlg ? step >= LAST_STEP : revealed;
+  $('btn-go').innerHTML = done ? `Next character ▶ <kbd>${dlg ? 'Space' : 'N'}</kbd>` : `Reveal <kbd>${dlg ? 'Space' : 'R'}</kbd>`;
+  $('btn-swap').innerHTML = `${icon('new')}Swap roles <kbd>S</kbd>`;
+  if (!dlg) $('turn').textContent = done ? 'Well done!' : 'Open the clues. Who is it?';
+}
+
+function goOn() {
+  if (mode === 'dialog') stepForward();
+  else if (revealed) next();
+  else reveal();
 }
 
 function stepForward() {
@@ -353,41 +302,37 @@ function swapRoles() {
 function setMode(m) {
   mode = m;
   try { localStorage.setItem('who.mode', m); } catch {}
-  document.querySelectorAll('.mode').forEach(b => b.classList.toggle('on', b.dataset.mode === m));
   const dlg = m === 'dialog';
-  document.querySelector('.main').classList.toggle('hidden', dlg);
-  $('btn-qa').classList.toggle('hidden', dlg);
-  $('dialog').classList.toggle('hidden', !dlg);
-  $('dialog-bar').classList.toggle('hidden', !dlg);
+  $('board').hidden = dlg;
+  $('dialog').hidden = !dlg;
+  $('btn-swap').hidden = !dlg;
+  renderBar();
+  if (dlg) renderDialog(); else renderGo();
 }
 
 function unreveal() {
   revealed = false;
-  $('dossier').classList.remove('revealed');
-  $('who').textContent = '';
-  $('name').textContent = '';
-  $('btn-reveal').classList.remove('hidden');
   renderSuspects();
+  renderGo();
 }
 
 function reveal() {
   if (revealed) return;
   if (mode === 'dialog' && step < LAST_STEP) { step = LAST_STEP; renderDialog(); }
   revealed = true;
-  const ch = CHARACTERS[idx];
-  $('who').textContent = ch.emoji;
-  $('dossier').classList.add('revealed');
-  $('name').textContent = `I'm ${/^[aeiou]/i.test(ch.name) ? 'an' : 'a'} ${ch.name.toLowerCase()}!`;
-  $('btn-reveal').classList.add('hidden');
   document.querySelectorAll('.clue').forEach(c => c.classList.add('open'));
   renderSuspects();
+  renderGo();
   [523, 659, 784, 1047].forEach((f, k) => tone(f, .35, k * .1));
+  if (typeof cheer === 'function') cheer({ big: true });
 }
 
 function toggleQA() {
   showQA = !showQA;
   try { localStorage.setItem('who.qa', showQA ? '1' : '0'); } catch {}
-  document.querySelectorAll('.qa').forEach(e => e.classList.toggle('hidden', !showQA));
+  document.querySelectorAll('.qa').forEach(e => { e.hidden = !showQA; });
+  $('app').classList.toggle('qa-on', showQA);
+  renderBar();
 }
 
 // ---------- sound ----------
@@ -402,16 +347,22 @@ function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
   g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
   o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .05);
 }
-function renderSound() { $('btn-sound').innerHTML = `${soundOn ? '🔊' : '🔇'} Sound <kbd>M</kbd>`; }
-function toggleSound() { soundOn = !soundOn; try { localStorage.setItem('who.sound', soundOn ? '1' : '0'); } catch {} renderSound(); }
+function toggleSound() { soundOn = !soundOn; try { localStorage.setItem('who.sound', soundOn ? '1' : '0'); } catch {} renderBar(); }
 
 // ---------- events ----------
-$('btn-reveal').addEventListener('click', e => { e.currentTarget.blur(); reveal(); });
-$('btn-next').addEventListener('click', e => { e.currentTarget.blur(); next(); });
-$('btn-qa').addEventListener('click', e => { e.currentTarget.blur(); toggleQA(); });
-$('btn-sound').addEventListener('click', e => { e.currentTarget.blur(); toggleSound(); });
+$('btn-go').addEventListener('click', e => { e.currentTarget.blur(); goOn(); });
+$('btn-swap').addEventListener('click', e => { e.currentTarget.blur(); swapRoles(); });
+$('bar').addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b) return;
+  b.blur();
+  if (b.dataset.mode) setMode(b.dataset.mode);
+  else if (b.id === 'btn-qa') toggleQA();
+  else if (b.id === 'btn-next') next();
+  else if (b.id === 'btn-sound') toggleSound();
+});
 document.addEventListener('keydown', e => {
-  if (e.repeat) return;
+  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
   if (k === 'r') reveal();
   else if (k === 'n') next();
@@ -425,11 +376,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'Enter') { e.preventDefault(); toggleQA(); }
   else if (['1', '2', '3', '4'].includes(e.key)) document.querySelectorAll('.clue')[+e.key - 1]?.click();
 });
-document.querySelectorAll('.mode').forEach(b => b.addEventListener('click', () => { b.blur(); setMode(b.dataset.mode); }));
-$('btn-step').addEventListener('click', e => { e.currentTarget.blur(); stepForward(); });
-$('btn-swap').addEventListener('click', e => { e.currentTarget.blur(); swapRoles(); });
 
-renderSound();
+$('app').classList.toggle('qa-on', showQA);
 next();
 setMode(mode);
 </script>
