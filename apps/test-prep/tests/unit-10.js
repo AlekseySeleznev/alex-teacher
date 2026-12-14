@@ -61,7 +61,7 @@
     tasks: [
       { type: 'letters', picture: pic('weather/cold'), title: 'Weather words' },
       { type: 'verb', picture: pic('activities/kite'), title: 'Choose the verb', count: 8 },
-      { type: 'when', picture: pic('things/open-window'), title: 'When do we say it?', count: 8 },
+      { type: 'when', picture: pic('things/open-window'), title: 'What do we say?', count: 8 },
       { type: 'finish', picture: pic('activities/snowman'), title: 'Finish the sentence', count: 8 },
     ],
   });

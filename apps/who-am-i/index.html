@@ -16,8 +16,8 @@
   @media (max-aspect-ratio: 3/2) { header .info { display: none; } }
   kbd { font: inherit; font-size: .72em; font-weight: 800; opacity: .7; margin-left: .3em; }
 
-  /* the board: the suspects' file on the left, the four clues on the right */
-  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.45fr); gap: 2vw; }
+  /* the board: the four clues on the left, the suspects' file on the right (Alex, 2026-12-14) */
+  .board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2vw; }
 
   .dossier { position: relative; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; padding: 2vh 1.4vw 2.2vh;
     background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .4vh .7vh 0 var(--ink-soft); }
@@ -120,12 +120,12 @@
   <div id="bar"></div>
 
   <main class="board" id="board">
+    <section class="clues" id="clues"></section>
     <section class="dossier">
       <div class="secret">TOP SECRET</div>
       <h3 class="ask" id="ask">Who is it?</h3>
       <div class="suspects" id="suspects"></div>
     </section>
-    <section class="clues" id="clues"></section>
   </main>
 
   <main class="dlg" id="dialog" hidden></main>

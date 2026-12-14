@@ -46,6 +46,13 @@
 /* task "verb": the four verbs in a box */
 .verbs { display: flex; gap: 1.6vw; padding: 1.2vh 2vw; border: var(--line-w) dashed var(--ink); border-radius: var(--hand); background: rgba(255, 255, 255, .6); font-size: min(6vh, 3.8vw); font-weight: 900; }
 
+/* task "when": the weather, and three sentences beside it */
+.situation { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 3vw; }
+.situation .cards { height: min(62vh, 44vw); }
+.situation .card { max-width: none; }
+.sentences { display: flex; flex-direction: column; gap: 2.4vh; align-items: stretch; }
+.pick.sentence { padding: 1.4vh 2vw; text-align: left; font-size: min(5.4vh, 3.2vw); font-weight: 900; }
+
 /* pictures to choose from */
 button.card { color: inherit; }
 @media (hover: hover) { button.card:not(.wrong):not(.yes):hover { background: var(--pale); } }
@@ -79,7 +86,7 @@ button.card.wrong { opacity: .3; }
 <script>const TESTS = [];</script>
 <!-- one file per test; a new test needs a line here too -->
 <script src="tests/unit-09.js?v=2"></script>
-<script src="tests/unit-10.js?v=3"></script>
+<script src="tests/unit-10.js?v=4"></script>
 <script>
 const app = document.getElementById('app');
 const el = (tag, cls, text) => {
@@ -132,14 +139,24 @@ const MAKE = {
   },
 
   when(test, task) {
-    // half "Open …", half "Don't open …"; the other picture is weather where the opposite is said
-    const rules = dealer(test.rules);
-    return shuffle(Array.from({ length: task.count }, (_, i) => {
-      const rule = rules(), yes = i % 2 === 0;
-      const answer = { picture: any(any(yes ? rule.when : rule.not).pictures) };
-      const other = { picture: any(any(yes ? rule.not : rule.when).pictures) };
-      return { sentence: `${yes ? rule.yes : rule.no} ${rule.rest}`, answer, options: shuffle([answer, other]) };
-    }));
+    // the weather is the situation; one sentence fits it, two do not (each from a different rule)
+    const said = (rule, yes) => ({ text: `${yes ? rule.yes : rule.no} ${rule.rest}`, rule });
+    const weathers = dealer(test.words.filter(w => test.rules.some(r => r.when.concat(r.not).some(x => x.word === w.word))));
+    return Array.from({ length: task.count }, () => {
+      const weather = weathers();
+      const is = list => list.some(x => x.word === weather.word);
+      const right = [], wrong = [];
+      for (const rule of test.rules) {
+        if (is(rule.when)) { right.push(said(rule, true)); wrong.push(said(rule, false)); }
+        if (is(rule.not)) { right.push(said(rule, false)); wrong.push(said(rule, true)); }
+      }
+      const answer = any(right);
+      // two wrong sentences about other things, so the choice is not only "Open" or "Don't open"
+      const others = shuffle(wrong.filter(w => w.rule !== answer.rule));
+      const options = [answer];
+      for (const w of others) if (options.length < 3 && !options.some(o => o.rule === w.rule)) options.push(w);
+      return { picture: any(weather.pictures), answer, options: shuffle(options) };
+    });
   },
 
   finish(test, task) {
@@ -323,9 +340,22 @@ const DRAW = {
   },
 
   // the sentence, then pictures to choose from (the weather, or how the sentence ends)
+  // the weather on the left, the sentences to choose from on the right
   when(stage, item) {
-    stage.appendChild(el('p', 'line say', item.sentence));
-    const solve = pictureChoices(stage, item.options, item.answer);
+    const row = el('div', 'situation');
+    pictures(row, item);
+    const list = el('div', 'sentences');
+    let right;
+    for (const option of item.options) {
+      const choice = button('pick sentence', option.text, () => {
+        if (option === item.answer) { solve(); rightChoice(); finishItem(); } else wrongChoice(choice);
+      });
+      if (option === item.answer) right = choice;
+      list.appendChild(choice);
+    }
+    row.appendChild(list);
+    stage.appendChild(row);
+    const solve = () => right.classList.add('right');
     return { steps: [solve] };
   },
 

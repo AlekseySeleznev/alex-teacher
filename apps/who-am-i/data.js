@@ -9,6 +9,8 @@
 const DRAWN = [
   'characters/vampire', 'characters/ghost', 'characters/owl', 'characters/superhero', 'characters/astronaut',
   'characters/night-guard', 'characters/baker', 'characters/baby', 'characters/rooster', 'characters/fisherman',
+  // the Unit 9 bank pictures, cut to their outline so they fill a card like the others (bank copies are square with margins)
+  'characters/teacher', 'characters/doctor', 'characters/farmer',
   'actions/sleep', 'actions/fly', 'actions/go-to-the-moon', 'actions/look-at-the-stars', 'actions/go-to-work',
   'actions/play', 'actions/catch-mice', 'actions/say-boo', 'actions/make-bread', 'actions/teach-english',
   'actions/check-notebooks', 'actions/help-sick-people', 'actions/feed-the-chickens', 'actions/pick-corn',
@@ -86,11 +88,11 @@ const CHARACTERS = [
       morning: 'go to bed', afternoon: 'sleep', evening: 'get up', night: 'say “BOO!”' } },
   { name: 'Baker', pic: 'baker', clues: {
       morning: 'make bread', afternoon: 'go home', evening: 'go to bed', night: 'get up' } },
-  { name: 'Teacher', pic: BANK + 'unit-09/teacher.jpg', clues: {
+  { name: 'Teacher', pic: 'teacher', clues: {
       morning: 'go to school', afternoon: 'teach English', evening: 'check notebooks', night: 'go to bed' } },
-  { name: 'Doctor', pic: BANK + 'unit-09/doctor.jpg', clues: {
+  { name: 'Doctor', pic: 'doctor', clues: {
       morning: 'go to the hospital', afternoon: 'help sick people', evening: 'go home', night: 'go to bed' } },
-  { name: 'Farmer', pic: BANK + 'unit-09/farmer.jpg', clues: {
+  { name: 'Farmer', pic: 'farmer', clues: {
       morning: 'feed the chickens', afternoon: 'pick corn', evening: 'milk the cow', night: 'go to bed' } },
   { name: 'Dog', pic: BANK + 'cast/dog.png', clues: {
       morning: 'go for a walk', afternoon: 'eat a bone', evening: 'play with a ball', night: 'watch the house' } },

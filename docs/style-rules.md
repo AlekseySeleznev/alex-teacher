@@ -129,6 +129,11 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
 
 - Cast pictures (transparent PNG): `bank/images/cast/`. Word pictures (square white JPG):
   `bank/images/unit-NN/`. Pictures used by one app only stay in that app's `images/`.
+- **Characters in a row of cards are all the same size.** A person or animal shown in a card is cut to its
+  outline (transparent PNG, about 7 px of margin), so every one fills its card's height the same way. Never put
+  a square word picture with wide white margins next to cut-out characters: the figure comes out much smaller.
+  If a square bank picture is needed among characters, make a cut copy in the app's `images/characters/`
+  (Who Am I?: teacher, doctor, farmer, 2026-12-14) and leave the bank's square one for word cards.
 - Prompts for every picture sheet are in `docs/picture-prompts.html`; source sheets go to `_sources/`
   (never published).
 - A picture redrawn under the same file name gets a version in its address (`?v=2`, then `?v=3` …),
