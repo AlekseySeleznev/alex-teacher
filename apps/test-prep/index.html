@@ -43,10 +43,16 @@
 .letter { width: min(5.6vw, 9.4vh); height: 11vh; display: flex; align-items: flex-end; justify-content: center; border-bottom: .8vh solid var(--ink); border-radius: 0 0 .6vh .6vh; font-size: min(8.4vh, 5.2vw); font-weight: 900; line-height: 1.2; }
 .letter.new { background: linear-gradient(transparent 60%, rgba(242, 181, 58, .55) 60%); }
 
-/* task "fix": the wrong word ringed in ink, then the box of right ones */
-.mistake { display: inline-block; padding: 0 .3em; border: .45vh solid var(--ink); border-radius: 50%; }
-.mistake.crossed { color: var(--no); border-color: var(--no); text-decoration: line-through; }
+/* task "verb": the four verbs in a box */
 .verbs { display: flex; gap: 1.6vw; padding: 1.2vh 2vw; border: var(--line-w) dashed var(--ink); border-radius: var(--hand); background: rgba(255, 255, 255, .6); font-size: min(6vh, 3.8vw); font-weight: 900; }
+
+/* pictures to choose from */
+button.card { color: inherit; }
+@media (hover: hover) { button.card:not(.wrong):not(.yes):hover { background: var(--pale); } }
+button.card.wrong { opacity: .3; }
+.card.with-label { flex-direction: column; align-items: center; gap: .6vh; }
+.card.with-label img { flex: 1; min-height: 0; height: auto; }
+.card.with-label span { font-size: min(4vh, 2.6vw); font-weight: 900; }
 
 /* Unit 9 "dialog": two bubbles, the question from the left, the answer from the right */
 .talk { width: min(80vw, 100%); display: flex; flex-direction: column; gap: 1.6vh; }
@@ -55,22 +61,6 @@
 .talk .row.s1 { justify-content: flex-end; padding-right: 2vw; }
 .helpers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; }
 .helpers span { padding: .6vh 1.6vw; border: .35vh dashed var(--ink); border-radius: var(--hand-2); background: var(--card); font-size: 3.6vh; font-weight: 900; }
-
-/* task "match": two columns and the lines between them */
-.match { position: relative; width: min(90vw, 100%); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.6vh 0; }
-.match svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-.match line { stroke: var(--ok); stroke-width: .6vh; stroke-linecap: round; }
-.half { display: flex; align-items: center; gap: 1.2vw; padding: .6vh 1.4vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .5vh 0 var(--ink-soft); font-size: min(5.4vh, 3.4vw); font-weight: 900; text-align: left; }
-.half:nth-child(2n) { border-radius: var(--hand-2); }
-@media (hover: hover) { .half:not(:disabled):hover { background: var(--pale); } }
-.half.picked { background: var(--pale); box-shadow: 0 0 0 .6vh var(--accent); }
-.half.done { color: var(--ok); border-color: var(--ok); cursor: default; }
-.half .qn { width: 5.4vh; height: 5.4vh; font-size: 3.2vh; }
-.half.done .qn { background: var(--ok); }
-.match .left { grid-column: 1; justify-self: stretch; }
-.match .left .slot-box { margin-left: auto; }
-.match .right { grid-column: 3; }
-.slot-box { width: 1.4em; height: 1.4em; display: inline-grid; place-items: center; border: .45vh solid var(--ink); border-radius: .3em; background: var(--card); color: var(--ok); }
 
 /* the end of a task */
 .hosts .middle .line { font-size: 4vh; font-weight: 800; color: var(--muted); }
@@ -89,7 +79,7 @@
 <script>const TESTS = [];</script>
 <!-- one file per test; a new test needs a line here too -->
 <script src="tests/unit-09.js?v=2"></script>
-<script src="tests/unit-10.js?v=2"></script>
+<script src="tests/unit-10.js?v=3"></script>
 <script>
 const app = document.getElementById('app');
 const el = (tag, cls, text) => {
@@ -132,58 +122,35 @@ function differentPlace(test, place, from = test.places) {
 const MAKE = {
   letters: test => shuffle(test.words || test.places).map(w => (w.pictures ? { ...w, picture: any(w.pictures) } : w)),
 
-  fix(test, task) {
-    // each verb of the box as often as the others, never the same verb twice in a row
+  verb(test, task) {
+    // each verb as often as the others, never the same verb twice in a row
     const next = Object.fromEntries(test.verbs.map(v => [v, dealer(test.phrases.filter(p => p.verb === v))]));
     let order;
     do order = shuffle(Array.from({ length: task.count }, (_, i) => test.verbs[i % test.verbs.length]));
     while (order.some((v, i) => v === order[i - 1]));
-    return order.map(verb => {
-      const phrase = next[verb]();
-      const wrong = any(test.mistakes.filter(m => m !== verb && !(phrase.alsoRight || []).includes(m)));
-      return { ...phrase, wrong };
-    });
+    return order.map(verb => next[verb]());
   },
 
-  tell(test, task) {
-    // half "Open …", half "Don't open …"
+  when(test, task) {
+    // half "Open …", half "Don't open …"; the other picture is weather where the opposite is said
     const rules = dealer(test.rules);
     return shuffle(Array.from({ length: task.count }, (_, i) => {
       const rule = rules(), yes = i % 2 === 0;
-      return { rule, answer: yes ? rule.yes : rule.no, picture: any(any(yes ? rule.when : rule.not).pictures) };
+      const answer = { picture: any(any(yes ? rule.when : rule.not).pictures) };
+      const other = { picture: any(any(yes ? rule.not : rule.when).pictures) };
+      return { sentence: `${yes ? rule.yes : rule.no} ${rule.rest}`, answer, options: shuffle([answer, other]) };
     }));
   },
 
-  match(test, task) {
+  finish(test, task) {
+    const groups = dealer(test.halves);
     return Array.from({ length: task.count }, () => {
-      const pairs = shuffle(test.halves).slice(0, 5).map(group => ({ start: any(group.starts), end: any(group.ends) }));
-      return { pairs, ends: shuffle(pairs) };
-    });
-  },
-
-  circle(test, task) {
-    // the airport takes "at", so it does not fit the "in a ... / ..." sentence
-    const places = test.places.filter(p => p.phrase.startsWith('in '));
-    const right = dealer(places);
-    return peopleFor(test, task.count).map(person => {
-      const answer = right();
-      const other = differentPlace(test, answer, places);
-      return { person, place: answer, options: shuffle([answer, other]) };
-    });
-  },
-
-  who(test, task) {
-    const places = dealer(test.places);
-    return peopleFor(test, task.count).map(person => ({ person, place: places() }));
-  },
-
-  dialog(test, task) {
-    const places = dealer(test.places);
-    const kinds = ['where', 'no', 'yes'];
-    return peopleFor(test, task.count).map((person, i) => {
-      const place = places(), kind = kinds[i % kinds.length];
-      // "shown" is where the person really works: for a "No" answer it is not the place asked about
-      return { person, place, kind, shown: kind === 'no' ? differentPlace(test, place) : place };
+      const group = groups(), answer = any(group.ends);
+      // one wrong ending from each of two other groups, never one that would also make a sentence
+      const wrong = shuffle(test.halves.filter(g => g !== group))
+        .map(g => g.ends.filter(e => !(group.clash || []).includes(e.text)))
+        .filter(ends => ends.length).slice(0, 2).map(any);
+      return { start: any(group.starts), answer, options: shuffle([answer, ...wrong]) };
     });
   },
 };
@@ -242,6 +209,27 @@ function circleLine(cls, before, options, answer, after) {
   });
   line.append(after);
   return { line, solve: () => solve() };
+}
+
+// pictures to choose from: the right one gets a green frame, a wrong one fades
+function pictureChoices(stage, options, answer, also = () => {}) {
+  const row = el('div', 'cards');
+  let right;
+  for (const option of options) {
+    const card = button(`card${option.text ? ' with-label' : ''}`, '', () => {
+      if (option === answer) { solve(); rightChoice(); finishItem(); } else wrongChoice(card);
+    });
+    const img = el('img');
+    img.src = option.picture;
+    img.alt = '';
+    card.appendChild(img);
+    if (option.text) card.appendChild(el('span', '', option.text.replace(/\.$/, '')));
+    if (option === answer) right = card;
+    row.appendChild(card);
+  }
+  stage.appendChild(row);
+  const solve = () => { right.classList.add('yes'); also(); };
+  return solve;
 }
 
 const DRAW = {
@@ -316,15 +304,13 @@ const DRAW = {
     };
   },
 
-  fix(stage, item) {
+  verb(stage, item) {
     pictures(stage, item);
-    const line = el('p', 'line');
-    const mistake = el('span', 'mistake', item.wrong);
     const gaps = [];
-    line.append(mistake, ` ${item.rest} `, ...Array.from(gapLine('', `[${item.verb}]`, gaps).childNodes));
+    const line = gapLine('line say', `[${item.verb}] ${item.rest}.`, gaps);
     const box = el('div', 'verbs');
     let right;
-    const solve = () => { mistake.classList.add('crossed'); gaps[0](); right.classList.add('right'); };
+    const solve = () => { gaps[0](); right.classList.add('right'); };
     for (const verb of round.test.verbs) {
       const choice = button('pick', verb, () => {
         if (verb === item.verb) { solve(); rightChoice(); finishItem(); } else wrongChoice(choice);
@@ -336,73 +322,18 @@ const DRAW = {
     return { steps: [solve] };
   },
 
-  tell(stage, item) {
-    pictures(stage, item);
-    const { line, solve } = circleLine('line say', '', [item.rule.yes, item.rule.no], item.answer, ` ${item.rule.rest}`);
-    stage.appendChild(line);
+  // the sentence, then pictures to choose from (the weather, or how the sentence ends)
+  when(stage, item) {
+    stage.appendChild(el('p', 'line say', item.sentence));
+    const solve = pictureChoices(stage, item.options, item.answer);
     return { steps: [solve] };
   },
 
-  match(stage, item) {
-    const grid = el('div', 'match');
-    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-    const letters = 'abcde';
-    const lefts = [], rights = [];
-    let picked = null; // { side, i }
-    item.pairs.forEach((pair, i) => {
-      const left = button('half left', '', () => pick('left', i));
-      const slot = el('span', 'slot-box');
-      left.append(el('span', 'qn', i + 1), el('span', '', pair.start), slot);
-      left.style.gridRow = i + 1;
-      lefts.push({ node: left, slot, pair });
-      grid.appendChild(left);
-    });
-    item.ends.forEach((pair, i) => {
-      const right = button('half right', '', () => pick('right', i));
-      right.append(el('span', 'qn', letters[i]), el('span', '', pair.end));
-      right.style.gridRow = i + 1;
-      rights.push({ node: right, pair });
-      grid.appendChild(right);
-    });
-    grid.appendChild(svg);
-    stage.appendChild(grid);
-
-    const side = s => (s === 'left' ? lefts : rights);
-    const unpick = () => { if (picked) side(picked.side)[picked.i].node.classList.remove('picked'); picked = null; };
-    const join = (l, r) => {
-      const left = lefts[l], right = rights[r];
-      write(left.slot, letters[r]);
-      left.node.classList.add('done'); right.node.classList.add('done');
-      left.node.disabled = right.node.disabled = true;
-      left.done = true;
-      const box = grid.getBoundingClientRect(), a = left.slot.getBoundingClientRect(), b = right.node.getBoundingClientRect();
-      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
-      line.setAttribute('x1', a.right - box.left + 8); line.setAttribute('y1', a.top + a.height / 2 - box.top);
-      line.setAttribute('x2', b.left - box.left - 8); line.setAttribute('y2', b.top + b.height / 2 - box.top);
-      svg.appendChild(line);
-    };
-
-    function pick(s, i) {
-      const node = side(s)[i].node;
-      if (!picked || picked.side === s) { unpick(); picked = { side: s, i }; node.classList.add('picked'); return; }
-      const l = s === 'left' ? i : picked.i, r = s === 'right' ? i : picked.i;
-      unpick();
-      if (lefts[l].pair === rights[r].pair) {
-        join(l, r);
-        round.steps.pop();
-        if (lefts.every(x => x.done)) { rightChoice(); finishItem(); }
-      } else {
-        for (const n of [lefts[l].node, rights[r].node]) { n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); }
-      }
-    }
-
-    // "Show answer" joins the next pair still open
-    const step = () => {
-      unpick();
-      const l = lefts.findIndex(x => !x.done);
-      if (l >= 0) join(l, rights.findIndex(x => x.pair === lefts[l].pair));
-    };
-    return { steps: item.pairs.map(() => step) };
+  finish(stage, item) {
+    const gaps = [];
+    stage.appendChild(gapLine('line say', `${item.start} [${item.answer.text}]`, gaps));
+    const solve = pictureChoices(stage, item.options, item.answer, () => gaps[0]());
+    return { steps: [solve] };
   },
 };
 
