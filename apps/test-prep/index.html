@@ -205,7 +205,11 @@ function gapLine(cls, text, gaps) {
 }
 
 // a right choice: praise; a wrong one: it shakes and fades
-function rightChoice() { if (typeof cheer === 'function') cheer(); }
+function rightChoice() {
+  if (typeof cheer === 'function') cheer();
+  // now and then something small crosses the page (shared/surprises.js: at most once every few minutes)
+  if (typeof surpriseMaybe === 'function') surpriseMaybe();
+}
 function wrongChoice(node) {
   node.classList.add('wrong');
   node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
@@ -489,6 +493,7 @@ function showFinish() {
   footer.append(el('span'), right);
   app.append(splash, footer);
   if (typeof cheer === 'function') cheer({ big: true });
+  if (typeof surpriseMaybe === 'function') surpriseMaybe();
 }
 
 // → and the clicker open the answer one step at a time (one letter, one gap, one pair);

@@ -74,6 +74,12 @@ Already drawn and reused: Sam (schoolboy), the cat, the dog, teacher, doctor and
 go to school, go home, have dinner, go to bed, the hospital and play football (Units 8–10).
 A clue picture must not give the character away: it shows the thing or a cast member, never the secret character.</p>
 <div id="who-list"></div>
+<h2>🌍 Heal the Planet: furniture, things and the planet</h2>
+<p>For <code>apps/heal-the-planet/</code> (prepositions: on, under, behind, in front of, next to, between), to replace its
+emoji. Four sheets. Save results in <code>_sources/heal-the-planet/</code> (or drop them in <code>temp/</code>); Claude cuts
+them into transparent PNGs in <code>apps/heal-the-planet/images/</code>. Already drawn and reused: the family cat and dog,
+the rabbit. The two planet pictures must have exactly the same outline, because the app fades one into the other.</p>
+<div id="heal-list"></div>
 </section>
 <h2>Yellow style (current)</h2>
 <p id="count"></p>
@@ -1648,6 +1654,80 @@ BOTTOM ROW, left to right:
 5. cook fish: a whole fish frying in a black pan on a stove, with a lemon slice and a little steam.`),
   ];
 
+  // ── Heal the Planet (apps/heal-the-planet/): prepositions scenes + the planet that heals ──
+  const HEAL_SHEETS = [
+    { id: 'heal-furniture', title: 'Heal the Planet 1 · Box, chair, table, sofa (4)',
+      attach: 'prompts/sam-and-alice.webp',
+      files: 'apps/heal-the-planet/images/box, chair, table, sofa (transparent PNG)',
+      text: `${STYLE_A}
+Use the attached picture of Sam and Alice for the style, the line and the colours.
+FURNITURE for a game about prepositions (on, under, behind, in front of, next to, between): a small animal or toy will be put on it, under it, behind it and in front of it, so every piece must have a clear flat top, and the chair and the table must have a big EMPTY space under them between the legs. All four are seen from the FRONT, straight on, at eye level of a child, with no perspective tricks: we see the front face and only a thin strip of the top. Simple, sturdy, friendly shapes, a few real details (wood grain, a nail, a cushion seam). No objects on or under them, no floor, no rug, no wall, no shadow.
+Create a sheet of 4 separate pictures. Landscape 16:9. One row of four, all standing on the same invisible ground line, with wide white gaps between them; the box, the chair seat and the table top at about the same height; the sofa a little wider. Plain white background, no frames, no text.
+LEFT TO RIGHT:
+1. a big brown cardboard box, closed, a strip of tape across the top edge, slightly dented corners;
+2. a wooden kitchen chair with four straight legs, a plain flat seat and a straight back with three slats, painted teal;
+3. a small square wooden table with four straight legs, a mustard-yellow top;
+4. a low cosy two-seat sofa in tomato red with two cushions and short wooden feet.
+Nothing else in the picture.` },
+    { id: 'heal-things', title: 'Heal the Planet 2 · Ball, teddy, bird, bag, apple, book (6)',
+      attach: 'prompts/sam-and-alice.webp + bank/images/surprises (the first sheet)',
+      files: 'apps/heal-the-planet/images/ball, teddy, bird, bag, apple, book (transparent PNG)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours, at about the scale of the little surprises on the attached sheet.
+SMALL THINGS that children move around in a game about prepositions: each one alone, standing or sitting by itself on an invisible ground line, seen from the front or in a gentle three-quarter view, big and clear, friendly. No ground, no shadow, no motion lines, no text.
+Create a sheet of 6 separate pictures. Landscape 16:9. Two rows of three, with wide white gaps between them; every picture about the same size. Plain white background, no frames, no dividing lines.
+TOP ROW, left to right:
+1. a ball: a round football-sized ball in tomato red with a wide white stripe around it;
+2. a teddy bear sitting with its legs out in front, light brown, a mustard-yellow bow at its neck, a happy face;
+3. a bird: a small round robin-like bird STANDING on its two thin legs, side view, facing right, wings folded, a happy eye.
+BOTTOM ROW, left to right:
+4. a school bag: a small cobalt-blue backpack standing upright, two straps, a front pocket with a zip;
+5. an apple: one shiny green apple with a short stem and one leaf;
+6. a book: one closed hardback book standing upright like on a shelf, a tomato-red cover, cream pages showing at the top.
+Nothing else in the picture.` },
+    { id: 'heal-planet', title: 'Heal the Planet 3 · The planet, sick and healthy (2)',
+      attach: 'prompts/sam-and-alice.webp',
+      files: 'apps/heal-the-planet/images/planet-sick, planet-healthy (transparent PNG, the same circle)',
+      text: `${STYLE_A}
+Use the attached picture for the style, the line and the colours.
+A PLANET for a class game: the children heal it with their answers, so the app slowly fades the sick planet into the healthy one. The TWO pictures show the SAME planet: exactly the same size, the same perfect circle, the same continents in the same places, the same light. Only the colours and the little details change. A friendly round planet seen whole, like a ball floating in space, with a few continents and seas; no face, no text, no stars, no background around it.
+Create a sheet of 2 separate pictures. Landscape 16:9. Two planets side by side, exactly the same size, with a wide white gap between them. Plain white background, no frames.
+LEFT TO RIGHT:
+1. the SICK planet: the seas dull grey-brown, the land dusty brown and grey with no green at all, two small grey factory chimneys on the land with dark smoke clouds, a few tiny bits of rubbish, a sad greyish haze over it;
+2. the HEALTHY planet: the same circle and continents, but the seas clear teal and cobalt blue, the land fresh leaf green with tiny round trees, a little winding blue river, a few white clouds floating over it, bright and happy.
+Nothing else in the picture.` },
+    { id: 'heal-pieces', title: 'Heal the Planet 4 · What grows back (8)',
+      attach: 'prompts/sam-and-alice.webp + bank/images/surprises (the first sheet)',
+      files: 'apps/heal-the-planet/images/grow/grass, tree, pine, flowers, cloud, butterfly, deer, rainbow (transparent PNG)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours, at the scale of the little surprises on the attached sheet.
+LITTLE THINGS THAT GROW BACK on a healed planet: they pop up one after another around a round planet as the class earns points. Each one alone, small, cheerful and simple enough to read at a small size, standing on an invisible ground line. No ground, no shadow, no text.
+Create a sheet of 8 separate pictures. Landscape 16:9. Two rows of four, with wide white gaps between them. Plain white background, no frames, no dividing lines.
+TOP ROW, left to right:
+1. a tuft of fresh green grass with two tiny white daisies;
+2. a round leafy tree with a brown trunk, leaf green;
+3. a tall dark-green pine tree;
+4. a little clump of flowers: red, yellow and pink, with green leaves.
+BOTTOM ROW, left to right:
+5. a small fluffy white cloud with a soft blue-grey outline;
+6. a yellow-and-orange butterfly with open wings, seen from above;
+7. a small friendly deer standing in side view, facing right;
+8. a rainbow arch in tomato red, orange, mustard yellow, leaf green and cobalt blue, its two ends resting on two little white clouds.
+Nothing else in the picture.` },
+    { id: 'heal-in', title: 'Heal the Planet 5 · Open box, basket, toy box (3) for "in"',
+      attach: 'prompts/sam-and-alice.webp + apps/heal-the-planet/images/box.png (the closed box, for size and colour)',
+      files: 'apps/heal-the-planet/images/box-open, basket, toy-box (transparent PNG; Claude cuts each into a back and a front part)',
+      text: `${STYLE_A}
+Use the attached pictures for the style, the line and the colours; the cardboard box is the same box as in the attached picture, now open.
+CONTAINERS for a game about the preposition "in": a cat, a ball or a teddy will be put IN each one, so that only its top half shows above the front edge. So every container is seen from the FRONT, straight on, at a child's eye level, with a little bit of the opening visible from above. The FRONT TOP EDGE of each container must be ONE STRAIGHT HORIZONTAL LINE from the left side to the right side (no handle crossing the opening, no flaps or lid in front of the opening), and the inside is EMPTY: we see only the dark back wall of the inside above that front edge. Wide and deep enough for a cat to sit inside. No floor, no rug, no shadow, nothing inside.
+Create a sheet of 3 separate pictures. Landscape 16:9. One row of three, standing on the same invisible ground line, with wide white gaps between them; all three about the same height. Plain white background, no frames, no text.
+LEFT TO RIGHT:
+1. the brown cardboard box, open: the two side flaps folded out to the left and right, the back flap standing up behind the opening, the front flap folded down flat against the front of the box (so the front top edge stays one straight line), the dark inside showing;
+2. a round-cornered wicker basket woven of light-brown willow, wider than it is tall, no handle;
+3. an open wooden toy box painted teal, a mustard-yellow stripe along the front, no lid.
+Nothing else in the picture.` },
+  ];
+
   const KEY = 'picture_prompts_style_test_done';
   let done = {};
   try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -1676,6 +1756,7 @@ BOTTOM ROW, left to right:
   render(BANK_SHEETS, document.getElementById('bank-list'));
   render(UI_SHEETS, document.getElementById('ui-list'));
   render(WHO_SHEETS, document.getElementById('who-list'));
+  render(HEAL_SHEETS, document.getElementById('heal-list'));
   document.getElementById('cast-lines').textContent = Object.values(CAST).join('\n\n');
 })();
 </script>

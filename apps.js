@@ -25,7 +25,7 @@ const APPS = [
   { section: 'words', folder: 'dictation',          icon: '✍️', name: 'Dictation',          tag: 'Choose a unit' },
   { section: 'words', folder: 'word-bank',          icon: '📖', name: 'Word Bank',          tag: 'Words by unit' },
   { section: 'words', folder: 'whats-the-time',     icon: '🕒', name: 'What’s the time?',   tag: 'Unit 11' },
-  { section: 'words', folder: 'heal-the-planet',    icon: '🌱', name: 'Heal the Planet',    tag: 'Prepositions', more: true },
+  { section: 'words', folder: 'heal-the-planet',    icon: '🌱', name: 'Heal the Planet',    tag: 'Unit 3 · Prepositions' },
   { section: 'words', folder: 'grammar-mini-games', icon: '🧩', name: 'Grammar Mini-Games', tag: 'A / An · Questions', more: true },
 
   { section: 'speaking', folder: 'dialog-trainer',  icon: '💬', name: 'Dialog Trainer',      tag: 'F&F 2 dialogs' },
@@ -40,7 +40,7 @@ const APPS = [
   { section: 'games', folder: 'quiz',            icon: '🏆', name: 'Word Quiz',       tag: 'Class or teams · any unit' },
   { section: 'games', folder: 'spell-it',        icon: '✏️', name: 'Spell It!',       tag: 'Picture → board · any unit' },
   { section: 'games', folder: 'reveal',          icon: '🧩', name: 'Reveal!',         tag: 'Hidden picture · any unit' },
-  { section: 'games', folder: 'bingo',           icon: '🎉', name: 'English Bingo',   tag: 'Word sets' },
+  { section: 'games', folder: 'bingo',           icon: '🎉', name: 'Bingo!',          tag: 'Write · listen · any unit' },
   { section: 'games', folder: 'routine-builder', icon: '⏰', name: 'Routine Builder', tag: 'Daily routines', more: true },
   { section: 'games', folder: 'pirate-game',     icon: '🏴‍☠️', name: 'Pirate Game',     tag: 'Review', more: true },
 
