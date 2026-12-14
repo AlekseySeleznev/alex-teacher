@@ -61,6 +61,42 @@ A quick game for two at the front of the class: who answers first and right.
 - Fair and kind: winners and losers both get a point for taking part; no one duels twice before
   everybody has had a turn.
 
+### 5. Describe a picture
+
+Being planned in its own chat ("Describe a picture app", `apps/describe-it/`). A scene picture with key words
+and sentence frames that can be taken away; modes: Blitz (a random student says one sentence, no repeats),
+Memory (groups recall the hidden picture), Pairs (one says, the other points).
+Scenes (agreed 2026-12-14): Sam and Alice in style A, a little absurdity (Thai *sanuk*: Santa drives a tuk-tuk,
+a sand snowman in sunglasses) and Thai life; 8–12 things to say in each (two or more actions, things to count,
+place, weather). Alex generates the pictures. A story mode could reuse the scenes (see idea 6).
+
+### 6. Put the dialogue or story in order
+
+Ready sentences (or speech bubbles) and one or more pictures; the class puts them in the right order.
+
+- **Dialogue:** the lines of a short talk between Sam and Alice (or the cast) come up mixed; the children
+  say which comes first, next, last, then read it in pairs.
+- **Story:** 3–5 pictures of a little story, each with its sentence; mix the pictures, the sentences or both,
+  and put them in order (first, then, after that, in the end).
+- The teacher clicks or uses the arrows to move a line; a wrong place shakes, a right one locks in place;
+  Space shows the whole answer. Content from the unit's dialogues and words.
+- Could be a mode of Describe a picture (the same scenes, a story told across them) or a task kind in the
+  units' Practice and in Unit Tests.
+
+### 7. Classroom language
+
+A picture of a classroom moment comes up; the children say the phrase for it. Separate from Describe a picture.
+
+- Phrases (British English, as in Family and Friends): Can you help me, please? · May I go to the toilet, please? ·
+  I'm not finished. · I've finished! · Can I have a pencil, please? · I don't understand. · Can you say it again,
+  please? · How do you say … in English? · Sorry I'm late. · May I come in? · Can I drink some water, please? ·
+  It's my turn. · Here you are. · Thank you.
+- Help that can be taken away: the full phrase → the first words with gaps → picture only.
+- Modes: the whole class says it; a random student (the student picker); a quick round of 5–10 pictures.
+- Pictures: Sam, Alice and the cast in style A in the classroom (raising a hand, a broken pencil, a hand
+  on the door, a finished worksheet); prompts to write.
+- Could also live as a poster screen: all phrases with pictures, left on the projector during work time.
+
 ## Next
 
 - Pictures from Gemini when the limits are back: Unit 2 Feelings 2, Unit 3 outdoor activities and
