@@ -260,18 +260,10 @@ const DRAW = {
       row.appendChild(part);
     });
     stage.appendChild(row);
-    let shown = 0;
+    // one step per letter: → opens the next letter, Space (or the main button) all of them
     return {
-      steps: [() => { while (shown < hidden.length) hidden[shown++](); }],
-      help: {
-        label: 'One letter',
-        use: () => {
-          if (shown < hidden.length) hidden[shown++]();
-          const complete = shown === hidden.length;
-          if (complete) finishItem(); // nothing left to show, so the main button becomes "Next"
-          return complete;
-        },
-      },
+      steps: hidden,
+      help: { label: 'One letter →', use: () => { forward(); return !round.steps.length; } },
     };
   },
 
@@ -486,7 +478,7 @@ function showItem() {
     round.helpButton = button('back', drawn.help.label, () => { if (drawn.help.use()) round.helpButton.disabled = true; });
     right.appendChild(round.helpButton);
   }
-  round.mainButton = button('next ready', 'Show answer', forward);
+  round.mainButton = button('next ready', 'Show answer', showAll);
   right.appendChild(round.mainButton);
   footer.append(back, right);
   app.appendChild(footer);
@@ -506,6 +498,13 @@ function forward() {
     round.i++;
     showItem();
   } else showFinish();
+}
+
+// the whole answer at once (Space, the main button); when it is already shown, on to the next one
+function showAll() {
+  if (!round.steps.length) return forward();
+  while (round.steps.length) round.steps.shift()();
+  finishItem();
 }
 
 function previous() {
@@ -531,15 +530,18 @@ function showFinish() {
   if (typeof cheer === 'function') cheer({ big: true });
 }
 
-// arrow keys, Space and a presentation clicker (Esc shows the teacher's buttons: shared/picture-book.js)
+// → and the clicker open the answer one step at a time (one letter, one gap, one pair);
+// Space and Enter show the whole answer, then go on; ← goes back
+// (Esc shows the teacher's buttons: shared/picture-book.js)
 document.addEventListener('keydown', e => {
   if (!round) return;
-  const ahead = ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key);
+  const step = ['ArrowRight', 'PageDown'].includes(e.key);
+  const all = [' ', 'Enter'].includes(e.key);
   const behind = ['ArrowLeft', 'PageUp'].includes(e.key);
-  if (!ahead && !behind) return;
+  if (!step && !all && !behind) return;
   e.preventDefault();
   if (e.repeat) return;
-  if (ahead) forward(); else previous();
+  if (step) forward(); else if (all) showAll(); else previous();
 });
 // otherwise releasing Space would also press the button that has the focus
 document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
