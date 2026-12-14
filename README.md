@@ -61,7 +61,7 @@ View it in the menu: Word Bank. A new unit file also needs a `<script>` line in 
 The first version was copied from the lists inside the apps. **Most apps do not read the bank yet**
 (only Word Bank, Spell It! and Word Quiz do), so a change in the bank does not change the other games.
 
-The bank uses only our own pictures (yellow style, being replaced by the new style A since 2026-12-03). Our characters
+The bank uses only our own pictures, all in the hand-made style A (the old yellow pictures were deleted on 2026-12-14). Our characters
 (Sam and Alice's family, friends and pets) are transparent PNGs in `bank/images/cast/` and `bank/images/pets/`. The Dictation pictures (with cartoon characters that
 belong to others) stay in Dictation and are not linked from the bank. New pictures go in `bank/images/`;
 some older ones are stored in app folders and the bank points to them. Prompts for new pictures:

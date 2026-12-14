@@ -4,70 +4,92 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test Practice</title>
+<link rel="stylesheet" href="../../shared/theme.css">
 <style>
-* { margin: 0; padding: 0; box-sizing: border-box; }
-html, body { height: 100%; }
-body { background: #f7f5fb; color: #1f2a44; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-#app { height: 100vh; height: 100dvh; display: flex; flex-direction: column; gap: 2vh; padding: 2vh 2vw; }
-button { font-family: inherit; color: inherit; cursor: pointer; }
+/* the teacher's quiet bar: which test */
+.pclass { padding: .6vh 1.2vw; font-size: 2.4vh; font-weight: 800; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: 99px; }
+.pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+.talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
+.cover { margin-top: 5vh; }
+.cover-middle { padding-top: 6vh; gap: 2vh; }
+.cover-pics { height: 11vh; }
+.chapter { width: 15vw; }
+.chapter .icon { height: 10vh; border-radius: 1vh; }
+.chapter span { font-size: min(3vh, 1.8vw); line-height: 1.15; }
+.chapter small { font-size: 2.4vh; font-weight: 900; color: var(--muted); }
 
-.btn { padding: 1.4vh 3vw; border: .4vh solid #d9d2ea; border-radius: 99px; background: #fff; font-size: 3.4vh; font-weight: 800; }
-.btn:hover { border-color: #6c52b8; }
-.btn.main { background: #6c52b8; border-color: #6c52b8; color: #fff; min-width: 24vw; }
-.btn:disabled { opacity: .35; cursor: default; }
-header { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 1vw; }
-header .btn { justify-self: start; font-size: 2.8vh; }
-header h1 { font-size: min(4.6vh, 3.6vw); text-align: center; }
-.count { justify-self: end; font-size: 3.2vh; font-weight: 800; color: #6b6486; }
-footer { display: flex; justify-content: center; gap: 1.5vw; }
+/* one item: pictures on top, the sentence under them */
+.exercise { flex: 1; min-height: 0; width: 100%; max-width: 170vh; margin: 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.6vh; }
+.cards { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; gap: 3vw; }
+.card { flex: 0 1 auto; height: 100%; aspect-ratio: 1; max-width: 42%; min-width: 0; display: flex; padding: 1.4vh; background: var(--card); }
+.card img { width: 100%; height: 100%; object-fit: contain; }
+.line { font-size: min(6.4vh, 4vw); font-weight: 900; text-align: center; line-height: 1.45; }
+.say { background: var(--card); padding: 1.2vh 2.6vw; }
 
-/* start and finish */
-.center { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; text-align: center; }
-.center h1 { font-size: 8vh; }
-.center p { font-size: 3.6vh; font-weight: 700; color: #6b6486; }
-.tasks { display: grid; grid-template-columns: repeat(2, minmax(0, 34vw)); gap: 2.5vh 2vw; margin-top: 2vh; }
-.task { display: flex; align-items: center; gap: 1.5vw; padding: 3.5vh 2vw; border: .5vh solid #d9d2ea; border-radius: 3vh; background: #fff; text-align: left; font-size: min(3.8vh, 2.6vw); font-weight: 800; }
-.task:hover, .task:focus-visible { border-color: #6c52b8; outline: none; }
-.task b { font-size: 6vh; }
+/* a word to circle, inside a sentence */
+.pick { font: inherit; padding: 0 .35em; margin: 0 .05em; background: var(--card); border: .45vh solid var(--ink-soft); border-radius: var(--hand-2); box-shadow: 0 .5vh 0 var(--shadow); }
+@media (hover: hover) { .pick:hover { background: var(--pale); } }
+.pick.right { color: var(--ok); border-color: var(--ok); background: #e8f5e9; box-shadow: 0 0 0 .5vh var(--ok); }
+.pick.wrong { opacity: .35; text-decoration: line-through; }
+.shake { animation: quiz-shake .45s ease; }
 
-.board { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; padding: 2vh 2vw; border-radius: 3vh; background: #fff; box-shadow: 0 .6vh 2.4vh rgba(31, 42, 68, .09); }
-.pictures { flex: 1; min-height: 0; width: 100%; display: flex; justify-content: center; gap: 5vw; }
-.pictures img { height: 100%; min-width: 0; max-width: 45%; object-fit: contain; }
-.sentence { font-size: min(6.4vh, 4.2vw); font-weight: 800; text-align: center; line-height: 1.5; }
-
-/* a gap to fill in */
-.gap { display: inline-block; min-width: 3.4em; margin: 0 .12em; padding: 0 .2em; border-bottom: .09em solid #1f2a44; text-align: center; line-height: 1.15; }
+/* a gap to fill in: the word is there but hidden until the answer */
+.gap { display: inline-block; min-width: 3.4em; margin: 0 .1em; padding: 0 .2em; text-align: center; line-height: 1.2; }
 .gap .hidden { visibility: hidden; }
-.gap.open { color: #1d8a4e; border-color: #1d8a4e; }
 
-/* task 1: one box per letter */
+/* task "letters": one box per letter, the first one given */
 .letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vh 3vw; }
-.letters .part { display: flex; gap: .5vw; }
-.letter { width: min(5.4vw, 9vh); height: 11vh; display: flex; align-items: flex-end; justify-content: center; border-bottom: .8vh solid #1f2a44; font-size: min(8vh, 5vw); font-weight: 900; line-height: 1.2; }
-.letter.new { color: #1d8a4e; border-color: #1d8a4e; }
+.letters .part { display: flex; gap: .6vw; }
+.letter { width: min(5.6vw, 9.4vh); height: 11vh; display: flex; align-items: flex-end; justify-content: center; border-bottom: .8vh solid var(--ink); border-radius: 0 0 .6vh .6vh; font-size: min(8.4vh, 5.2vw); font-weight: 900; line-height: 1.2; }
+.letter.new { background: linear-gradient(transparent 60%, rgba(242, 181, 58, .55) 60%); }
 
-/* task 2: tap a word to circle it */
-.choice { padding: .05em .4em; border: .09em solid transparent; border-radius: 50%; background: none; font-size: inherit; font-weight: 900; }
-.choice:hover { background: #f1edfb; }
-.choice.right { border-color: #1d8a4e; color: #1d8a4e; }
-.choice.wrong { color: #c0392b; text-decoration: line-through; animation: shake .35s; }
-@keyframes shake { 25% { transform: translateX(-.15em); } 75% { transform: translateX(.15em); } }
+/* task "fix": the wrong word ringed in ink, then the box of right ones */
+.mistake { display: inline-block; padding: 0 .3em; border: .45vh solid var(--ink); border-radius: 50%; }
+.mistake.crossed { color: var(--no); border-color: var(--no); text-decoration: line-through; }
+.verbs { display: flex; gap: 1.6vw; padding: 1.2vh 2vw; border: var(--line-w) dashed var(--ink); border-radius: var(--hand); background: rgba(255, 255, 255, .6); font-size: min(6vh, 3.8vw); font-weight: 900; }
 
-/* task 4: two speech bubbles */
-.talk { width: min(70vw, 100%); display: flex; flex-direction: column; gap: 3vh; }
-.bubble { align-self: flex-start; padding: 2vh 2.5vw; border: .5vh solid #1f2a44; border-radius: 4vh 4vh 4vh .6vh; }
-.bubble + .bubble { align-self: flex-end; border-radius: 4vh 4vh .6vh 4vh; background: #f1edfb; }
-.helpers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5vw; }
-.helpers span { padding: .8vh 2vw; border: .3vh dashed #6c52b8; border-radius: 1.5vh; font-size: 3.6vh; font-weight: 800; }
+/* Unit 9 "dialog": two bubbles, the question from the left, the answer from the right */
+.talk { width: min(80vw, 100%); display: flex; flex-direction: column; gap: 1.6vh; }
+.talk .row { display: flex; }
+.talk .row.s0 { justify-content: flex-start; padding-left: 2vw; }
+.talk .row.s1 { justify-content: flex-end; padding-right: 2vw; }
+.helpers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; }
+.helpers span { padding: .6vh 1.6vw; border: .35vh dashed var(--ink); border-radius: var(--hand-2); background: var(--card); font-size: 3.6vh; font-weight: 900; }
 
-@media (max-width: 640px) { .tasks { grid-template-columns: 1fr; width: 100%; } .btn.main { min-width: 0; } .btn { padding: 1.2vh 4vw; font-size: 2.4vh; } .task { font-size: 2.4vh; } }
+/* task "match": two columns and the lines between them */
+.match { position: relative; width: min(90vw, 100%); display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.6vh 0; }
+.match svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.match line { stroke: var(--ok); stroke-width: .6vh; stroke-linecap: round; }
+.half { display: flex; align-items: center; gap: 1.2vw; padding: .6vh 1.4vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .5vh 0 var(--ink-soft); font-size: min(5.4vh, 3.4vw); font-weight: 900; text-align: left; }
+.half:nth-child(2n) { border-radius: var(--hand-2); }
+@media (hover: hover) { .half:not(:disabled):hover { background: var(--pale); } }
+.half.picked { background: var(--pale); box-shadow: 0 0 0 .6vh var(--accent); }
+.half.done { color: var(--ok); border-color: var(--ok); cursor: default; }
+.half .qn { width: 5.4vh; height: 5.4vh; font-size: 3.2vh; }
+.half.done .qn { background: var(--ok); }
+.match .left { grid-column: 1; justify-self: stretch; }
+.match .left .slot-box { margin-left: auto; }
+.match .right { grid-column: 3; }
+.slot-box { width: 1.4em; height: 1.4em; display: inline-grid; place-items: center; border: .45vh solid var(--ink); border-radius: .3em; background: var(--card); color: var(--ok); }
+
+/* the end of a task */
+.hosts .middle .line { font-size: 4vh; font-weight: 800; color: var(--muted); }
 </style>
+<!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
+<link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
 <body>
 <div id="app"></div>
 
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
 <script>const TESTS = [];</script>
-<script src="tests/unit-09.js"></script>
+<!-- one file per test; a new test needs a line here too -->
+<script src="tests/unit-09.js?v=2"></script>
+<script src="tests/unit-10.js?v=2"></script>
 <script>
 const app = document.getElementById('app');
 const el = (tag, cls, text) => {
@@ -108,7 +130,36 @@ function differentPlace(test, place, from = test.places) {
 
 // ── making the items of a round ─────────────────────────────────
 const MAKE = {
-  letters: test => shuffle(test.places),
+  letters: test => shuffle(test.words || test.places).map(w => (w.pictures ? { ...w, picture: any(w.pictures) } : w)),
+
+  fix(test, task) {
+    // each verb of the box as often as the others, never the same verb twice in a row
+    const next = Object.fromEntries(test.verbs.map(v => [v, dealer(test.phrases.filter(p => p.verb === v))]));
+    let order;
+    do order = shuffle(Array.from({ length: task.count }, (_, i) => test.verbs[i % test.verbs.length]));
+    while (order.some((v, i) => v === order[i - 1]));
+    return order.map(verb => {
+      const phrase = next[verb]();
+      const wrong = any(test.mistakes.filter(m => m !== verb && !(phrase.alsoRight || []).includes(m)));
+      return { ...phrase, wrong };
+    });
+  },
+
+  tell(test, task) {
+    // half "Open …", half "Don't open …"
+    const rules = dealer(test.rules);
+    return shuffle(Array.from({ length: task.count }, (_, i) => {
+      const rule = rules(), yes = i % 2 === 0;
+      return { rule, answer: yes ? rule.yes : rule.no, picture: any(any(yes ? rule.when : rule.not).pictures) };
+    }));
+  },
+
+  match(test, task) {
+    return Array.from({ length: task.count }, () => {
+      const pairs = shuffle(test.halves).slice(0, 5).map(group => ({ start: any(group.starts), end: any(group.ends) }));
+      return { pairs, ends: shuffle(pairs) };
+    });
+  },
 
   circle(test, task) {
     // the airport takes "at", so it does not fit the "in a ... / ..." sentence
@@ -136,19 +187,23 @@ const MAKE = {
     });
   },
 };
-
 // ── drawing one item ────────────────────────────────────────────
-// Each drawer fills the board and returns what "Show answer" does, step by step.
-function pictures(board, ...items) {
-  const row = el('div', 'pictures');
+// Each drawer fills the stage and returns what "Show answer" does, step by step.
+function pictures(stage, ...items) {
+  const row = el('div', 'cards');
   for (const item of items) {
+    const card = el('div', 'card');
     const img = el('img');
     img.src = item.picture;
     img.alt = '';
-    row.appendChild(img);
+    card.appendChild(img);
+    row.appendChild(card);
   }
-  board.appendChild(row);
+  stage.appendChild(row);
 }
+
+// a word written in, letter by letter (shared/motion.js), or just shown
+const write = (node, text) => { node.innerHTML = typeof inkHtml === 'function' ? inkHtml(text) : text; };
 
 // a line of text; words in [square brackets] become gaps
 function gapLine(cls, text, gaps) {
@@ -156,17 +211,42 @@ function gapLine(cls, text, gaps) {
   for (const part of text.split(/(\[[^\]]+\])/)) {
     if (!part.startsWith('[')) { line.append(part); continue; }
     const gap = el('span', 'gap');
-    const word = el('span', 'hidden', part.slice(1, -1));
-    gap.appendChild(word);
-    gaps.push(() => { gap.classList.add('open'); word.classList.remove('hidden'); });
+    const word = part.slice(1, -1);
+    const hidden = el('span', 'hidden', word);
+    gap.appendChild(hidden);
+    gaps.push(() => { gap.classList.add('filled'); write(gap, word); });
     line.appendChild(gap);
   }
   return line;
 }
 
+// a right choice: praise; a wrong one: it shakes and fades
+function rightChoice() { if (typeof cheer === 'function') cheer(); }
+function wrongChoice(node) {
+  node.classList.add('wrong');
+  node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
+}
+
+// "He works in a hospital / school." with the right word to circle
+function circleLine(cls, before, options, answer, after) {
+  const line = el('p', cls);
+  line.append(before);
+  let solve;
+  options.forEach((option, i) => {
+    if (i) line.append(' / ');
+    const choice = button('pick', option, () => {
+      if (option === answer) { solve(); rightChoice(); finishItem(); } else wrongChoice(choice);
+    });
+    if (option === answer) solve = () => choice.classList.add('right');
+    line.appendChild(choice);
+  });
+  line.append(after);
+  return { line, solve: () => solve() };
+}
+
 const DRAW = {
-  letters(board, item) {
-    pictures(board, item);
+  letters(stage, item) {
+    pictures(stage, item);
     const row = el('div', 'letters');
     const hidden = [];
     item.word.split(' ').forEach((word, w) => {
@@ -174,17 +254,17 @@ const DRAW = {
       [...word].forEach((ch, i) => {
         const first = w === 0 && i === 0;
         const box = el('span', 'letter', first ? ch : '');
-        if (!first) hidden.push(() => { box.textContent = ch; box.classList.add('new'); });
+        if (!first) hidden.push(() => { write(box, ch); box.classList.add('new'); });
         part.appendChild(box);
       });
       row.appendChild(part);
     });
-    board.appendChild(row);
+    stage.appendChild(row);
     let shown = 0;
     return {
       steps: [() => { while (shown < hidden.length) hidden[shown++](); }],
       help: {
-        label: '🔤 One letter',
+        label: 'One letter',
         use: () => {
           if (shown < hidden.length) hidden[shown++]();
           const complete = shown === hidden.length;
@@ -195,32 +275,23 @@ const DRAW = {
     };
   },
 
-  circle(board, item) {
-    pictures(board, item.person, item.place);
-    const line = el('p', 'sentence', `${item.person.he ? 'He' : 'She'} works in a `);
-    let solve;
-    item.options.forEach((option, i) => {
-      if (i) line.append(' / ');
-      const choice = button('choice', option.word, () => {
-        if (option === item.place) { solve(); finishItem(); } else choice.classList.add('wrong');
-      });
-      if (option === item.place) solve = () => choice.classList.add('right');
-      line.appendChild(choice);
-    });
-    line.append('.');
-    board.appendChild(line);
-    return { steps: [() => solve()] };
+  circle(stage, item) {
+    pictures(stage, item.person, item.place);
+    const { line, solve } = circleLine('line say', `${item.person.he ? 'He' : 'She'} works in a `,
+      item.options.map(o => o.word), item.place.word, '.');
+    stage.appendChild(line);
+    return { steps: [solve] };
   },
 
-  who(board, item) {
-    pictures(board, item.person, item.place);
+  who(stage, item) {
+    pictures(stage, item.person, item.place);
     const gaps = [];
-    board.appendChild(gapLine('sentence', `[${item.person.he ? 'He' : 'She'}] [works] ${item.place.phrase}.`, gaps));
+    stage.appendChild(gapLine('line say', `[${item.person.he ? 'He' : 'She'}] [works] ${item.place.phrase}.`, gaps));
     // both words together: they make one answer
     return { steps: [() => gaps.forEach(open => open())] };
   },
 
-  dialog(board, item, task) {
+  dialog(stage, item, task) {
     const { person, place, kind } = item;
     const he = person.he ? 'he' : 'she', He = person.he ? 'He' : 'She';
     // the test says "work at an airport" in its questions
@@ -230,44 +301,161 @@ const DRAW = {
       no: [`[Does] your ${person.word} work ${where}?`, `No, ${he} [doesn’t].`],
       yes: [`Does your ${person.word} work ${where}?`, `[Yes], ${he} does.`],
     }[kind];
-    pictures(board, person, item.shown);
+    pictures(stage, person, item.shown);
     const gaps = [];
     const talk = el('div', 'talk');
-    talk.append(gapLine('sentence bubble', question, gaps), gapLine('sentence bubble', answer, gaps));
-    board.appendChild(talk);
+    [question, answer].forEach((text, i) => {
+      const row = el('div', `row s${i}`);
+      row.appendChild(gapLine('line say', text, gaps));
+      talk.appendChild(row);
+    });
+    stage.appendChild(talk);
     return {
       steps: gaps,
       help: {
-        label: '🆘 Help words',
+        label: 'Help words',
         use: () => {
           const row = el('div', 'helpers');
           for (const word of task.help) row.appendChild(el('span', '', word));
-          board.appendChild(row);
+          stage.appendChild(row);
           return true;
         },
       },
     };
   },
+
+  fix(stage, item) {
+    pictures(stage, item);
+    const line = el('p', 'line');
+    const mistake = el('span', 'mistake', item.wrong);
+    const gaps = [];
+    line.append(mistake, ` ${item.rest} `, ...Array.from(gapLine('', `[${item.verb}]`, gaps).childNodes));
+    const box = el('div', 'verbs');
+    let right;
+    const solve = () => { mistake.classList.add('crossed'); gaps[0](); right.classList.add('right'); };
+    for (const verb of round.test.verbs) {
+      const choice = button('pick', verb, () => {
+        if (verb === item.verb) { solve(); rightChoice(); finishItem(); } else wrongChoice(choice);
+      });
+      if (verb === item.verb) right = choice;
+      box.appendChild(choice);
+    }
+    stage.append(line, box);
+    return { steps: [solve] };
+  },
+
+  tell(stage, item) {
+    pictures(stage, item);
+    const { line, solve } = circleLine('line say', '', [item.rule.yes, item.rule.no], item.answer, ` ${item.rule.rest}`);
+    stage.appendChild(line);
+    return { steps: [solve] };
+  },
+
+  match(stage, item) {
+    const grid = el('div', 'match');
+    const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    const letters = 'abcde';
+    const lefts = [], rights = [];
+    let picked = null; // { side, i }
+    item.pairs.forEach((pair, i) => {
+      const left = button('half left', '', () => pick('left', i));
+      const slot = el('span', 'slot-box');
+      left.append(el('span', 'qn', i + 1), el('span', '', pair.start), slot);
+      left.style.gridRow = i + 1;
+      lefts.push({ node: left, slot, pair });
+      grid.appendChild(left);
+    });
+    item.ends.forEach((pair, i) => {
+      const right = button('half right', '', () => pick('right', i));
+      right.append(el('span', 'qn', letters[i]), el('span', '', pair.end));
+      right.style.gridRow = i + 1;
+      rights.push({ node: right, pair });
+      grid.appendChild(right);
+    });
+    grid.appendChild(svg);
+    stage.appendChild(grid);
+
+    const side = s => (s === 'left' ? lefts : rights);
+    const unpick = () => { if (picked) side(picked.side)[picked.i].node.classList.remove('picked'); picked = null; };
+    const join = (l, r) => {
+      const left = lefts[l], right = rights[r];
+      write(left.slot, letters[r]);
+      left.node.classList.add('done'); right.node.classList.add('done');
+      left.node.disabled = right.node.disabled = true;
+      left.done = true;
+      const box = grid.getBoundingClientRect(), a = left.slot.getBoundingClientRect(), b = right.node.getBoundingClientRect();
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', a.right - box.left + 8); line.setAttribute('y1', a.top + a.height / 2 - box.top);
+      line.setAttribute('x2', b.left - box.left - 8); line.setAttribute('y2', b.top + b.height / 2 - box.top);
+      svg.appendChild(line);
+    };
+
+    function pick(s, i) {
+      const node = side(s)[i].node;
+      if (!picked || picked.side === s) { unpick(); picked = { side: s, i }; node.classList.add('picked'); return; }
+      const l = s === 'left' ? i : picked.i, r = s === 'right' ? i : picked.i;
+      unpick();
+      if (lefts[l].pair === rights[r].pair) {
+        join(l, r);
+        round.steps.pop();
+        if (lefts.every(x => x.done)) { rightChoice(); finishItem(); }
+      } else {
+        for (const n of [lefts[l].node, rights[r].node]) { n.classList.remove('shake'); void n.offsetWidth; n.classList.add('shake'); }
+      }
+    }
+
+    // "Show answer" joins the next pair still open
+    const step = () => {
+      unpick();
+      const l = lefts.findIndex(x => !x.done);
+      if (l >= 0) join(l, rights.findIndex(x => x.pair === lefts[l].pair));
+    };
+    return { steps: item.pairs.map(() => step) };
+  },
 };
 
 // ── screens ─────────────────────────────────────────────────────
 let round = null; // { test, task, items, i, steps, mainButton, helpButton }
+// the test on the cover: the one chosen last time, else the newest
+let current = TESTS.find(t => t.id === localStorage.getItem('testprep_test')) || TESTS[TESTS.length - 1];
+
+const castPicture = name => `../../bank/images/cast/${name}.png`;
+// the teacher's quiet bar, top right (shared/picture-book.css)
+const teacherNav = () => { const nav = el('nav', 'teacher'); nav.setAttribute('aria-label', 'Teacher'); return nav; };
+function html(text) { const box = el('div'); box.innerHTML = text; return [...box.childNodes]; }
 
 function showStart() {
   round = null;
   app.textContent = '';
-  const box = el('div', 'center');
-  for (const test of TESTS) {
-    box.append(el('h1', '', `📝 ${test.title}`), el('p', '', `${test.subtitle} · Practice`));
-    const grid = el('div', 'tasks');
-    test.tasks.forEach((task, i) => {
-      const card = button('task', '', () => startRound(test, task));
-      card.append(el('b', '', task.icon), el('span', '', `${i + 1}. ${task.title}`));
-      grid.appendChild(card);
-    });
-    box.appendChild(grid);
+  const test = current;
+  if (TESTS.length > 1) {
+    const bar = teacherNav();
+    for (const t of TESTS) {
+      bar.appendChild(button(`pclass${t === current ? ' on' : ''}`, t.title.replace(' Test', ''), () => {
+        current = t;
+        localStorage.setItem('testprep_test', t.id);
+        showStart();
+      }));
+    }
+    app.appendChild(bar);
   }
-  app.appendChild(box);
+  const cover = el('section', 'cover');
+  const host = name => { const img = el('img', 'host'); img.src = castPicture(name); img.alt = ''; return img; };
+  const middle = el('div', 'cover-middle');
+  const pics = el('div', 'cover-pics');
+  for (const src of test.coverPictures) { const img = el('img'); img.src = src; img.alt = ''; pics.appendChild(img); }
+  const chapters = el('div', 'chapters');
+  test.tasks.forEach((task, i) => {
+    const chapter = button('chapter', '', () => startRound(test, task));
+    const img = el('img', 'icon');
+    img.src = task.picture;
+    img.alt = '';
+    chapter.append(el('small', '', `Task ${i + 1}`), img, el('span', '', task.title));
+    chapters.appendChild(chapter);
+  });
+  middle.append(el('div', 'cover-unit', `${test.title} · Practice`), el('h1', 'cover-title', test.subtitle), pics, chapters);
+  cover.append(host('sam'), middle, host('alice'));
+  app.appendChild(cover);
 }
 
 function startRound(test, task) {
@@ -279,31 +467,34 @@ function showItem() {
   const { test, task, items, i } = round;
   app.textContent = '';
   const header = el('header');
-  header.append(button('btn', '▦ Tasks', showStart), el('h1', '', `${test.tasks.indexOf(task) + 1}. ${task.title}.`),
-    el('span', 'count', `${i + 1} / ${items.length}`));
-  const board = el('div', 'board');
-  app.append(header, board);
+  header.append(...html(where(`${test.tasks.indexOf(task) + 1}. ${task.title}`, bookmark(i + 1, items.length))));
+  const bar = teacherNav();
+  bar.appendChild(button('small-btn', 'Tasks', showStart));
+  const stage = el('section', 'exercise');
+  app.append(header, bar, stage);
 
-  const drawn = DRAW[task.type](board, items[i], task);
+  const drawn = DRAW[task.type](stage, items[i], task);
   round.steps = [...drawn.steps];
 
   const footer = el('footer');
-  const back = button('btn', '◀ Back', previous);
+  const back = button('back', '◀ Back', previous);
   back.disabled = i === 0;
-  footer.appendChild(back);
+  if (i === 0) back.style.visibility = 'hidden';
+  const right = el('div', 'splash-buttons');
   round.helpButton = null;
   if (drawn.help) {
-    round.helpButton = button('btn', drawn.help.label, () => { if (drawn.help.use()) round.helpButton.disabled = true; });
-    footer.appendChild(round.helpButton);
+    round.helpButton = button('back', drawn.help.label, () => { if (drawn.help.use()) round.helpButton.disabled = true; });
+    right.appendChild(round.helpButton);
   }
-  round.mainButton = button('btn main', '👀 Show answer', forward);
-  footer.appendChild(round.mainButton);
+  round.mainButton = button('next ready', 'Show answer', forward);
+  right.appendChild(round.mainButton);
+  footer.append(back, right);
   app.appendChild(footer);
 }
 
 function finishItem() {
   round.steps = [];
-  round.mainButton.textContent = 'Next ▶';
+  round.mainButton.textContent = round.i < round.items.length - 1 ? 'Next ▶' : 'Finish ▶';
   if (round.helpButton) round.helpButton.disabled = true;
 }
 
@@ -325,22 +516,30 @@ function showFinish() {
   const { test, task } = round;
   round = null;
   app.textContent = '';
-  const box = el('div', 'center');
-  const row = el('footer');
-  row.append(button('btn', '🔄 Again', () => startRound(test, task)), button('btn main', '▦ Tasks', showStart));
-  box.append(el('h1', '', 'Well done! 🎉'), el('p', '', task.title), row);
-  app.appendChild(box);
+  const splash = el('section', 'splash');
+  const hosts = el('div', 'hosts');
+  const host = name => { const img = el('img'); img.src = castPicture(name); img.alt = ''; return img; };
+  const middle = el('div', 'middle');
+  middle.append(el('div', 'stamp-title', 'Well done!'), el('div', 'line', `${test.title} · ${task.title}`));
+  hosts.append(host('sam'), middle, host('alice'));
+  splash.appendChild(hosts);
+  const footer = el('footer');
+  const right = el('div', 'splash-buttons');
+  right.append(button('back', 'Again', () => startRound(test, task)), button('next ready', 'Tasks ▶', showStart));
+  footer.append(el('span'), right);
+  app.append(splash, footer);
+  if (typeof cheer === 'function') cheer({ big: true });
 }
 
-// arrow keys, Space and a presentation clicker
+// arrow keys, Space and a presentation clicker (Esc shows the teacher's buttons: shared/picture-book.js)
 document.addEventListener('keydown', e => {
   if (!round) return;
   const ahead = ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key);
   const behind = ['ArrowLeft', 'PageUp'].includes(e.key);
-  if (!ahead && !behind && e.key !== 'Escape') return;
+  if (!ahead && !behind) return;
   e.preventDefault();
   if (e.repeat) return;
-  if (ahead) forward(); else if (behind) previous(); else showStart();
+  if (ahead) forward(); else previous();
 });
 // otherwise releasing Space would also press the button that has the focus
 document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });

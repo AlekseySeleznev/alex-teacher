@@ -2,9 +2,10 @@
 // sentence patterns as the test, with our own pictures and new combinations.
 // To add another test: copy this file, then add a <script> line for it in ../index.html.
 (() => {
-  const PICTURES = '../who-works-where/images/';
-  const place = (id, word, phrase) => ({ id, word, phrase, picture: `${PICTURES}places/${id}.jpg` });
-  const person = (word, he) => ({ word, he, picture: `${PICTURES}family/${word}.jpg` });
+  // our cast (Sam and Alice's family) and the Unit 9 places of the word bank
+  const PLACES = '../../bank/images/unit-09/', CAST = '../../bank/images/cast/';
+  const place = (id, word, phrase) => ({ id, word, phrase, picture: `${PLACES}${id}.jpg?v=2` });
+  const person = (word, he) => ({ word, he, picture: `${CAST}${word}.png` });
 
   // "phrase" is what comes after "works"
   const places = [
@@ -34,11 +35,13 @@
     title: 'Unit 9 Test',
     subtitle: 'Where does she work?',
     places, people, alike,
+    coverPictures: ['hospital', 'school', 'airport', 'zoo'].map(id => `${PLACES}${id}.jpg?v=2`),
+    // each task's picture on the cover
     tasks: [
-      { type: 'letters', icon: '✏️', title: 'Complete the words' },
-      { type: 'circle', icon: '⭕', title: 'Circle the correct words', count: 8 },
-      { type: 'who', icon: '👀', title: 'Look and complete', count: 8 },
-      { type: 'dialog', icon: '💬', title: 'Complete the sentences', count: 6,
+      { type: 'letters', picture: `${PLACES}fire-station.jpg?v=2`, title: 'Complete the words' },
+      { type: 'circle', picture: `${PLACES}supermarket.jpg?v=2`, title: 'Circle the correct words', count: 8 },
+      { type: 'who', picture: `${CAST}grandpa.png`, title: 'Look and complete', count: 8 },
+      { type: 'dialog', picture: `${CAST}aunt.png`, title: 'Complete the sentences', count: 6,
         help: ['Where', 'works', 'Does', 'doesn’t', 'Yes'] },
     ],
   });

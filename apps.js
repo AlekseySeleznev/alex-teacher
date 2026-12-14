@@ -44,7 +44,7 @@ const APPS = [
   { section: 'games', folder: 'routine-builder', icon: '⏰', name: 'Routine Builder', tag: 'Daily routines', more: true },
   { section: 'games', folder: 'pirate-game',     icon: '🏴‍☠️', name: 'Pirate Game',     tag: 'Review', more: true },
 
-  { section: 'tests', folder: 'test-prep', icon: '📝', name: 'Unit Tests', tag: 'Unit 9' },
+  { section: 'tests', folder: 'test-prep', icon: '📝', name: 'Unit Tests', tag: 'Units 9–10' },
 
   { grade: 1, section: 'g1-grammar', folder: 'grade-1-review-3', icon: '🥪', name: 'Review 3', tag: 'his / her · I’ve got' },
   { grade: 1, section: 'g1-grammar', folder: 'grade-1-unit-10', icon: '👧', name: 'Unit 10 A new friend!', tag: 'He’s got · She’s got · It’s got' },
