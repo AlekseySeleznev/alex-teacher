@@ -32,6 +32,7 @@ const APPS = [
   { section: 'speaking', folder: 'who-works-where', icon: '👩‍🚒', name: 'Unit 9 Where does she work?', tag: 'Pair dialogues' },
   { section: 'speaking', folder: 'unit-10-talk',    icon: '🌦️', name: 'Unit 10 What’s the weather like?', tag: 'Dialogues · Practice' },
   { section: 'speaking', folder: 'unit-11-wear',    icon: '👕', name: 'Unit 11 What are you wearing?', tag: 'This is / These are · Dialogues' },
+  { section: 'speaking', folder: 'describe-it',     icon: '🖼️', name: 'Describe it!',        tag: 'Warm-up · Scenes · Questions · Games' },
   { section: 'speaking', folder: 'routine-slots',   icon: '🎰', name: 'Daily Routine Slots', tag: 'Daily routines', more: true },
   { section: 'speaking', folder: 'mystery-grid',    icon: '🔎', name: 'Mystery Grid',        tag: 'Daily routines', more: true },
   { section: 'speaking', folder: 'who-am-i',        icon: '🕵️', name: 'Who Am I?',           tag: 'Daily routines' },

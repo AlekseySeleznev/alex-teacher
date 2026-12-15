@@ -80,6 +80,15 @@ emoji. Four sheets. Save results in <code>_sources/heal-the-planet/</code> (or d
 them into transparent PNGs in <code>apps/heal-the-planet/images/</code>. Already drawn and reused: the family cat and dog,
 the rabbit. The two planet pictures must have exactly the same outline, because the app fades one into the other.</p>
 <div id="heal-list"></div>
+<h2>🗣️ Describe it!: scenes to talk about</h2>
+<p>For <code>apps/describe-it/</code>: one full picture per prompt (not a sheet), landscape 4:3 with a full background.
+Sam and Alice (and the cast) in everyday Thailand, with <b>one funny, impossible detail</b> (sanuk), 8–12 things to say,
+a clock where the unit has time. Attach the Sam and Alice picture (<code>prompts/sam-and-alice.webp</code>), plus
+<code>cast-1-family.jpg</code> … <code>cast-4-pets.jpg</code> when a card says so.
+Check: big clear things, the right clothes, no writing, the clock hands right. If the clock comes out wrong, keep the picture
+and tell Claude the time it shows. Save results in <code>_sources/describe-it/</code> under the file name on the card;
+Claude puts them in <code>apps/describe-it/images/</code> and checks the words and sentence ideas against the picture.</p>
+<div id="scene-list"></div>
 </section>
 <h2>Yellow style (current)</h2>
 <p id="count"></p>
@@ -1257,7 +1266,7 @@ BOTTOM ROW, left to right:
     // Unit 11 app (apps/unit-11-wear): more clothes for This is / These are. Cut each picture to
     // apps/unit-11-wear/images/clothes/<name>.jpg and take "todo: true" off its line in apps/unit-11-wear/data.js.
     bank('w-u11-more', 'Unit 11 · More clothes (6)', 'the Unit 11 Clothes sheet',
-      'apps/unit-11-wear/images/clothes/cap, jacket, sandals, slippers, pyjamas, mittens (new)',
+      'apps/unit-11-wear/images/clothes/cap, jacket, sandals, slippers (new); no pyjamas or mittens: the class does not know the words',
 `Each thing on its own, seen from the front, no person, drawn like the clothes on the attached Unit 11 Clothes sheet.
 TOP ROW, left to right:
 1. a cap: one tomato-red baseball cap with a short peak, seen from the front and a little from the side;
@@ -1301,6 +1310,36 @@ BOTTOM ROW, left to right:
 No person.
 1. hoodies: TWO hoodies, the same tomato-red hoodie as on the sheet, hanging side by side;
 2. skirts: TWO skirts, the same pleated cobalt-blue skirt as on the sheet, hanging side by side.`),
+
+    // Unit 11 app, the drill "Ask and answer": cut each picture to apps/unit-11-wear/images/people/<name>.jpg
+    // and take "todo: true" off its line in apps/unit-11-wear/drills.js (DRESSED).
+    bank('w-u11-funny-1', 'Unit 11 · Funny clothes 1 · The family (6)', 'prompts/sam-and-alice.webp + prompts/cast-1-family.jpg',
+      'apps/unit-11-wear/images/people/sam-tie, alice-jumper, dad-shorts, mum-raincoat, grandma-hoodie, grandpa-scarf (new)',
+`This sheet teaches "What's he wearing?" and "She's wearing …". Each picture is ONE person from the attached sheets, the same face and hair, but in NEW clothes.
+Full figure from head to shoes, standing, seen from the front, smiling, a plain white background, nothing in the hands.
+The clothes are big and clear, each thing in ONE plain colour exactly as written, no patterns, no writing.
+TOP ROW, left to right:
+1. Sam: a white shirt, a long bright GREEN tie that is much too long for him, YELLOW shorts;
+2. Alice: a PURPLE knitted jumper, an ORANGE skirt, brown boots;
+3. Dad: a PINK T-shirt, GREEN shorts, big grey slippers.
+BOTTOM ROW, left to right:
+4. Mum: a GREEN raincoat with the hood up, YELLOW rubber boots;
+5. Grandma: a BLACK hoodie, RED trousers, white trainers, a cool pose with her arms crossed;
+6. Grandpa: BLUE pyjamas (a top with buttons and long trousers) and a very long PINK scarf, grey slippers.`),
+
+    bank('w-u11-funny-2', 'Unit 11 · Funny clothes 2 · Animals and pairs (6)', 'prompts/sam-and-alice.webp + prompts/cast-1-family.jpg',
+      'apps/unit-11-wear/images/people/tiger-dress, crocodile-jeans, sam-alice-trousers, grandparents-raincoats, monkeys-gloves, ducks-boots (new)',
+`This sheet teaches "What's the tiger wearing?" (one) and "What are they wearing?" (two in the same clothes).
+Full figures from head to feet, standing, seen from the front, happy, a plain white background, nothing in the hands.
+The clothes are big and clear, each thing in ONE plain colour exactly as written, no patterns, no writing. The animals wear only the things written here.
+TOP ROW, left to right:
+1. ONE friendly orange tiger standing on two legs in a PINK dress and WHITE gloves;
+2. ONE friendly green crocodile standing on two legs in BLUE jeans and a YELLOW tie;
+3. Sam and Alice side by side, BOTH in the same RED trousers; Sam in a white T-shirt, Alice in a blue T-shirt, white trainers.
+BOTTOM ROW, left to right:
+4. Grandma and Grandpa side by side, BOTH in the same YELLOW raincoats, with brown boots;
+5. TWO brown monkeys side by side, BOTH in big GREEN gloves;
+6. TWO white ducks side by side, BOTH in RED rubber boots.`),
 
     bank('w-u12-wedding', 'Unit 12 · Wedding (6)', 'prompts/cast-1-family.jpg + prompts/cast-2-relatives.jpg',
       'unit-12/wedding, bride, guests, band, invitation (replace yellow); cake (new)',
@@ -1728,6 +1767,205 @@ LEFT TO RIGHT:
 Nothing else in the picture.` },
   ];
 
+  // ── Describe it!: one full scene per picture, with a background (so no "pure white" rule) ──
+  const SCENE_STYLE = STYLE_A.split('\n').filter(l => !l.startsWith('BACKGROUND:')).join('\n');
+  const SCENE_INTRO = `Use the attached picture of Sam and Alice for the style, the line, the colours and the characters: keep their faces, hair and proportions exactly as there. Every figure must look drawn by the same hand.
+Create ONE full-colour SCENE for a speaking game: seven- and eight-year-olds in Thailand look at it on a classroom projector and say sentences about it in English ("I can see …", "He's wearing …"). Landscape 4:3. The picture fills the whole frame edge to edge with a full background: no white border, no frame, no panels.
+CLEAR TO TALK ABOUT: everything the children should name must be big and easy to recognise from the back of a classroom. At most three main people or animals, each doing ONE clear thing, plus 6 to 10 smaller things that are easy to name or count. A simple, uncluttered background with space between things; no crowds, no tiny details.
+THAILAND: the scene is set in everyday Thailand, warm and friendly, as Thai children know it.
+SANUK: the scene has exactly ONE funny, impossible detail (described below) that makes children laugh, drawn as naturally as everything else, big enough to notice at once.`;
+  const CLOCK = time => `CLOCK: a big round clock face, clearly visible, with twelve dots instead of numbers and two clearly different hands (a short thick hour hand and a long thin minute hand) showing exactly ${time}.`;
+  const scene = (id, title, file, body, attach = 'prompts/sam-and-alice.webp') => ({ id, title, attach,
+    files: `apps/describe-it/images/${file}.jpg (save the original as _sources/describe-it/${file.split('/').pop()}.jpg)`,
+    text: `${SCENE_STYLE}\n${SCENE_INTRO}\n${body}\nNo words, letters or numbers anywhere in the picture: signs, shirts, packets and screens stay blank.` });
+  const SAM = 'Sam (the boy in the attached picture: short messy black hair, warm light-brown skin)';
+  const ALICE = 'Alice (the girl in the attached picture: black hair in two bunches with mustard-yellow ribbons, warm light-brown skin)';
+  const WITH_CAST = 'prompts/sam-and-alice.webp + prompts/cast-1-family.jpg';
+  const WITH_PETS = 'prompts/sam-and-alice.webp + prompts/cast-4-pets.jpg';
+  const WITH_FRIENDS = 'prompts/sam-and-alice.webp + prompts/cast-3-friends.jpg';
+
+  const SCENE_SHEETS = [
+    // Unit 10 "What's the weather like?": weather, weather activities, Put on / Don't put on
+    scene('scene-u10-ice-rink', 'Unit 10 · 1 · Hot outside, cold inside: the ice rink', 'unit-10/ice-rink',
+`PLACE: a shopping centre in Bangkok with an indoor snow and ice rink, seen from the side and cut in two by one big glass wall in the middle of the picture. The two halves look completely different at a glance.
+LEFT HALF, OUTSIDE: a very hot, sunny street: a big blazing sun in a blue sky, a palm tree, warm yellow and orange colours.
+RIGHT HALF, INSIDE: a cold, snowy ice rink: big snowflakes falling, white snow on the ground, smooth ice, icicles, cool blue colours.
+PEOPLE:
+1. outside, on the left: ${ALICE} in a T-shirt, shorts, sunglasses and a sun hat, hot, holding a big melting ice cream and looking through the glass in surprise;
+2. inside, on the right: ${SAM} in a thick cobalt-blue coat, a woolly hat and red gloves, ice skating with his arms out;
+3. inside, further back: Ben (the boy with ginger hair and freckles on the attached friends sheet) in an orange coat and a scarf, making a snowman with a carrot nose.
+On a hook beside the door in the glass wall hang one spare yellow coat and one pair of gloves, waiting for Alice.
+SANUK: a big grey Thai water buffalo with long curved horns ice skating on the rink next to Sam, wearing a striped scarf, very graceful and proud, one back leg in the air.
+There is no clock in this picture.`, WITH_FRIENDS),
+    scene('scene-u10-kite-day', 'Unit 10 · 2 · A windy day in the rice field', 'unit-10/kite-day',
+`PLACE: green rice fields in the Thai countryside on a very windy day, a small wooden house on stilts, one tall tree bending in the wind with leaves flying off it, curly wind lines in the air.
+THE SKY: on the left it is bright and sunny with a yellow sun; on the far right there are big black clouds over a mountain with rain falling from them, coming closer.
+PEOPLE:
+1. ${SAM} in the middle, running and flying a big red and yellow Thai star-shaped kite high in the sky, the string clearly visible;
+2. ${ALICE} running after her straw sun hat, which is flying away in the wind;
+3. Grandpa (the old man with the white moustache on the attached family sheet) standing by the house, holding a blue umbrella that the wind has turned inside out, a yellow raincoat over his arm.
+ALSO: exactly three white ducks walking in a row along the path, their feathers blown by the wind.
+SANUK: a round pink pig flying happily through the sky, hanging on to the long tail of Sam's kite.
+There is no clock in this picture.`, WITH_CAST),
+
+    scene('scene-u10-hot-beach', 'Unit 10 · 3 · A very hot day at the beach', 'unit-10/hot-beach',
+`PLACE: a sunny Thai beach at midday: white sand, calm teal sea, one tall coconut palm, a big blazing sun in a clear sky. It is clearly VERY hot: warm light, short dark shadows.
+PEOPLE:
+1. ${ALICE} on the left in a T-shirt, shorts, sunglasses and a big sun hat, holding out a bottle of sun cream to the elephant;
+2. ${SAM} in the middle in a T-shirt and shorts, barefoot, hot and red-cheeked, drinking from a green coconut with a straw;
+3. Dad (the man with the black beard and glasses on the attached family sheet) on the right, in a thick woolly jumper and a woolly hat by mistake, very hot, fanning himself with his hand.
+ALSO, big and clear, with space between them: a red and white beach umbrella, a picnic mat with a cut watermelon on it, a blue ball, and one long-tail boat with coloured ribbons on the sea.
+SANUK: a big friendly grey elephant sitting on a beach chair next to Alice, wearing sunglasses, with a white blob of sun cream on the end of its trunk.
+There is no clock in this picture.`, WITH_CAST),
+    scene('scene-u10-rainy-home', 'Unit 10 · 4 · A rainy day at home', 'unit-10/rainy-home',
+`PLACE: the living room of a Thai family home, seen from the front: a wooden floor, a sofa, one big window on the left and an open front door on the right. Through both we see heavy rain, dark grey clouds, puddles and a banana tree.
+PEOPLE:
+1. ${SAM} on the left, reaching up with both hands to close the big open window, the curtain blowing and rain coming in;
+2. ${ALICE} in the middle, sitting on the floor and playing a board game with plain coloured counters;
+3. Grandma (the old woman with white curly hair and red glasses on the attached family sheet) on the sofa, reading a book with a blank cover.
+ALSO, big and clear, with space between them: a television showing a simple picture of a yellow sun, a yellow raincoat and a blue umbrella hanging on hooks by the door, a pair of green boots under them, and one orange cat asleep on the sofa.
+SANUK: a big friendly green crocodile standing upright in the open doorway, wet from the rain, wearing a red raincoat and politely holding a small pink umbrella, as if it is asking to come in. Nobody is frightened.
+There is no clock in this picture.`, WITH_CAST),
+
+    scene('scene-u10-snow-market', 'Unit 10 · 5 · Snow at the floating market', 'unit-10/snow-market',
+`PLACE: a Thai floating market on a canal on a cold, snowy day: wooden houses on stilts, palm trees and the edges of the boats covered with thick white snow, big snowflakes falling, a pale grey-blue sky. The water is not frozen. It is clearly COLD: we can see everybody's breath.
+PEOPLE:
+1. ${ALICE} on the left, standing on a wooden pier in a tomato-red coat and a scarf, making a small snowman with a coconut for a head;
+2. Grandma (the old woman with white curly hair and red glasses on the attached family sheet) in the middle, sitting in a long wooden boat in a woolly hat and gloves, selling fruit: yellow mangoes, green coconuts and one big watermelon;
+3. ${SAM} on the right, standing on the same pier in a cobalt-blue coat and a woolly hat, holding a bowl of hot noodle soup with steam rising from it.
+ALSO, big and clear, with space between them: one orange umbrella standing in Grandma's boat, and exactly two brown ducks on the water with a little snow on their backs.
+SANUK: a big friendly white polar bear paddling its own small wooden boat along the canal, wearing a pair of sunglasses and a straw sun hat, very relaxed, with a basket of bananas in front of it.
+There is no clock in this picture.`, WITH_CAST),
+    scene('scene-u10-weather-show', 'Unit 10 · 6 · The weather show on TV', 'unit-10/weather-show',
+`PLACE: a small, friendly TV studio with a wooden floor and two studio lamps. Almost the whole back wall is one big simple map: a plain green island with a blue sea round it, not a real country. On the map are exactly four big, very clear weather pictures, far apart from each other: a yellow sun (top left), a grey cloud with rain (top right), a white cloud with snowflakes (bottom left) and a palm tree bending in curly wind lines (bottom right).
+PEOPLE:
+1. ${ALICE} in front of the map on the left, the weather presenter, in a yellow raincoat, smiling and pointing at the sun with a long stick;
+2. ${SAM} on the right, seen from the side, standing behind a big old TV camera on three legs and filming Alice, with headphones on;
+3. Dad (the man with the black beard and glasses on the attached family sheet) in the middle at a small table, sitting, very wet and surprised, holding a cup of tea.
+ALSO, big and clear, with space between them: a blue umbrella leaning against the table, a pair of green boots on the floor, and one orange cat sitting on a box.
+SANUK: the rain cloud from the map has come to life: a small round real cloud floats in the room just above Dad's head and rains only on him.
+There is no clock in this picture.`, WITH_CAST),
+
+    // Unit 11 "What are you wearing?": clothes and the time; earlier units' words where they fit
+    scene('scene-u11-cool-morning', 'Unit 11 · 1 · A "cold" morning at the school gate', 'unit-11/cool-morning',
+`PLACE: the gate of a Thai primary school on a bright, sunny morning in the cool season; a school building with a red roof behind, a big tree, a street-food cart with steam rising from a pot.
+PEOPLE:
+1. ${SAM} wearing far too much for a sunny morning: an orange hoodie, a long striped scarf, red gloves, a woolly hat and boots, shivering happily with his arms round himself;
+2. ${ALICE} in a cobalt-blue coat, jeans and boots, holding her school bag, laughing at Sam;
+3. a tall tourist with pale pink skin and a sun-burnt nose, in shorts, a T-shirt and sunglasses, eating an ice cream.
+SANUK: a little brown street dog sitting by the gate wearing a tiny knitted scarf and four tiny red boots.
+${CLOCK('half past seven')} The clock hangs on the school wall.`),
+    scene('scene-u11-night-market', 'Unit 11 · 2 · The night market clothes stall', 'unit-11/night-market',
+`PLACE: a Thai night market in the evening, strings of warm light bulbs, a dark blue sky, food stalls in the background.
+A clothes stall in front: a rail with jeans, two skirts, a dress and three shirts on hangers, a pile of folded T-shirts on a table, a long mirror.
+PEOPLE:
+1. Mum (see the attached family sheet) holding up a pair of jeans to show Alice;
+2. ${ALICE} trying on a huge sun hat that covers her eyes;
+3. ${SAM} in his striped T-shirt and shorts, eating grilled meatballs on a stick.
+SANUK: a friendly elephant standing in front of the mirror trying on a giant pink hoodie, very pleased with itself.
+${CLOCK('quarter to eight')} The clock hangs on a lamp post.`, WITH_CAST),
+    scene('scene-u11-mountain', 'Unit 11 · 3 · Sunrise on the mountain', 'unit-11/mountain',
+`PLACE: the top of a mountain in the north of Thailand at sunrise; pale frost on the grass, misty hills and a golden pagoda in the distance, an orange sun coming up, a small kiosk selling hot drinks.
+PEOPLE:
+1. Dad (see the attached family sheet) in a thick coat, a scarf and gloves, taking a photo of the sunrise with a camera;
+2. Grandpa (see the attached family sheet) wearing TWO coats, one on top of the other, and a woolly hat over his cap, holding a cup of tea;
+3. ${SAM} in a jumper, a scarf and a woolly hat, holding a cup of hot chocolate with steam coming out.
+SANUK: a penguin in a red scarf standing among them, taking a selfie with a phone.
+${CLOCK('quarter past six')} The clock hangs on the kiosk.`, WITH_CAST),
+    scene('scene-u11-dressing-up', "Unit 11 · 4 · Dressing up in Grandma's room", 'unit-11/dressing-up',
+`PLACE: Grandma's bedroom in a Thai wooden house; an old wooden wardrobe with its doors wide open and clothes spilling out, a bed, a window with a palm tree outside, a fan on the ceiling.
+PEOPLE:
+1. ${SAM} dressed up in Dad's clothes, much too big: a big white shirt with sleeves hanging over his hands, long brown trousers trailing on the floor and Dad's huge boots;
+2. ${ALICE} dressed up in Grandma's long soft-pink flowered dress, a big sun hat and sunglasses, posing in front of a mirror;
+3. Grandma (see the attached family sheet) sitting on the bed, laughing, holding a scarf.
+SANUK: Pepper the cat (see the attached pets sheet) sitting inside one of Grandpa's big boots, wearing a pair of gloves on its ears.
+${CLOCK('four o\'clock')} The clock hangs on the wall.`, 'prompts/sam-and-alice.webp + prompts/cast-1-family.jpg + prompts/cast-4-pets.jpg'),
+    scene('scene-u11-pet-show', 'Unit 11 · 5 · The pet fashion show', 'unit-11/pet-show',
+`PLACE: a school playground with a red carpet like a catwalk, paper flags across the top, a few chairs.
+ANIMALS on the catwalk:
+1. Biscuit the dog (see the attached pets sheet) wearing a teal skirt and four yellow boots;
+2. Pepper the cat (see the attached pets sheet) wearing an orange hoodie with the hood up;
+3. a big white goat wearing blue jeans and sunglasses.
+PEOPLE: ${SAM} and ${ALICE} sitting on chairs at the side, clapping.
+SANUK: the goat is eating the end of the red carpet.
+${CLOCK('half past two')} The clock hangs on the school wall.`, WITH_PETS),
+    scene('scene-u11-washing-day', 'Unit 11 · 6 · Washing day and the cheeky monkey', 'unit-11/washing-day',
+`PLACE: the garden of a Thai house on a sunny, windy day; banana trees, a big water jar, a washing line between two posts.
+ON THE LINE: a shirt, a pair of jeans, a dress, a skirt, two socks and a scarf, blowing in the wind.
+PEOPLE:
+1. Mum (see the attached family sheet) hanging up a pair of trousers with pegs;
+2. ${ALICE} running after a skirt that the wind is blowing away.
+SANUK: a cheeky monkey on the roof, wearing Dad's shirt and holding a pair of Sam's trousers, grinning.
+${CLOCK('ten o\'clock')} The clock hangs on the wall of the house.`, WITH_CAST),
+    scene('scene-u11-rainy-bus-stop', 'Unit 11 · 7 · A rainy bus stop', 'unit-11/rainy-bus-stop',
+`PLACE: a bus stop on a Thai street in heavy rain; puddles, a tuk-tuk going past with a splash, a tall building with no signs, a bench under a small roof.
+PEOPLE:
+1. ${SAM} in a yellow raincoat and green rain boots, jumping in a puddle;
+2. ${ALICE} under a big red umbrella, wearing a raincoat and boots;
+3. an office worker in a white shirt, a tie and grey trousers, holding a big banana leaf over his head as an umbrella.
+SANUK: a frog sitting on the bench, wearing a tiny raincoat and holding a tiny umbrella.
+${CLOCK('quarter past four')} The clock hangs under the roof of the bus stop.`),
+    scene('scene-u11-school-play', 'Unit 11 · 8 · Behind the stage at the school play', 'unit-11/school-play',
+`PLACE: behind the stage of a school hall: red curtains, a rail of costumes, a big mirror with light bulbs round it, a box of hats.
+PEOPLE:
+1. Ruby (see the attached friends sheet) in a long gold princess dress and a crown;
+2. Omar (see the attached friends sheet) putting on a green dragon hoodie with a big dragon face on the hood;
+3. ${SAM} in jeans, a shirt and a cowboy hat, looking at himself in the mirror.
+SANUK: the teacher, a woman in a smart dress, peeking through the curtain wearing a big dinosaur costume head.
+${CLOCK('quarter to ten')} The clock hangs above the mirror.`, WITH_FRIENDS),
+
+    // Everyday: useful places and situations, any unit
+    scene('scene-day-corner-shop', 'Everyday · 1 · At the corner shop', 'everyday/corner-shop',
+`PLACE: inside a small 24-hour corner shop in Thailand: shelves of snacks and bottles of water, a freezer with ice creams, a counter with a till; no brand names and no writing anywhere.
+PEOPLE:
+1. Mum (see the attached family sheet) at the counter, paying the cashier with money;
+2. a cashier, a young woman in a shop uniform, smiling;
+3. ${SAM} looking into the freezer, choosing an ice cream;
+4. ${ALICE} carrying a bottle of milk and a banana.
+SANUK: a crocodile waiting in the queue behind Mum, politely holding a basket full of bananas.
+${CLOCK('eight o\'clock')} The clock hangs above the counter.`, WITH_CAST),
+    scene('scene-day-doctor', "Everyday · 2 · At the doctor's", 'everyday/doctor',
+`PLACE: a bright, friendly doctor's room in Thailand: a bed, a desk with a computer (blank screen), a poster of a smiling tooth with no words, a window.
+PEOPLE:
+1. ${SAM} sitting on the bed with a thermometer in his mouth, looking a little sad;
+2. a doctor, a woman in a white coat, listening to Sam's chest;
+3. Mum (see the attached family sheet) holding Sam's hoodie.
+In the waiting room, seen through an open door: SANUK: a giraffe sitting on a chair with a long scarf round its very long sore neck, reading a magazine with no writing.
+${CLOCK('half past ten')} The clock hangs on the wall.`, WITH_CAST),
+    scene('scene-day-canteen', 'Everyday · 3 · Lunch in the school canteen', 'everyday/canteen',
+`PLACE: a Thai school canteen at lunchtime: long tables, big metal pots, trays with rice, chicken and vegetables, a water cooler, fans on the ceiling.
+PEOPLE:
+1. ${ALICE} carrying a tray with rice, an egg and a banana;
+2. Ben (see the attached friends sheet) sitting at a table, spilling his milk, surprised;
+3. a cook in a white apron and hat serving noodles from a big pot.
+SANUK: a baby elephant behind the counter, helping the cook by serving soup with its trunk.
+${CLOCK('twelve o\'clock')} The clock hangs on the wall.`, WITH_FRIENDS),
+    scene('scene-day-skytrain', 'Everyday · 4 · On the skytrain', 'everyday/skytrain',
+`PLACE: inside a modern elevated city train in Bangkok: big windows with tall buildings and blue sky outside, seats along the sides, hand rails and straps.
+PEOPLE:
+1. Grandma (see the attached family sheet) sitting on a seat with her handbag on her knees;
+2. ${SAM} standing and holding the rail;
+3. ${ALICE} kneeling on a seat, looking out of the window and pointing at a plane in the sky.
+SANUK: a penguin sitting next to Grandma, wearing a little tie and reading a newspaper with no writing on it.
+${CLOCK('quarter past five')} The clock hangs above the doors.`, WITH_CAST),
+    scene('scene-day-songthaew', 'Everyday · 5 · A ride in a songthaew', 'everyday/songthaew',
+`PLACE: a country road in Thailand between green rice fields, mountains far away, a sunny sky with a few clouds.
+A red songthaew (a pick-up truck taxi with two benches in the back and a roof) driving along.
+PEOPLE in the back:
+1. Dad (see the attached family sheet) holding a big bag of mangoes;
+2. ${SAM} waving at a water buffalo in the field;
+3. a farmer in a straw hat holding a basket with two hens in it.
+SANUK: a goat sitting on the roof of the songthaew, wearing sunglasses and enjoying the wind.`, WITH_CAST),
+    scene('scene-day-hairdresser', "Everyday · 6 · At the hairdresser's", 'everyday/hairdresser',
+`PLACE: a small Thai hairdresser's: two chairs in front of big mirrors, scissors, combs and bottles on a shelf (no writing), a fan, a plant.
+PEOPLE:
+1. ${ALICE} in the first chair with a cape round her neck;
+2. a hairdresser, a man with a big smile, cutting her hair with scissors;
+3. ${SAM} waiting on a bench, reading a comic with no writing.
+SANUK: a lion in the second chair, having his big mane curled with pink rollers, looking very happy.
+${CLOCK('three o\'clock')} The clock hangs on the wall.`),
+  ];
+
   const KEY = 'picture_prompts_style_test_done';
   let done = {};
   try { done = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
@@ -1757,6 +1995,7 @@ Nothing else in the picture.` },
   render(UI_SHEETS, document.getElementById('ui-list'));
   render(WHO_SHEETS, document.getElementById('who-list'));
   render(HEAL_SHEETS, document.getElementById('heal-list'));
+  render(SCENE_SHEETS, document.getElementById('scene-list'));
   document.getElementById('cast-lines').textContent = Object.values(CAST).join('\n\n');
 })();
 </script>

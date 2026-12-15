@@ -94,7 +94,7 @@ const STAR_PATH = 'M12 2.5l2.8 6 6.5.7-4.9 4.4 1.4 6.4L12 16.8 6.2 20l1.4-6.4L2.
 function starJarHtml(n, of) {
   const spots = Array.from({ length: n }, (_, k) => {
     const row = Math.floor(k / 3), col = k % 3;
-    const x = 22 + col * 18 + (row % 2) * 9, y = 82 - row * 14;
+    const x = 20 + col * 16 + (row % 2) * 8, y = 82 - row * 14;   // both kinds of row stay inside the glass
     return `<g transform="translate(${x - 9} ${y - 9}) scale(.75)"><path d="${STAR_PATH}" fill="#f6c457" stroke="#3b2a1e" stroke-width="1.4" style="--d:${450 * k + 550}ms"/></g>`;
   }).join('');
   return `<div class="star-jar" data-stars="${n}">

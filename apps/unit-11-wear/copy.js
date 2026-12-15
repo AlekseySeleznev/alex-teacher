@@ -8,7 +8,7 @@ const COPY_KEY = c => 'unit11_copy_' + c.replace('/', '_');
 // Each template returns { lines, cards } or null when the pictures it needs are not there.
 const COPY_TEMPLATES = [
   function today() {
-    const one = shuffle(ones()), many = shuffle(manys());
+    const one = shuffle(ones()), many = shuffle(manysWorn());
     if (one.length < 2 || many.length < 2) return null;
     return { cards: [one[0], many[0], one[1], many[1]].map(id => clothesCard(id)), lines: [
       A('What are you wearing today?'), B(`I’m wearing ${andList([one[0], many[0]])}.`),

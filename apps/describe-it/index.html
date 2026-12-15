@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Describe it!</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+  .small-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  .pclass { padding: .6vh 1.2vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .4vh solid var(--line-2); border-radius: 99px; }
+  .pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .next { white-space: nowrap; }
+
+  /* the cover: the scenes of the set to choose from */
+  .cover { margin-top: 5vh; }
+  .cover .host { height: 52vh; }
+  .cover-middle { margin-top: 9vh; gap: 1.8vh; }   /* clear of the New Year garland */
+  .sets { display: flex; gap: .8vw; flex-wrap: wrap; justify-content: center; }
+  .set { padding: .7vh 1.4vw; font-size: 2.6vh; font-weight: 900; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .set.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  .scenes { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vh .8vw; max-width: 60vw; }
+  .thumb { position: relative; width: min(17vh, calc((60vw - 6vw) / var(--n, 5)));   /* up to 8 scenes in one row */ aspect-ratio: 4 / 3; padding: 0; overflow: hidden; background: var(--card);
+    border: .4vh solid var(--ink-soft); border-radius: var(--hand); }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb.on { border-color: var(--ink); outline: .6vh solid var(--accent); }
+  .cover-note { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+
+  /* the stage: who talks (Blitz) or the groups (Memory) | the picture | the help */
+  .stage { --pic: min(92vh, 50vw); flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .8fr) auto minmax(0, 1.7fr);
+    align-items: center; gap: 1.6vw; padding: 0 1.2vw; }
+  .stage.bare { --pic: min(108vh, 66vw); }
+  /* Look: the picture as big as it can be, the help beside it */
+  .stage.look { --pic: min(100vh, 60vw); grid-template-columns: auto minmax(0, 1fr); justify-content: center; gap: 2vw; padding: 0 2vw; }
+  .stage.look.bare { --pic: min(108vh, 92vw); grid-template-columns: auto; }
+  .stage.look .help { justify-self: stretch; }
+  .scene { width: var(--pic); aspect-ratio: 4 / 3; max-height: 100%; position: relative; overflow: hidden; background: var(--card);
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .scene img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .scene.turn { animation: card-turn .5s ease-out both; }
+  @keyframes card-turn { from { opacity: .3; transform: perspective(150vh) rotateY(-90deg); } to { opacity: 1; transform: none; } }
+  /* Memory: the picture lies face down */
+  .scene.shut { display: grid; place-items: center; background: var(--pale); }
+  .scene.shut b { font-size: 30vh; line-height: 1; color: var(--deep); }
+  .scene.shut small { position: absolute; bottom: 3vh; font-size: 3.4vh; font-weight: 900; color: var(--deep); }
+
+  .side { justify-self: end; display: flex; flex-direction: column; align-items: center; gap: 1.4vh; min-width: 0; }
+  .side .who { width: 20vh; height: 20vh; font-size: 9vh; }
+  .side .who.wait { background: var(--card); color: var(--muted); border-style: dashed; }
+  .side .name { max-width: 100%; font-size: 4vh; font-weight: 900; text-align: center; overflow-wrap: anywhere; }
+  .side small { font-size: 2.4vh; font-weight: 800; color: var(--muted); text-align: center; }
+
+  /* the timer: a ring that empties; the last 5 seconds turn brick red */
+  .timer { position: relative; width: 15vh; height: 15vh; }
+  .timer svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+  .timer circle { fill: none; stroke-width: 9; }
+  .timer .track { stroke: var(--line); }
+  .timer .left { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset .25s linear; }
+  .timer b { position: absolute; inset: 0; display: grid; place-items: center; font-size: 6vh; font-weight: 900; }
+  .timer.late .left { stroke: var(--no); }
+  .timer.late b { color: var(--no); }
+  .timer.off { visibility: hidden; }
+  .time-up { font-size: 4vh; font-weight: 900; color: var(--no); transform: rotate(-4deg); }
+
+  /* the help: key words with small pictures, then the sentence starts */
+  .help { justify-self: start; display: flex; flex-direction: column; gap: 1.4vh; min-width: 0; max-height: 100%; }
+  .words { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1vh .7vw; }
+  .kw { display: flex; align-items: center; gap: .5vw; min-width: 0; padding: .5vh .8vw .5vh .5vw; background: var(--card); text-align: left;
+    border: .4vh solid var(--ink); border-radius: var(--hand-2); font-size: min(3vh, 1.8vw); font-weight: 900; line-height: 1.1; }
+  .kw img { flex: none; width: 5.6vh; height: 5.6vh; object-fit: contain; }
+  .kw span { min-width: 0; overflow-wrap: normal; word-break: keep-all; }
+  .kw .piece { position: relative; flex: none; width: 6vh; height: 6vh; overflow: hidden; border-radius: 1vh; }
+  .kw .piece img { position: absolute; height: auto; max-width: none; object-fit: fill; }
+  .kw.text { padding-left: 1vw; min-height: 7vh; }
+  .kw.used { opacity: .4; background: transparent; }
+  .kw.used span { text-decoration: line-through; text-decoration-thickness: .5vh; text-decoration-color: var(--no); }
+  .frames { display: flex; flex-direction: column; gap: .8vh; }
+  .frame { padding: .6vh 1vw; font-size: min(3.1vh, 1.9vw); line-height: 1.2; font-weight: 900; background: var(--card); border: .4vh solid var(--ink-soft); border-radius: var(--hand); }
+  .frame.new { background: var(--accent); border-color: var(--ink); }
+  .stage.look .kw { font-size: min(3.1vh, 1.6vw); }
+  .stage:not(.look) .help { gap: 1vh; }
+  .stage:not(.look) .words { gap: .7vh .5vw; }
+  .stage:not(.look) .kw { font-size: min(2.6vh, 1.4vw); padding-block: .35vh; }
+  .stage:not(.look) .kw.text { min-height: 5.8vh; }
+  .stage:not(.look) .kw :is(.piece, img:not(.piece img)) { width: 5vh; height: 5vh; }
+  .stage:not(.look) .frames { gap: .6vh; }
+  .stage:not(.look) .frame { padding: .4vh 1vw; font-size: min(2.8vh, 1.7vw); }
+  .stage.look .frame { font-size: min(3.4vh, 2vw); padding: .6vh 1vw; }
+  .stage.look .help { gap: 1.2vh; }
+  .ideas { display: flex; flex-direction: column; gap: .5vh; padding: 1.2vh 1.2vw; background: var(--card); border: .4vh dashed var(--edge); border-radius: var(--hand-2);
+    font-size: min(2.8vh, 1.7vw); font-weight: 800; overflow: auto; }
+  .ideas b { font-size: 2.2vh; color: var(--muted); text-transform: uppercase; letter-spacing: .15em; }
+
+  /* Memory: the groups and their sentences */
+  .groups { justify-self: end; display: flex; flex-direction: column; gap: 1.2vh; width: 100%; max-width: 30vh; }
+  .group { display: flex; align-items: center; justify-content: space-between; gap: 1vw; padding: 1vh 1.2vw; color: #fff;
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); font-size: 3.2vh; font-weight: 900; }
+  .group span { white-space: nowrap; font-size: min(3.2vh, 1.9vw); }
+  .group b { font-size: 5vh; min-width: 1.4em; text-align: right; }
+  .group.bump b { animation: bump .35s ease-out; }
+  @keyframes bump { 50% { transform: scale(1.35); } }
+  .g1 { background: #23746f; } .g2 { background: #c9452a; } .g3 { background: #2f6fb5; }
+  .g4 { background: #7a5a12; } .g5 { background: #2f7d32; } .g6 { background: #8a3f74; }
+  .hint { font-size: 2.2vh; font-weight: 800; color: var(--muted); text-align: center; }
+
+  /* Warm-up: one simple picture, one sentence with a gap, two answers */
+  .warm { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; }
+  .warm-pic { position: relative; flex: none; width: 43vh; height: 43vh; overflow: hidden; background: var(--card);
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .warm-pic.turn { animation: card-turn .4s ease-out both; }
+  .warm-pic .piece { position: absolute; inset: 0; }
+  .warm-pic .piece img { position: absolute; height: auto; max-width: none; }
+  .warm-pic > img { width: 100%; height: 100%; object-fit: contain; }
+  .warm-say { margin: 0; font-size: min(8vh, 4.6vw); line-height: 1.2; font-weight: 900; text-align: center; white-space: nowrap; }
+  .warm-gap { display: inline-block; min-width: 5em; border-bottom: .7vh solid var(--ink); }
+  .warm-gap.full { min-width: 0; padding: 0 .25em; background: var(--accent); border: 0; border-radius: var(--hand); }
+  .warm-options { display: flex; justify-content: center; gap: 3vw; }
+  .warm-option { min-width: 24vw; padding: 1.2vh 2vw; font-size: min(5.4vh, 3.1vw); font-weight: 900; white-space: nowrap; background: var(--card);
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .warm-option:nth-child(2) { border-radius: var(--hand-2); }
+  .warm-option.yes { background: var(--ok); color: #fff; }
+  .warm-option.no { opacity: .4; text-decoration: line-through; text-decoration-color: var(--no); }
+
+  /* Questions: the question and the answer beside the picture */
+  .cover .chapters { gap: 1vw; }
+  .cover .chapter { width: 11.6vw; padding-inline: .5vw; }
+  .cover .chapter span { font-size: min(3.4vh, 1.85vw); }
+  .cover .chapter small { font-size: min(2.2vh, 1.15vw); }
+  .stage.look.asking { --pic: min(100vh, 56vw); }
+  .asking .qa { justify-self: stretch; display: flex; flex-direction: column; gap: 3vh; min-width: 0; }
+  .qa p { margin: 0; padding: 2.2vh 1.6vw; font-size: min(5.6vh, 3.1vw); line-height: 1.25; font-weight: 900; border: var(--line-w) solid var(--ink); text-wrap: balance; }
+  .qa .ask { background: var(--card); border-radius: var(--hand); }
+  .qa .reply { margin-left: 2.4vw; background: var(--pale); border-radius: var(--hand-2); }
+  .qa .reply.wait { border-style: dashed; border-color: var(--ink-soft); background: transparent; color: var(--muted); }
+  .qa .reply.full { background: var(--accent); }
+  .qa .ask em { font-style: normal; color: #23746f; }
+
+  .tick { width: 1.3em; height: 1.3em; vertical-align: -.25em; margin-right: .3em; }
+  .tick path { fill: none; stroke: var(--ok); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  .level-btn { padding: 1.4vh 2vw; font-size: 3.2vh; font-weight: 900; }
+  .tally { font-size: 3vh; font-weight: 900; color: var(--muted); }
+  .tally b { color: var(--ink); font-size: 4vh; }
+</style>
+<link rel="stylesheet" href="../../shared/picture-book.css">
+</head>
+<body>
+<div id="app"></div>
+
+<!-- the key words' pictures come from the word bank -->
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/units/unit-01.js"></script>
+<script src="../../bank/units/unit-02.js"></script>
+<script src="../../bank/units/unit-03.js"></script>
+<script src="../../bank/units/unit-04.js"></script>
+<script src="../../bank/units/unit-05.js"></script>
+<script src="../../bank/units/unit-06.js"></script>
+<script src="../../bank/units/unit-07.js"></script>
+<script src="../../bank/units/unit-08.js"></script>
+<script src="../../bank/units/unit-09.js"></script>
+<script src="../../bank/units/unit-10.js"></script>
+<script src="../../bank/units/unit-11.js"></script>
+<script src="../../bank/units/unit-12.js"></script>
+<script src="../../bank/units/unit-13.js"></script>
+<script src="../../bank/units/unit-14.js"></script>
+<script src="../../bank/units/unit-15.js"></script>
+<script src="data.js"></script>
+<!-- real names, when the (unpublished) roster has them; without it the game shows numbers -->
+<script src="../../shared/roster.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
+<script src="../../shared/student-picker.js" data-hidden></script>
+<script>
+// Describe it! A scene picture; the class says sentences about it, with help that the teacher takes away
+// step by step (H): key words and sentence starts → sentence starts → the picture only.
+//  · Warm-up: before the big picture. One simple picture (a piece of the scene) and one sentence with a gap, two answers:
+//    There is / There are …, I can see …, I'm wearing …, Put on your …, It's …. The cards make themselves from the
+//    scene's words. Space shows the answer, then the next card; after the last card the whole picture opens in Look.
+//  · Look: the whole class with the teacher. One big picture, the chunks of what is in it, 3–4 sentence starts;
+//    Space takes one step of help away, after "picture only" the next picture comes with all the help.
+//  · Questions: a question about the picture, then the answer (data.js: questions). The help goes away with H:
+//    question + the start of the answer → question only → question words only ("Where is …?": the children ask).
+//    Space opens the next piece; after the last question the next picture's questions come.
+//  · Blitz: a random student says one sentence before the timer runs out; a used key word is crossed out
+//    (click it), so the next student must find something new. W = a good sentence.
+//  · Memory: everybody looks for 20 seconds, the picture turns over, the groups say what they remember;
+//    a click on a group (or 1–6) gives it a point for each right sentence. Space shows the picture again.
+// The scenes are in data.js, one set per unit: index.html?unit=11 opens Unit 11's scenes.
+
+const ROOT = '../../';
+const CLASSES = ['2/1', '2/2', '2/3'];
+const DEFAULT_CFG = { total: 33, boys: 15 };
+const KEYS = { set: 'describeit_set', scene: 'describeit_scene', cls: 'describeit_class', help: 'describeit_help',
+  seconds: 'describeit_seconds', look: 'describeit_look', groups: 'describeit_groups', ask: 'describeit_ask' };
+const HELP = ['Words', 'Starts', 'Picture only'];
+const ASK_HELP = ['Answer start', 'Question only', 'Question words'];
+const BLITZ_SECONDS = [15, 20, 30];
+const LOOK_SECONDS = [20, 30, 45];
+
+function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* lasts until reload */ } }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const pick = (list, value, fallback) => (list.includes(value) ? value : fallback);
+
+let audio;
+function pluck(notes = [523.25, 783.99], peak = 0.1, wave = 'triangle') {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state === 'suspended') audio.resume();
+    notes.forEach((freq, i) => {
+      const osc = audio.createOscillator(), gain = audio.createGain();
+      const t = audio.currentTime + i * 0.11;
+      osc.type = wave;
+      osc.frequency.value = freq;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+      osc.connect(gain).connect(audio.destination);
+      osc.start(t);
+      osc.stop(t + 0.55);
+    });
+  } catch (e) { /* no sound is fine */ }
+}
+
+// ── THE CLASS (sizes and today's absent students come from Pair Maker) ──
+const storeKey = (name, c) => 'pairs_' + name + '_' + c.replace('/', '_');
+function today() { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function loadCfg(c) {
+  const v = load(storeKey('cfg', c));
+  return v && v.total >= 2 && v.total <= 40 && v.boys >= 0 && v.boys <= v.total ? v : { ...DEFAULT_CFG };
+}
+function absentToday(c) {
+  const away = load(storeKey('absent', c));
+  const total = loadCfg(c).total;
+  return away && away.date === today() && Array.isArray(away.list) ? away.list.filter(n => n >= 1 && n <= total) : [];
+}
+let cls = pick(CLASSES, load(KEYS.cls), CLASSES[0]);
+function useClass(c) {
+  cls = pick(CLASSES, c, CLASSES[0]);
+  save(KEYS.cls, cls);
+  const cfg = loadCfg(cls);
+  studentPicker.setClass({ name: 'describeit_' + cls, boys: cfg.boys, total: cfg.total, absent: absentToday(cls) });
+}
+function studentName(n) {
+  const info = typeof getStudent === 'function' ? getStudent(cls, n) : null;
+  const name = info ? (info.nickname || info.first || '') : '';
+  return name && !/^Student \d+$/.test(name) ? name : '';
+}
+
+// ── THE SCENES ─────────────────────────────────────────────────
+// a key word: "11:scarf" (bank Unit 11), "u10:sunglasses" (Unit 10 app picture) or a plain word
+// "11:scarf=a long scarf": the picture of a bank word, and the chunk the class sees;
+// "scarf=a striped scarf@22,60,19": a piece cut out of the scene itself (centre x %, centre y %, width %)
+function keyWord(entry) {
+  const [text, cut] = entry.split('@');
+  const [ref, chunk] = text.split('=');
+  if (cut) return { ref, en: chunk || ref, cut: cut.split(',').map(Number) };
+  const m = ref.match(/^(u?)(\d+):(.+)$/);
+  if (!m) return { en: chunk || ref, src: '' };
+  const [, app, unit, en] = m;
+  if (app) return { en: chunk || en, src: U10_PICS[en] ? `${ROOT}apps/unit-10-talk/images/${U10_PICS[en]}.jpg` : '' };
+  const u = BANK.units.find(x => x.grade === 2 && x.number === Number(unit));
+  const w = u && u.groups.flatMap(g => g.words).find(x => x.en === en);
+  return { en: chunk || en.replace(/^an? /, ''), src: w && w.image ? ROOT + w.image : '' };
+}
+function pieceHtml([x, y, w], src) {
+  const left = -(x / w - .5) * 100, top = -(y * .75 / w - .5) * 100;   // the scenes are 4:3, the piece is square
+  return `<span class="piece"><img src="${src}" alt="" style="width:${10000 / w}%;left:${left}%;top:${top}%"></span>`;
+}
+// the season's set only in its season (or when asked for by name)
+const asked = new URLSearchParams(location.search).get('unit');
+const shownSets = SETS.filter(s => !s.season || s.key === SEASON || s.key === asked);
+let set = shownSets.find(s => s.key === asked) || shownSets.find(s => s.key === load(KEYS.set)) || shownSets.find(s => s.key === '11') || shownSets[0];
+
+// which pictures exist: a scene without its picture is only counted on the cover
+const hasPicture = {};
+function checkPictures() {
+  for (const s of SETS.flatMap(x => x.scenes)) {
+    if (s.id in hasPicture) continue;
+    hasPicture[s.id] = null;
+    const img = new Image();
+    img.onload = () => { hasPicture[s.id] = true; if (state.screen === 'cover') render(); };
+    img.onerror = () => { hasPicture[s.id] = false; if (state.screen === 'cover') render(); };
+    img.src = ROOT + s.image;
+  }
+}
+const ready = () => set.scenes.filter(s => hasPicture[s.id]);
+let sceneId = load(KEYS.scene);
+const currentScene = () => ready().find(s => s.id === sceneId) || ready()[0];
+function chooseSet(key) {
+  set = shownSets.find(s => s.key === key) || set;
+  save(KEYS.set, set.key);
+  render();
+}
+function chooseScene(id) {
+  sceneId = id;
+  save(KEYS.scene, id);
+}
+function nextScene() {
+  const list = ready();
+  if (!list.length) return;
+  const i = list.indexOf(currentScene());
+  chooseScene(list[(i + 1) % list.length].id);
+}
+
+const gameHelp = () => pick([0, 1, 2], load(KEYS.help), 0);
+let help = gameHelp();
+let askHelp = pick([0, 1, 2], load(KEYS.ask), 0);
+let seconds = pick(BLITZ_SECONDS, load(KEYS.seconds), 20);
+let lookSeconds = pick(LOOK_SECONDS, load(KEYS.look), 20);
+let groupCount = pick([2, 3, 4, 5, 6], load(KEYS.groups), 4);
+
+// ── STATE ──────────────────────────────────────────────────────
+// cover → blitz: pick (the picker rolls) → talk (the timer runs) → done (a good sentence or time is up)
+//       → memory: look (the timer runs) → recall (face down, groups score) → check (the picture again)
+let state = { screen: 'cover' };
+let used = new Set();          // the key words crossed out on this picture
+let ideas = false;             // the teacher's list of sentences instead of the help
+let scores = [];               // Memory: one number per group
+let sentences = 0;             // Blitz: good sentences today on this picture
+
+// one timer for both games
+let timer = null;
+function startTimer(total, onEnd) {
+  stopTimer();
+  const end = performance.now() + total * 1000;
+  state.left = total; state.total = total;
+  timer = setInterval(() => {
+    const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
+    if (left !== state.left) { state.left = left; drawTimer(); if (left > 0 && left <= 3) pluck([392], 0.04, 'sine'); }
+    if (left === 0) { stopTimer(); onEnd(); }
+  }, 100);
+}
+function stopTimer() { clearInterval(timer); timer = null; }
+function timerHtml(off = false) {
+  const r = 42, len = 2 * Math.PI * r;
+  const part = state.total ? state.left / state.total : 1;
+  return `<div class="timer ${off ? 'off' : ''} ${state.left <= 5 ? 'late' : ''}" aria-label="${state.left} seconds">
+    <svg viewBox="0 0 100 100"><circle class="track" cx="50" cy="50" r="${r}"/>
+    <circle class="left" cx="50" cy="50" r="${r}" stroke-dasharray="${len}" stroke-dashoffset="${len * (1 - part)}"/></svg><b>${state.left}</b></div>`;
+}
+function drawTimer() {
+  const el = app.querySelector('.timer');
+  if (el) el.outerHTML = timerHtml(el.classList.contains('off'));
+}
+
+function newPicture() {
+  used = new Set();
+  sentences = 0;
+}
+
+// Look
+function startLook() {
+  if (!currentScene()) return;
+  newPicture();
+  help = 0;
+  ideas = false;
+  state = { screen: 'look', fresh: true };
+  render();
+}
+function lookStep() {
+  surpriseMaybe();
+  if (help < 2) { help++; ideas = false; return render(); }
+  nextScene();
+  newPicture();
+  help = 0;
+  state.fresh = true;
+  render();
+}
+
+// Warm-up
+const WARM_CARDS = 8;
+const TIMES = ['half past seven', 'quarter to eight', 'quarter past six', 'four o’clock', 'half past two', 'ten o’clock', 'quarter past four'];
+const WEATHERS = ['raining', 'windy', 'hot', 'cold', 'snowing', 'sunny'];
+const NEAR_WEATHER = { hot: ['sunny'], sunny: ['hot', 'cold', 'windy'], cold: ['snowing', 'windy', 'raining'], snowing: ['cold'], windy: ['cold', 'raining'], raining: ['windy', 'cold'] };   // both could be true: never offered together
+const CLOTHES = /(hat|scarf|gloves|jeans|boots|coat|sunglasses|shorts|hoodie|dress|shirt|jumper|skirt|trousers|socks|shoes)$/;
+const shuffle = list => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+};
+// what a chunk is: one thing, many things, a time, the weather, or something "There is …" does not suit (the sun, rain)
+function warmKind(en) {
+  if (/^an? /.test(en)) return 'one';
+  if (/o’clock|^half past|^quarter /.test(en)) return 'time';
+  if (/^(hot|cold|sunny|windy|raining|snowing)\b/.test(en)) return 'weather';
+  if (/^the /.test(en) || !/s$/.test(en)) return 'other';
+  return 'many';
+}
+// the piece for the big card: a little more around it, never past the edge of the scene
+function warmCut([x, y, w]) {
+  const size = Math.min(75, Math.max(w * 1.1, 13)), half = size / 2, tall = half * 4 / 3;
+  const inside = (v, r) => Math.min(100 - r, Math.max(r, v));
+  return [inside(x, half), inside(y, tall), size];
+}
+const overlap = (a, b) => Math.abs(a[0] - b[0]) < (a[2] + b[2]) / 2 && Math.abs(a[1] - b[1]) < (a[2] + b[2]) / 2 * 4 / 3;
+const isWorn = w => CLOTHES.test(w.en) && !/ in |^(two|three) /.test(w.en);
+function warmDeck(scene) {
+  const words = shuffle(scene.words.map(keyWord).filter(w => w.cut).map(w => ({ ...w, kind: warmKind(w.en), big: warmCut(w.cut) })));
+  const starts = (scene.frames || set.frames).map(f => f.text).join(' ');
+  const card = (say, answer, other, pic, end = '.') => ({ say, answer, options: shuffle([answer, other]), pic, end });
+
+  // It's …: the clock, the weather
+  const its = [];
+  for (const w of words.filter(x => x.kind === 'time')) its.push(card("It's", w.en, shuffle(TIMES.filter(t => t !== w.en))[0], { cut: w.big }));
+  for (const w of words.filter(x => x.kind === 'weather').slice(0, 3)) its.push(card("It's", w.en, shuffle(words.filter(x => x.kind === 'weather' && x !== w))[0].en, { cut: w.big }));
+  if (scene.weather && its.length < 2) {
+    const other = shuffle(WEATHERS.filter(t => t !== scene.weather && !NEAR_WEATHER[scene.weather].includes(t)))[0];
+    its.push(card("It's", scene.weather, other, { src: `${ROOT}apps/unit-10-talk/images/weather/${scene.weather}.jpg` }));
+  }
+
+  // There is / There are: as many "are" cards as the scene has, up to two
+  const many = words.filter(w => w.kind === 'many').slice(0, 2), one = words.filter(w => w.kind === 'one').slice(0, 4 - many.length);
+  const there = shuffle([...many, ...one]).map(w => ({ say: '', after: w.en, answer: w.kind === 'one' ? 'There is' : 'There are',
+    options: ['There is', 'There are'], pic: { cut: w.big }, end: '.' }));
+
+  // the words: the other answer is something that is not in this piece of the picture
+  const rest = words.filter(w => ['one', 'many', 'other'].includes(w.kind) && !many.includes(w) && !one.includes(w));
+  const things = words.filter(w => ['one', 'many', 'other'].includes(w.kind));
+  const bare = en => en.replace(/^an? /, '');
+  const put = /Put on/.test(starts), wearing = /wearing/.test(starts);
+  const tooWarm = w => put && ['hot', 'sunny'].includes(scene.weather) && /(jumper|coat|woolly hat|gloves|scarf)$/.test(w.en);   // not "Put on your jumper!" on the beach
+  const tooCold = w => put && ['cold', 'snowing'].includes(scene.weather) && /(sun hat|sunglasses|shorts)$/.test(w.en);
+  const off = scene.notWorn || [];
+  const wear = w => (put || wearing && !off.includes('*') && !off.includes(w.ref)) && isWorn(w) && !tooWarm(w) && !tooCold(w);
+  const places = WARM_CARDS - there.length - its.length, name = [], given = new Set();   // given: the wrong answers so far, so they change
+  let worn = put ? 1 : 2;
+  for (const w of [...rest.filter(wear).slice(0, worn), ...rest].filter((w, i, all) => all.indexOf(w) === i)) {
+    if (name.length >= places) break;
+    const free = things.filter(x => x !== w && !overlap(x.cut, w.big)
+      && !(scene.twins || []).some(([a, b]) => (b === '*' ? x.ref === a : [a, b].includes(w.ref) && [a, b].includes(x.ref))));
+    const wrong = list => { const x = shuffle(list).sort((p, q) => given.has(p) - given.has(q))[0]; if (x) given.add(x); return x; };
+    const other = worn && wear(w) ? wrong(free.filter(wear)) : null;
+    if (other) {
+      worn--;
+      name.push(put ? card('Put on your', bare(w.en), bare(other.en), { cut: w.big }, '!') : card("I'm wearing", w.en, other.en, { cut: w.big }));
+    } else {
+      const x = wrong(free);
+      if (x) name.push(card('I can see', w.en, x.en, { cut: w.big }));
+    }
+  }
+
+  // a new kind of sentence on every card, as far as the cards allow
+  const piles = [there, shuffle(name), its], deck = [];
+  while (deck.length < WARM_CARDS && piles.some(p => p.length)) {
+    const last = deck.length ? deck[deck.length - 1].pile : -1;
+    const next = piles.map((p, i) => i).filter(i => piles[i].length && (i !== last || piles.every((p, k) => k === last || !p.length)))
+      .sort((a, b) => piles[b].length - piles[a].length)[0];
+    deck.push({ ...piles[next].shift(), pile: next });
+  }
+  return deck;
+}
+function startWarm() {
+  if (!currentScene()) return;
+  newPicture();
+  ideas = false;
+  const deck = warmDeck(currentScene());
+  if (!deck.length) return startLook();   // a scene without pieces goes straight to the picture
+  state = { screen: 'warm', deck, i: 0, solved: false, missed: false, fresh: true };
+  render();
+}
+function warmAnswer(text) {
+  if (state.screen !== 'warm' || state.solved || !text) return;
+  if (text === state.deck[state.i].answer) { state.solved = true; pluck(); surpriseMaybe(); }
+  else { state.missed = true; pluck([330, 262], 0.05, 'sine'); }
+  render();
+}
+function warmStep() {
+  if (!state.solved) return warmAnswer(state.deck[state.i].answer);
+  if (state.i + 1 >= state.deck.length) return startLook();
+  Object.assign(state, { i: state.i + 1, solved: false, missed: false, fresh: true });
+  render();
+}
+
+// Questions
+const asking = scene => (scene.questions || []).map(line => {
+  const [q, a] = line.split(' = ').map(part => part.split(' | '));
+  return { words: q[0], ask: q.join(' '), start: a.length > 1 ? a[0] : '', reply: a.join(' ') };
+});
+function startAsk() {
+  const scene = currentScene();
+  if (!scene) return;
+  newPicture();
+  ideas = false;
+  if (!asking(scene).length) return startLook();   // no questions written for this scene yet
+  state = { screen: 'ask', i: 0, asked: askHelp < 2, replied: false, fresh: true };
+  render();
+}
+function askStep() {
+  if (!state.asked) state.asked = true;
+  else if (!state.replied) { state.replied = true; pluck([523.25, 783.99], 0.06); surpriseMaybe(); }
+  else if (state.i + 1 < asking(currentScene()).length) Object.assign(state, { i: state.i + 1, asked: askHelp < 2, replied: false });
+  else { nextScene(); return startAsk(); }
+  render();
+}
+function askLess() {
+  askHelp = (askHelp + 1) % ASK_HELP.length;
+  save(KEYS.ask, askHelp);
+  if (!state.replied) state.asked = askHelp < 2;
+  render();
+}
+
+// Blitz
+function startBlitz() {
+  if (!currentScene()) return;
+  useClass(cls);
+  newPicture();
+  help = gameHelp();
+  state = { screen: 'blitz', turn: 0, fresh: true };
+  newTurn();
+}
+function newTurn() {
+  stopTimer();
+  Object.assign(state, { turn: state.turn + 1, phase: 'pick', student: null, left: seconds, total: seconds, timeUp: false });
+  render();
+  studentPicker.pick();
+  if (!studentPicker.isOpen()) startTalk();
+}
+function startTalk() {
+  state.phase = 'talk';
+  render();
+  startTimer(seconds, () => { state.timeUp = true; state.phase = 'done'; pluck([330, 262], 0.06, 'sine'); render(); });
+}
+function goodSentence() {
+  if (state.screen !== 'blitz' || state.phase === 'pick') return;
+  stopTimer();
+  sentences++;
+  state.phase = 'done';
+  state.timeUp = false;
+  pluck();
+  render();
+  cheer();
+  surpriseMaybe();
+}
+document.addEventListener('studentpicker:picked', e => { if (state.screen === 'blitz') { state.student = e.detail; render(); } });
+document.addEventListener('studentpicker:closed', () => { if (state.screen === 'blitz' && state.phase === 'pick') startTalk(); });
+
+// Memory
+function startMemory() {
+  if (!currentScene()) return;
+  newPicture();
+  help = gameHelp();
+  scores = Array(groupCount).fill(0);
+  state = { screen: 'memory' };
+  look();
+}
+function look() {
+  Object.assign(state, { phase: 'look', fresh: true, left: lookSeconds, total: lookSeconds });
+  render();
+  startTimer(lookSeconds, recall);
+}
+function recall() {
+  stopTimer();
+  state.phase = 'recall';
+  pluck([659.25, 523.25], 0.05, 'sine');
+  render();
+}
+function check() {
+  state.phase = 'check';
+  state.fresh = true;
+  render();
+  surpriseMaybe();
+}
+function score(g, step = 1) {
+  if (state.screen !== 'memory' || state.phase === 'look' || g >= scores.length) return;
+  scores[g] = Math.max(0, scores[g] + step);
+  if (step > 0) pluck([523.25 + g * 40, 783.99], 0.08);
+  render();
+  const el = app.querySelector(`.group[data-g="${g}"]`);
+  if (el) el.classList.add('bump');
+}
+
+function toCover() {
+  stopTimer();
+  state = { screen: 'cover' };
+  render();
+}
+
+// Space, Enter, → or a click on the stage
+function forward() {
+  const s = state.screen;
+  if (s === 'cover') return startLook();
+  if (s === 'warm') return warmStep();
+  if (s === 'ask') return askStep();
+  if (s === 'look') return lookStep();
+  if (s === 'blitz') {
+    if (state.phase === 'pick') return studentPicker.isOpen() ? null : startTalk();
+    return newTurn();
+  }
+  if (s === 'memory') {
+    if (state.phase === 'look') return recall();
+    if (state.phase === 'recall') return check();
+    nextScene();
+    newPicture();
+    return look();
+  }
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
+const backButton = '<button class="back" data-act="cover">◀ Back</button>';
+const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function renderCover() {
+  const scenes = set.scenes, now = currentScene();
+  const classes = CLASSES.map(c => `<button class="pclass ${c === cls ? 'on' : ''}" data-act="class" data-c="${c}">${c}</button>`).join('');
+  const tabs = shownSets.filter(s => s === set || s.scenes.some(x => hasPicture[x.id]));   // a set with no pictures yet stays hidden
+  const sets = tabs.map(s => `<button class="set ${s === set ? 'on' : ''}" data-act="set" data-k="${esc(s.key)}">${s.unit ? 'Unit ' + s.unit : esc(s.title)}</button>`).join('');
+  const thumbs = ready().map(s => `<button class="thumb ${s === now ? 'on' : ''}" data-act="scene" data-id="${s.id}" title="${esc(s.title)}"><img src="${ROOT + s.image}" alt="${esc(s.title)}"></button>`).join('');
+  const many = ready().length, coming = scenes.filter(s => hasPicture[s.id] === false).length;
+  app.innerHTML = `${teacherBar(`${classes}<button class="small-btn" data-act="new-round" title="Everybody can be picked again">↺ New round</button>`)}
+    <div class="cover">
+      <img class="host" src="${ROOT}bank/images/cast/sam.png" alt="Sam">
+      <div class="cover-middle">
+        <div class="cover-unit">${set.unit ? 'Unit ' + set.unit + ' · ' : ''}${esc(set.title)}</div>
+        <h1 class="cover-title">Describe it!</h1>
+        ${tabs.length > 1 ? `<div class="sets">${sets}</div>` : ''}
+        <div class="scenes" style="--n:${Math.min(8, many)}">${thumbs}</div>
+        <nav class="chapters">
+          <button class="chapter" data-act="warm">${icon('star')}<span>Warm-up</span><small>choose the words</small></button>
+          <button class="chapter main" data-act="look">${icon('words')}<span>Look</span><small>all together</small></button>
+          <button class="chapter" data-act="ask">${icon('dialogues')}<span>Questions</span><small>ask and answer</small></button>
+          <button class="chapter" data-act="blitz">${icon('practice')}<span>Blitz</span><small>one sentence</small></button>
+          <button class="chapter" data-act="memory">${icon('pairs')}<span>Memory</span><small>groups remember</small></button>
+        </nav>
+        ${coming ? `<p class="cover-note">${many ? `${coming} more picture${coming === 1 ? "" : "s"} coming` : 'No pictures in this set yet.'}</p>` : ''}
+      </div>
+      <img class="host" src="${ROOT}bank/images/cast/alice.png" alt="Alice">
+    </div>`;
+}
+
+function helpHtml(scene) {
+  if (ideas) return `<div class="ideas"><b>Ideas</b>${scene.ideas.map(t => `<span>${esc(t)}</span>`).join('')}</div>`;
+  if (help === 2) return '';
+  const words = help === 0 ? `<div class="words">${scene.words.map(keyWord).map((w, i) => `<button class="kw ${w.src || w.cut ? '' : 'text'} ${used.has(i) ? 'used' : ''}"
+      data-act="word" data-i="${i}" aria-pressed="${used.has(i)}">${w.cut ? pieceHtml(w.cut, ROOT + scene.image) : w.src ? `<img src="${w.src}" alt="">` : ''}<span>${esc(w.en).replace(/-/g, '&#8209;')}</span></button>`).join('')}</div>` : '';
+  const frames = `<div class="frames">${(scene.frames || set.frames).map(f => `<div class="frame ${f.new ? 'new' : ''}">${esc(f.text)}</div>`).join('')}</div>`;
+  return words + frames;
+}
+
+function teacherButtons(extra = '') {
+  return `<button class="small-btn" data-act="help" title="H: less help">Help: ${HELP[help]}</button>
+    <button class="small-btn ${ideas ? 'on' : ''}" data-act="ideas" title="I: sentences for the teacher">Ideas</button>
+    ${extra}<button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`;
+}
+
+function renderBlitz() {
+  const scene = currentScene(), { phase, student } = state;
+  const count = studentPicker.count();
+  const name = student ? studentName(student) : '';
+  const bare = help === 2 && !ideas;
+  const below = phase === 'pick' ? '' : state.timeUp ? '<div class="time-up">Time!</div>' : phase === 'done' ? '' : timerHtml();
+  app.innerHTML = `
+    <header>${where('Blitz', (count.picked ? bookmark(count.picked, count.total) : '') + `<span class="info">${cls} · ${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(teacherButtons(`<button class="small-btn" data-act="seconds" title="Seconds for one sentence">${seconds} s</button>`))}
+    <section class="stage ${bare ? 'bare' : ''}">
+      <div class="side">
+        <div class="who ${student ? 's0' : 'wait'}">${student || '?'}</div>
+        ${name ? `<span class="name">${esc(name)}</span>` : ''}
+        ${below || `<small>${phase === 'pick' ? 'Who is next?' : 'Well done!'}</small>`}
+      </div>
+      <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>
+      <div class="help">${helpHtml(scene)}</div>
+    </section>
+    <footer><span class="tally">Sentences: <b>${sentences}</b></span>
+      <span class="splash-buttons">${phase === 'talk' ? `<button class="level-btn" data-act="good">${TICK}Good sentence</button>` : ''}
+      ${nextButton(phase === 'pick' ? 'Start ▶' : 'Next student ▶', phase !== 'pick' || !studentPicker.isOpen())}</span></footer>`;
+}
+
+function renderMemory() {
+  const scene = currentScene(), { phase } = state;
+  const shut = phase === 'recall';
+  const groups = scores.map((n, g) => `<button class="group g${g + 1}" data-act="group" data-g="${g}" title="Click: +1 · Shift+click: −1">
+    <span>Group ${g + 1}</span><b>${n}</b></button>`).join('');
+  const side = phase === 'look'
+    ? `<div class="side">${timerHtml()}<small>Look and remember!</small></div>`
+    : `<div class="groups">${groups}<p class="hint">click or 1–${scores.length}: +1</p></div>`;
+  // while the picture is face down, only the help stays (the words help them remember)
+  const helpNow = phase === 'look' && !ideas ? '' : helpHtml(scene);
+  const pic = shut
+    ? '<div class="scene shut"><b>?</b><small>What can you remember?</small></div>'
+    : `<div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>`;
+  const next = { look: 'Turn it over ▶', recall: 'Show the picture ▶', check: 'Next picture ▶' }[phase];
+  app.innerHTML = `
+    <header>${where('Memory', `<span class="info">${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(teacherButtons(`<button class="small-btn" data-act="groups" title="How many groups">${scores.length} groups</button>
+      <button class="small-btn" data-act="look-seconds" title="Seconds to look">${lookSeconds} s</button>`))}
+    <section class="stage ${!helpNow ? 'bare' : ''}">${side}${pic}<div class="help">${helpNow}</div></section>
+    <footer><span></span>${nextButton(next)}</footer>`;
+}
+
+function renderLook() {
+  const scene = currentScene();
+  const bare = help === 2 && !ideas;
+  const next = help < 2 ? 'Less help ▶' : 'Next picture ▶';
+  app.innerHTML = `
+    <header>${where('Look', `<span class="info">${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(teacherButtons())}
+    <section class="stage look ${bare ? 'bare' : ''}">
+      <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>
+      <div class="help">${helpHtml(scene)}</div>
+    </section>
+    <footer><span class="tally">${HELP[help]}</span>${nextButton(next)}</footer>`;
+}
+
+function renderWarm() {
+  const scene = currentScene(), { deck, i, solved, missed } = state, c = deck[i];
+  const keep = t => esc(t).replace(/-/g, '&#8209;');
+  const gap = solved ? `<span class="warm-gap full">${keep(c.answer)}</span>` : '<span class="warm-gap">&nbsp;</span>';
+  const say = c.after ? `${gap} ${keep(c.after)}` : `${c.say} ${gap}`;
+  const options = c.options.map((t, k) => `<button class="warm-option ${solved && t === c.answer ? 'yes' : (solved || missed) && t !== c.answer ? 'no' : ''}"
+    data-act="answer" data-k="${k}" ${solved || (missed && t !== c.answer) ? 'disabled' : ''}>${keep(t)}</button>`).join('');
+  const next = !solved ? 'Show ▶' : i + 1 < deck.length ? 'Next ▶' : 'The big picture ▶';
+  app.innerHTML = `
+    <header>${where('Warm-up', `${bookmark(i + 1, deck.length)}<span class="info">${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(`<button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`)}
+    <section class="warm">
+      <div class="warm-pic ${state.fresh ? 'turn' : ''}">${c.pic.cut ? pieceHtml(c.pic.cut, ROOT + scene.image) : `<img src="${c.pic.src}" alt="">`}</div>
+      <p class="warm-say">${say}${c.end}</p>
+      <div class="warm-options">${options}</div>
+    </section>
+    <footer><span></span>${nextButton(next)}</footer>`;
+}
+
+function renderAsk() {
+  const scene = currentScene(), list = asking(scene), { i, asked, replied } = state, qa = list[i];
+  const ask = asked ? `<em>${esc(qa.words)}</em>${esc(qa.ask.slice(qa.words.length))}` : `<em>${esc(qa.words)}</em> …?`;
+  const reply = replied ? `<p class="reply full">${esc(qa.reply)}</p>`
+    : `<p class="reply wait">${asked && askHelp === 0 && qa.start ? esc(qa.start) + ' …' : '…'}</p>`;
+  const next = !asked ? 'Question ▶' : !replied ? 'Answer ▶' : i + 1 < list.length ? 'Next question ▶' : 'Next picture ▶';
+  app.innerHTML = `
+    <header>${where('Questions', `${bookmark(i + 1, list.length)}<span class="info">${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(`<button class="small-btn" data-act="ask-help" title="H: less help">Help: ${ASK_HELP[askHelp]}</button>
+      <button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`)}
+    <section class="stage look asking">
+      <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>
+      <div class="qa"><p class="ask">${ask}</p>${reply}</div>
+    </section>
+    <footer><span class="tally">${ASK_HELP[askHelp]}</span>${nextButton(next)}</footer>`;
+}
+
+const SCREENS = { cover: renderCover, warm: renderWarm, ask: renderAsk, look: renderLook, blitz: renderBlitz, memory: renderMemory };
+function render() {
+  sameScreen([state.screen, state.turn, state.phase, state.i, sceneId]);
+  document.body.classList.toggle('in-game', state.screen !== 'cover');
+  SCREENS[state.screen]();
+  state.fresh = false;
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+const PAUSE_MS = 350;
+let lastInput = -PAUSE_MS;
+function tooSoon() {
+  const now = performance.now();
+  if (now - lastInput < PAUSE_MS) return true;
+  lastInput = now;
+  return false;
+}
+const cycle = (list, value) => list[(list.indexOf(value) + 1) % list.length];
+
+function lessHelp() {
+  help = (help + 1) % HELP.length;
+  ideas = false;
+  if (state.screen !== 'look') save(KEYS.help, help);   // Look always starts with all the help; the games keep their own level
+  render();
+}
+function toggleIdeas() { ideas = !ideas; render(); }
+function otherPicture() {
+  if (state.screen === 'cover') return;
+  nextScene();
+  newPicture();
+  if (state.screen === 'warm') return startWarm();
+  if (state.screen === 'ask') return startAsk();
+  if (state.screen === 'memory') return look();
+  state.fresh = true;
+  render();
+}
+
+function onClick(e) {
+  const el = e.target.closest('[data-act]');
+  // in a game a click on the picture goes on; on the cover it must not
+  if (!el) return state.screen !== 'cover' && e.target.closest('.scene') && !tooSoon() ? forward() : null;
+  const act = el.dataset.act;
+  el.blur();
+  if (act === 'word') {
+    const i = Number(el.dataset.i);
+    used.has(i) ? used.delete(i) : used.add(i);
+    return render();
+  }
+  if (act === 'group') return score(Number(el.dataset.g), e.shiftKey ? -1 : 1);
+  if (act === 'answer') return warmAnswer(state.deck[state.i].options[Number(el.dataset.k)]);
+  if (act === 'scene') { chooseScene(el.dataset.id); return render(); }
+  if (act === 'set') return chooseSet(el.dataset.k);
+  if (act === 'class') { useClass(el.dataset.c); return render(); }
+  if (act === 'ask-help') return askLess();
+  if (act === 'help') return lessHelp();
+  if (act === 'ideas') return toggleIdeas();
+  if (act === 'seconds') { seconds = cycle(BLITZ_SECONDS, seconds); save(KEYS.seconds, seconds); return render(); }
+  if (act === 'look-seconds') { lookSeconds = cycle(LOOK_SECONDS, lookSeconds); save(KEYS.look, lookSeconds); return render(); }
+  if (act === 'groups') {
+    groupCount = groupCount >= 6 ? 2 : groupCount + 1;
+    save(KEYS.groups, groupCount);
+    scores = Array.from({ length: groupCount }, (_, g) => scores[g] || 0);
+    return render();
+  }
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'warm') startWarm();
+  else if (act === 'ask') startAsk();
+  else if (act === 'look') startLook();
+  else if (act === 'blitz') startBlitz();
+  else if (act === 'memory') startMemory();
+  else if (act === 'cover') toCover();
+  else if (act === 'good') goodSentence();
+  else if (act === 'picture') otherPicture();
+  else if (act === 'new-round') { studentPicker.reset(); el.textContent = '↺ Everybody again'; }
+}
+document.addEventListener('click', onClick);
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (state.screen !== 'cover') {
+    if (e.code === 'KeyW') return goodSentence();
+    if (e.code === 'KeyN') return tooSoon() ? null : otherPicture();
+    const digit = /^Digit([1-6])$/.exec(e.code);
+    if (state.screen === 'warm' && digit) return warmAnswer(state.deck[state.i].options[Number(digit[1]) - 1]);
+    if (e.code === 'KeyH' && state.screen === 'ask') return askLess();
+    const hasHelp = !['warm', 'ask'].includes(state.screen);
+    if (e.code === 'KeyH' && hasHelp) return lessHelp();
+    if (e.code === 'KeyI' && hasHelp) return toggleIdeas();
+    if (digit && state.screen === 'memory') return score(Number(digit[1]) - 1, e.shiftKey ? -1 : 1);
+  }
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat || tooSoon()) return;
+  if (ahead) forward(); else if (state.screen !== 'cover') toCover();
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+useClass(cls);
+checkPictures();
+render();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

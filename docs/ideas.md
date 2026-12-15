@@ -69,6 +69,26 @@ Memory (groups recall the hidden picture), Pairs (one says, the other points).
 Scenes (agreed 2026-12-14): Sam and Alice in style A, a little absurdity (Thai *sanuk*: Santa drives a tuk-tuk,
 a sand snowman in sunglasses) and Thai life; 8–12 things to say in each (two or more actions, things to count,
 place, weather). Alex generates the pictures. A story mode could reuse the scenes (see idea 6).
+All year, by unit: each unit gets its own scenes as a speaking practice; the words and frames are that unit's plus
+what the class has already had (it grows through the book). Frames follow the book's grammar order, e.g. "He's …-ing"
+only from Unit 12, "He's wearing" from 11, "was / were" from 14. Not too easy, not too hard: the teacher takes the help away.
+Version 1 built 2026-12-15 (in the menu under Speaking): Look (one big picture, chunks such as "a red scarf", 3–4 sentence
+starts; Space takes the help away step by step), Blitz and Memory, scenes in `apps/describe-it/data.js` by set
+(`?unit=11`); the 4 New Year scenes work (December only); prompts for Unit 11 (8) and Everyday (6) are in
+`docs/picture-prompts.html`. Still to do: draw the other 7 scenes (all 6 of Unit 10 and Unit 11 scenes 1–7 are in; left: Unit 11 scene 8 and the 6 Everyday ones); Pairs mode; Story mode (idea 6); points to Eco-City.
+Warm-up mode added 2026-12-15 (Alex's idea): before the big picture, 8 cards with one simple picture (a piece of the scene)
+and one sentence with two answers: There is / There are …, I can see …, I'm wearing …, Put on your …, It's ….
+The cards make themselves from the scene's words.
+Questions mode added 2026-12-15 (Alex's idea), 7–8 questions per drawn scene; new scenes need their own (`questions` in data.js).
+The plan it follows: a question about the picture, the class or a pair answers
+with a whole sentence, then the children ask. "Where is the monkey? – The monkey is on the roof." Question kinds, following the book:
+What can you see? · How many … are there? · Is there a …? / Are there any …? · Where is / are …? (on, in, under, next to, behind,
+in front of) · Has he / she got …? · What's the weather like? · What's the time? · What's he / she wearing? (from Unit 11) ·
+Does he / she …? / Do they …? (habits: Does Sam like ice cream?) · When …? (with times and daily routines) ·
+What's he / she doing? (only from Unit 12). Help in steps: question + answer start, question only, question word only
+(the children make the question). Questions are written per scene in data.js, checked against the drawing.
+As many scenes as possible so they don't get boring; also an "Everyday" set (useful situations: shop, doctor, canteen,
+skytrain …) that any unit can use. Class starts Unit 11 on 2026-12-15.
 
 ### 6. Put the dialogue or story in order
 
@@ -97,6 +117,27 @@ A picture of a classroom moment comes up; the children say the phrase for it. Se
   on the door, a finished worksheet); prompts to write.
 - Could also live as a poster screen: all phrases with pictures, left on the projector during work time.
 
+### 8. Find the mistake
+
+Alex's idea, 2026-12-15; not built. A sentence (with its picture) has a mistake; the children find it, say what is wrong and
+say the sentence correctly. For the words and grammar of every unit, from easy to hard:
+
+1. **Spelling:** one letter in a word is wrong, missing or in the wrong place (*scraf*, *trouses*).
+2. **The wrong word for the picture:** "This is a skirt." under a dress.
+3. **Word order:** "She's wearing a skirt blue." · "What you are wearing?"
+4. **One or many, the article:** "a boots" · "This is gloves." · "She's wearing scarf." · "an blue hat"
+5. **A missing or wrong grammar word:** "What he wearing?" · "He wearing a hat." · "What are she wearing?" · "I'm wear jeans."
+6. **Question and answer do not match:** "What's she wearing? – He's wearing a dress." · a question word or a question mark is missing.
+7. **Mixed:** two mistakes, or no mistake at all (the children must be sure: "It's correct!").
+
+- On the board: tap the word that is wrong → it is crossed out and the right one is written in. Space does the same step by step
+  (where the mistake is, then the correct sentence). At the end always the correct sentence, said together, so that the mistake is not
+  what they remember.
+- Only words and grammar the class already knows; one level per round, the teacher chooses it.
+- The mistakes can be made by rules from the unit's own sentences (take out "a", swap is / are, swap two letters), checked against
+  a list of what is allowed, so every unit gets it. In groups: a card for each team, who finds the mistake first.
+- Place: a task kind in the units' Practice and in Unit Tests, or an app of its own with a unit to choose.
+
 ## Next
 
 - Pictures from Gemini when the limits are back: Unit 2 Feelings 2, Unit 3 outdoor activities and
@@ -107,6 +148,9 @@ A picture of a classroom moment comes up; the children say the phrase for it. Se
 - Publishing: the GitHub token needs the `workflow` scope to push to `main`.
 
 ## Done
+
+- 2026-12-15 · Unit 11 Practice: two long drills (`apps/unit-11-wear/drills.js`). Look closer: a lens, This is a / These are + the word.
+  Ask and answer: What are / What's … wearing? + I'm / He's / She's / It's / They're. Levels Book, Extra, Say it (no words).
 
 - 2026-12-08 · Weather on the screen in Unit 10 (`shared/weather-fx.js`): while a question, an exercise or a dialogue
   step is about one weather, rain falls, snow drifts, leaves blow, the sun shines or glows hot, frost sits in the corners.

@@ -38,28 +38,26 @@ const CLOTHES = {
   'trousers':   { word: 'trousers', many: true },
   'shorts':     { word: 'shorts', many: true },
   'sunglasses': { word: 'sunglasses', many: true },
-  // to draw (sheet "Unit 11 · More clothes"): they join when the picture is there
-  'cap':        { word: 'cap', todo: true },
-  'jacket':     { word: 'jacket', todo: true },
-  'socks':      { word: 'socks', many: true, one: 'sock', todo: true },
-  'shoes':      { word: 'shoes', many: true, one: 'shoe', todo: true },
-  'trainers':   { word: 'trainers', many: true, one: 'trainer', todo: true },
-  'sandals':    { word: 'sandals', many: true, todo: true },
-  'slippers':   { word: 'slippers', many: true, todo: true },
-  'pyjamas':    { word: 'pyjamas', many: true, todo: true },
-  'mittens':    { word: 'mittens', many: true, todo: true },
+  // sheet "Unit 11 · More clothes" and "One or a pair"
+  'cap':        { word: 'cap' },
+  'jacket':     { word: 'jacket' },
+  'socks':      { word: 'socks', many: true, one: 'sock' },
+  'shoes':      { word: 'shoes', many: true, one: 'shoe' },
+  'trainers':   { word: 'trainers', many: true, one: 'trainer' },
+  'sandals':    { word: 'sandals', many: true },
+  'slippers':   { word: 'slippers', many: true },
   // sheet "Unit 11 · One or many": one of a pair, and two or three of a thing
-  'sock':       { word: 'sock', todo: true },
-  'shoe':       { word: 'shoe', todo: true },
-  'trainer':    { word: 'trainer', todo: true },
+  'sock':       { word: 'sock' },
+  'shoe':       { word: 'shoe' },
+  'trainer':    { word: 'trainer' },
   'glove':      { word: 'glove', manyOf: 'gloves', todo: true },
-  'boot':       { word: 'boot', manyOf: 'boots', todo: true },
-  't-shirts':   { word: 'T-shirts', many: true, one: 't-shirt', todo: true },
-  'caps':       { word: 'caps', many: true, one: 'cap', todo: true },
-  'scarves':    { word: 'scarves', many: true, one: 'scarf', todo: true },
-  'dresses':    { word: 'dresses', many: true, one: 'dress', todo: true },
-  'hoodies':    { word: 'hoodies', many: true, one: 'hoodie', todo: true },
-  'skirts':     { word: 'skirts', many: true, one: 'skirt', todo: true },
+  'boot':       { word: 'boot', manyOf: 'boots' },
+  't-shirts':   { word: 'T-shirts', many: true, one: 't-shirt' },
+  'caps':       { word: 'caps', many: true, one: 'cap' },
+  'scarves':    { word: 'scarves', many: true, one: 'scarf' },
+  'dresses':    { word: 'dresses', many: true, one: 'dress' },
+  'hoodies':    { word: 'hoodies', many: true, one: 'hoodie' },
+  'skirts':     { word: 'skirts', many: true, one: 'skirt' },
 };
 // the pairs of "one" and "many" pictures (sock / socks, glove / gloves)
 Object.entries(CLOTHES).forEach(([id, c]) => { if (c.manyOf) CLOTHES[c.manyOf].one = id; });
@@ -115,9 +113,12 @@ const clothesReady = id => ready(clothesCard(id));
 const allClothes = () => Object.keys(CLOTHES).filter(clothesReady);
 // "one of a pair" pictures (one sock) only come in the one-or-many questions: "This is a sock" is odd elsewhere
 const ONE_OF_A_PAIR = ['sock', 'shoe', 'trainer', 'glove', 'boot'];
+// two or three of a thing (caps, hoodies): nobody wears two caps, so never after "I'm wearing"
+const isCopies = id => isMany(id) && Boolean(CLOTHES[id].one) && !ONE_OF_A_PAIR.includes(CLOTHES[id].one);
 const everyday = () => allClothes().filter(id => !ONE_OF_A_PAIR.includes(id));
 const ones = () => everyday().filter(id => !isMany(id));
 const manys = () => everyday().filter(isMany);
+const manysWorn = () => manys().filter(id => !isCopies(id));
 // what a person is wearing that has a picture (the words they wear without a picture are left out)
 const wearsReady = p => PEOPLE[p].wears.filter(id => CLOTHES[id] && clothesReady(id));
 const peopleReady = () => Object.keys(PEOPLE).filter(p => ready(personCard(p)) && wearsReady(p).length);
@@ -137,7 +138,7 @@ const TALKS = {
     deal() {
       // each child gets one "a …" thing and one "…s" thing, all four different
       const one = shuffle(atLeast(2, ones(), ['skirt', 'scarf', 'shirt', 'dress']));
-      const many = shuffle(atLeast(2, manys(), ['gloves', 'jeans', 'boots', 'trousers']));
+      const many = shuffle(atLeast(2, manysWorn(), ['gloves', 'jeans', 'boots', 'trousers']));
       return {
         // what the partner (1) wears, and what the one who starts (0) wears
         wears1: [one[0], many[0]], wears0: [one[1], many[1]],

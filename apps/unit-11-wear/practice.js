@@ -1,4 +1,4 @@
-// Practice on the board: four short exercises for the whole class, mixed ways of asking.
+// Practice on the board: four short exercises for the whole class, mixed ways of asking, and two long drills (drills.js).
 // A wrong answer only shakes and fades; the right one fills the gap and is read aloud.
 // Uses data.js and helpers from index.html (state, render, showScreen, app, cardHtml) and lesson-kit.js.
 // Every exercise is made from CLOTHES and PEOPLE in data.js, and only pictures that have loaded are used,
@@ -9,12 +9,17 @@ const ROUND_THESE = 8;     // This is / These are: the exercise the unit needs m
 
 const EXERCISES = {
   these:   { name: 'This is / These are', picture: { group: 'clothes', id: 'gloves' }, book: bookThese, make: makeThese },
+  lens:    { name: 'Look closer', picture: { group: 'clothes', id: 'sunglasses' }, levels: ['book', 'extra', 'say'],
+    book: () => bookLens(), make: level => makeLens(level) },
+  ask:     { name: 'Ask and answer', picture: { src: CAST + 'omar.png' }, levels: ['book', 'extra', 'say'],
+    book: () => bookAsk(), make: level => makeAsk(level) },
   yours:   { name: 'Is this your …?',     picture: { group: 'clothes', id: 'scarf' }, book: bookYours, make: makeYours },
   wearing: { name: 'What’s she wearing?', picture: { src: CAST + 'grandma.png' }, book: bookWearing, make: makeWearing },
   order:   { name: 'Order the words',     picture: { group: 'clothes', id: 'boots' }, book: bookOrder, make: makeOrder },
 };
-// the two kinds of round, as the buttons call them
-const LEVELS = { book: `${icon('words')} Book`, extra: `${icon('star')} Extra` };
+// the kinds of round, as the buttons call them; Say it (the drills): no words on the board
+const LEVELS = { book: `${icon('words')} Book`, extra: `${icon('star')} Extra`, say: `${icon('dialogues')} Say it` };
+const levelsOf = ex => EXERCISES[ex].levels || ['book', 'extra'];
 
 const sentence = words => words.join(' ').replace(/ ([.?,!])/g, '$1');
 const isMark = w => /^[.?,!]$/.test(w);
@@ -39,7 +44,7 @@ function varied(list, n, keys, seen = new Set()) {
 
 // clothes that look alike in a picture: never offered as the wrong answer next to each other
 const ALIKE = [['shirt', 't-shirt'], ['jumper', 'hoodie'], ['coat', 'raincoat', 'jacket'], ['trousers', 'jeans'],
-  ['boots', 'shoes', 'trainers', 'sandals', 'slippers'], ['cap', 'sun-hat', 'woolly-hat'], ['skirt', 'dress'], ['gloves', 'mittens']];
+  ['boots', 'shoes', 'trainers', 'sandals', 'slippers'], ['cap', 'sun-hat', 'woolly-hat'], ['skirt', 'dress']];
 const alike = (a, b) => a === b || ALIKE.some(g => g.includes(a) && g.includes(b))
   || CLOTHES[a].one === b || CLOTHES[b].one === a;
 
@@ -201,7 +206,7 @@ function orderItem(text, card) {
 }
 
 function makeOrder() {
-  const one = shuffle(ones()), many = shuffle(manys());
+  const one = shuffle(ones()), many = shuffle(manysWorn());
   if (!one.length || !many.length) return [];
   const frames = shuffle(ORDER_FRAMES).slice(0, ROUND - 2);
   const items = frames.map((f, k) => {
@@ -239,7 +244,7 @@ function bookOrder() { return BOOK_ORDER.map(([text, id]) => orderItem(text, clo
 // ── PLAYING ────────────────────────────────────────────────────
 // level: 'book' (the unit's own examples) or 'extra' (new ones, different every time)
 function startExercise(ex, level = 'book') {
-  const items = level === 'book' ? EXERCISES[ex].book() : EXERCISES[ex].make();
+  const items = level === 'book' ? EXERCISES[ex].book() : EXERCISES[ex].make(level);
   if (!items.length) return;       // pictures still loading: the next tap works
   items.forEach(castSpeakers);
   state = { screen: 'exercise', ex, level, items, i: 0, stars: 0, streak: 0 };
@@ -249,7 +254,7 @@ function startExercise(ex, level = 'book') {
 }
 
 function freshItem() {
-  Object.assign(state, { solved: false, tried: [], used: [], placed: 0, shake: null, asked: false, missed: false });
+  Object.assign(state, { solved: false, tried: [], used: [], placed: 0, shake: null, asked: false, missed: false, gap: 0 });
 }
 
 // ── STUDENT PICKER (../../shared/student-picker.js) ────────────────
@@ -301,11 +306,18 @@ function solvedMotion() {
 function choose(k) {
   const item = state.items[state.i];
   if (state.solved || state.tried.includes(k)) return;
-  if (k === item.answer) solve();
-  else { state.tried.push(k); state.shake = k; state.streak = 0; }
+  // a drill: one gap after another, the last one solves it
+  const answer = item.kind === 'drill' ? item.gaps[state.gap].answer : item.answer;
+  if (k === answer && item.kind === 'drill' && state.gap < item.gaps.length - 1) {
+    Object.assign(state, { gap: state.gap + 1, tried: [], shake: null });
+    uiSound.pop();
+    return render();
+  }
+  if (k === answer) solve();
+  else { state.missed = true; state.tried.push(k); state.shake = k; state.streak = 0; }
   render();
   // a wrong answer: the one who answers wonders for a moment
-  if (k !== item.answer && typeof motionWonder === 'function') motionWonder(document.querySelector('.speaker.right'));
+  if (k !== answer && typeof motionWonder === 'function') motionWonder(document.querySelector('.speaker.right'));
 }
 
 function placeTile(t) {
@@ -338,7 +350,8 @@ function nextItem() {
     if (item.kind === 'order') {
       const t = item.tiles.findIndex((w, k) => !state.used.includes(k) && item.words[w] === item.words[state.placed]);
       if (t >= 0) placeTile(t);
-    } else if (item.answer >= 0) choose(item.answer);
+    } else if (item.kind === 'drill') choose(item.gaps[state.gap].answer);
+    else if (item.answer >= 0) choose(item.answer);
     return;
   }
   if (state.i < state.items.length - 1) {
@@ -376,7 +389,7 @@ function renderPractice() {
     <header>${where('Practice')}</header>${teacherBar(`<div class="pclasses">${classes}</div>${backButton}`)}
     <div class="splash"><div class="talks practice">${Object.entries(EXERCISES).map(([id, e]) => `<div class="practice-item">
       <button class="talk-card" data-act="exercise" data-id="${id}" data-level="book"><img src="${srcOf(e.picture)}" alt=""><span>${e.name}</span></button>
-      <div class="level-row"><button class="level-btn" data-act="exercise" data-id="${id}" data-level="book">${LEVELS.book}</button><button class="level-btn extra" data-act="exercise" data-id="${id}" data-level="extra">${LEVELS.extra}</button></div>
+      <div class="level-row">${levelsOf(id).map(l => `<button class="level-btn ${l}" data-act="exercise" data-id="${id}" data-level="${l}">${LEVELS[l]}</button>`).join('')}</div>
       </div>`).join('')}</div></div>`;
 }
 
@@ -491,7 +504,7 @@ function renderExercise() {
   app.innerHTML = `
     <header>${where(`${EXERCISES[state.ex].name} · ${LEVELS[state.level]}`, bookmark(state.i + 1, state.items.length))}</header>
     ${teacherBar(`<button class="small-btn" data-act="quit">${icon('practice')} Exercises</button>`)}
-    <section class="exercise ${item.kind} ${state.solved ? 'solved' : ''}">${item.kind === 'order' ? orderHtml(item) : chooseHtml(item)}</section>
+    <section class="exercise ${item.kind} ${state.solved ? 'solved' : ''}">${{ order: orderHtml, drill: drillHtml, choose: chooseHtml }[item.kind](item)}</section>
     <footer><span class="footer-left"></span><div class="splash-buttons">${state.solved ? `<button class="back" data-act="listen">${icon('listen')} Listen</button>` : ''}
       <button class="next ${state.solved ? 'ready' : ''}" data-act="next">Next ▶</button></div></footer>`;
   state.shake = null;      // shakes once, not again at the next redraw
@@ -502,12 +515,15 @@ function renderExDone() {
   const again = state.level === 'book'
     ? `<button class="back" data-act="exercise" data-id="${state.ex}" data-level="book">${icon('new')} Book again</button>`
     : `<button class="back" data-act="exercise" data-id="${state.ex}" data-level="book">${LEVELS.book}</button>`;
+  // a drill after Extra: the same without any words on the board
+  const sayIt = levelsOf(state.ex).includes('say') && state.level === 'extra'
+    ? `<button class="back" data-act="exercise" data-id="${state.ex}" data-level="say">${LEVELS.say}</button>` : '';
   // Sam and Alice cheer at the sides (cheer({ big: true }) makes them hop, with confetti)
   splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
       <div class="middle"><h1>${icon('star')} Well done! ${icon('medal')}</h1><div class="line">${EXERCISES[state.ex].name} · ${LEVELS[state.level]}</div>
         ${typeof starJarHtml === 'function' && state.of ? starJarHtml(state.stars, state.of) : ''}</div>
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
-    `${again}${nextButton(state.level === 'book' ? `${icon('star')} Extra ▶` : `${icon('star')} More Extra ▶`)}`,
+    `${again}${sayIt}${nextButton({ book: `${icon('star')} Extra ▶`, extra: `${icon('star')} More Extra ▶`, say: `${icon('dialogues')} Say more ▶` }[state.level])}`,
     `<button class="back" data-act="quit-done">${icon('practice')} Exercises</button>`);
 }
 

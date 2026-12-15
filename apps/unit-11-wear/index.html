@@ -58,7 +58,12 @@
   body.split .talks.choose .talk-card span { font-size: min(3.4vh, 1.7vw); }
 
   /* practice */
-  .talks.practice .talk-card { width: 21vw; height: 40vh; }
+  .talks.practice { display: grid; grid-template-columns: repeat(3, auto); gap: 2vh 3vw; margin-bottom: 5vh; }
+  .talks.practice .talk-card { width: 25vw; height: 25vh; gap: .8vh; padding: 1.4vh 1vw; }
+  .talks.practice .level-btn { white-space: nowrap; padding: .7vh .9vw; font-size: min(2.7vh, 1.5vw); }
+  .talks.practice .level-btn img { height: 3.4vh; width: auto; }
+  .talks.practice .practice-item { gap: 1vh; }
+  .talks.practice .talk-card span { font-size: min(3.8vh, 2.2vw); }
   .practice-item { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
   /* which class is in front of the board: the student picker uses its numbers */
   .pclasses { display: flex; justify-content: flex-end; gap: .8vw; }
@@ -145,6 +150,41 @@
   body.split .actor .who { width: 12vh; height: 12vh; font-size: 5vh; }
   @media (prefers-reduced-motion: reduce) { .actor { transition: none; } }
 
+  /* the drills (drills.js): the picture on the left, the question, the answer and the choices on the right */
+  .exercise.drill { display: grid; grid-template-columns: min(62vh, 38vw) minmax(0, 1fr); gap: 3vw; align-items: center; max-width: none; }
+  .drill-side { min-width: 0; display: flex; flex-direction: column; gap: 2.6vh; }
+  .drill-side .row { display: flex; align-items: center; gap: 1.8vw; }
+  .drill-side .row.s1 { justify-content: flex-end; }
+  .drill-side .say { flex: 0 1 auto; min-width: 0; font-size: min(6vh, 3.3vw); line-height: 1.25; padding: 1.4vh 1.8vw; }
+  .drill.exercise > .drill-side > .say { text-align: center; padding: 3vh 1vw; font-size: min(7vh, 3.9vw); }
+  .drill-head { flex: 0 0 auto; width: 11vh; height: 11vh; overflow: hidden; border-radius: 50%; border: .4vh solid var(--ink); background: var(--pale); }
+  .drill-head img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+  .ink-word { white-space: nowrap; }
+  .drill-side .gap { width: 3.4em; opacity: .45; }
+  .drill-side .gap.now { opacity: 1; }
+  .drill-side .gap.whole { width: 9em; max-width: 100%; }
+  .drill-side .choices { flex-wrap: wrap; gap: 1.6vh 1.2vw; min-height: 21vh; align-content: flex-start; }
+  .drill-side .choice { min-width: 11vw; padding: 1.4vh 1.6vw; font-size: min(5vh, 2.8vw); }
+  .lens { position: relative; width: 100%; aspect-ratio: 1; }
+  .lens-glass { position: absolute; inset: 0 9% 9% 0; overflow: hidden; border-radius: 50%; background: #fff; border: 1.6vh solid var(--ink); box-shadow: .4vh .8vh 0 var(--ink-soft); }
+  .lens-glass img { width: 100%; height: 100%; object-fit: contain; transform-origin: 0 0; transform: var(--near); }
+  .lens > i { position: absolute; right: -1%; bottom: 7%; width: 30%; height: 4.4vh; border-radius: 99px; background: var(--accent); border: .5vh solid var(--ink); transform: rotate(45deg); z-index: -1; }
+  .lens.open .lens-glass { inset: 4%; border-radius: 3vh; border-width: .5vh; padding: 2vh; animation: lens-open .7s ease-out; }
+  .lens.open .lens-glass img { transform: none; animation: lens-away .7s ease-out; }
+  .lens.open > i { opacity: 0; }
+  @keyframes lens-open { from { inset: 0 9% 9% 0; border-radius: 50%; border-width: 1.6vh; padding: 0; } }
+  @keyframes lens-away { from { transform: var(--near); } to { transform: none; } }
+  .dressed { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; min-width: 0; }
+  .dressed-pics { width: 100%; display: flex; justify-content: center; align-items: flex-end; gap: 1vw; }
+  .dressed.cast .person-big { height: 62vh; max-width: 48%; }
+  .dressed.cast .person-big:only-child { max-width: 100%; }
+  .dressed .person-name { align-self: center; }
+  .dressed-crop { position: relative; width: 100%; aspect-ratio: 1; overflow: hidden; border: .5vh solid var(--ink); border-radius: 3vh; background: #fff; }
+  .dressed-crop img { position: absolute; max-width: none; }
+  .dressed-crop.whole img { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  @media (prefers-reduced-motion: reduce) { .lens.open .lens-glass, .lens.open .lens-glass img { animation: none; } }
+  body.same-screen .lens.open .lens-glass, body.same-screen .lens.open .lens-glass img { animation: none; }
+
   .exercise.order .card { flex-basis: 40%; }
   /* cards: the picture fills the card above its name */
   .card img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
@@ -186,6 +226,7 @@
 <script src="../../shared/word-review.js"></script>
 <script src="words.js"></script>
 <script src="practice.js"></script>
+<script src="drills.js"></script>
 <script src="../../shared/quiz.js"></script>
 <script src="quiz.js"></script>
 <script src="../../shared/copy-panel.js"></script>
@@ -260,7 +301,7 @@ function forward() {
   if (s === 'word') return stepWord(1);
   if (s === 'classes' || s === 'setup' || s === 'practice') return;
   if (s === 'exercise') return nextItem();
-  if (s === 'exdone') return startExercise(state.ex, 'extra');
+  if (s === 'exdone') return startExercise(state.ex, state.level === 'say' ? 'say' : 'extra');
   if (s === 'pool') return revealTimer ? stopReveal() : callNext();
   if (s === 'alldone') return showScreen('pool');
   if (s === 'finish') return leaveFinish();
