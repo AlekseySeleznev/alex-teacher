@@ -69,7 +69,7 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
 - **The copy panel** (left half on the pair screens) is a sheet of exercise-book paper (`.cp-sheet`):
   white page, red margin line, punched holes, a ruled line under each sentence, slightly tilted. Only the
   copy arrows are mustard there. Both units have it (`shared/copy-panel.js`); the unit's `copy.js` only
-  makes its dialogues (in Unit 11: three fixed "Look and write" sheets, one person on each, gaps, a word box where the colour stays with its thing ("blue jeans"), and an "Answer" button that fills the gaps). Beside it the stage is half as wide, so the unit shrinks badges and marks, never the pictures.
+  makes its dialogues (in Unit 11: three fixed "Look and write" sheets, one person on each, gaps, a word box where the article and the colour stay with the thing ("a red shirt", "blue jeans"; the colour word is painted like the clothes), and an "Answer" button that fills the gaps). Beside it the stage is half as wide, so the unit shrinks badges and marks, never the pictures.
 - On the called pair's screen the dialogue Start opens has an ink ring, not a mustard one. In Unit 11 the dialogues go
   round the pairs in order, and each pair does its dialogue twice: the second time with the roles swapped.
 

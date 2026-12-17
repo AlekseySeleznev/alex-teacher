@@ -72,15 +72,21 @@ body.split .where .info { flex-basis: 100%; }
 .copy-who { flex: none; width: 1.6em; height: 1.6em; display: inline-grid; place-items: center; border-radius: 50%; font-size: .8em; align-self: center; }
 .copy-who.A { background: var(--ink); color: #fff; }
 .copy-who.B { background: var(--accent); }
-/* "Look and write" sheets: the person tall on the left, the gaps beside, the words in a box at the bottom */
-.cp-sheet.write { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); gap: 2vh 1.6vw; }
+/* "Look and write" sheets: the person tall on the left, the question and the gaps beside, the words at the bottom,
+   each on its own card. Read from the back of the room: big, not too heavy letters, wide word spaces */
+.cp-sheet.write { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); gap: 1.6vh 1.6vw; word-spacing: .1em; }
 .cp-sheet.write .cp-pics { height: auto; min-height: 0; }
-.cp-sheet.write .cp-pic { width: 13vw; aspect-ratio: auto; }
-.cp-sheet.write .cp-pic:has(img[src$=".jpg"]) { width: 17vw; }      /* two people */
+.cp-sheet.write .cp-pic { width: 12vw; aspect-ratio: auto; }
+.cp-sheet.write .cp-pic:has(img[src$=".jpg"]) { width: 14vw; }      /* two people */
 .cp-sheet.write .cp-pic img { max-width: none; }
-.cp-sheet.write .gap { width: 5.7em; }
-.cp-words { grid-column: 1 / -1; display: grid; gap: .6vh; padding: 1vh 1vw; border: .35vh dashed var(--ink-soft); border-radius: var(--hand-2); font-size: calc(min(4.8vh, 2.5vw) * var(--fit, 1)); font-weight: 900; line-height: 1.2; }
-.cp-words div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3.4vw; }
+.cp-sheet.write .cp-line { font-size: calc(min(5vh, 2.6vw) * var(--fit, 1)); font-weight: 750; white-space: nowrap; }
+.cp-sheet.write .gap { width: 5.5em; }
+.cp-words { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1.16fr; gap: 1vh 1vw; font-size: min(4.6vh, 2.4vw); font-weight: 750; line-height: 1.2; }
+.cp-words div { display: contents; }
+/* an ink outline, so white and yellow can be read on the paper too */
+.cp-colour { font-style: normal; font-weight: 900; letter-spacing: .07em; text-shadow: .04em 0 var(--ink), -.04em 0 var(--ink), 0 .04em var(--ink), 0 -.04em var(--ink),
+  .028em .028em var(--ink), -.028em .028em var(--ink), .028em -.028em var(--ink), -.028em -.028em var(--ink); }
+.cp-words span { padding: .5vh .9vw; background: rgba(59, 42, 30, .08); border-radius: 1.2vh; white-space: nowrap; }
 .cp-nav { display: flex; align-items: center; justify-content: space-between; }
 .cp-arrow { width: 13vh; height: 9vh; border: none; border-radius: 99px; background: var(--accent); box-shadow: 0 .6vh 0 var(--deep); font-size: 4.4vh; font-weight: 900; }
 
