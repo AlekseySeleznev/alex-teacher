@@ -15,7 +15,6 @@
     { verb: 'fly', rest: 'a kite', picture: pic('activities/kite') },
     { verb: 'put', rest: 'on your coat', picture: pic('clothes/coat') },
     { verb: 'put', rest: 'on your hat', picture: pic('clothes/woolly-hat') },
-    { verb: 'put', rest: 'on your jumper', picture: pic('clothes/jumper') },
     { verb: 'put', rest: 'on your sunglasses', picture: pic('clothes/sunglasses') },
     { verb: 'put', rest: 'on your sun cream', picture: pic('clothes/sun-cream') },
     { verb: 'go', rest: 'outside', picture: pic('activities/go-outside') },
@@ -24,14 +23,13 @@
     { verb: 'go', rest: 'ice skating', picture: pic('activities/ice-skating') },
   ];
 
-  // task 3: what to say in which weather; only clear cases, so a child could not fairly pick the other
+  // task 3: what to say in which weather: "Open the door." or "Don’t open the door."; only clear cases
   const rules = [
     { yes: 'Open', no: 'Don’t open', rest: 'the door.', when: ['sunny', 'hot'], not: ['raining', 'snowing', 'cold', 'windy'] },
     { yes: 'Open', no: 'Don’t open', rest: 'the window.', when: ['sunny', 'hot'], not: ['raining', 'snowing', 'cold', 'windy'] },
     { yes: 'Put', no: 'Don’t put', rest: 'on your sun cream.', when: ['sunny', 'hot'], not: ['raining', 'snowing', 'cold'] },
     { yes: 'Put', no: 'Don’t put', rest: 'on your sunglasses.', when: ['sunny'], not: ['raining', 'snowing'] },
-    { yes: 'Put', no: 'Don’t put', rest: 'on your jumper.', when: ['cold', 'snowing'], not: ['hot'] },
-    { yes: 'Wear', no: 'Don’t wear', rest: 'your coat.', when: ['cold', 'snowing'], not: ['hot', 'sunny'] },
+    { yes: 'Put', no: 'Don’t put', rest: 'on your coat.', when: ['cold', 'snowing'], not: ['hot', 'sunny'] },
     { yes: 'Go', no: 'Don’t go', rest: 'outside.', when: ['sunny'], not: ['raining'] },
     { yes: 'Fly', no: 'Don’t fly', rest: 'your kite.', when: ['windy'], not: ['raining', 'snowing'] },
     { yes: 'Make', no: 'Don’t make', rest: 'a snowman.', when: ['snowing'], not: ['hot', 'sunny'] },
@@ -46,7 +44,7 @@
     { starts: ['Let’s fly', 'Don’t fly'], ends: [end('your kite.', 'activities/kite')], clash: ['home.'] },
     { starts: ['Let’s make', 'Don’t make'], ends: [end('a snowman.', 'activities/snowman')], clash: ['a game.'] },
     { starts: ['Put on', 'Don’t put on', 'Take off'],
-      ends: [end('your hat.', 'clothes/woolly-hat'), end('your coat.', 'clothes/coat'), end('your jumper.', 'clothes/jumper'), end('your sunglasses.', 'clothes/sunglasses')] },
+      ends: [end('your hat.', 'clothes/woolly-hat'), end('your coat.', 'clothes/coat'), end('your sunglasses.', 'clothes/sunglasses')] },
     { starts: ['Let’s play', 'Don’t play'], ends: [end('football.', 'activities/football'), end('a game.', 'activities/play-game')], clash: ['outside.', 'home.'] },
     { starts: ['Let’s read', 'Don’t read'], ends: [end('a book.', 'activities/read-book')] },
   ];

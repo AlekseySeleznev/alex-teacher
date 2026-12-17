@@ -86,7 +86,7 @@ button.card.wrong { opacity: .3; }
 <script>const TESTS = [];</script>
 <!-- one file per test; a new test needs a line here too -->
 <script src="tests/unit-09.js?v=2"></script>
-<script src="tests/unit-10.js?v=4"></script>
+<script src="tests/unit-10.js?v=5"></script>
 <script>
 const app = document.getElementById('app');
 const el = (tag, cls, text) => {
@@ -139,7 +139,7 @@ const MAKE = {
   },
 
   when(test, task) {
-    // the weather is the situation; one sentence fits it, two do not (each from a different rule)
+    // the weather is the situation; it fits one of the pair "Open …" / "Don't open …"
     const said = (rule, yes) => ({ text: `${yes ? rule.yes : rule.no} ${rule.rest}`, rule });
     const weathers = dealer(test.words.filter(w => test.rules.some(r => r.when.concat(r.not).some(x => x.word === w.word))));
     return Array.from({ length: task.count }, () => {
@@ -151,11 +151,10 @@ const MAKE = {
         if (is(rule.not)) { right.push(said(rule, false)); wrong.push(said(rule, true)); }
       }
       const answer = any(right);
-      // two wrong sentences about other things, so the choice is not only "Open" or "Don't open"
-      const others = shuffle(wrong.filter(w => w.rule !== answer.rule));
-      const options = [answer];
-      for (const w of others) if (options.length < 3 && !options.some(o => o.rule === w.rule)) options.push(w);
-      return { picture: any(weather.pictures), answer, options: shuffle(options) };
+      // only two to choose from: the same sentence with and without "Don't", always in that order
+      const pair = [answer, wrong.find(w => w.rule === answer.rule)];
+      const options = pair[0].text.startsWith('Don') ? pair.reverse() : pair;
+      return { picture: any(weather.pictures), answer, options };
     });
   },
 
