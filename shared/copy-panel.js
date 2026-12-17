@@ -61,5 +61,23 @@ function renderCopyPanel() {
   if (html === lastCopyHtml && panel.firstElementChild) return;
   lastCopyHtml = html;
   panel.innerHTML = html;
+  fitCopySheet();
 }
 let lastCopyHtml = '';
+
+// A long dialogue (six lines, some on two rows) is taller than the sheet: make its text and pictures
+// smaller together, step by step, until every line is on the paper (--fit in picture-book.css).
+function fitCopySheet() {
+  const sheet = document.querySelector('#copy-panel .cp-sheet');
+  if (!sheet || !sheet.offsetHeight) return;   // the panel is hidden: the observer below calls again when it shows
+  const lines = sheet.querySelector('.cp-lines');
+  const fits = () => lines.firstElementChild.offsetTop >= lines.offsetTop
+    && lines.lastElementChild.offsetTop + lines.lastElementChild.offsetHeight <= lines.offsetTop + lines.offsetHeight;
+  for (let fit = 100; fit >= 50; fit -= 2) {
+    sheet.style.setProperty('--fit', fit / 100);
+    if (fits()) return;
+  }
+}
+new ResizeObserver(fitCopySheet).observe(document.getElementById('copy-panel'));   // shown, or the window resized
+document.fonts.ready.then(fitCopySheet);
+document.fonts.addEventListener('loadingdone', fitCopySheet);

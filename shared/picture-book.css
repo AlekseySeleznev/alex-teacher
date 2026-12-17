@@ -60,15 +60,15 @@ body.split .where .info { flex-basis: 100%; }
 .cp-head { display: flex; align-items: center; gap: 1vw; }
 .cp-head b { font-size: 4vh; }
 .cp-head span { flex: 1; font-size: 3vh; font-weight: 800; color: var(--muted); }
-.cp-pics { display: flex; justify-content: center; gap: 1vw; height: 19vh; }
+.cp-pics { display: flex; justify-content: center; gap: 1vw; flex: none; height: calc(19vh * var(--fit, 1)); }   /* --fit: copy-panel.js shrinks a long dialogue */
 .cp-pic { position: relative; height: 100%; padding: .6vh; border: .4vh solid var(--line-2); border-radius: 1.6vh; }
 .cp-pic { flex: 0 1 auto; min-width: 0; aspect-ratio: 1; }   /* square, so a tall cast picture keeps a full card */
 .cp-pic img { height: 100%; width: 100%; max-width: 13vw; object-fit: contain; }
 .cp-pic.yes { border-color: var(--ok); }
 .cp-pic.no { border-color: var(--no); }
 .cp-pic .mark { width: 4.4vh; height: 4.4vh; padding: .5vh; border-width: .4vh; right: -1vh; top: -1vh; }
-.cp-lines { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 1.6vh; }
-.cp-line { display: flex; align-items: baseline; gap: 1vw; font-size: min(5vh, 2.6vw); font-weight: 900; line-height: 1.2; }
+.cp-lines { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: calc(1.6vh * var(--fit, 1)); }
+.cp-line { display: flex; align-items: baseline; gap: 1vw; font-size: calc(min(5vh, 2.6vw) * var(--fit, 1)); font-weight: 900; line-height: 1.2; }
 .copy-who { flex: none; width: 1.6em; height: 1.6em; display: inline-grid; place-items: center; border-radius: 50%; font-size: .8em; align-self: center; }
 .copy-who.A { background: var(--ink); color: #fff; }
 .copy-who.B { background: var(--accent); }
