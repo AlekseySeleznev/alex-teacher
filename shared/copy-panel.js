@@ -6,6 +6,10 @@
 //   COPY_KEY(cls)   the localStorage key for a class (never rename it)
 //   makeCopySet()   three dialogues: [{ cards: [{ ..., mark?: 'yes' | 'no' }], lines: [{ who: 'A' | 'B', text }] }]
 //   srcOf(card)     the picture of a card
+// A sheet may also be "Look and write" (Unit 11): head and name (instead of "Copy" and "Dialogue 1"), lines without
+// who, words (the rows of words at the bottom), and fixed: true when the set never changes. {word} in a line is a gap,
+// and instead of "New" there is an "Answer" button (data-act="copyanswer" → toggleCopyAnswer()) that fills the gaps.
+//   copyStillGood(set)   optional: false when a kept set is of an old kind, then a new one is made
 // and has room, load, save and today (pool.js), MARKS and icon (picture-book.js).
 // The page needs <div id="copy-panel"></div> and body.split on the pair screens.
 // Buttons: data-act="copyprev" / "copynext" / "newcopy" → stepCopy(-1) / stepCopy(1) / newCopySet().
@@ -18,9 +22,10 @@ let copyNow = null;
 function copySet(fresh = false) {
   if (!room) return null;
   const key = COPY_KEY(room.cls);
-  if (!fresh && copyNow && copyNow.key === key) return copyNow;
+  if (!fresh && copyNow && copyNow.key === key && copyNow.set.length) return copyNow;
   const kept = load(key);
   copyNow = !fresh && kept && kept.date === today() && Array.isArray(kept.set) && kept.set.length
+    && (typeof copyStillGood !== 'function' || copyStillGood(kept.set))
     ? { key, set: kept.set, i: kept.i || 0 }
     : { key, set: makeCopySet(), i: 0 };
   saveCopy();
@@ -31,7 +36,14 @@ const saveCopy = () => save(copyNow.key, { date: today(), set: copyNow.set, i: c
 function stepCopy(delta) {
   const c = copySet();
   c.i = (c.i + delta + c.set.length) % c.set.length;
+  c.answer = false;           // the next sheet comes with empty gaps
   saveCopy();
+  renderCopyPanel();
+}
+
+function toggleCopyAnswer() {
+  const c = copySet();
+  c.answer = !c.answer;
   renderCopyPanel();
 }
 
@@ -46,16 +58,17 @@ function renderCopyPanel() {
   if (!c || !c.set.length) { panel.innerHTML = ''; lastCopyHtml = ''; return; }
   const d = c.set[c.i];
   const pics = d.cards.map(card => `<div class="cp-pic ${card.mark || ''}"><img src="${srcOf(card)}" alt="">${card.mark ? MARKS[card.mark] : ''}</div>`).join('');
-  const lines = d.lines.map(l => `<div class="cp-line"><b class="copy-who ${l.who}">${l.who}</b><span>${l.text}</span></div>`).join('');
+  const lines = d.lines.map(l => `<div class="cp-line">${l.who ? `<b class="copy-who ${l.who}">${l.who}</b>` : ''}<span>${l.text.replace(/\{(.+?)\}/g, c.answer ? '<b class="filled">$1</b>' : '<i class="gap">&nbsp;</i>')}</span></div>`).join('');
+  const words = d.words ? `<div class="cp-words">${d.words.map(row => `<div>${row.map(w => `<span>${w}</span>`).join('')}</div>`).join('')}</div>` : '';
   const dots = c.set.map((_, k) => `<i class="dot ${k === c.i ? 'now' : ''}"></i>`).join('');
   const html = `
-    <div class="cp-head"><b>${icon('practice')} Copy</b><span>Dialogue ${c.i + 1}</span><button class="small-btn" data-act="newcopy">${icon('new')} New</button></div>
-    <div class="cp-sheet">
+    <div class="cp-head"><b>${icon('practice')} ${d.head || 'Copy'}</b><span>${d.name || `Dialogue ${c.i + 1}`}</span>${d.fixed ? `<button class="small-btn" data-act="copyanswer" aria-pressed="${Boolean(c.answer)}">${c.answer ? 'Hide answer' : '✓ Answer'}</button>` : `<button class="small-btn" data-act="newcopy">${icon('new')} New</button>`}</div>
+    <div class="cp-sheet ${d.words ? 'write' : ''}">
       <div class="cp-pics">${pics}</div>
-      <div class="cp-lines">${lines}</div>
+      <div class="cp-lines">${lines}</div>${words}
     </div>
-    <div class="cp-nav"><button class="cp-arrow" data-act="copyprev" aria-label="Previous dialogue">◀</button>
-      <div class="dots">${dots}</div><button class="cp-arrow" data-act="copynext" aria-label="Next dialogue">▶</button></div>`;
+    <div class="cp-nav"><button class="cp-arrow" data-act="copyprev" aria-label="Previous">◀</button>
+      <div class="dots">${dots}</div><button class="cp-arrow" data-act="copynext" aria-label="Next">▶</button></div>`;
   // the app redraws the panel on every step of the pair's dialogue: only touch it when the sheet itself
   // changes, so its ticks and crosses do not stamp again
   if (html === lastCopyHtml && panel.firstElementChild) return;

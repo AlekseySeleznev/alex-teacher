@@ -146,7 +146,7 @@ const TALKS = {
       const ok = id => ready(doing(id));
       return {
         weather, sky: sky(weather),
-        days: shuffle(DAYS).slice(0, 3).sort((a, b) => DAYS.indexOf(a) - DAYS.indexOf(b)),
+        day: pickOne(DAYS),     // one day on the screen, so the child has nothing to choose
         // asked first, so every pair says "No, you can't"
         no: anyOf(both(cannotDo(weather), TV_NO[weather].filter(ok)), TV_NO[weather]),
         yes: anyOf(both(canDo(weather), TV_YES[weather].filter(ok)), TV_YES[weather]),
@@ -159,7 +159,7 @@ const TALKS = {
       const refuse = line(0, `No, you can’t. It’s ___.`, 'bad');
       return [
         { say: [line(0, d.hello), line(1, 'What’s the weather like on ___?')],
-          cards: d.days.map(day => ({ day })), act: ['🎤', 'Hold your microphone!'] },
+          cards: [{ day: d.day }], act: ['🎤', 'Hold your microphone!'] },
         { say: [line(0, 'It’s ___.')], cards: [now], tv: true, act: ['📺', 'Show the weather!'] },
         { say: [line(1, 'Can we ___?')], cards: [now, doing(d.no)], act: ['🤔', 'Think…'] },
         { say: [line(1, 'Can we ___?'), refuse], cards: [now, doing(d.no, { mark: 'no' })], act: ['🙅', 'Shake your head!'] },

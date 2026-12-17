@@ -72,6 +72,15 @@ body.split .where .info { flex-basis: 100%; }
 .copy-who { flex: none; width: 1.6em; height: 1.6em; display: inline-grid; place-items: center; border-radius: 50%; font-size: .8em; align-self: center; }
 .copy-who.A { background: var(--ink); color: #fff; }
 .copy-who.B { background: var(--accent); }
+/* "Look and write" sheets: the person tall on the left, the gaps beside, the words in a box at the bottom */
+.cp-sheet.write { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); gap: 2vh 1.6vw; }
+.cp-sheet.write .cp-pics { height: auto; min-height: 0; }
+.cp-sheet.write .cp-pic { width: 13vw; aspect-ratio: auto; }
+.cp-sheet.write .cp-pic:has(img[src$=".jpg"]) { width: 17vw; }      /* two people */
+.cp-sheet.write .cp-pic img { max-width: none; }
+.cp-sheet.write .gap { width: 5.7em; }
+.cp-words { grid-column: 1 / -1; display: grid; gap: .6vh; padding: 1vh 1vw; border: .35vh dashed var(--ink-soft); border-radius: var(--hand-2); font-size: calc(min(4.8vh, 2.5vw) * var(--fit, 1)); font-weight: 900; line-height: 1.2; }
+.cp-words div { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 3.4vw; }
 .cp-nav { display: flex; align-items: center; justify-content: space-between; }
 .cp-arrow { width: 13vh; height: 9vh; border: none; border-radius: 99px; background: var(--accent); box-shadow: 0 .6vh 0 var(--deep); font-size: 4.4vh; font-weight: 900; }
 

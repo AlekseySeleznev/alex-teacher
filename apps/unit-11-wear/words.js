@@ -7,7 +7,7 @@ const WORD_TABS = { one: 'This is a …', many: 'These are …', people: 'Who’
 function wordList(tab) {
   if (tab === 'people') return Object.keys(PEOPLE).filter(p => ready(personCard(p)))
     .map(p => ({ picture: srcOf(personCard(p)), name: PEOPLE[p].name }));
-  const ids = tab === 'one' ? ones() : manysWorn();
+  const ids = everydayAll().filter(id => (tab === 'one' ? !isMany(id) : isMany(id) && !isCopies(id)));
   return ids.map(id => ({ picture: srcOf(clothesCard(id)), name: wordOf(id) }));
 }
 

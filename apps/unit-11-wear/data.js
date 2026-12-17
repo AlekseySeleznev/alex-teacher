@@ -17,6 +17,7 @@ const cueHtml = ([emoji, text]) => (CUES[text] ? `<img class="cue" src="images/c
 // A picture that is not there yet is left out of every game, so a new picture joins by itself once its
 // file is in images/clothes/ (the prompts are in docs/picture-prompts.html, "Unit 11 · This is / These are").
 // todo: not drawn yet, so the picture is not even looked for; take it away once the picture is in images/clothes/.
+// Two pictures may have the same word (shoes and trainers are both "shoes"): see oneEach.
 // one: the "one of them" picture of a "many" word, for the one-or-many questions (sock / socks).
 const CLOTHES = {
   // drawn
@@ -43,13 +44,13 @@ const CLOTHES = {
   'jacket':     { word: 'jacket' },
   'socks':      { word: 'socks', many: true, one: 'sock' },
   'shoes':      { word: 'shoes', many: true, one: 'shoe' },
-  'trainers':   { word: 'trainers', many: true, one: 'trainer' },
+  'trainers':   { word: 'shoes', many: true, one: 'trainer' },
   'sandals':    { word: 'sandals', many: true },
   'slippers':   { word: 'slippers', many: true },
   // sheet "Unit 11 · One or many": one of a pair, and two or three of a thing
   'sock':       { word: 'sock' },
   'shoe':       { word: 'shoe' },
-  'trainer':    { word: 'trainer' },
+  'trainer':    { word: 'shoe' },
   'glove':      { word: 'glove', manyOf: 'gloves', todo: true },
   'boot':       { word: 'boot', manyOf: 'boots' },
   't-shirts':   { word: 'T-shirts', many: true, one: 't-shirt' },
@@ -115,7 +116,11 @@ const allClothes = () => Object.keys(CLOTHES).filter(clothesReady);
 const ONE_OF_A_PAIR = ['sock', 'shoe', 'trainer', 'glove', 'boot'];
 // two or three of a thing (caps, hoodies): nobody wears two caps, so never after "I'm wearing"
 const isCopies = id => isMany(id) && Boolean(CLOTHES[id].one) && !ONE_OF_A_PAIR.includes(CLOTHES[id].one);
-const everyday = () => allClothes().filter(id => !ONE_OF_A_PAIR.includes(id));
+// pictures with the same word (shoes, trainers): only one of them at a time, a different one by chance,
+// so "shoes" never comes twice in one question or dialogue; only the Words screen shows them all
+const oneEach = ids => shuffle(ids).filter((id, k, list) => list.findIndex(o => wordOf(o) === wordOf(id)) === k);
+const everydayAll = () => allClothes().filter(id => !ONE_OF_A_PAIR.includes(id));
+const everyday = () => oneEach(everydayAll());
 const ones = () => everyday().filter(id => !isMany(id));
 const manys = () => everyday().filter(isMany);
 const manysWorn = () => manys().filter(id => !isCopies(id));
@@ -126,37 +131,31 @@ const peopleReady = () => Object.keys(PEOPLE).filter(p => ready(personCard(p)) &
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 // the list, or the fallback while fewer than n of its pictures have loaded
 const atLeast = (n, list, fallback) => (list.length >= n ? list : fallback);
-// "a skirt and boots": one or two things, in the order given
-const andList = ids => ids.map(withA).join(' and ');
 
 // ── THE DIALOGUES ──────────────────────────────────────────────
 // deal() is what chance decides for one talk; steps(deal) is what the screen shows, in order.
+// Student 0 asks and student 1 answers all through: each pair does its dialogue twice, the second time
+// with the roles swapped and a new deal (index.html), so both of them ask.
 const TALKS = {
   today: {
     name: 'What are you wearing?',
     picture: { group: 'clothes', id: 'hoodie' },
     deal() {
-      // each child gets one "a …" thing and one "…s" thing, all four different
-      const one = shuffle(atLeast(2, ones(), ['skirt', 'scarf', 'shirt', 'dress']));
-      const many = shuffle(atLeast(2, manysWorn(), ['gloves', 'jeans', 'boots', 'trousers']));
+      // one "a …" thing and one "…s" thing
       return {
-        // what the partner (1) wears, and what the one who starts (0) wears
-        wears1: [one[0], many[0]], wears0: [one[1], many[1]],
-        hello: pickOne(['Hello! What are you wearing today?', 'Hi! What are you wearing?', 'Look at me! What are you wearing today?']),
+        wears: [pickOne(atLeast(1, ones(), ['skirt', 'scarf', 'shirt', 'dress'])),
+          pickOne(atLeast(1, manysWorn(), ['gloves', 'jeans', 'boots', 'trousers']))],
+        hello: pickOne(['Hello! What are you wearing today?', 'Hi! What are you wearing?', 'Look at you! What are you wearing today?']),
         like: pickOne([0, 1]),
-        thanks: pickOne(['Thank you!', 'Thanks!', 'Thank you! I like your ___ too!']),
+        thanks: pickOne(['Thank you!', 'Thanks!']),
       };
     },
     steps(d) {
-      const cards = ids => ids.map(id => clothesCard(id));
-      const liked = d.wears1[d.like], back = d.wears0[d.like];
       return [
         { say: [line(0, d.hello), line(1, 'I’m wearing a ___ and ___.')],
-          cards: cards(d.wears1), act: ['👕', 'Show your clothes!'] },
-        { say: [line(1, 'What are you wearing?'), line(0, 'I’m wearing a ___ and ___.')],
-          cards: cards(d.wears0), act: ['👕', 'Show your clothes!'] },
+          cards: d.wears.map(id => clothesCard(id)), act: ['👕', 'Show your clothes!'] },
         { say: [line(0, 'I like your ___!'), line(1, d.thanks)],
-          cards: d.thanks.includes('___') ? [clothesCard(liked), clothesCard(back)] : [clothesCard(liked)], act: ['👍', 'Thumbs up!'] },
+          cards: [clothesCard(d.wears[d.like])], act: ['👍', 'Thumbs up!'] },
       ];
     },
   },
@@ -165,23 +164,16 @@ const TALKS = {
     name: 'What’s he wearing?',
     picture: { src: CAST + 'grandpa.png' },
     deal() {
-      const people = atLeast(2, peopleReady(), ['dad', 'grandma', 'zoe']);
-      const first = draw('look-first', people);
-      const second = pickOne(people.filter(p => p !== first && PEOPLE[p].he !== PEOPLE[first].he)) || pickOne(people.filter(p => p !== first)) || first;
-      const two = p => shuffle(wearsReady(p).length ? wearsReady(p) : PEOPLE[p].wears).slice(0, 2);
-      return { first, second, firstWears: two(first), secondWears: two(second),
-        look: pickOne(['Look! That’s ___.', 'Look! This is ___.', 'Who’s that? It’s ___.']) };
+      const person = draw('look-first', atLeast(2, peopleReady(), ['dad', 'grandma', 'zoe']));
+      const wears = wearsReady(person).length ? wearsReady(person) : PEOPLE[person].wears;
+      return { person, wears: shuffle(wears).slice(0, 2), look: pickOne(['Look! Who’s that?', 'Who’s that?']) };
     },
-    steps(d) {
-      const turn = (p, wears, asker) => [
-        { say: [line(asker, d.look)], cards: [personCard(p)], act: ['👀', 'Look!'] },
-        { say: [line(1 - asker, `What’s ${heShe(p)} wearing?`), line(asker, `${HeShe(p)}’s wearing ${isMany(wears[0]) ? '' : 'a '}___${wears.length > 1 ? ` and ${isMany(wears[1]) ? '' : 'a '}___` : ''}.`)],
-          cards: [personCard(p), ...wears.map(id => clothesCard(id))], act: ['🤔', 'Think…'] },
-      ];
+    steps({ person: p, wears, look }) {
+      const a = id => (isMany(id) ? '' : 'a ') + '___';
       return [
-        ...turn(d.first, d.firstWears, 0),
-        ...turn(d.second, d.secondWears, 1),
-        { say: [line('both', 'Bye-bye!')], cards: [personCard(d.first), personCard(d.second)], act: ['👋', 'Wave goodbye!'] },
+        { say: [line(0, look), line(1, 'That’s ___.')], cards: [personCard(p)], act: ['👀', 'Look!'] },
+        { say: [line(0, `What’s ${heShe(p)} wearing?`), line(1, `${HeShe(p)}’s wearing ${wears.map(a).join(' and ')}.`)],
+          cards: [personCard(p), ...wears.map(id => clothesCard(id))], act: ['🤔', 'Think…'] },
       ];
     },
   },
@@ -190,27 +182,25 @@ const TALKS = {
     name: 'Is this your scarf?',
     picture: { group: 'clothes', id: 'scarf' },
     deal() {
-      // two things each: one "Is this …?", one "Are these …?"; one of the two is not theirs
-      const one = shuffle(atLeast(2, ones(), ['scarf', 'dress', 'hoodie', 'shirt']));
-      const many = shuffle(atLeast(2, manys(), ['gloves', 'boots', 'jeans', 'trousers']));
-      const notMine = pickOne([0, 1]), notYours = pickOne([0, 1]);
+      // two things: one "Is this …?", one "Are these …?"; one of the two is not theirs
+      const ids = shuffle([pickOne(atLeast(1, ones(), ['scarf', 'dress', 'hoodie', 'shirt'])),
+        pickOne(atLeast(1, manys(), ['gloves', 'boots', 'jeans', 'trousers']))]);
+      const notMine = pickOne([0, 1]);
       return {
-        first: [{ id: one[0], mine: notMine !== 0 }, { id: many[0], mine: notMine !== 1 }],
-        second: [{ id: many[1], mine: notYours !== 0 }, { id: one[1], mine: notYours !== 1 }],
-        found: pickOne(['Look! What’s this?', 'Oh! What’s this?', 'Look what I’ve got!']),
+        things: ids.map((id, k) => ({ id, mine: k !== notMine })),
+        // one thing on the screen at a time, so the child never has to choose which one to talk about
+        found: pickOne(['Look! ', 'Oh! ', null]),     // null: Look what I’ve got!
       };
     },
     steps(d) {
+      const found = id => (d.found ? d.found + (isMany(id) ? 'What are these?' : 'What’s this?') : 'Look what I’ve got!');
       const ask = id => (isMany(id) ? 'Are these your ___?' : 'Is this your ___?');
       const answer = x => (x.mine ? (isMany(x.id) ? 'Yes, they are. Thank you!' : 'Yes, it is. Thank you!')
         : (isMany(x.id) ? 'No, they aren’t.' : 'No, it isn’t.'));
-      const one = (x, asker) => ({ say: [line(asker, ask(x.id)), line(1 - asker, answer(x), x.mine ? 'good' : 'bad')],
-        cards: [clothesCard(x.id, { mark: x.mine ? 'yes' : 'no' })], act: x.mine ? ['🙂', 'Nod your head!'] : ['🙅', 'Shake your head!'] });
       return [
-        { say: [line(0, d.found)], cards: d.first.map(x => clothesCard(x.id)), act: ['👀', 'Look!'] },
-        ...d.first.map(x => one(x, 0)),
-        { say: [line(1, d.found)], cards: d.second.map(x => clothesCard(x.id)), act: ['👀', 'Look!'] },
-        ...d.second.map(x => one(x, 1)),
+        { say: [line(0, found(d.things[0].id))], cards: [clothesCard(d.things[0].id)], act: ['👀', 'Look!'] },
+        ...d.things.map(x => ({ say: [line(0, ask(x.id)), line(1, answer(x), x.mine ? 'good' : 'bad')],
+          cards: [clothesCard(x.id, { mark: x.mine ? 'yes' : 'no' })], act: x.mine ? ['🙂', 'Nod your head!'] : ['🙅', 'Shake your head!'] })),
       ];
     },
   },

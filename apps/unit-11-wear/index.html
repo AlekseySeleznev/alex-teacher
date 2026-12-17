@@ -238,19 +238,17 @@
 // ── HELPERS (the shared ones: ../../shared/lesson-kit.js) ──────
 
 // ── WHICH DIALOGUE ─────────────────────────────────────────────
-const TALK_KEY = 'unit11_talk';
-function savedTalk() {
-  try {
-    const id = localStorage.getItem(TALK_KEY);
-    return Object.prototype.hasOwnProperty.call(TALKS, id) ? id : 'today';
-  } catch (e) { return 'today'; }
+// The dialogues go round the pairs: the 1st pair gets the 1st dialogue, the 2nd the 2nd, the 4th the 1st again.
+// It goes by how many pairs have talked, so a pair sent to the end of the queue leaves no gap.
+let talkId = 'today';
+function nextTalk() {
+  const ids = Object.keys(TALKS);
+  return ids[room.list.filter(p => p.done).length % ids.length];
 }
-let talkId = savedTalk();
-// the called pair chooses a dialogue, and it starts at once with new clothes
+// Space starts the pair's own dialogue; a tap on another card starts that one instead
 function startTalk(id) {
-  talkId = Object.prototype.hasOwnProperty.call(TALKS, id) ? id : 'today';
-  try { localStorage.setItem(TALK_KEY, talkId); } catch (e) { /* the choice then lasts until reload */ }
   remember();
+  talkId = id;
   state.turn = 0;
   state.deals = [TALKS[talkId].deal()];
   showStep(0);
@@ -258,9 +256,9 @@ function startTalk(id) {
 
 // ── STATE ──────────────────────────────────────────────────────
 // start -> classes -> setup (absent) -> pool
-// then for each pair in the queue: call (the pair chooses a dialogue) -> talk (one press, one step) -> finish.
+// then for each pair in the queue: call (the pair and its dialogue) -> talk (one press, one step)
+// -> the same dialogue again, roles swapped, new clothes -> finish.
 // Meanwhile the rest of the class copies dialogues into their notebooks from the panel on the left (copy.js).
-// A second round with the roles swapped is optional (button on finish).
 let state = { screen: 'start' };
 let history = [];       // snapshots for the Back button inside one pair's talk
 
@@ -274,10 +272,11 @@ function showScreen(screen, extra = {}) {
 }
 
 function startPair(students, pairId) {
+  talkId = nextTalk();
   state = {
     screen: 'call', step: 0, turn: 0, pairId,
     students: students[1] === '?' ? students : shuffle(students),   // who starts is random
-    deals: [],          // dealt when the pair has chosen a dialogue
+    deals: [],          // dealt when the dialogue starts, one for each round
   };
   history = [];
   render();
@@ -305,17 +304,17 @@ function forward() {
   if (s === 'pool') return revealTimer ? stopReveal() : callNext();
   if (s === 'alldone') return showScreen('pool');
   if (s === 'finish') return leaveFinish();
-  if (s === 'call') return startTalk(talkId);       // the dialogue that is lit up: the last one used
+  if (s === 'call') return startTalk(talkId);       // the dialogue that is lit up
   remember();
   if (state.step < stepsNow().length - 1) return showStep(state.step + 1);
+  if (state.turn === 0) return secondRound();
   state.screen = 'finish';
   pluck();
   render();
 }
 
-// only when there is time: the same dialogue again, new clothes, roles swapped
+// the same dialogue again, new clothes, roles swapped
 function secondRound() {
-  remember();
   state.deals[1] = TALKS[talkId].deal();
   state.turn = 1;
   showStep(0);
@@ -342,9 +341,9 @@ function back() {
 }
 
 // ── SCREENS ────────────────────────────────────────────────────
-// role 0 starts the dialogue; in round 2 the other student does
+// role 0 asks; in round 2 the other student does
 const student = role => (role + state.turn) % 2;
-// the colour goes with the role, not the student: teal starts (left), tomato answers (right)
+// the colour goes with the role, not the student: teal asks (left), tomato answers (right)
 const roleOf = i => (i + state.turn) % 2;
 const badge = i => `<div class="who s${roleOf(i)}">${label(state.students[i])}</div>`;
 
@@ -366,11 +365,12 @@ function cardHtml(c) {
 function renderTalk() {
   const steps = stepsNow();
   const now = steps[state.step];
+  const swap = state.turn === 1 && state.step === 0;      // the students have just changed sides
   const speaks = role => now.say.some(l => l.who === role || l.who === 'both');
   const actor = role => `<div class="actor s${role} ${speaks(role) ? 'on' : 'off'}">
-      <div class="who s${role}">${label(state.students[student(role)])}</div><span>${role === 0 ? 'starts' : 'answers'}</span></div>`;
+      <div class="who s${role}">${label(state.students[student(role)])}</div><span>${role === 0 ? 'asks' : 'answers'}</span></div>`;
   app.innerHTML = `
-    <header>${where(TALKS[talkId].name, bookmark(state.step + 1, steps.length))}</header>
+    <header>${where(TALKS[talkId].name, bookmark(state.turn * steps.length + state.step + 1, 2 * steps.length))}</header>
     ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
     <section class="stage ${now.surprise ? 'surprise' : ''}">
       ${actor(0)}
@@ -380,7 +380,7 @@ function renderTalk() {
       </div>
       ${actor(1)}
     </section>
-    <footer><div class="act">${cueHtml(now.act)}${now.act[1]}</div>${nextButton('Next ▶')}</footer>`;
+    <footer><div class="act">${swap ? icon('new') + ' Swap roles!' : cueHtml(now.act) + now.act[1]}</div>${nextButton('Next ▶')}</footer>`;
 }
 
 const OTHER_SCREENS = {
@@ -421,11 +421,10 @@ function render() {
     return;
   }
   if (OTHER_SCREENS[state.screen]) return OTHER_SCREENS[state.screen]();
-  const more = state.turn === 0 ? `<button class="back" data-act="round2">${icon('new')} Round 2</button>` : '';
   splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
       <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
-    more + nextButton('Next pair ▶'), backButton);
+    nextButton('Next pair ▶'), backButton);
 }
 
 // the quiz (shared/quiz.js, questions in quiz.js): it takes the keys and clicks while it runs
@@ -456,7 +455,6 @@ function onMouse(e) {
   if (tooSoon()) return;
   if (act === 'next') forward();
   else if (act === 'back') back();
-  else if (act === 'round2') secondRound();
   else if (act === 'talk') startTalk(el.dataset.id);
   else if (act === 'words') showWords();
   else if (act === 'practice') showScreen('practice');
@@ -466,6 +464,7 @@ function onMouse(e) {
   else if (act === 'quit-done') showScreen('practice');
   else if (act === 'copyprev') stepCopy(-1);
   else if (act === 'copynext') stepCopy(1);
+  else if (act === 'copyanswer') toggleCopyAnswer();
   else if (act === 'newcopy') { if (confirmed(el, 'Tap again: new')) newCopySet(); }
   else if (act === 'choose') choose(Number(el.dataset.k));
   else if (act === 'tile') placeTile(Number(el.dataset.t));
