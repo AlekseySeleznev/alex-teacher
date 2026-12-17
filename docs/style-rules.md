@@ -60,6 +60,7 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
 
 - The two students (by number) stand at the sides all through: the first on the left (teal),
   the partner on the right (tomato). Under the badge: "asks" / "answers" (or "starts", "invites").
+  In Unit 11 each badge stands opposite its own bubble, where the tail points.
   **Nobody is dimmed**: both students have to speak.
 - A line comes from the speaker's side, in a speech bubble with a tail and the speaker's colour.
 - Pictures sit in the middle above the lines and take the room that is left; they are the biggest thing
