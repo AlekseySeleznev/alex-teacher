@@ -31,7 +31,7 @@
   .gap { display: inline-block; width: 4.6em; border-bottom: .12em solid var(--kid); line-height: .9; }
   .cards { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 3vw; padding: .6vh 0; }
   .card { position: relative; flex: 0 1 30%; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; padding: 1.2vh 1vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 3vh; }
-  .card span { font-size: min(4.4vh, 2.6vw); font-weight: 900; line-height: 1.15; }
+  .card span { font-size: min(4.4vh, 2.6vw, 97cqw / var(--wide, 1)); font-weight: 900; line-height: 1.15; }
   .card b { font-size: min(6.4vh, 3.8vw); font-weight: 900; }
   /* a day name fits its card whatever the screen: the size follows the card's width */
   .card { container-type: inline-size; }
@@ -145,7 +145,7 @@
   .stage .cards { flex: 1; }
   .stage .card { flex: 0 1 46%; }
   .stage .card:only-child { flex-basis: 72%; }
-  body.split .stage .card span { font-size: min(4vh, 2.2vw); }
+  body.split .stage .card span { font-size: min(4vh, 2.2vw, 97cqw / var(--wide)); }
   body.split .stage .say { font-size: min(5.2vh, 3vw); padding: 1.2vh 1.6vw; }
   body.split .actor .who { width: 12vh; height: 12vh; font-size: 5vh; }
   @media (prefers-reduced-motion: reduce) { .actor { transition: none; } }
@@ -190,7 +190,9 @@
   .card img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
   /* a person stands on the card (a cut-out picture, taller than wide) */
   .card.person { background: var(--pale); }
-  .stage .cards:has(.person) .card:not(.person) { flex-basis: 30%; }
+  /* the person and their clothes: cards of one width, close together, so that the long words have room */
+  .stage .cards:has(.person) { gap: .9vw; }
+  .stage .cards:has(.person) .card:not(:only-child) { flex: 1 1 0; padding-inline: .25vw; }
   /* What's she wearing?: the person tall on the left */
   .with-person { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vw; }
   .person-big { height: 100%; max-height: 74vh; max-width: 24vw; object-fit: contain; object-position: bottom; align-self: end; }
@@ -358,8 +360,14 @@ function lineHtml({ who, text, tone }) {
   return `<div class="row ${side}"><div class="say ${tone || ''}">${text.replaceAll('___', '<span class="gap">&nbsp;</span>')}</div></div>`;
 }
 
-function cardHtml(c) {
-  return `<div class="card ${c.mark || ''} ${c.person ? 'person' : ''}">
+// the widest word on the cards, in em: the names shrink just enough for it to fit its card, all in a row alike
+const ruler = document.createElement('canvas').getContext('2d');
+function widest(cards) {
+  ruler.font = '900 100px Nunito, "Arial Rounded MT Bold", sans-serif';
+  return Math.max(1, ...cards.flatMap(c => (c.label || '').split(' ').map(w => ruler.measureText(w).width / 100)));
+}
+function cardHtml(c, wide = widest([c])) {
+  return `<div class="card ${c.mark || ''} ${c.person ? 'person' : ''}" style="--wide: ${wide.toFixed(2)}">
     <img src="${srcOf(c)}" alt=""><span>${c.label}</span>${c.mark ? MARKS[c.mark] : ''}</div>`;
 }
 
@@ -377,7 +385,7 @@ function renderTalk() {
       ${actor(0)}
       <div class="scene">
         <div class="lines">${now.say.map(lineHtml).join('')}</div>
-        <div class="cards">${now.cards.map(c => cardHtml(c)).join('')}</div>
+        <div class="cards">${now.cards.map(c => cardHtml(c, widest(now.cards))).join('')}</div>
       </div>
       ${actor(1)}
     </section>
