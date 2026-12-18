@@ -252,7 +252,7 @@ function startTalk(id) {
   remember();
   talkId = id;
   state.turn = 0;
-  state.deals = [TALKS[talkId].deal()];
+  state.deals = [TALKS[talkId].deal(answersBoy(0))];
   showStep(0);
 }
 
@@ -316,9 +316,16 @@ function forward() {
   cheer({ big: true });   // Sam and Alice hop, confetti rains
 }
 
+// is the student who answers in this round a boy? Student 0 answers in round 1, student 1 in round 0;
+// a partner not chosen yet ('?') counts as a boy, so no girls' clothes come by chance
+function answersBoy(turn) {
+  const n = state.students[(1 + turn) % 2];
+  return typeof n !== 'number' || isBoy(n);
+}
+
 // the same dialogue again, new clothes, roles swapped
 function secondRound() {
-  state.deals[1] = TALKS[talkId].deal();
+  state.deals[1] = TALKS[talkId].deal(answersBoy(1));
   state.turn = 1;
   showStep(0);
 }

@@ -21,10 +21,10 @@ const cueHtml = ([emoji, text]) => (CUES[text] ? `<img class="cue" src="images/c
 // one: the "one of them" picture of a "many" word, for the one-or-many questions (sock / socks).
 const CLOTHES = {
   // drawn
-  'skirt':      { word: 'skirt' },
+  'skirt':      { word: 'skirt', girls: true },
   'scarf':      { word: 'scarf' },
   'shirt':      { word: 'shirt' },
-  'dress':      { word: 'dress' },
+  'dress':      { word: 'dress', girls: true },
   'hoodie':     { word: 'hoodie' },
   'coat':       { word: 'coat' },
   'jumper':     { word: 'jumper' },
@@ -56,9 +56,9 @@ const CLOTHES = {
   't-shirts':   { word: 'T-shirts', many: true, one: 't-shirt' },
   'caps':       { word: 'caps', many: true, one: 'cap' },
   'scarves':    { word: 'scarves', many: true, one: 'scarf' },
-  'dresses':    { word: 'dresses', many: true, one: 'dress' },
+  'dresses':    { word: 'dresses', many: true, one: 'dress', girls: true },
   'hoodies':    { word: 'hoodies', many: true, one: 'hoodie' },
-  'skirts':     { word: 'skirts', many: true, one: 'skirt' },
+  'skirts':     { word: 'skirts', many: true, one: 'skirt', girls: true },
 };
 // the pairs of "one" and "many" pictures (sock / socks, glove / gloves)
 Object.entries(CLOTHES).forEach(([id, c]) => { if (c.manyOf) CLOTHES[c.manyOf].one = id; });
@@ -128,6 +128,8 @@ const manysWorn = () => manys().filter(id => !isCopies(id));
 const wearsReady = p => PEOPLE[p].wears.filter(id => CLOTHES[id] && clothesReady(id));
 const peopleReady = () => Object.keys(PEOPLE).filter(p => ready(personCard(p)) && wearsReady(p).length);
 
+// a boy never says "I'm wearing a skirt" or "Yes, it's my dress": girls' clothes only when a girl answers
+const forBoy = (list, boy) => (boy ? list.filter(id => !CLOTHES[id].girls) : list);
 const pickOne = list => list[Math.floor(Math.random() * list.length)];
 // the list, or the fallback while fewer than n of its pictures have loaded
 const atLeast = (n, list, fallback) => (list.length >= n ? list : fallback);
@@ -140,11 +142,12 @@ const TALKS = {
   today: {
     name: 'What are you wearing?',
     picture: { group: 'clothes', id: 'hoodie' },
-    deal() {
+    // boy: the student who answers is a boy (or not known yet)
+    deal(boy) {
       // one "a …" thing and one "…s" thing
       return {
-        wears: [pickOne(atLeast(1, ones(), ['skirt', 'scarf', 'shirt', 'dress'])),
-          pickOne(atLeast(1, manysWorn(), ['gloves', 'jeans', 'boots', 'trousers']))],
+        wears: [pickOne(forBoy(atLeast(1, ones(), ['skirt', 'scarf', 'shirt', 'dress']), boy)),
+          pickOne(forBoy(atLeast(1, manysWorn(), ['gloves', 'jeans', 'boots', 'trousers']), boy))],
         hello: pickOne(['Hello! What are you wearing today?', 'Hi! What are you wearing?', 'Look at you! What are you wearing today?']),
         like: pickOne([0, 1]),
         thanks: pickOne(['Thank you!', 'Thanks!']),
@@ -181,10 +184,10 @@ const TALKS = {
   lost: {
     name: 'Is this your scarf?',
     picture: { group: 'clothes', id: 'scarf' },
-    deal() {
+    deal(boy) {
       // two things: one "Is this …?", one "Are these …?"; one of the two is not theirs
-      const ids = shuffle([pickOne(atLeast(1, ones(), ['scarf', 'dress', 'hoodie', 'shirt'])),
-        pickOne(atLeast(1, manys(), ['gloves', 'boots', 'jeans', 'trousers']))]);
+      const ids = shuffle([pickOne(forBoy(atLeast(1, ones(), ['scarf', 'dress', 'hoodie', 'shirt']), boy)),
+        pickOne(forBoy(atLeast(1, manys(), ['gloves', 'boots', 'jeans', 'trousers']), boy))]);
       const notMine = pickOne([0, 1]);
       return {
         things: ids.map((id, k) => ({ id, mine: k !== notMine })),
