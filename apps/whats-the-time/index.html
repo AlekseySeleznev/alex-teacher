@@ -42,8 +42,12 @@ footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: c
 .note { font-size: 3.2vh; font-weight: 700; color: #6d6753; text-align: center; }
 
 /* find the clock */
-.choice { height: 100%; max-height: 100%; width: 30%; padding: 1.5vh; border: 1vh solid transparent; border-radius: 4vh; background: none; }
-.choice svg { width: 100%; height: 100%; }
+.choice { height: 100%; max-height: 100%; width: 30%; padding: 1.5vh; border: 1vh solid transparent; border-radius: 4vh; background: none;
+  display: flex; flex-direction: column; align-items: center; gap: 1vh; }
+.choice svg { width: 100%; flex: 1; min-height: 0; }
+/* A, B, C: the class calls out a letter, the teacher presses it */
+.choice .letter { display: grid; place-items: center; width: 8vh; height: 8vh; border: .5vh solid #17150f; border-radius: 50%; background: #fbecb5; font-size: 5vh; font-weight: 900; line-height: 1; }
+.choice.right .letter { background: #1d8a4e; border-color: #1d8a4e; color: #fff; }
 .choice:hover { background: #fdf3d0; }
 .choice.right { border-color: #1d8a4e; background: #e7f6ec; }
 .choice.wrong { opacity: .35; animation: shake .35s; }
@@ -206,9 +210,11 @@ function turnHands(face) {
 let round = null;      // { mode, times, i, ... } while a game is on
 let forward = null;    // what Space, Enter, the clicker and the wheel button do
 let timer = 0;
+let letterKey = null;  // Find the clock: A, B, C on the keyboard choose a clock
 
 function showStart() {
   clearTimeout(timer);
+  letterKey = null;
   round = null;
   forward = null;
   const screen = el('div', 'center');
@@ -243,6 +249,7 @@ function move(delta) {
 
 function showFinish() {
   clearTimeout(timer);
+  letterKey = null;
   const { mode } = round;
   round = null;
   const screen = el('div', 'center');
@@ -257,6 +264,7 @@ function showFinish() {
 // header, white board and bottom buttons shared by the three games
 function layout() {
   clearTimeout(timer);
+  letterKey = null;
   cancelAnimationFrame(anim);
   const { mode, times, i } = round;
   const header = el('header');
@@ -518,22 +526,24 @@ function showFind() {
   round.choices[round.i] = round.choices[round.i] || shuffle([time, ...wrongTimes(time)]);
   const text = el('p', 'sentence', sentence(time));
   const stage = el('div', 'stage');
-  board.append(text, stage, el('p', 'note', 'Find the clock.'));
+  board.append(text, stage, el('p', 'note', 'Find the clock: A, B or C?'));
   let solved = false;
 
-  const cards = round.choices[round.i].map(choice => {
-    const card = button('choice', '', () => {
-      if (solved) return;
-      if (same(choice, time)) solve();
-      else card.classList.add('wrong');
-    });
-    card.appendChild(clock(choice));
+  const cards = round.choices[round.i].map((choice, k) => {
+    const card = button('choice', '', () => pick(k));
+    card.append(el('span', 'letter', 'ABC'[k]), clock(choice));
     stage.appendChild(card);
     return { card, choice };
   });
   const main = button('btn main', 'Show answer', () => forward());
   footer.appendChild(main);
 
+  function pick(k) {
+    if (solved) return;
+    if (same(cards[k].choice, time)) solve();
+    else cards[k].card.classList.add('wrong');
+  }
+  letterKey = pick;
   function solve() {
     solved = true;
     cards.find(c => same(c.choice, time)).card.classList.add('right');
@@ -618,6 +628,8 @@ function showSet() {
 
 // ── keys ── arrows, Space, Enter, a presentation clicker and the wheel button
 document.addEventListener('keydown', e => {
+  const letter = 'abc'.indexOf(e.key.toLowerCase());
+  if (letterKey && letter >= 0 && e.key.length === 1 && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); return letterKey(letter); }
   const ahead = ['ArrowRight', 'PageDown', ' ', 'Enter'].includes(e.key);
   const behind = ['ArrowLeft', 'PageUp'].includes(e.key);
   if (!forward || (!ahead && !behind && e.key !== 'Escape')) return;
