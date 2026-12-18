@@ -50,7 +50,7 @@ const FRAME = {
   quarter: { text: "It's quarter past … / quarter to …" },
   oclock: { text: "It's … o'clock." },
 };
-const frames = (fresh, old) => [...fresh.map(k => ({ ...FRAME[k], new: true })), ...old.map(k => FRAME[k])];
+const frames = (fresh, old) => [...fresh.map(k => ({ ...FRAME[k], key: k, new: true })), ...old.map(k => ({ ...FRAME[k], key: k }))];
 
 const SETS = [
   {

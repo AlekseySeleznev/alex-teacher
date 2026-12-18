@@ -127,6 +127,25 @@
   .cover .chapter span { font-size: min(3.4vh, 1.85vw); }
   .cover .chapter small { font-size: min(2.2vh, 1.15vw); }
   .stage.look.asking { --pic: min(100vh, 56vw); }
+
+  /* Look, step by step: one sentence start, its words below; a click on a word rings it in the picture */
+  .step { justify-self: stretch; display: flex; flex-direction: column; gap: 3vh; min-width: 0; }
+  .step-say { padding: 1.6vh 1.4vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .step-say.new { background: var(--accent); }
+  .step-say p { margin: 0; font-size: min(6vh, 3.3vw); line-height: 1.25; font-weight: 900; white-space: nowrap; }
+  .step-say.two p { font-size: min(4.4vh, 2.4vw); }
+  .step-say.two .step-gap { min-width: 2.6em; }
+  .step-gap { display: inline-block; min-width: 3.2em; border-bottom: .6vh solid var(--ink); }
+  .step-words { display: flex; flex-direction: column; gap: 1.4vh; margin-left: 1.6vw; }
+  .stage.look .step-words .kw { gap: 1vw; padding: .6vh 1vw .6vh .6vh; font-size: min(4.6vh, 2.5vw); }
+  .step-words .kw:disabled { cursor: default; }
+  .step-words .kw :is(.piece, img:not(.piece img)) { width: 10vh; height: 10vh; }
+  .step-words .kw.lit { outline: .7vh solid var(--accent); }
+  .spot { position: absolute; transform: translate(-50%, -50%); border: .7vh solid var(--accent); border-radius: 50%; pointer-events: none;
+    box-shadow: 0 0 0 .4vh var(--ink), 0 0 0 200vmax rgba(23, 21, 15, .4); animation: spot-in .35s ease-out; }
+  @keyframes spot-in { from { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
+  footer .back-step { padding: 1vh 1.6vw; font-size: 2.6vh; font-weight: 900; background: var(--card); border: .4vh solid var(--ink-soft); border-radius: var(--hand-2); color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .spot { animation: none; } }
   .asking .qa { justify-self: stretch; display: flex; flex-direction: column; gap: 3vh; min-width: 0; }
   .qa p { margin: 0; padding: 2.2vh 1.6vw; font-size: min(5.6vh, 3.1vw); line-height: 1.25; font-weight: 900; border: var(--line-w) solid var(--ink); text-wrap: balance; }
   .qa .ask { background: var(--card); border-radius: var(--hand); }
@@ -179,8 +198,9 @@
 //  · Warm-up: before the big picture. One simple picture (a piece of the scene) and one sentence with a gap, two answers:
 //    There is / There are …, I can see …, I'm wearing …, Put on your …, It's …. The cards make themselves from the
 //    scene's words. Space shows the answer, then the next card; after the last card the whole picture opens in Look.
-//  · Look: the whole class with the teacher. One big picture, the chunks of what is in it, 3–4 sentence starts;
-//    Space takes one step of help away, after "picture only" the next picture comes with all the help.
+//  · Look: the whole class with the teacher. One big picture and one sentence start at a time ("I can see ____."),
+//    with 3–4 words from the picture that fit it; a click on a word rings it in the picture. Space: the next start,
+//    after the last one the picture only ("Now say it all!"), then the next picture. ← goes one step back.
 //  · Questions: a question about the picture, then the answer (data.js: questions). The help goes away with H:
 //    question + the start of the answer → question only → question words only ("Where is …?": the children ask).
 //    Space opens the next piece; after the last question the next picture's questions come.
@@ -356,20 +376,104 @@ function newPicture() {
 function startLook() {
   if (!currentScene()) return;
   newPicture();
-  help = 0;
   ideas = false;
-  state = { screen: 'look', fresh: true };
+  state = { screen: 'look', fresh: true, step: 0, lit: null };
   render();
 }
-function lookStep() {
+// the steps, then the picture only (step = steps.length), then the next picture
+function lookStep(to) {
+  const n = lookSteps(currentScene()).length;
+  ideas = false;
+  state.lit = null;
+  if (to !== undefined) { state.step = Math.max(0, Math.min(n, to)); return render(); }
   surpriseMaybe();
-  if (help < 2) { help++; ideas = false; return render(); }
+  if (state.step < n) { state.step++; return render(); }
   nextScene();
   newPicture();
-  help = 0;
+  state.step = 0;
   state.fresh = true;
   render();
 }
+
+// Look goes step by step: one sentence start at a time, with 3–4 words from the picture that fit it, then the picture only.
+// The steps come from the scene's frames; a frame with two lines ("He's / She's") shows both.
+const ITS = { lines: ["It's ____."] };
+const STEP = {
+  see: [{ lines: ['I can see ____.'], take: 'thing' }],
+  there: [{ lines: ['There is ____.'], take: 'one' }, { lines: ['There are ____.'], take: 'many' }],
+  this: [{ lines: ['This is ____.'], take: 'one' }, { lines: ['These are ____.'], take: 'many' }],
+  got: [{ lines: ['He has got ____.', 'She has got ____.'], take: 'got' }],
+  wearing: [{ lines: ["He's wearing ____.", "She's wearing ____."], take: 'worn' }],
+  put: [{ lines: ['Put on your ____!', "Don't put on your ____!"], take: 'put' }],
+  close: [{ lines: ['Close the ____!', "Don't close the ____!"], take: 'close' }],
+  time: [{ ...ITS, take: 'time' }], quarter: [{ ...ITS, take: 'time' }], oclock: [{ ...ITS, take: 'time' }],
+  weather: [{ ...ITS, take: 'weather' }], windy: [{ ...ITS, take: 'weather' }], rainy: [{ ...ITS, take: 'weather' }],
+  anyWeather: [{ ...ITS, take: 'weather' }], skyWeather: [{ ...ITS, take: 'weather' }],
+};
+const FEELINGS = /^(happy|sad|tired|hungry|thirsty|scared|angry|hot|cold)$/;
+const PUT_ON = /(hat|scarf|gloves|jeans|boots|coat|sunglasses|shorts|hoodie|dress|shirt|jumper|skirt|trousers|socks|shoes|sun cream)$/;
+function lookSteps(scene) {
+  const words = scene.words.map((e, i) => ({ ...keyWord(e), i }));
+  const off = scene.notWorn || [];
+  const fits = {
+    time: w => warmKind(w.en) === 'time',
+    worn: w => isWorn(w) && !off.includes('*') && !off.includes(w.ref),
+    put: w => PUT_ON.test(w.en) && !/ in |^(two|three) /.test(w.en),
+    close: w => /(window|door)$/.test(w.en),
+    one: w => warmKind(w.en) === 'one',
+    many: w => warmKind(w.en) === 'many',
+    thing: w => ['one', 'many', 'other'].includes(warmKind(w.en)) && !FEELINGS.test(w.en),
+  };
+  const say = (w, take) => (take === 'put' ? w.en.replace(/^(an?|the) /, '') : take === 'close' ? w.en.replace(/^the /, '') : w.en);
+  const steps = (scene.frames || set.frames).flatMap(f => (STEP[f.key] || [{ lines: [f.text.replace('…', '____')], take: 'thing' }])
+    .map(s => ({ ...s, new: f.new, frame: f, words: [] })));
+  const taken = new Set();
+  const withPicture = list => [...list.filter(w => w.cut || w.src), ...list.filter(w => !w.cut && !w.src)];
+  // "has got": only what the scene's ideas say somebody has got ("Sam has got a red ball."), with the word's picture when there is one
+  for (const s of steps.filter(x => x.take === 'got')) {
+    const held = (scene.ideas || []).map(t => (t.match(/ has got (.+?)[.!]/) || [])[1]).filter(Boolean);
+    s.words = [...new Set(held)].slice(0, 4).map(t => {
+      const w = words.find(x => x.en === t || t.endsWith(x.en.replace(/^(an?|the) /, '')));
+      return w ? { ...w, say: t } : { en: t, say: t };
+    });
+    s.words.forEach(w => w.i !== undefined && taken.add(w.i));
+  }
+  // the places that take any thing share the rest in turn, so one start does not take all the words
+  const shared = ['many', 'one', 'thing'].flatMap(t => steps.filter(x => x.take === t));   // the narrow ones choose first
+  for (const take of ['weather', 'time', 'worn', 'put', 'close']) {
+    for (const s of steps.filter(x => x.take === take)) {
+      if (take === 'weather') {
+        // the weather the scene shows (pieces of the picture), or the words of the frame with the Unit 10 pictures
+        const own = words.filter(w => warmKind(w.en) === 'weather');
+        const listed = ((s.frame.text.match(/It's (.+?) …/) || [])[1] || '').split(' / ').filter(Boolean);
+        s.words = own.length ? own.slice(0, 4).map(w => ({ ...w, say: w.en }))
+          : listed.map(t => ({ en: t, say: t, src: WEATHERS.includes(t) ? `${ROOT}apps/unit-10-talk/images/weather/${t}.jpg` : '' }));
+        continue;
+      }
+      const list = withPicture(words.filter(w => fits[take](w) && !taken.has(w.i))).slice(0, 4);
+      list.forEach(w => taken.add(w.i));
+      s.words = list.map(w => ({ ...w, say: say(w, take) }));
+    }
+  }
+  for (let round = 0; round < 4; round++) {
+    for (const s of shared) {
+      const w = withPicture(words.filter(x => fits[s.take](x) && !taken.has(x.i)))[0];
+      if (w) { taken.add(w.i); s.words.push({ ...w, say: w.en }); }
+    }
+  }
+  // a start left with almost nothing borrows words that another start shows
+  for (const s of shared.filter(x => x.take === 'thing' && x.words.length < 2)) {
+    for (const w of withPicture(words.filter(x => fits.thing(x) && !s.words.some(y => y.i === x.i)))) {
+      if (s.words.length >= 3) break;
+      s.words.push({ ...w, say: w.en });
+    }
+  }
+  return steps.filter(s => s.words.length);
+}
+// the colour words painted in their colour
+const PAINT = { red: '#e0543d', blue: '#5580b8', green: '#509a90', yellow: '#f5b93f', pink: '#f08bb0', white: '#fff', black: '#2b2622',
+  brown: '#b06a3c', orange: '#f08a3c', grey: '#9a9a9a', gold: '#e0b23c', purple: '#9a6bc0' };
+const paint = text => esc(text).split(' ').map(w => (PAINT[w] ? `<em class="cp-colour" style="color:${PAINT[w]}">${w}</em>` : w)).join(' ').replace(/-/g, '&#8209;');
 
 // Warm-up
 const WARM_CARDS = 8;
@@ -693,17 +797,28 @@ function renderMemory() {
 }
 
 function renderLook() {
-  const scene = currentScene();
-  const bare = help === 2 && !ideas;
-  const next = help < 2 ? 'Less help ▶' : 'Next picture ▶';
+  const scene = currentScene(), steps = lookSteps(scene), n = steps.length;
+  const step = Math.min(state.step, n), s = steps[step];
+  const bare = !s && !ideas;
+  const gap = '<span class="step-gap">&nbsp;</span>';
+  const panel = ideas ? `<div class="help">${helpHtml(scene)}</div>` : s ? `<div class="step">
+      <div class="step-say ${s.new ? 'new' : ''} ${s.lines.length > 1 ? 'two' : ''}">${s.lines.map(l => `<p>${esc(l).replace('____', gap)}</p>`).join('')}</div>
+      <div class="step-words">${s.words.map(w => `<button class="kw ${w.i === state.lit ? 'lit' : ''}" data-act="spot" data-i="${w.i ?? ''}" ${w.cut ? '' : 'disabled'}>
+        ${w.cut ? pieceHtml(w.cut, ROOT + scene.image) : w.src ? `<img src="${w.src}" alt="">` : ''}<span>${paint(w.say)}</span></button>`).join('')}</div>
+    </div>` : '';
+  const lit = s && s.words.find(w => w.i === state.lit && w.cut);
+  const spot = lit ? `<span class="spot" style="left:${lit.cut[0]}%;top:${lit.cut[1]}%;width:${lit.cut[2]}%;height:${lit.cut[2] * 4 / 3}%"></span>` : '';
+  const next = step < n - 1 ? 'Next ▶' : step === n - 1 ? 'Picture only ▶' : 'Next picture ▶';
   app.innerHTML = `
-    <header>${where('Look', `<span class="info">${esc(scene.title)}</span>`)}</header>
-    ${teacherBar(teacherButtons())}
+    <header>${where('Look', `${bookmark(step + 1, n + 1)}<span class="info">${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(`<button class="small-btn ${ideas ? 'on' : ''}" data-act="ideas" title="I: sentences for the teacher">Ideas</button>
+      <button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`)}
     <section class="stage look ${bare ? 'bare' : ''}">
-      <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>
-      <div class="help">${helpHtml(scene)}</div>
+      <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}">${spot}</div>
+      ${panel}
     </section>
-    <footer><span class="tally">${HELP[help]}</span>${nextButton(next)}</footer>`;
+    <footer>${step > 0 ? '<button class="back-step" data-act="step-back">◀ Back</button>' : '<span></span>'}
+      ${s ? '' : '<span class="tally">Now say it all!</span>'}${nextButton(next)}</footer>`;
 }
 
 function renderWarm() {
@@ -744,7 +859,7 @@ function renderAsk() {
 
 const SCREENS = { cover: renderCover, warm: renderWarm, ask: renderAsk, look: renderLook, blitz: renderBlitz, memory: renderMemory };
 function render() {
-  sameScreen([state.screen, state.turn, state.phase, state.i, sceneId]);
+  sameScreen([state.screen, state.turn, state.phase, state.i, state.step, sceneId]);
   document.body.classList.toggle('in-game', state.screen !== 'cover');
   SCREENS[state.screen]();
   state.fresh = false;
@@ -775,6 +890,8 @@ function otherPicture() {
   if (state.screen === 'warm') return startWarm();
   if (state.screen === 'ask') return startAsk();
   if (state.screen === 'memory') return look();
+  if (state.screen === 'look') Object.assign(state, { step: 0, lit: null });
+  ideas = false;
   state.fresh = true;
   render();
 }
@@ -790,6 +907,12 @@ function onClick(e) {
     used.has(i) ? used.delete(i) : used.add(i);
     return render();
   }
+  if (act === 'spot') {
+    const i = Number(el.dataset.i);
+    state.lit = state.lit === i ? null : i;
+    return render();
+  }
+  if (act === 'step-back') return lookStep(state.step - 1);
   if (act === 'group') return score(Number(el.dataset.g), e.shiftKey ? -1 : 1);
   if (act === 'answer') return warmAnswer(state.deck[state.i].options[Number(el.dataset.k)]);
   if (act === 'scene') { chooseScene(el.dataset.id); return render(); }
@@ -828,7 +951,9 @@ document.addEventListener('keydown', e => {
     const digit = /^Digit([1-6])$/.exec(e.code);
     if (state.screen === 'warm' && digit) return warmAnswer(state.deck[state.i].options[Number(digit[1]) - 1]);
     if (e.code === 'KeyH' && state.screen === 'ask') return askLess();
-    const hasHelp = !['warm', 'ask'].includes(state.screen);
+    if (state.screen === 'look' && e.code === 'KeyI') return toggleIdeas();
+    if (state.screen === 'look' && e.key === 'ArrowLeft') { e.preventDefault(); return tooSoon() ? null : lookStep(state.step - 1); }
+    const hasHelp = !['warm', 'ask', 'look'].includes(state.screen);
     if (e.code === 'KeyH' && hasHelp) return lessHelp();
     if (e.code === 'KeyI' && hasHelp) return toggleIdeas();
     if (digit && state.screen === 'memory') return score(Number(digit[1]) - 1, e.shiftKey ? -1 : 1);
