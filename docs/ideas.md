@@ -149,6 +149,9 @@ say the sentence correctly. For the words and grammar of every unit, from easy t
 
 ## Done
 
+- 2026-12-18 · What's the time?: Learn (first card). One clock tells the story, Space goes on: the long hand eats the hour
+  like a pizza (quarter, half, the last quarter blinks), the right half is "past" and the left "to", the short hand creeps
+  from 3 to 4. Then two checks: Past or to? (the class points) and Paint the clock (paint how much of the hour has gone).
 - 2026-12-17 · Who Am I?: the dialogue goes in pairs as in Unit 11 (class, absent, queue), two lines and big pictures on each
   screen, Space goes on; four questions, the guess, then roles swap with a new character (`apps/who-am-i/pairs.js`).
 - 2026-12-17 · Ten big shows for the end of a dialogue or an exercise (`shared/cheer.js`), shuffled, in every app that cheers;

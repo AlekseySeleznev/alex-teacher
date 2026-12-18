@@ -27,7 +27,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: c
 .center h1 { font-size: min(8vh, 7vw); }
 .center h2 { font-size: 3.2vh; color: #6d6753; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5vh 1.2vw; }
-.mode { width: min(27vw, 46vh); min-width: 200px; padding: 3.5vh 1.5vw; border: .5vh solid #17150f; border-radius: 3vh; background: #fff; font-size: min(3.8vh, 2.6vw); font-weight: 900; }
+.mode { width: min(22vw, 40vh); min-width: 200px; padding: 3.5vh 1.5vw; border: .5vh solid #17150f; border-radius: 3vh; background: #fff; font-size: min(3.8vh, 2.6vw); font-weight: 900; }
 .mode:hover, .mode:focus-visible { background: #fbecb5; outline: none; }
 .mode b { display: block; font-size: 7vh; }
 .mode span { display: block; margin-top: 1vh; font-size: .65em; font-weight: 600; color: #6d6753; }
@@ -57,6 +57,23 @@ footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: c
 .hand div { display: flex; justify-content: center; gap: 1vw; margin-top: 1vh; }
 .hand button { width: 12vh; height: 9vh; border: .4vh solid currentColor; border-radius: 2vh; background: #fff; font-size: 5vh; font-weight: 900; }
 .hand button:hover { background: #fbecb5; }
+
+/* learn: one clock tells the story, Space moves it on */
+.sentence b { padding: 0 .2em; border-radius: .3em; background: #fde7a6; color: #8a5a00; }
+.sentence b.past { background: #fbe7a1; color: #8a5a00; }
+.sentence b.to { background: #d6e6f5; color: #2c5d8a; }
+.learn-face .left { animation: left-blink .8s ease-in-out infinite alternate; }
+@keyframes left-blink { from { opacity: .25; } to { opacity: 1; } }
+.learn-face .slice { cursor: pointer; }
+.learn-face .slice:hover { fill: #fdf0c4; }
+.learn-face .slice.on, .learn-face .slice.on:hover { fill: #f6c445; }
+.pick { width: 16vw; height: 34vh; border: .7vh solid #17150f; border-radius: 4vh; font-size: min(8vh, 4vw); font-weight: 900; white-space: nowrap; }
+.pick.to { background: #d6e6f5; }
+.pick.past { background: #fbe7a1; }
+.pick:hover { filter: brightness(1.04); }
+.pick.right { outline: 1.2vh solid #1d8a4e; outline-offset: .6vh; }
+.pick.wrong { opacity: .35; animation: shake .35s; }
+@media (prefers-reduced-motion: reduce) { .learn-face .left { animation: none; } }
 
 @media (max-width: 700px) {
   .stage { flex-direction: column; }
@@ -110,6 +127,7 @@ const LEVELS = [
   { name: 'all the times', minutes: [0, 15, 30, 45] },
 ];
 const MODES = [
+  { id: 'learn', icon: '📖', name: 'Learn', about: 'Half past, quarter past, quarter to' },
   { id: 'say', icon: '🕒', name: 'Look and say', about: 'Everyone says the time', count: 10 },
   { id: 'find', icon: '🎯', name: 'Find the clock', about: 'Choose the right clock', count: 8 },
   { id: 'set', icon: '🙋', name: 'Set the clock', about: 'Pairs: one reads, one makes', count: 6 },
@@ -143,7 +161,7 @@ function clock({ h, m }, halves = false) {
   svg('circle', { cx: 150, cy: 150, r: 142, fill: '#fffaf0', stroke: '#17150f', 'stroke-width': 10 }, root);
   if (halves) { // right half is "past", left half is "to"
     svg('path', { d: 'M150 15 A135 135 0 0 1 150 285 Z', fill: '#fbe7a1' }, root);
-    svg('path', { d: 'M150 15 A135 135 0 0 0 150 285 Z', fill: '#e6e1d3' }, root);
+    svg('path', { d: 'M150 15 A135 135 0 0 0 150 285 Z', fill: '#d6e6f5' }, root);
     for (const [x, word] of [[196, 'past'], [104, 'to']]) {
       svg('text', { x, y: 196, 'text-anchor': 'middle', 'font-size': 26, 'font-weight': 800, fill: '#5d5744' }, root).textContent = word;
     }
@@ -211,7 +229,7 @@ function showStart() {
 }
 
 function start(mode) {
-  round = { mode, times: makeTimes(mode.count), i: 0, quick: false, halves: false };
+  round = { mode, times: mode.id === 'learn' ? makeLearn() : makeTimes(mode.count), i: 0, quick: false, halves: false };
   showItem();
 }
 
@@ -239,9 +257,10 @@ function showFinish() {
 // header, white board and bottom buttons shared by the three games
 function layout() {
   clearTimeout(timer);
+  cancelAnimationFrame(anim);
   const { mode, times, i } = round;
   const header = el('header');
-  header.append(button('btn', '◀ Games', showStart), el('h1', '', `${mode.icon} ${mode.name}`), el('span', 'count', `${i + 1} / ${times.length}`));
+  header.append(button('btn', '◀ Games', showStart), el('h1', '', times[i].title || `${mode.icon} ${mode.name}`), el('span', 'count', `${i + 1} / ${times.length}`));
   const board = el('div', 'board');
   const footer = el('footer');
   const back = button('btn', '↩ Back', () => move(-1));
@@ -252,7 +271,181 @@ function layout() {
 }
 
 function showItem() {
+  if (round.mode.id === 'learn') return ({ slide: showSlide, pastto: showPastOrTo, paint: showPaint })[round.times[round.i].kind]();
   ({ say: showSay, find: showFind, set: showSet })[round.mode.id]();
+}
+
+// 0 ── learn: one clock tells the story, Space moves it on; then two checks
+// The long hand eats the hour like a pizza (a quarter, a half, three quarters); the right half of the clock
+// is "past", the left half "to"; and the short hand creeps from 3 to 4, so "quarter to four" is near 4.
+const LEARN_H = 3;
+const SLIDES = [
+  { look: 'pizza', m: 0, say: 'It’s <b>three o’clock</b>.', note: 'The long hand is on 12. A new hour starts.' },
+  { look: 'pizza', m: 15, say: 'It’s <b>quarter past</b> three.', note: 'A quarter of the hour has gone.' },
+  { look: 'pizza', m: 30, say: 'It’s <b>half past</b> three.', note: 'Half of the hour has gone.' },
+  { look: 'pizza', m: 45, say: 'It’s <b>quarter to</b> four.', note: 'Only a quarter is left. Then it’s four o’clock!', blink: true },
+  { look: 'pizza', m: 60, say: 'It’s <b>four o’clock</b>!', note: 'The hour is over.' },
+  { look: 'halves', m: 0, say: '<b class="past">past</b> three · <b class="to">to</b> four', note: 'The right side is “past”. The left side is “to”.' },
+  { look: 'halves', m: 15, say: 'quarter <b class="past">past</b> three', note: 'The long hand is on the right: past.' },
+  { look: 'halves', m: 30, say: 'half <b class="past">past</b> three', note: 'The long hand is on 6: still past.' },
+  { look: 'halves', m: 45, say: 'quarter <b class="to">to</b> four', note: 'The long hand is on the left: to the next hour.' },
+  { look: 'hour', m: 0, say: 'Watch the <b>short hand</b>!', note: 'Three o’clock: it is on 3.' },
+  { look: 'hour', m: 30, say: 'half past <b>three</b>', note: 'The short hand is between 3 and 4.' },
+  { look: 'hour', m: 45, say: 'quarter to <b>four</b>', note: 'The short hand is near 4. Not on 4 yet!' },
+  { look: 'hour', m: 60, say: '<b>four</b> o’clock', note: 'Now it is on 4.' },
+];
+
+function makeLearn() {
+  const hours = shuffle(HOURS.map((_, i) => i + 1));
+  const slides = SLIDES.map(s => ({ kind: 'slide', title: '📖 Learn', ...s }));
+  const pastTo = shuffle([15, 45, 15, 45, 30, 45]).map((m, i) => ({ kind: 'pastto', title: '👉 Past or to?', h: hours[i], m }));
+  const paint = shuffle([15, 30, 45, shuffle([15, 30, 45])[0]]).map((m, i) => ({ kind: 'paint', title: '🎨 Paint the clock', h: hours[i + 6], m }));
+  return [...slides, ...pastTo, ...paint];
+}
+
+// a slice of the clock from angle a0 to a1 (degrees from 12, clockwise)
+function wedge(a0, a1, r = 135) {
+  const span = a1 - a0;
+  if (span <= 0.01) return '';
+  if (span >= 359.99) return `M150 ${150 - r} A${r} ${r} 0 1 1 150 ${150 + r} A${r} ${r} 0 1 1 150 ${150 - r} Z`;
+  const [x0, y0] = point(a0, r), [x1, y1] = point(a1, r);
+  return `M150 150 L${x0} ${y0} A${r} ${r} 0 ${span > 180 ? 1 : 0} 1 ${x1} ${y1} Z`;
+}
+
+// look: pizza | halves | hour | paint; set(M) puts the hands (and the pizza) at M minutes after h o'clock
+function learnFace(h, look, { blink = false, hands = true } = {}) {
+  const root = svg('svg', { viewBox: '0 0 300 300', role: 'img', 'aria-label': 'clock', class: 'learn-face' });
+  svg('circle', { cx: 150, cy: 150, r: 142, fill: '#fffaf0', stroke: '#17150f', 'stroke-width': 10 }, root);
+  let eaten, left;
+  if (look === 'pizza') {
+    left = blink ? svg('path', { class: 'left', fill: '#f4a582' }, root) : null;
+    eaten = svg('path', { fill: '#f6c445' }, root);
+  }
+  if (look === 'halves') {
+    svg('path', { d: 'M150 15 A135 135 0 0 1 150 285 Z', fill: '#fbe7a1' }, root);
+    svg('path', { d: 'M150 15 A135 135 0 0 0 150 285 Z', fill: '#d6e6f5' }, root);
+    for (const [x, word, colour] of [[198, 'past', '#8a5a00'], [102, 'to', '#2c5d8a']]) {
+      svg('text', { x, y: 104, 'text-anchor': 'middle', 'font-size': 32, 'font-weight': 900, fill: colour }, root).textContent = word;
+    }
+  }
+  if (look === 'hour') svg('path', { d: wedge(90, 120, 136), fill: '#fde7a6' }, root);
+  const slices = look === 'paint' ? [0, 1, 2, 3].map(q => svg('path', { class: 'slice', d: wedge(q * 90, q * 90 + 90), fill: '#fffaf0', 'data-q': q }, root)) : [];
+  if (look === 'pizza' || look === 'paint') {   // the four pieces of the hour
+    for (const d of ['M150 15 L150 285', 'M15 150 L285 150']) svg('path', { d, stroke: '#b9ad8c', 'stroke-width': 3, 'stroke-dasharray': '9 8', 'pointer-events': 'none' }, root);
+  }
+  for (let i = 0; i < 60; i += 5) {
+    const [x, y] = point(i * 6, 118);
+    svg('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Arial, sans-serif', 'font-size': 27, 'font-weight': 'bold', fill: '#17150f', 'pointer-events': 'none' }, root).textContent = i / 5 || 12;
+  }
+  const g = svg('g', { 'pointer-events': 'none' }, root);
+  const minute = svg('line', { x1: 150, y1: 150, stroke: '#d28a00', 'stroke-width': 9, 'stroke-linecap': 'round', opacity: look === 'hour' ? .4 : 1 }, g);
+  const hour = svg('line', { x1: 150, y1: 150, stroke: '#17150f', 'stroke-width': look === 'hour' ? 21 : 17, 'stroke-linecap': 'round' }, g);
+  svg('circle', { cx: 150, cy: 150, r: 11, fill: '#17150f' }, g);
+  const set = M => {
+    g.style.display = hands ? '' : 'none';
+    const [mx, my] = point(M * 6, 99), [hx, hy] = point((h % 12) * 30 + M / 2, 58);
+    Object.entries({ x2: mx, y2: my }).forEach(([k, v]) => minute.setAttribute(k, v));
+    Object.entries({ x2: hx, y2: hy }).forEach(([k, v]) => hour.setAttribute(k, v));
+    if (eaten) eaten.setAttribute('d', wedge(0, M * 6));
+    if (left) left.setAttribute('d', M > 0 && M < 60 ? wedge(M * 6, 360) : '');
+  };
+  return { root, set, slices, showHands: on => { hands = on; } };
+}
+
+// the hands move slowly, a quarter in a second and a half, so the class can watch the pizza being eaten
+let anim = 0;
+function moveFace(face, from, to) {
+  cancelAnimationFrame(anim);
+  if (from === to || matchMedia('(prefers-reduced-motion: reduce)').matches) return face.set(to);
+  const ms = Math.min(3600, 1500 * Math.abs(to - from) / 15), t0 = performance.now();
+  const tick = now => {
+    const t = Math.min(1, (now - t0) / ms), e = t < .5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+    face.set(from + (to - from) * e);
+    if (t < 1) anim = requestAnimationFrame(tick);
+  };
+  face.set(from);
+  anim = requestAnimationFrame(tick);
+}
+
+function showSlide() {
+  const { board, footer, time: slide } = layout();
+  const before = round.times[round.i - 1];
+  // the clock goes on from the slide before (forward only); a new look starts where it is
+  const from = round.cameFrom === round.i - 1 && before && before.kind === 'slide' && before.look === slide.look && before.m < slide.m ? before.m : slide.m;
+  round.cameFrom = round.i;
+  const face = learnFace(LEARN_H, slide.look, { blink: slide.blink });
+  const stage = el('div', 'stage');
+  stage.appendChild(face.root);
+  const say = el('p', 'sentence');
+  say.innerHTML = slide.say;
+  board.append(el('p', 'note', slide.note), stage, say);
+  moveFace(face, from, slide.m);
+  footer.appendChild(button('btn main', 'Next ▶', () => forward()));
+  forward = () => move(1);
+}
+
+// check 1 ── past or to? The class points right (past) or left (to); Space shows the two halves and the answer
+function showPastOrTo() {
+  const { board, footer, time } = layout();
+  round.cameFrom = round.i;
+  const right = time.m === 45 ? 'to' : 'past';
+  const stage = el('div', 'stage');
+  const say = el('p', 'sentence');
+  let open = false;
+  const picks = ['to', 'past'].map(word => button('pick ' + word, word === 'to' ? '◀ to' : 'past ▶', () => {
+    if (open) return;
+    if (word === right) reveal(); else picks[word === 'to' ? 0 : 1].classList.add('wrong');
+  }));
+  const draw = halves => { const c = clock(time, halves); stage.replaceChildren(picks[0], c, picks[1]); };
+  draw(false);
+  board.append(el('p', 'note', 'Past or to? Point right or left!'), stage, say);
+  const main = button('btn main', 'Show answer', () => forward());
+  footer.appendChild(main);
+  function reveal() {
+    open = true;
+    draw(true);
+    picks[right === 'to' ? 0 : 1].classList.add('right');
+    say.innerHTML = sentence(time).replace(/past|to/, w => `<b class="${w}">${w}</b>`);
+    main.textContent = 'Next ▶';
+  }
+  forward = () => (open ? move(1) : reveal());
+}
+
+// check 2 ── paint the clock: a child paints how much of the hour has gone; Check shows the hands
+function showPaint() {
+  const { board, footer, time } = layout();
+  round.cameFrom = round.i;
+  const face = learnFace(time.h, 'paint', { hands: false });
+  let painted = 0, done = false;
+  const paint = n => {
+    painted = n;
+    face.slices.forEach((s, q) => s.classList.toggle('on', q < painted));
+    message.textContent = '';
+  };
+  face.slices.forEach((s, q) => s.addEventListener('click', () => { if (!done) paint(painted === q + 1 ? q : q + 1); }));
+  face.set(0);
+  const stage = el('div', 'stage');
+  stage.appendChild(face.root);
+  const message = el('p', 'sentence');
+  board.append(el('p', 'note', 'How much of the hour has gone? Paint it!'), el('p', 'sentence', sentence(time)), stage, message);
+  const answer = button('btn', 'Show answer', () => { paint(time.m / 15); finish(); });
+  const main = button('btn main', '✔ Check', () => forward());
+  footer.append(answer, main);
+  function finish() {
+    done = true;
+    face.showHands(true);
+    moveFace(face, 0, time.m);
+    message.className = 'sentence good';
+    message.textContent = 'Yes! Well done!';
+    answer.hidden = true;
+    main.textContent = 'Next ▶';
+  }
+  forward = () => {
+    if (done) return move(1);
+    if (painted * 15 === time.m) return finish();
+    message.className = 'sentence bad';
+    message.textContent = painted ? 'Try again!' : 'Tap the pieces of the clock.';
+  };
 }
 
 // 1 ── look and say
