@@ -149,6 +149,8 @@ say the sentence correctly. For the words and grammar of every unit, from easy t
 
 ## Done
 
+- 2026-12-17 · Who Am I?: the dialogue goes in pairs as in Unit 11 (class, absent, queue), two lines and big pictures on each
+  screen, Space goes on; four questions, the guess, then roles swap with a new character (`apps/who-am-i/pairs.js`).
 - 2026-12-17 · Ten big shows for the end of a dialogue or an exercise (`shared/cheer.js`), shuffled, in every app that cheers;
   C shows the next one. Units 10 and 11 send their own pictures down on parachutes.
 - 2026-12-15 · Unit 11 Practice: two long drills (`apps/unit-11-wear/drills.js`). Look closer: a lens, This is a / These are + the word.

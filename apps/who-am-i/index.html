@@ -8,7 +8,7 @@
 <style>
   /* header: where we are, and the teacher's quiet bar */
   .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
-  header { padding-right: 58vw; }
+  body:not(.in-game) header { padding-right: 58vw; }
   .teacher .small-btn { display: inline-flex; align-items: center; gap: .4vw; font-weight: 800; white-space: nowrap; }
   .teacher .small-btn .icon { height: 3vh; margin: 0; }
   .teacher .gap-l { margin-left: .8vw; }
@@ -45,72 +45,59 @@
   .suspects .mark { position: absolute; right: -1.4vh; top: -1.4vh; width: 7vh; height: 7vh; padding: .8vh; border-radius: 50%; }
 
   .clues { min-height: 0; display: grid; grid-template-rows: repeat(4, minmax(0, 1fr)); gap: 1.4vh; }
-  .clue { min-height: 0; display: grid; grid-template-columns: 40% minmax(0, 1fr); padding: 0; overflow: hidden; text-align: left;
+  .clue { min-height: 0; display: grid; grid-template-columns: 35% minmax(0, 1fr); padding: 0; overflow: hidden; text-align: left;
     background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
   .clue:nth-child(2n) { border-radius: var(--hand-2); }
-  /* the time of day: a big picture filling the column, its name in a band underneath */
-  .time { min-width: 0; min-height: 0; display: flex; flex-direction: column; border-right: var(--line-w) solid var(--ink); }
-  .time img { flex: 1; min-height: 0; width: 100%; object-fit: cover; background: #fff; }
-  .time b { flex: none; padding: .5vh .6vw .6vh; text-align: center; font-size: min(3.2vh, 1.9vw); font-weight: 900; line-height: 1.1;
-    white-space: nowrap; border-top: var(--line-w) solid var(--ink); }
-  .time:not(:has(img)) { justify-content: center; }
-  .time:not(:has(img)) b { border-top: 0; }
+  /* the time of day: the picture alone fills the column (its name is in the question on the flap) */
+  .time { min-width: 0; min-height: 0; display: flex; align-items: center; justify-content: center; border-right: var(--line-w) solid var(--ink); }
+  .time img { width: 100%; height: 100%; min-height: 0; object-fit: cover; background: #fff; }
+  .time b { font-size: min(3.2vh, 1.9vw); font-weight: 900; }
   .clue.morning .time { background: #fde3bf; }
   .clue.afternoon .time { background: #d6edf0; }
   .clue.evening .time { background: #f6d9cb; }
   .clue.night .time { background: #dcdcee; }
-  .hint { position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; gap: 1.2vw; padding: .8vh 1.4vw; }
-  .hint > img { flex: none; height: 100%; max-height: 14vh; aspect-ratio: 1; object-fit: contain; }
-  .tx { font-size: min(5vh, 2.7vw); font-weight: 900; line-height: 1.1; }
-  .qa { margin-top: .5vh; font-size: 2.6vh; font-weight: 800; line-height: 1.2; color: var(--muted); }
-  .qa b { color: var(--role-a); }
-  /* with the sentences shown, the clue makes room for them */
-  #app.qa-on .hint > img { max-height: 9vh; }
-  #app.qa-on .tx { font-size: min(4vh, 2.2vw); }
-  #app.qa-on .qa { font-size: 2.3vh; }
-  /* the flap over a clue: lifted with a click (or 1–4) */
-  .flap { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; gap: 1.2vw; color: var(--ink);
+  .hint { position: relative; min-width: 0; min-height: 0; display: flex; align-items: center; gap: 1vw; padding: .8vh .9vw; }
+  .hint > img { flex: none; height: 100%; max-height: min(14vh, 8vw); aspect-ratio: 1; object-fit: contain; }
+  .tx { font-size: min(5vh, 2.6vw); font-weight: 900; line-height: 1.15; white-space: nowrap; }   /* "I go to the hospital" fits */
+  /* the flap over a clue, with the question to ask: lifted with a click (or 1–4) */
+  .flap { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .8vh; padding: .6vh 1.2vw; text-align: center; color: var(--ink);
     background: var(--soft) repeating-linear-gradient(135deg, transparent 0 1.4vh, rgba(59, 42, 30, .06) 1.4vh 2.8vh);
     transition: opacity .35s, transform .35s, background-color .2s; }
-  .flap b { font-size: 7vh; font-weight: 900; line-height: 1; }
-  .flap small { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+  .flap b { font-size: min(4.8vh, 2.7vw); font-weight: 900; line-height: 1.1; }
+  .flap small { font-size: 1.7vh; font-weight: 800; color: var(--muted); }
   @media (hover: hover) { .clue:not(.open):hover .flap { background-color: #f3e6c6; } }
   .clue.open .flap { opacity: 0; transform: translateX(30%); pointer-events: none; }
 
-  /* the dialogue: Student A on the left (teal), Student B on the right (tomato); the bubbles come from their side */
-  .dlg { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    grid-template-rows: auto repeat(5, minmax(0, 1fr)); column-gap: 3vw; row-gap: .9vh; padding: 1.4vh 1.6vw;
-    background: rgba(255, 255, 255, .45); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .4vh .7vh 0 var(--ink-soft); }
-  .dlg::after { content: ""; position: absolute; left: 50%; top: 2vh; bottom: 2vh; border-left: .4vh dashed var(--ink-soft); }
-  .side { display: flex; align-items: center; gap: 1vw; font-size: 3.6vh; font-weight: 900; line-height: 1.1; }
-  .side small { display: block; font-size: 2.4vh; font-weight: 800; color: var(--muted); }
-  .side.right { flex-direction: row-reverse; text-align: right; }
-  .side .who { width: 7vh; height: 7vh; font-size: 3.4vh; }
-  .side .secret-pic { flex: none; display: grid; place-items: center; width: 9vh; height: 9vh; border: .4vh dashed var(--ink); border-radius: var(--hand-2);
-    background: var(--card); font-size: 5vh; font-weight: 900; overflow: hidden; }
-  .side .secret-pic img { width: 100%; height: 100%; object-fit: contain; }
-  .side .secret-pic.shown { border-style: solid; border-color: var(--ok); animation: settle .45s ease-out both; }
-  .side .secret-pic span { font-size: 2vh; text-align: center; line-height: 1; }
-  .cell { min-width: 0; min-height: 0; }
-  .cell.s0 { justify-content: flex-start; padding-left: 2.4vh; }
-  .cell.s1 { justify-content: flex-end; padding-right: 2.4vh; }
-  .dlg .say { display: flex; align-items: center; gap: 1vw; max-width: 100%; padding: .7vh 1.4vw; background: var(--card);
-    font-size: min(4.2vh, 2.3vw); font-weight: 900; line-height: 1.12; opacity: 0; translate: 0 1vh; transition: opacity .3s, translate .3s; }
-  .dlg .say.show { opacity: 1; translate: 0 0; }
-  .dlg .say img { flex: none; width: 7.5vh; height: 7.5vh; object-fit: contain; }
-  .dlg .say.now { box-shadow: 0 0 0 .6vh var(--ink-soft); }
+  /* the dialogue in pairs (pairs.js), a stage as in Unit 11: who asks on the left, who answers on the right, two lines
+     and their pictures on each screen */
+  .next { white-space: nowrap; }
+  .called.small .who { width: 24vh; height: 24vh; font-size: 9vh; }
+  .stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 2.4vw; padding: 0 1vw; }
+  .actor { display: flex; flex-direction: column; align-items: center; gap: .8vh; min-width: 8vw; }
+  .actor .who { width: 14vh; height: 14vh; font-size: 5.6vh; }
+  .actor span { font-size: 2.6vh; font-weight: 800; color: var(--muted); }
+  .scene { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 2.4vh; }
+  .stage .lines { display: flex; flex-direction: column; gap: 1.8vh; }
+  .stage .row.s1 { justify-content: flex-end; }
+  .stage .say { padding: 1.6vh 2vw; background: var(--card); font-size: min(6.4vh, 3.5vw); font-weight: 900; line-height: 1.15; }
+  .gap { display: inline-block; width: 4.6em; line-height: .9; }
+  /* the guess: what the partner said, as four little pictures in their bubble */
+  .stage .say.said { display: flex; gap: 1.4vw; padding-block: .8vh; }
+  .stage .say.said img { width: 10.5vh; height: 10.5vh; object-fit: contain; }
+  .stage .cards { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 2.4vw; padding-bottom: .8vh; }
+  .stage .cards .card { flex: 0 1 34%; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    gap: .6vh; padding: 1.2vh 1vw; background: var(--card); container-type: inline-size; }
+  .stage .cards .card span { font-size: min(5vh, 9.6cqw); font-weight: 900; line-height: 1.1; white-space: nowrap; }
+  .stage .cards .card.time-card { background: #fff; }
+  .stage .suspects { grid-template: minmax(0, 1fr) / repeat(6, minmax(0, 1fr)); padding: 1.4vh 0 .8vh; }
+  .stage .suspects .card span { font-size: min(4vh, 15.5cqw); white-space: nowrap; }
+  .act { align-self: center; display: flex; align-items: center; gap: 1.2vw; padding: .8vh 2.4vw; font-size: 3.8vh; font-weight: 900; }
+  .act .cue { height: 17vh; width: auto; margin: -9vh 0 -1.2vh; }
 
-  /* footer: whose turn, the quiet swap, and the one way on */
-  footer { padding-left: 8vw; }
+  /* footer: what to do, and the one way on */
+  body:not(.in-game) footer { padding-left: 8vw; }
   .turn { font-size: 2.8vh; font-weight: 800; color: var(--muted); }
-  .turn b.a { color: var(--role-a); }
-  .turn b.b { color: var(--role-b); }
-  .swap { margin-left: auto; padding: 1.2vh 1.8vw; font-size: 2.8vh; font-weight: 900; color: var(--muted);
-    background: transparent; border: .3vh solid var(--ink-soft); border-radius: var(--hand-2); }
-  .swap .icon { height: 3.4vh; margin: 0 .3vw 0 0; }
   .next kbd { font-size: .55em; }
-  .dlg.swapping .side { animation: flip .6s; }
-  @keyframes flip { 50% { transform: rotateX(90deg); } }
 </style>
 <link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
@@ -128,68 +115,65 @@
     </section>
   </main>
 
-  <main class="dlg" id="dialog" hidden></main>
-
   <footer>
     <div class="turn" id="turn"></div>
-    <button class="swap" id="btn-swap" hidden></button>
     <button class="next ready" id="btn-go"></button>
   </footer>
 </div>
 
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>
 <script src="data.js"></script>
+<script src="../../shared/pair-pool.js"></script>
 <script>
 const SUSPECTS = 6;          // how many characters to show in the file (incl. the answer)
 const TICK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 // ---------- state ----------
-let idx = -1, revealed = false, showQA = false, soundOn = true, suspects = [];
-try { showQA = localStorage.getItem('who.qa') === '1'; soundOn = localStorage.getItem('who.sound') !== '0'; } catch {}
+let idx = -1, revealed = false, soundOn = true, suspects = [];
+try { soundOn = localStorage.getItem('who.sound') !== '0'; } catch {}
 
 const $ = id => document.getElementById(id);
 const article = name => /^[aeiou]/i.test(name) ? 'an' : 'a';
-const iAm = ch => `I'm ${article(ch.name)} ${ch.name.toLowerCase()}!`;
+const iAm = ch => `I'm ${aName(ch)}!`;
 
 $('head').innerHTML = where('Who Am I?', '<div class="info">Daily routines</div>');
 
 function renderBar() {
   $('bar').innerHTML = teacherBar(`
-    <button class="small-btn ${mode === 'clues' ? 'armed' : ''}" data-mode="clues">Clues</button>
-    <button class="small-btn ${mode === 'dialog' ? 'armed' : ''}" data-mode="dialog">${icon('dialogues')}Dialogue</button>
-    ${mode === 'clues' ? `<button class="small-btn gap-l ${showQA ? 'armed' : ''}" id="btn-qa">Sentences <kbd>Enter</kbd></button>` : ''}
-    <button class="small-btn ${mode === 'clues' ? '' : 'gap-l'}" id="btn-next">${icon('new')}Next character <kbd>N</kbd></button>
+    <button class="small-btn armed">Clues</button>
+    <button class="small-btn" id="btn-pairs">${icon('dialogues')}Dialogue <kbd>D</kbd></button>
+    <button class="small-btn gap-l" id="btn-next">${icon('new')}Next character <kbd>N</kbd></button>
     <button class="small-btn" id="btn-sound">${icon('listen')}Sound ${soundOn ? 'on' : 'off'} <kbd>M</kbd></button>`);
 }
 
+// the file of suspects; answer: the right one, once it is known (-1 before); name: what is written on a card
+const aName = c => `${article(c.name)} ${c.name.toLowerCase()}`;
+const suspectCards = (list, answer = -1, name = c => c.name) => list.map(i => {
+  const c = CHARACTERS[i], cls = answer < 0 ? '' : i === answer ? 'yes' : 'faded';
+  return `<div class="card ${cls}">${picTag(characterPic(c))}<span>${name(c)}</span>${cls === 'yes' ? TICK : ''}</div>`;
+}).join('');
+
 function renderSuspects() {
-  $('suspects').innerHTML = suspects.map(i => {
-    const c = CHARACTERS[i];
-    const cls = !revealed ? '' : i === idx ? 'yes' : 'faded';
-    return `<div class="card ${cls}">${picTag(characterPic(c))}<span>${c.name}</span>${cls === 'yes' ? TICK : ''}</div>`;
-  }).join('');
+  $('suspects').innerHTML = suspectCards(suspects, revealed ? idx : -1);
   const ask = $('ask');
   ask.textContent = revealed ? iAm(CHARACTERS[idx]) : 'Who is it?';
   ask.classList.toggle('solved', revealed);
 }
 
-function pickSuspects() {
-  const others = CHARACTERS.map((_, i) => i).filter(i => i !== idx);
-  for (let i = others.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [others[i], others[j]] = [others[j], others[i]]; }
-  const list = [idx, ...others.slice(0, SUSPECTS - 1)];
-  suspects = list.sort((a, b) => a - b);
-}
+// the answer and five others, in the file's own order
+const suspectsFor = answer => [answer, ...shuffle(CHARACTERS.map((_, i) => i).filter(i => i !== answer)).slice(0, SUSPECTS - 1)].sort((a, b) => a - b);
 
 function next() {
   closeSpot(true);
   let n;
   do { n = Math.floor(Math.random() * CHARACTERS.length); } while (n === idx && CHARACTERS.length > 1);
   idx = n; revealed = false;
-  swapped = false;            // a new character starts with Student A asking again
-  pickSuspects();
+  suspects = suspectsFor(idx);
   const ch = CHARACTERS[idx];
   $('clues').innerHTML = '';
   TIMES.forEach((t, k) => {
@@ -197,14 +181,11 @@ function next() {
     const b = document.createElement('button');
     b.className = `clue ${t.id}`;
     b.innerHTML = `
-      <span class="time">${picTag(t.pic)}<b>${t.label}</b></span>
+      <span class="time">${picTag(t.pic) || `<b>${t.label}</b>`}</span>
       <span class="hint">
         ${picTag(actionPic(verb))}
-        <span>
-          <span class="tx" style="display:block">I ${verb}</span>
-          <span class="qa" style="display:block" ${showQA ? '' : 'hidden'}><b>When do you ${verb}?</b> — I ${verb} ${t.phrase}!</span>
-        </span>
-        <span class="flap"><b>?</b><small>Click to open <kbd>${k + 1}</kbd></small></span>
+        <span class="tx">I ${verb}<br>${t.phrase}.</span>
+        <span class="flap"><b>What do you do<br>${t.phrase}?</b><small>(click to open) <kbd>${k + 1}</kbd></small></span>
       </span>`;
     b.addEventListener('click', () => {
       b.blur();
@@ -213,134 +194,37 @@ function next() {
     $('clues').appendChild(b);
   });
   renderSuspects();
-  buildDialog();
-  renderGo();
-}
-
-// ---------- dialog mode ----------
-// All lines are shown at once; the last one (B: "Yes! I'm a …!") appears on Reveal (Space). Backspace hides it again.
-const LAST_STEP = TIMES.length * 2 + 2;
-let mode = 'clues', step = 1, swapped = false;   // swapped: Student B asks, Student A answers
-const asker = () => swapped ? 'Student B' : 'Student A';
-const answerer = () => swapped ? 'Student A' : 'Student B';
-try { mode = localStorage.getItem('who.mode') === 'dialog' ? 'dialog' : 'clues'; } catch {}
-
-// Student A always stands on the left (teal), Student B on the right (tomato); when they swap roles,
-// the questions move to the right half and the answers to the left, so the children stay where they stand
-function buildDialog() {
-  const ch = CHARACTERS[idx];
-  const askSide = swapped ? 's1' : 's0', ansSide = swapped ? 's0' : 's1';
-  const col = s => s === 's0' ? 1 : 2;
-  const head = (s, letter, name, role, secret) => `
-    <div class="side ${s === 's0' ? 'left' : 'right'}" style="grid-row:1;grid-column:${col(s)}">
-      <span class="who ${s}">${letter}</span><span>${name}<small>${role}</small></span>
-      ${secret ? '<span class="secret-pic" id="b-pic">?</span>' : ''}</div>`;
-  const cell = (s, row, stepNo, inner, cls = '') => `
-    <div class="cell row ${s}" style="grid-row:${row};grid-column:${col(s)}"><div class="say ${cls}" data-step="${stepNo}">${inner}</div></div>`;
-  let html = head('s0', 'A', 'Student A', swapped ? 'secret character' : 'asks', swapped)
-           + head('s1', 'B', 'Student B', swapped ? 'asks' : 'secret character', !swapped);
-  TIMES.forEach((t, i) => {
-    const verb = ch.clues[t.id];
-    html += cell(askSide, i + 2, i * 2 + 1, `${picTag(t.pic)}<span>What do you do ${t.phrase}?</span>`)
-          + cell(ansSide, i + 2, i * 2 + 2, `${picTag(actionPic(verb))}<span>I ${verb} ${t.phrase}.</span>`);
-  });
-  html += cell(askSide, TIMES.length + 2, LAST_STEP - 1, `<span>Are you ${article(ch.name)} … ?</span>`)
-        + cell(ansSide, TIMES.length + 2, LAST_STEP, `${picTag(characterPic(ch))}<span>Yes! ${iAm(ch)}</span>`, 'final');
-  $('dialog').innerHTML = html;
-  step = LAST_STEP - 1;        // the whole dialog is shown at once; only the final answer waits for Reveal
-  // lines pop in one after another, quickly
-  $('dialog').querySelectorAll('.say').forEach(b => { b.style.transitionDelay = +b.dataset.step < LAST_STEP ? `${b.dataset.step * 70}ms` : '0ms'; });
-  void $('dialog').offsetWidth;
-  renderDialog();
-}
-
-function renderDialog() {
-  $('dialog').querySelectorAll('.say').forEach(b => {
-    const s = +b.dataset.step;
-    b.classList.toggle('show', s <= step);
-    b.classList.toggle('now', s === LAST_STEP - 1 && step === s);
-    b.classList.toggle('good', s === LAST_STEP && step >= s);
-  });
-  const done = step >= LAST_STEP;
-  const ch = CHARACTERS[idx];
-  const pic = $('b-pic');
-  pic.innerHTML = !done ? '?' : (picTag(characterPic(ch)) || `<span>${ch.name}</span>`);
-  pic.classList.toggle('shown', done);
-  const a = swapped ? 'b' : 'a', b = swapped ? 'a' : 'b';
-  $('turn').innerHTML = done ? 'Well done! Swap roles, or meet the next character.'
-    : `<b class="${a}">${asker()}</b> asks · <b class="${b}">${answerer()}</b> answers`;
   renderGo();
 }
 
 // the one way on: Reveal, then Next character
 function renderGo() {
-  const dlg = mode === 'dialog';
-  const done = dlg ? step >= LAST_STEP : revealed;
-  $('btn-go').innerHTML = done ? `Next character ▶ <kbd>${dlg ? 'Space' : 'N'}</kbd>` : `Reveal <kbd>${dlg ? 'Space' : 'R'}</kbd>`;
-  $('btn-swap').innerHTML = `${icon('new')}Swap roles <kbd>S</kbd>`;
-  if (!dlg) $('turn').textContent = done ? 'Well done!' : 'Open the clues. Who is it?';
+  $('btn-go').innerHTML = revealed ? 'Next character ▶ <kbd>N</kbd>' : 'Reveal <kbd>R</kbd>';
+  $('turn').textContent = revealed ? 'Well done!' : 'Open the clues. Who is it?';
 }
 
-function goOn() {
-  if (mode === 'dialog') stepForward();
-  else if (revealed) next();
-  else reveal();
-}
-
-function stepForward() {
-  if (step >= LAST_STEP) { next(); return; }
-  step++;
-  if (step === LAST_STEP) reveal();
-  else tone(step % 2 ? 587 : 784, .12);
-  renderDialog();
-}
-
-function stepBack() {
-  if (step <= LAST_STEP - 1) return;
-  if (step === LAST_STEP) unreveal();
-  step--;
-  renderDialog();
-}
-
-// the pair swaps roles with the SAME character; the halves swap sides so the kids can stay where they stand
-// (Student A always stands on the left, Student B on the right)
-function swapRoles() {
-  swapped = !swapped;
-  if (revealed) unreveal();
-  buildDialog();
-  const d = $('dialog');
-  d.classList.remove('swapping'); void d.offsetWidth; d.classList.add('swapping');
-  tone(523, .12); tone(659, .12, .1); tone(523, .15, .2);
-}
-
+// ---------- two modes: the clues for the whole class (here) and the dialogue in pairs (pairs.js) ----------
+// The pairs draw their screens into #app; meanwhile the clues wait outside the page, just as they were.
+let mode = 'clues';
+const clueNodes = [...app.children];
 function setMode(m) {
   closeSpot(true);
   mode = m;
   try { localStorage.setItem('who.mode', m); } catch {}
-  const dlg = m === 'dialog';
-  $('board').hidden = dlg;
-  $('dialog').hidden = !dlg;
-  $('btn-swap').hidden = !dlg;
-  renderBar();
-  if (dlg) renderDialog(); else renderGo();
-}
-
-function unreveal() {
-  revealed = false;
-  renderSuspects();
-  renderGo();
+  document.body.classList.toggle('in-game', m === 'dialog');
+  if (m === 'dialog') showScreen('classes');
+  else app.replaceChildren(...clueNodes);
 }
 
 function reveal() {
   if (revealed) return;
-  if (mode === 'dialog' && step < LAST_STEP) { step = LAST_STEP; renderDialog(); }
   revealed = true;
   document.querySelectorAll('.clue').forEach(c => c.classList.add('open'));
   renderSuspects();
   renderGo();
   [523, 659, 784, 1047].forEach((f, k) => tone(f, .35, k * .1));
   if (typeof cheer === 'function') cheer({ big: true });
-  showSpot();
+  showSpot(CHARACTERS[idx]);
 }
 
 // ---------- the guessed character, big in the middle ----------
@@ -357,9 +241,9 @@ function spotFrom(big) {
   const ty = a.top + a.height / 2 - cy - s * (b.top + b.height / 2 - cy);
   return `translate(${tx}px, ${ty}px) scale(${s})`;
 }
-function showSpot() {
+function showSpot(ch) {
   closeSpot(true);
-  const ch = CHARACTERS[idx], src = characterPic(ch);
+  const src = characterPic(ch);
   if (!src) return;                                   // no picture yet: the card and the title are enough
   const small = document.querySelector('.suspects .card.yes img');
   const el = document.createElement('div');
@@ -392,14 +276,6 @@ function closeSpot(instant = false) {
   el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 600, easing: 'ease-in', fill: 'forwards' }).onfinish = () => el.remove();
 }
 
-function toggleQA() {
-  showQA = !showQA;
-  try { localStorage.setItem('who.qa', showQA ? '1' : '0'); } catch {}
-  document.querySelectorAll('.qa').forEach(e => { e.hidden = !showQA; });
-  $('app').classList.toggle('qa-on', showQA);
-  renderBar();
-}
-
 // ---------- sound ----------
 let ctx = null;
 function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
@@ -415,37 +291,32 @@ function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
 function toggleSound() { soundOn = !soundOn; try { localStorage.setItem('who.sound', soundOn ? '1' : '0'); } catch {} renderBar(); }
 
 // ---------- events ----------
-$('btn-go').addEventListener('click', e => { e.currentTarget.blur(); goOn(); });
-$('btn-swap').addEventListener('click', e => { e.currentTarget.blur(); swapRoles(); });
+$('btn-go').addEventListener('click', e => { e.currentTarget.blur(); if (revealed) next(); else reveal(); });
 $('bar').addEventListener('click', e => {
   const b = e.target.closest('button');
   if (!b) return;
   b.blur();
-  if (b.dataset.mode) setMode(b.dataset.mode);
-  else if (b.id === 'btn-qa') toggleQA();
+  if (b.id === 'btn-pairs') setMode('dialog');
   else if (b.id === 'btn-next') next();
   else if (b.id === 'btn-sound') toggleSound();
 });
 document.addEventListener('keydown', e => {
-  if (e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
+  if (mode !== 'clues' || e.repeat || e.metaKey || e.ctrlKey || e.altKey) return;
   const k = e.key.toLowerCase();
-  if (spot) { closeSpot(k === 'n' || k === 'd'); if (k !== 'n' && k !== 'd') return; }
+  if (spot) { closeSpot(k === 'n'); if (k !== 'n') return; }
   if (k === 'r') reveal();
   else if (k === 'n') next();
   else if (k === 'm') toggleSound();
-  else if (k === 'd') setMode(mode === 'dialog' ? 'clues' : 'dialog');
-  else if (mode === 'dialog') {
-    if (e.code === 'Space' || e.key === 'ArrowRight') { e.preventDefault(); stepForward(); }
-    else if (e.key === 'Backspace' || e.key === 'ArrowLeft') { e.preventDefault(); stepBack(); }
-    else if (k === 's') swapRoles();
-  }
-  else if (e.key === 'Enter') { e.preventDefault(); toggleQA(); }
+  else if (k === 'd') setMode('dialog');
   else if (['1', '2', '3', '4'].includes(e.key)) document.querySelectorAll('.clue')[+e.key - 1]?.click();
 });
 
-$('app').classList.toggle('qa-on', showQA);
+renderBar();
 next();
-setMode(mode);
+</script>
+<script src="pairs.js"></script>
+<script>
+try { if (localStorage.getItem('who.mode') === 'dialog') setMode('dialog'); } catch {}
 </script>
 <script src="../../shared/menu-button.js"></script>
 </body>
