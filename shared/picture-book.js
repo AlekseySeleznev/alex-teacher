@@ -19,3 +19,25 @@ function sameScreen(key) {
   lastScreenKey = k;
 }
 
+// The dialogue stage (.stage with .actor.s0 / .s1 and .row.s0 / .s1), in Unit 11 and Who Am I?:
+// each student's circle stands opposite their own bubble, where its tail points; with nothing to say, at the top
+// (offsets, not getBoundingClientRect: the page may be turning at this moment, shared/motion.js)
+const topOf = el => (el ? el.offsetTop + topOf(el.offsetParent) : 0);
+function placeActors() {
+  const stage = document.querySelector('.stage');
+  if (!stage) return;
+  [0, 1].forEach(role => {
+    const actor = stage.querySelector(`.actor.s${role}`), row = stage.querySelector(`.row.s${role}`);
+    if (!actor) return;
+    const who = actor.querySelector('.who');
+    const middle = row ? topOf(row) - topOf(stage) + row.offsetHeight / 2 : 0;
+    actor.style.paddingTop = row ? `${Math.max(0, middle - who.offsetHeight / 2)}px` : '';
+  });
+}
+// after drawing the stage; and again whenever a bubble changes its size (the font has loaded, the window is resized)
+const bubbleWatch = new ResizeObserver(placeActors);
+function standActors() {
+  placeActors();
+  bubbleWatch.disconnect();
+  document.querySelectorAll('.stage, .stage .row').forEach(el => bubbleWatch.observe(el));
+}
