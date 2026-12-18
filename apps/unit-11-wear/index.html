@@ -525,6 +525,7 @@ document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault();
 
 // fetch every picture up front so nothing pops in during the lesson (and only drawn clothes are used)
 loadPictures();
+cheerPictures(() => allClothes().map(id => srcOf(clothesCard(id))));   // for the parachutes of shared/cheer.js
 
 render();
 </script>

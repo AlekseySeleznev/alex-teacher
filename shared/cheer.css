@@ -1,0 +1,45 @@
+/* The big shows of shared/cheer.js (loaded from there). The movement is in the script; here is only the look.
+   --c: the colour of a piece. */
+.cheer-show { position: absolute; inset: 0; overflow: hidden; transition: opacity .3s; }
+.cheer-show > * { position: absolute; }
+.cheer-show img { display: block; width: 100%; height: 100%; object-fit: contain; }
+
+.cheer-bit { width: 1.4vh; height: 2vh; border-radius: .2vh; background: var(--c); }
+.cheer-curl { width: 2.4vh; height: 10vh; color: var(--c); }
+.cheer-curl svg, .cheer-cone svg { display: block; width: 100%; height: 100%; }
+.cheer-cone { width: 20vh; height: 26vh; transform-origin: 50% 80%; }
+
+.cheer-rocket { width: 1vh; height: 7vh; margin-left: -.5vh; border-radius: .5vh; background: linear-gradient(var(--c), transparent); }
+.cheer-flash { width: 22vh; height: 22vh; margin: -11vh; border-radius: 50%; background: radial-gradient(#fff 0, var(--c) 30%, transparent 70%); }
+.cheer-spark { width: 2vh; height: 2vh; margin: -1vh; border-radius: 50%; background: var(--c); }
+.cheer-spark.small { width: 1.3vh; height: 1.3vh; margin: -.65vh; }
+
+.cheer-balloon { transform-origin: 50% 40%; }
+.cheer-pop-word { margin: -3vh 0 0 -5vh; width: 10vh; text-align: center; font-weight: 900; font-size: 4.4vh; color: #c9452a;
+  -webkit-text-stroke: 1vh #fffdf6; paint-order: stroke fill; }
+
+.cheer-tow { display: flex; align-items: center; white-space: nowrap; }
+.cheer-banner { padding: 1vh 5vh 1vh 4vh; font-weight: 900; font-size: 6vh; line-height: 1.2; color: #fff; background: #c9452a;
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 3vh 50%); padding-left: 6vh; }
+.cheer-rope { width: 7vh; height: .5vh; background: #3a2a1e; }
+.cheer-tow img { width: 22vh; height: auto; }
+
+.cheer-bubble { border-radius: 50%; border: .35vh solid color-mix(in srgb, var(--c) 60%, #fff);
+  background: radial-gradient(circle at 32% 26%, #fff 0 7%, transparent 12%), radial-gradient(circle at 50% 50%, #ffffff66 45%, color-mix(in srgb, var(--c) 38%, transparent) 100%); }
+.cheer-bubble.letter { display: grid; place-items: center; font-weight: 900; line-height: 1; color: var(--c);
+  background: radial-gradient(circle at 28% 22%, #fff 0 7%, transparent 11%), radial-gradient(circle at 50% 50%, #fffffff0 50%, color-mix(in srgb, var(--c) 35%, #fff) 100%); }
+
+.cheer-dim { inset: 0; background: #2b1f4a40; }
+.cheer-light { aspect-ratio: 1; border-radius: 50%; background: var(--c); filter: blur(.6vh); mix-blend-mode: multiply; }
+.cheer-ball { width: 17vh; }
+.cheer-ball i { display: block; width: .5vh; height: 3vh; margin: 0 auto; background: #3a2a1e; }
+.cheer-ball svg { display: block; width: 100%; }
+.cheer-ball .tiles { animation: cheer-tiles .9s steps(3) infinite; }
+@keyframes cheer-tiles { to { filter: brightness(1.25) hue-rotate(120deg); } }
+.cheer-note { font-size: 8vh; line-height: 1; font-weight: 900; color: var(--c); }
+
+.cheer-chute { width: 15vh; color: var(--c); transform-origin: 50% 0; }
+.cheer-chute svg { display: block; width: 100%; }
+.cheer-chute img { width: 11vh; height: 11vh; margin: -.6vh auto 0; padding: .6vh; background: #fff; border: .35vh solid #3a2a1e; border-radius: 1.2vh; }
+
+.cheer-snow { border-radius: 50%; background: #fff; border: .25vh solid #b9d3e6; }

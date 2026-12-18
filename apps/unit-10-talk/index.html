@@ -478,6 +478,8 @@ document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault();
 [['weather', WEATHER], ['activities', ACTIVITIES], ['things', THINGS]].forEach(([group, words]) =>
   Object.keys(words).forEach(id => { new Image().src = img(group, id); }));
 loadPracticePictures();
+// for the parachutes of shared/cheer.js
+cheerPictures(() => [['weather', WEATHER], ['activities', ACTIVITIES]].flatMap(([group, words]) => Object.keys(words).map(id => img(group, id))));
 
 render();
 </script>

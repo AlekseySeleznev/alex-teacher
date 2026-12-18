@@ -116,9 +116,12 @@ dialogue(s) or **Practice**, each with a drawn picture and a short label ("in pa
 - **A cheer for a right answer** (`shared/cheer.js`, called right after the render that shows it): the one
   who answered hops, the one who asked nods, a praise word is stamped (Great!, Well done!, Super! … never the
   same twice in a row) and now and then confetti bursts out of the right answer. At the end of an exercise or
-  a dialogue `cheer({ big: true })`: Sam and Alice hop, the title pops, confetti rains. About a second; it
-  never blocks Next and sits in its own layer, so a redraw does not replay it. The stamp goes on the
-  pictures' top-left corner, or beside the answers (`praiseBeside`) where the pictures reach the badges.
+  a dialogue `cheer({ big: true })`: Sam and Alice hop, the title pops and one of ten big shows plays (confetti,
+  fireworks, party poppers, balloons, a plane with a banner, letters in bubbles, the animals' parade, a disco, the
+  lesson's pictures on parachutes, a sleigh in December): shuffled, each once before any comes again, 3–6 seconds,
+  gone as soon as the teacher goes on. C plays the next one in turn. An app gives its pictures with
+  `cheerPictures(() => [srcs])`. A cheer never blocks Next and sits in its own layer, so a redraw does not
+  replay it. The stamp goes on the pictures' top-left corner, or beside the answers (`praiseBeside`) where the pictures reach the badges.
 - **Little surprises** (`shared/surprises.js`): now and then a robin, a butterfly, a paper plane, a balloon,
   the cat or the dog goes by, Sam or Alice leans in, or a snail sets off along the bottom. They live
   in a layer behind the app, so they never cover anything to read or press; they come only at calm moments
