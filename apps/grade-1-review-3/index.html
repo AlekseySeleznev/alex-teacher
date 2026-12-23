@@ -55,6 +55,8 @@ main { display: grid; grid-template-columns: 1fr 1.5fr 1fr; gap: 2vw; min-height
   main { display: contents; }
   #leo { grid-column: 1; grid-row: 2 / 5; }
   #mia { grid-column: 3; grid-row: 2 / 5; }
+  /* the name stays above the student picker in the corner */
+  main .person { padding-bottom: 3.5vh; }
   .centre { grid-column: 2; grid-row: 3; }
   #box { grid-column: 2; grid-row: 4; }
   /* a little smaller text and a height cap, so hats never touch the sentences */
@@ -242,8 +244,10 @@ const ROUNDS = [
     make: () => {
       const pairs = shuffle(CLOTHES.filter(c => c.plural));
       const items = shuffle([...pairs, pairs[0]]);
-      // half the questions get "yes"
-      const answers = shuffle(items.map((_, i) => i % 2 === 0));
+      // half the questions get "yes"; the thing that comes twice gets one "yes" and one "no", so no question is asked twice
+      let answers;
+      do answers = shuffle(items.map((_, i) => i % 2 === 0));
+      while (answers[items.indexOf(pairs[0])] === answers[items.lastIndexOf(pairs[0])]);
       return items.map((item, i) => {
         const yes = answers[i];
         const asked = yes ? item.owner : (item.owner === 'leo' ? 'mia' : 'leo');

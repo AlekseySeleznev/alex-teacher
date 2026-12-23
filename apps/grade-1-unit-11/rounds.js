@@ -1,50 +1,16 @@
-// Unit 11 (Grade 1): what each round shows. The engine is in app.js; words and pictures come from bank/grade-1/.
-// Colours always mean the same thing: green = like, red = don't, purple = one (It's, a), teal = many (They're, -s),
-// orange = a describing word. So the children can read the grammar before they can explain it.
+// Unit 11 (Grade 1): what each round shows. The engine is shared/grade-1-unit.js; words and pictures come from bank/grade-1/.
 
-const UNIT = BANK.units.find(u => u.grade === 1 && u.number === 11);
-const groupOf = (number, name) => BANK.units.find(u => u.grade === 1 && u.number === number).groups.find(g => g.name === name).words;
 const ZOO = groupOf(11, 'Zoo animals');
 const FARM = groupOf(10, 'Animals').filter(a => !['fish', 'snake'].includes(a.en)); // "fish" has no -s
 const BUDDIES = groupOf(10, 'Friends');
-const PERSON = {
-  leo: { en: 'Leo', like: 'bank/grade-1/images/people/leo.png', no: 'bank/grade-1/images/people/leo-no.png' },
-  mia: { en: 'Mia', like: 'bank/grade-1/images/people/mia.png', no: 'bank/grade-1/images/people/mia-no.png' },
-};
 const animal = en => ZOO.find(w => w.en === en) || FARM.find(w => w.en === en);
-const SIZE = { cat: .42, dog: .55, rabbit: .36, bird: .3 }; // Unit 10 animals beside the zoo ones
-const sizeOf = w => w.size || SIZE[w.en] || 1;
+Object.assign(SIZE, { cat: .42, dog: .55, rabbit: .36, bird: .3 }); // Unit 10 animals beside the zoo ones
 // a pencil is drawn by the app, so its colour and length can be chosen
 const pencil = (colour, long = true) => ({ en: 'pencil', article: 'a', pencil: colour, long });
 
-const shuffled = list => {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
-  return a;
-};
-const some = (list, n) => shuffled(list).slice(0, n);
-const oneOf = list => list[Math.floor(Math.random() * list.length)];
-const capital = w => w[0].toUpperCase() + w.slice(1);
-const one = w => `${w.article || 'a'} ${w.en}`;
-const many = w => `${w.en}s`;
-
-// ── pieces of a sentence ── plain text, say(text, colour) = always shown, gap(text, colour) = opens with the answer.
-// The text may be a list of [text, colour] bits.
-const say = (text, colour = 'plain') => ({ text, colour });
-const gap = (text, colour = 'plain') => ({ text, colour, gap: true });
-const oneBits = w => [[(w.article || 'a') + ' ', 'it'], [w.en, 'plain']]; // a + monkey
-const manyBits = w => [[w.en, 'plain'], ['s', 'they']];              // monkey + s
-const LIKE = [['I ', 'plain'], ['like', 'like']];
-const DONT = [['I ', 'plain'], ['don’t', 'no'], [' like', 'like']];
-const likeText = yes => (yes ? 'I like' : 'I don’t like');
 const isAre = n => (n === 1 ? 'It’s' : 'They’re');
 const isColour = n => (n === 1 ? 'it' : 'they');
 
-// ── wagons of the sentence train ── w(text, colour), hole = an empty place, part = a small wagon ('s, 're, s)
-const w = (text, colour = 'plain', more = {}) => ({ text, colour, ...more });
-const W = { I: w('I'), like: w('like', 'like'), dont: w('don’t', 'no'), hole: w('?', 'hole') };
-const nounWagon = a => w(manyBits(a), 'noun');
-const likeTrain = (a, yes, hidden) => [W.I, ...(yes ? [] : [hidden ? W.hole : W.dont]), W.like, nounWagon(a)];
 const isTrain = (n, adj, hidden) => [hidden ? W.hole : w(isAre(n), isColour(n)), w(adj, 'adj')];
 
 // ─────────────────────────── A · I like ───────────────────────────
@@ -55,8 +21,6 @@ const animals = () => shuffled(ZOO).map(a => ({
   lines: c => [[gap(oneBits(a)), ...(c.opened.has(1) ? ['   →   ', gapAt(2, manyBits(a))] : [])]],
   speech: c => (c.opened.has(2) ? `${many(a)}` : c.opened.has(0) ? one(a) : ''),
 }));
-// a gap with a fixed number (the "many" word is the third step, after the picture has grown)
-const gapAt = (i, text, colour) => ({ ...gap(text, colour), i });
 
 // 2 · One or many?: only heard: "a monkey" or "monkeys". One finger, or all fingers.
 const oneOrMany = () => {
@@ -99,8 +63,8 @@ const learnLike = () => {
     ] },
     // stays on the screen while the class writes in the book
     { kind: 'poster', columns: [
-      { who: 'leo', yes: true, train: likeTrain(s, true) },
-      { who: 'mia', yes: false, train: likeTrain(s, false) },
+      { who: 'leo', yes: true, word: s, train: likeTrain(s, true) },
+      { who: 'mia', yes: false, word: s, train: likeTrain(s, false) },
     ] },
   ];
 };
@@ -153,10 +117,7 @@ const buildTrain = () => {
   return list.map((a, i) => {
     const yes = i % 3 === 0;
     const train = likeTrain(a, yes);
-    const key = x => (typeof x.text === 'string' ? x.text : x.text.map(b => b[0]).join(''));
-    let loose = shuffled(train);
-    while (loose.every((x, k) => key(x) === key(train[k]))) loose = shuffled(train);
-    return { kind: 'build', word: a, count: 3, who: i % 2 ? 'mia' : 'leo', yes, train, loose, n: train.length,
+    return { kind: 'build', word: a, count: 3, who: i % 2 ? 'mia' : 'leo', yes, train, loose: mixed(train), n: train.length,
       speech: () => `${likeText(yes)} ${many(a)}.` };
   });
 };
@@ -337,3 +298,6 @@ const PARTS = {
   A: { title: [['I ', 'plain'], ['like', 'like'], [' monkeys.', 'plain']], pages: 'pp. 54–55' },
   B: { title: [['It’s', 'it'], [' / ', 'plain'], ['They’re', 'they'], [' ', 'plain'], ['big', 'adj'], ['.', 'plain']], pages: 'pp. 56–57' },
 };
+const COVER = ['monkey', 'elephant', 'giraffe', 'tiger', 'snake', 'frog'].map(animal);
+
+startUnit();

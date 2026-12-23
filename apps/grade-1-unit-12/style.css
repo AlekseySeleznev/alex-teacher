@@ -1,0 +1,9 @@
+/* Unit 12 (Grade 1): what only this unit needs; everything else is in shared/grade-1-unit.css. */
+:root { --ground: #f8dfca; } /* the food stands on a table, not on grass */
+
+/* long answers beside the picture */
+[data-kind="choose"] .choice { font-size: clamp(1.1rem, min(5.4vh, 2.8vw), 3.8rem); }
+
+/* My plate */
+.plates { grid-template: repeat(2, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); aspect-ratio: 2.6; }
+.option.liked { border-color: var(--like); } .option.not-liked { border-color: var(--no); }

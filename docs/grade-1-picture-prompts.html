@@ -241,12 +241,58 @@ Correct anatomy: two arms, two hands with five fingers. Nothing else in the pict
   },
 ];
 
+// ── the Starter, Units 1–9 and 12–15 (2026-12-23) ── the apps already have simple pictures drawn by a script; a painted one takes the same file name.
+const G1_STYLE_ATTACH = ['style-g1-things.jpg', 'style-g1-animals.jpg'];
+const CELLS = { 4: 'A grid of 2 columns and 2 rows', 6: 'A grid of 3 columns and 2 rows', 8: 'A grid of 4 columns and 2 rows', 5: 'One row of 5 cells' };
+const LIKE = 'Attached: pictures from the same book. Draw the new ones exactly in their style: the same paint, the same line, the same calm look. Do not repeat what is in them.';
+const LEO = 'Attached: the character sheet with Leo and Mia. Draw Leo EXACTLY as in it: the same face, hair, skin, red hat, mustard T-shirt with a green stripe, blue trousers, striped socks and brown shoes, the same proportions.';
+const MIA = 'Attached: the character sheet with Leo and Mia. Draw Mia EXACTLY as in it: the same face, two short bunches, skin, straw hat with an orange ribbon, orange dress with white dots, pink socks and teal shoes, the same proportions.';
+// items: [file name, what is in the cell]
+const sheetOf = (id, title, folder, what, items, { attach = G1_STYLE_ATTACH, like = LIKE, note } = {}) => ({
+  id: 'g1-' + id, tool: 'gemini', title: `${title} (${items.length})`, attach, note, files: `${folder}/${items.map(i => i[0]).join(', ')} (.webp)`,
+  text: `${STYLE}\n\n${like}\nCreate a sheet of ${items.length} ${what}. Landscape 3:2. ${CELLS[items.length]}, the same size cells, no lines between them, each picture centred in its cell and filling about 75% of it, a clear empty gap around every picture.\nLeft to right, top row first:\n${items.map((i, n) => `${n + 1}. ${i[1]}`).join('\n')}`,
+});
+const PEOPLE_NOTE = 'From the head to the waist, because the apps show them beside each other at the same size.';
+const DOES = [
+  [['run', 'running fast to the right'], ['jump', 'jumping up, both feet off the ground, arms up'], ['climb', 'climbing a short wooden ladder'], ['dance', 'dancing, one arm up, one knee up'], ['sing', 'singing with an open mouth, hands apart'], ['walk', 'walking calmly to the right']],
+  [['read', 'sitting at a small table, reading a blue book'], ['write', 'sitting at a small table, writing with a red pencil'], ['draw', 'sitting at a small table, drawing with a green crayon'], ['sleep', 'asleep in a small bed under a blue blanket, eyes closed'], ['cook', 'stirring a pot on a small cooker with a wooden spoon'], ['swim', 'swimming in a flat patch of blue water, head and arms seen']],
+  [['sit-down', 'sitting on a small chair, hands on the knees'], ['stand-up', 'standing up straight beside a small chair'], ['catch', 'catching a red-and-white ball with both hands'], ['look', 'looking far away, one hand above the eyes'], ['wait', 'standing still with the open palm held out: wait'], ['flap', 'flapping both arms like wings, feet on the ground']],
+  [['play-football', 'kicking a black-and-white football on a small strip of grass'], ['fly-a-kite', 'holding the string of a red, yellow, green and blue kite in the air'], ['make-a-sandcastle', 'kneeling on sand beside a sandcastle with a red flag, a spade in one hand'], ['go-in-a-boat', 'sitting in a small brown rowing boat on a strip of blue water'], ['find-shells', 'bending down to pick up a pink shell from the sand'], ['have-an-ice-lolly', 'holding a red-and-orange ice lolly near the mouth, smiling']],
+];
+const DOES_TITLE = ['actions 1', 'actions 2', 'actions 3', 'at the beach and in the park'];
+const JOBS_G1 = [
+  [['doctor-he', 'a man doctor: white coat, stethoscope'], ['doctor-she', 'a woman doctor: white coat, stethoscope'], ['nurse-she', 'a woman nurse: teal uniform and cap'], ['teacher-he', 'a man teacher holding an open book'], ['teacher-she', 'a woman teacher holding an open book'], ['vet-she', 'a woman vet: green top, holding a small brown puppy']],
+  [['policeman', 'a policeman: dark-blue uniform and cap, no writing'], ['policewoman', 'a policewoman: dark-blue uniform and cap, no writing'], ['fireman', 'a fireman: red helmet, mustard-yellow jacket'], ['pilot-he', 'a man pilot: white shirt, dark tie, pilot cap'], ['pilot-she', 'a woman pilot: white shirt, dark tie, pilot cap'], ['vet-he', 'a man vet: green top, holding a small cat']],
+  [['farmer-he', 'a man farmer: straw hat, checked shirt, a basket of vegetables'], ['farmer-she', 'a woman farmer: straw hat, checked shirt, a basket of vegetables'], ['postman', 'a postman: red cap, a bag full of letters, no writing'], ['zookeeper', 'a zookeeper: khaki shirt and hat, a small monkey on the arm'], ['astronaut-he', 'a man astronaut: white space suit, helmet open'], ['astronaut-she', 'a woman astronaut: white space suit, helmet open']],
+];
+const ROOM = (id, desc) => ({ id: 'g1-room-' + id, tool: 'gemini', title: 'Room: ' + id.replace('-', ' '), attach: G1_STYLE_ATTACH, files: `rooms/${id}.webp`,
+  text: `${STYLE.replace(/BACKGROUND:[^\n]*\n/, '')}\n\n${LIKE}\nCreate one whole scene that fills the picture to its edges. Landscape 16:9. ${desc} Nobody in it. The view is straight from the front, like a doll's house, with a wide free floor in the front third, because children will stand there. Few details, light colours.` });
+const ALL_UNITS = [
+  ...[['leo', LEO, 'Leo'], ['mia', MIA, 'Mia']].flatMap(([who, like, name]) => DOES.map((six, i) => sheetOf(`${who}-does-${i + 1}`, `${name}: ${DOES_TITLE[i]}`, 'actions', `pictures of ${name}, the whole body from the hat to the shoes, one action in each`, six.map(([f, d]) => [`${who}-${f}`, `${name} ${d}.`]),
+    { like, attach: ['add-g1-leo-mia.jpg'], note: i || who === 'mia' ? undefined : 'Start here: Units 14 and 15 use these the most. Check that every child has two arms and two legs.' }))),
+  sheetOf('family', 'The family: Units 6 and 8', 'family', 'people of one Thai family, each from the head to the waist, facing the viewer, all the same size', [['mum', 'Mum: long straight black hair, a dark-green jumper.'], ['dad', 'Dad: short black hair, a light-blue shirt.'], ['grandma', 'Grandma: grey hair in a bun, round glasses, a purple cardigan, a white necklace.'], ['grandpa', 'Grandpa: bald with grey hair at the sides, round glasses, a grey moustache, a green cardigan.'], ['aunt', 'Aunt: shoulder-length brown hair, a mustard-yellow jumper.'], ['uncle', 'Uncle: short black hair, a short beard, an orange shirt.']], { note: PEOPLE_NOTE }),
+  ...JOBS_G1.map((six, i) => sheetOf(`jobs-${i + 1}`, `Jobs ${i + 1}: Unit 4`, 'jobs', 'grown-ups, each from the head to the waist, facing the viewer, all the same size, friendly', six.map(([f, d]) => [f, d + '.']), { note: PEOPLE_NOTE + (i ? '' : ' A man and a woman with the same job wear the same clothes: only he or she is different.') })),
+  ROOM('kitchen', 'A kitchen: yellow wall, a window, teal cupboards, a cooker with a red pot, a white fridge.'),
+  ROOM('living-room', 'A living room: green wall, an orange sofa, a round red rug, a TV on a low table, a window.'),
+  ROOM('bedroom', 'A bedroom: lilac wall, a bed with a blue blanket, a yellow wardrobe, a teal rug, a window.'),
+  ROOM('bathroom', 'A bathroom: light-blue tiles, a white bath, a basin with a round mirror, a red towel.'),
+  ROOM('dining-room', 'A dining room: pink wall, a wooden table with four chairs and a bowl of fruit, a lamp above it, a window.'),
+  ROOM('garden', 'A garden: green grass, a tree on the left, a white fence, red and yellow flowers on the right, a blue sky with a sun.'),
+  sheetOf('park', 'The park: Unit 5', 'park', 'things from a playground, seen from the side, nobody on them', [['slide', 'a yellow slide with a blue ladder'], ['swing', 'a red swing frame with ONE green seat, the seat high enough for a toy under it'], ['seesaw', 'an orange seesaw on a blue stand, one end down'], ['tree', 'a round green tree with a brown trunk and free space under its leaves'], ['pool', 'a round paddling pool with blue water, seen a little from above'], ['net', 'a football goal with a white net']]),
+  sheetOf('school', 'School things: Units 1 and 2', 'things', 'school things', [['pen', 'a blue pen'], ['pencil', 'a red pencil'], ['rubber', 'a pink-and-blue rubber'], ['ruler', 'a yellow ruler with small lines and no numbers'], ['pencil-case', 'a green pencil case with a zip'], ['folder', 'a mustard-yellow folder with some paper in it']]),
+  sheetOf('toys', 'Toys: Units 2 and 5', 'things', 'toys', [['car', 'a green toy car from the side'], ['train', 'a red-and-blue toy engine from the side'], ['kite', 'a kite in four colours with a tail'], ['teddy', 'a brown teddy bear sitting'], ['plane', 'a small blue-and-orange toy plane from the side'], ['scooter', 'a red scooter from the side']]),
+  sheetOf('room-things', 'In the bedroom: Unit 13', 'things', 'things from a child\'s bedroom', [['bed', 'a small wooden bed with a blue blanket, from the side, with free space under it'], ['cupboard', 'a teal cupboard with two doors'], ['shelf', 'one empty wooden wall shelf'], ['rug', 'an oval rug with red, yellow and green rings'], ['toy-box', 'a red toy box with a yellow lid, closed'], ['toy-box-open', 'the same red toy box, open and empty']]),
+  sheetOf('food-1', 'Food 1: Unit 12', 'food', 'kinds of food', [['rice', 'a blue-and-white bowl of rice'], ['fish', 'a cooked fish on a white plate'], ['meat', 'a piece of roast meat on a white plate'], ['carrot', 'ONE orange carrot with green leaves'], ['bread', 'two slices of bread'], ['yogurt', 'a pot of yogurt with a spoon, no writing']], { note: 'One carrot, not three: the app puts three together by itself.' }),
+  sheetOf('food-2', 'Food and drinks 2: Units 1, 9 and 12', 'food', 'kinds of food and drink', [['milk', 'a glass of milk, with a thin dark-brown line round it, because the background is white'], ['juice', 'a glass of orange juice with a straw'], ['water', 'a glass of water, light blue'], ['ice-cream', 'an ice cream cone with two scoops'], ['grapes', 'a bunch of purple grapes'], ['pineapple', 'a whole pineapple']]),
+  sheetOf('beach', 'At the beach: Unit 15', 'beach', 'things from the beach', [['sandcastle', 'a sandcastle with a red flag'], ['bucket', 'a red bucket'], ['spade', 'a yellow spade'], ['shell', 'a pink shell'], ['crab', 'a red crab, friendly'], ['ice-lolly', 'a red-and-orange ice lolly']]),
+];
+
 const done = JSON.parse(localStorage.getItem('grade1PromptsDone') || '[]');
 const listBox = document.getElementById('list');
 const heading = text => { const h = document.createElement('h2'); h.textContent = text; listBox.appendChild(h); };
 heading('Unit 11 \u00b7 I like monkeys!');
-for (const sheet of [...UNIT_11, null, ...SHEETS]) {
-  if (!sheet) { heading('Earlier sheets'); continue; }
+for (const sheet of [...UNIT_11, 'The Starter, Units 1–9 and 12–15', ...ALL_UNITS, 'Earlier sheets', ...SHEETS]) {
+  if (typeof sheet === 'string') { heading(sheet); continue; }
   const box = document.createElement('section');
   box.className = 'sheet' + (done.includes(sheet.id) ? ' done' : '');
   const attach = (sheet.attach || []).map(f => `<span><img src="../prompts/midjourney/${f}" alt="">${f}</span>`).join('');

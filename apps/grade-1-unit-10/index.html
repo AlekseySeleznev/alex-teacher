@@ -398,7 +398,9 @@ function heSheIt() {
     } else if (kind === 'clothes') {
       // his or her own thing on the badge; "hasn't got" names one of the other child's things
       thing = any(CLOTHES.filter(c => c.owner === owner));
-      phrase = clothesPhrase(yes ? thing : any(CLOTHES.filter(c => c.owner !== owner)));
+      // both children have a green coat, so "He hasn't got a green coat" would be wrong
+      const own = CLOTHES.filter(c => c.owner === owner).map(clothesPhrase);
+      phrase = clothesPhrase(yes ? thing : any(CLOTHES.filter(c => !own.includes(clothesPhrase(c)))));
     } else {
       const n = word[kind];
       const counts = kind === 'legs' ? [4, 2] : [4, 3];

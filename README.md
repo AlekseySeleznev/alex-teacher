@@ -82,11 +82,14 @@ absent students from the pairs settings (`pairs_cfg_…`, `pairs_absent_…`). `
 calls `studentPicker.pick()` itself and shows the student on its stage (events `studentpicker:picked` and `studentpicker:closed`).
 
 `apps/grade-1-unit-11/` (I like monkeys!) is the example for a Grade 1 unit with an explanation: `rounds.js` holds the content,
-`app.js` the engine, and the "Learn" rounds explain the grammar without Thai (the sentence is a train, one colour has one meaning).
-What each round is for and how it goes with the book: `docs/grade-1-unit-11.md`.
+`shared/grade-1-unit.js` (+ `grade-1-unit.css`) is the engine of all these units, and the "Learn" rounds explain the grammar without Thai
+(the sentence is a train, one colour has one meaning). What each round is for and how it goes with the book: `docs/grade-1-unit-11.md`.
+The Starter (`grade-1-unit-0`) and Units 1–9 and 12–15 are made the same way. Their kinds of cards and the short way to write a sentence are in
+`shared/grade-1-kinds.js` (read its top before writing a `rounds.js`); notes for each unit: `docs/grade-1-units.md`, `docs/grade-1-unit-12.md`.
 
 Grade 1 pictures use their own colourful picture-book style (not the yellow one); prompts are in
 `docs/grade-1-picture-prompts.html`, pictures go in `bank/grade-1/images/`. Until a picture exists the app shows the emoji.
+Its `.webp` pictures were drawn by a script; a painted picture may take the same name.
 
 ## Test practice
 

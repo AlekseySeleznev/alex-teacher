@@ -9,15 +9,21 @@ addUnit({
   phonics: { sound: "Digraph: ch", words: ["chair, teacher, chick"] },
   groups: [
     { name: "My lunch box", from: "Review 3", words: [
-      { en: "sandwich", article: "a",  emoji: "🥪", image: "bank/grade-1/images/food/sandwich.png" },
+      { en: "sandwich", article: "a", plural: "sandwiches", emoji: "🥪", image: "bank/grade-1/images/food/sandwich.png" },
       { en: "drink",    article: "a",  emoji: "🧃", image: "bank/grade-1/images/food/drink.png" },
       { en: "pear",     article: "a",  emoji: "🍐", image: "bank/grade-1/images/food/pear.png" },
-      { en: "tomato",   article: "a",  emoji: "🍅", image: "bank/grade-1/images/food/tomato.png" },
+      { en: "tomato",   article: "a",  plural: "tomatoes", emoji: "🍅", image: "bank/grade-1/images/food/tomato.png" },
       { en: "banana",   article: "a",  emoji: "🍌", image: "bank/grade-1/images/food/banana.png" },
       { en: "biscuit",  article: "a",  emoji: "🍪", image: "bank/grade-1/images/food/biscuit.png" },
       { en: "orange",   article: "an", emoji: "🍊", image: "bank/grade-1/images/food/orange.png" },
       { en: "apple",    article: "an", emoji: "🍎", image: "bank/grade-1/images/food/apple.png" },
       { en: "egg",      article: "an", emoji: "🥚", image: "bank/grade-1/images/food/egg.png" },
+    ] },
+    { name: "More food", from: "Unit 9", words: [
+      { en: "pineapple", article: "a", emoji: "🍍", image: "bank/grade-1/images/food/pineapple.webp" },
+      { en: "grapes", pair: true, emoji: "🍇", image: "bank/grade-1/images/food/grapes.webp" },
+      { en: "cherries", pair: true, emoji: "🍒", image: "bank/grade-1/images/food/cherries.webp" },
+      { en: "lunch box", article: "a", plural: "lunch boxes", image: "bank/grade-1/images/things/lunch-box.webp" },
     ] },
   ],
   questions: [],
