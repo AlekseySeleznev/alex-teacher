@@ -1,5 +1,5 @@
 // Grade 1, Unit 14 (Class Book Unit 14, Grammar Friends 1 pp. 68–71). Edit freely.
-// The .webp pictures are drawn by our own script (_sources/grade-1/draw/); a better picture may take the same name.
+// The pictures of the actions are painted (2026-12-24), in the same style as Leo and Mia.
 addUnit({
   grade: 1,
   number: 14,

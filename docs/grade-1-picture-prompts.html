@@ -268,6 +268,7 @@ const JOBS_G1 = [
 ];
 const ROOM = (id, desc) => ({ id: 'g1-room-' + id, tool: 'gemini', title: 'Room: ' + id.replace('-', ' '), attach: G1_STYLE_ATTACH, files: `rooms/${id}.webp`,
   text: `${STYLE.replace(/BACKGROUND:[^\n]*\n/, '')}\n\n${LIKE}\nCreate one whole scene that fills the picture to its edges. Landscape 16:9. ${desc} Nobody in it. The view is straight from the front, like a doll's house, with a wide free floor in the front third, because children will stand there. Few details, light colours.` });
+const READY = ['g1-leo-does-1', 'g1-leo-does-2', 'g1-mia-does-1', 'g1-mia-does-2'];   // painted on 2026-12-24 and in the apps
 const ALL_UNITS = [
   ...[['leo', LEO, 'Leo'], ['mia', MIA, 'Mia']].flatMap(([who, like, name]) => DOES.map((six, i) => sheetOf(`${who}-does-${i + 1}`, `${name}: ${DOES_TITLE[i]}`, 'actions', `pictures of ${name}, the whole body from the hat to the shoes, one action in each`, six.map(([f, d]) => [`${who}-${f}`, `${name} ${d}.`]),
     { like, attach: ['add-g1-leo-mia.jpg'], note: i || who === 'mia' ? undefined : 'Start here: Units 14 and 15 use these the most. Check that every child has two arms and two legs.' }))),
@@ -294,7 +295,7 @@ const heading = text => { const h = document.createElement('h2'); h.textContent 
 heading('Unit 11 \u00b7 I like monkeys!');
 for (const sheet of [...UNIT_11, 'The Starter, Units 1–9 and 12–15', ...ALL_UNITS, 'Earlier sheets', ...SHEETS]) {
   if (typeof sheet === 'string') { heading(sheet); continue; }
-  if (sheet.ready) continue;
+  if (sheet.ready || READY.includes(sheet.id)) continue;
   const box = document.createElement('section');
   box.className = 'sheet' + (done.includes(sheet.id) ? ' done' : '');
   const attach = (sheet.attach || []).map(f => `<span><img src="../prompts/midjourney/${f}" alt="">${f}</span>`).join('');
