@@ -1,5 +1,5 @@
 // Grade 1, Unit 15 (Class Book Unit 15, Grammar Friends 1 pp. 72–75). Edit freely.
-// The .webp pictures are drawn by our own script (_sources/grade-1/draw/); a better picture may take the same name.
+// The pictures of the actions are painted (2026-12-24); the things at the beach are still drawn by our own script (_sources/grade-1/draw/).
 addUnit({
   grade: 1,
   number: 15,
