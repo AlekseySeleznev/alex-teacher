@@ -5,6 +5,8 @@ const FARM = groupOf(10, 'Animals').filter(a => !['fish', 'snake'].includes(a.en
 const BUDDIES = groupOf(10, 'Friends');
 const animal = en => ZOO.find(w => w.en === en) || FARM.find(w => w.en === en);
 Object.assign(SIZE, { cat: .42, dog: .55, rabbit: .36, bird: .3 }); // Unit 10 animals beside the zoo ones
+// two snakes that differ only in length (the short one is drawn on a canvas as wide as the long one)
+const snake = long => ({ ...animal('snake'), size: 1, image: `bank/grade-1/images/animals/snake-${long ? 'long' : 'short'}.webp` });
 // a pencil is drawn by the app, so its colour and length can be chosen
 const pencil = (colour, long = true) => ({ en: 'pencil', article: 'a', pencil: colour, long });
 
@@ -132,11 +134,11 @@ const aboutMe = () => some([...ZOO, ...FARM], 10).map(a => ({
 
 // 1 · Learn: what the words mean (arrows show the direction), then one → many: It's → They're, "big" does not change
 const learnBig = () => {
-  const e = animal('elephant'), g = animal('giraffe'), f = animal('frog'), s = animal('snake');
+  const e = animal('elephant'), g = animal('giraffe'), f = animal('frog');
   const q = (a, count, train) => ({ word: a, count, sized: true, train });
   return [
     { kind: 'compare', columns: [{ word: e, arrow: 'both', label: 'big' }, { word: f, arrow: 'both', label: 'little' }] },
-    { kind: 'compare', columns: [{ word: g, arrow: 'up', label: 'tall' }, { word: s, arrow: 'across', label: 'long' }] },
+    { kind: 'compare', columns: [{ word: g, arrow: 'up', label: 'tall' }, { word: snake(true), arrow: 'across', label: 'long' }] },
     { kind: 'compare', columns: [{ word: pencil('blue', true), arrow: 'across', label: 'long' }, { word: pencil('red', false), arrow: 'across', label: 'short' }] },
     { kind: 'learn', frames: [
       q(e, 1, isTrain(1, 'big')),
@@ -171,7 +173,7 @@ const WHICH = () => {
     [pencil('orange', true), 'long', pencil('orange', false), 'short'],
     [pencil(c1), c1, pencil(c2), c2],
     [animal('lion'), 'big', animal('parrot'), 'little'],
-    [animal('snake'), 'long', pencil('red', false), 'short'],
+    [{ ...snake(true), flat: true }, 'long', { ...snake(false), flat: true }, 'short'],
     [animal('bird'), 'blue', animal('frog'), 'green'],
     [animal('tiger'), 'orange', animal('elephant'), 'grey'],
   ]);

@@ -164,7 +164,7 @@ main { display: flex; align-items: center; justify-content: center; gap: 3vw; mi
 [data-kind="poster"] main, [data-kind="compare"] main { grid-row: 2 / 4; }
 
 /* who likes what */
-.table { display: grid; grid-template-columns: minmax(0, var(--name, 1.25fr)) repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: 1.25fr repeat(var(--rows, 4), 1fr); height: 100%; width: min(100%, 118vh); background: #fff; border: 6px solid var(--line); border-radius: 26px; overflow: hidden; }
+.table { display: grid; grid-template-columns: minmax(0, var(--name-col, 1.25fr)) repeat(var(--cols), minmax(0, 1fr)); grid-template-rows: 1.25fr repeat(var(--rows, 4), 1fr); height: 100%; width: min(100%, 118vh); background: #fff; border: 6px solid var(--line); border-radius: 26px; overflow: hidden; }
 .table > * { min-height: 0; min-width: 0; border-bottom: 3px solid var(--line); border-left: 3px solid var(--line); transition: opacity .3s, background .3s; }
 .table > .corner, .table > .who { border-left: 0; }
 .head { display: grid; place-items: center; padding: .6vh; background: var(--ground); }

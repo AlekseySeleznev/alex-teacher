@@ -30,8 +30,8 @@ ${tool('sound-toggle', 'Sounds', '🔔')}${tool('speak', 'Listen (S)', '🔊')}$
 // ── words ──
 const groupOf = (number, name) => BANK.units.find(u => u.grade === 1 && u.number === number).groups.find(g => g.name === name).words;
 const PERSON = {
-  leo: { en: 'Leo', like: 'bank/grade-1/images/people/leo.png', no: 'bank/grade-1/images/people/leo-no.png' },
-  mia: { en: 'Mia', like: 'bank/grade-1/images/people/mia.png', no: 'bank/grade-1/images/people/mia-no.png' },
+  leo: { en: 'Leo', ownThumb: true, calm: 'bank/grade-1/images/people/leo.png', like: 'bank/grade-1/images/people/leo-like.webp', no: 'bank/grade-1/images/people/leo-dont.webp' },
+  mia: { en: 'Mia', calm: 'bank/grade-1/images/people/mia.png', like: 'bank/grade-1/images/people/mia-like.webp', no: 'bank/grade-1/images/people/mia-dont.webp' },
 };
 const SIZE = {}; // a unit may add sizes for words of older units
 const sizeOf = w => w.size || SIZE[w.en] || 1;
@@ -109,10 +109,11 @@ function pic(word) {
 // one or more of the same thing; "sized" draws a frog small and an elephant big
 function herd(word, count = 1, sized = false, grow = false, least = 0) {
   if (count > 3) return crowd(word, count);
-  const box = el('div', 'herd' + (word.pencil ? ' stack' : ['', '', ' two', ' three'][count]));
+  const flat = word.pencil || word.flat;   // long and low: one above the other, as wide as the card
+  const box = el('div', 'herd' + (flat ? ' stack' : ['', '', ' two', ' three'][count]));
   // two overlap and three stand in a triangle, so each one keeps about the size a single animal would have
-  const size = sized && !word.pencil ? Math.max(sizeOf(word), least) : 1;
-  box.style.setProperty('--size', word.pencil ? 1 : Math.min(1, size * [0, 1, 1.12, 1.7][count]));
+  const size = sized && !flat ? Math.max(sizeOf(word), least) : 1;
+  box.style.setProperty('--size', flat ? 1 : Math.min(1, size * [0, 1, 1.12, 1.7][count]));
   for (let i = 0; i < count; i++) {
     const p = pic(word);
     if (grow && i) { p.classList.add('walk-in'); p.style.animationDelay = `${i * .18 - .18}s`; }
@@ -134,12 +135,13 @@ const faceSvg = yes => `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx
   <path d="${yes ? 'M28 59q22 24 44 0' : 'M28 73q22-24 44 0'}" fill="none" stroke="#2b2118" stroke-width="6" stroke-linecap="round"/></svg>`;
 function face(yes, cls = 'face') { const f = el('span', cls); f.innerHTML = faceSvg(yes); return f; }
 function mark(yes, cls = 'face') { const f = el('span', cls); f.innerHTML = markSvg(yes); return f; }
-// Leo or Mia, with a smile or without; the round face over the shoulder says the same from the back row
+// Leo or Mia, with a smile or without; the round face over the shoulder says the same from the back row.
+// Without the round face nothing is liked yet, so they just stand there.
 function person(who, yes, withFace = true) {
   const box = el('div', 'person ' + (yes ? 'yes' : 'no'));
   const img = el('img');
   img.alt = PERSON[who].en;
-  img.src = '../../' + PERSON[who][yes ? 'like' : 'no'];
+  img.src = '../../' + PERSON[who][!yes ? 'no' : withFace ? 'like' : 'calm'];
   box.appendChild(img);
   if (withFace) box.appendChild(face(yes));
   return box;
@@ -372,7 +374,7 @@ function likesTable({ people, cols, rows, marks }, { rowState = () => '', colSta
   const t = el('div', 'table');
   t.style.setProperty('--cols', cols.length);
   t.style.setProperty('--rows', people.length);
-  if (people.some(p => p.en.length > 5)) t.style.setProperty('--name', '1.8fr');       // Orange, Grandma
+  if (people.some(p => p.en.length > 5)) t.style.setProperty('--name-col', '1.8fr');   // Orange, Grandma (--name is the colour of a name)
   t.appendChild(el('span', 'corner'));
   cols.forEach((a, k) => {
     const h = el(colPress ? 'button' : 'span', `head ${colState(k)}`);
@@ -452,7 +454,7 @@ const DRAW = {
     if (now.who) {
       const p = person(now.who, now.yes);
       if (before && before.yes !== now.yes) p.classList.add('flip');
-      if (now.hand) p.appendChild(el('span', 'thumb', now.yes ? '👍' : '👎'));
+      if (now.hand && !PERSON[now.who].ownThumb) p.appendChild(el('span', 'thumb', now.yes ? '👍' : '👎'));
       parts.push(p);
     }
     const f = frameCard(now.word, now.count, now.sized, before && before.word === now.word && before.count < now.count);

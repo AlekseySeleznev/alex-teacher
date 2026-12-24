@@ -22,7 +22,7 @@ addUnit({
     ] },
     { name: "a or an", from: "Unit 1", words: [
       { en: "umbrella", article: "an", emoji: "☂️", image: "bank/grade-1/images/things/umbrella.webp" },
-      { en: "elephant", article: "an", emoji: "🐘" },
+      { en: "elephant", article: "an", emoji: "🐘", image: "bank/grade-1/images/animals/elephant.webp" },
       { en: "apple", article: "an", emoji: "🍎", image: "bank/grade-1/images/food/apple.png" },
       { en: "orange", article: "an", emoji: "🍊", image: "bank/grade-1/images/food/orange.png" },
       { en: "egg", article: "an", emoji: "🥚", image: "bank/grade-1/images/food/egg.png" },

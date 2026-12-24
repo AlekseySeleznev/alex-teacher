@@ -176,12 +176,13 @@ const MJ_STYLE = 'Children\u2019s picture-book illustration, flat shapes of pain
 const MJ_NO = 'cream background, beige background, paper texture background, scenery, ground, shadow, frame, text, letters, logo, signature, 3d, glossy, realistic fur, big shiny eyes';
 const mj = (desc, { sw = 200, ar = '1:1' } = {}) => `Pure white background. ${desc} ${MJ_STYLE} --ar ${ar} --sw ${sw} --no ${MJ_NO}`;
 const MJ_ATTACH = ['style-g1-animals.jpg', 'style-g1-things.jpg'];
-const animalCard = (id, title, desc, note) => ({ id: 'u11-mj-' + id, tool: 'mj', title, files: `animals/${id}.png`, attach: MJ_ATTACH, note, text: mj(desc) });
+const animalCard = (id, title, desc, note) => ({ id: 'u11-mj-' + id, ready: true, tool: 'mj', title, files: `animals/${id}.png`, attach: MJ_ATTACH, note, text: mj(desc) });
 const SIDE = 'whole body from the side, all four legs apart and easy to count, calm and friendly.';
 
 const UNIT_11 = [
+  // ready: made on 2026-12-24 (Gemini in Chrome) and in the apps; the Midjourney cards of the same animals are not needed any more
   {
-    id: 'u11-animals-1', tool: 'gemini', title: 'Zoo animals 1 (6): the ones to make first', attach: ['style-g1-animals.jpg'],
+    id: 'u11-animals-1', ready: true, tool: 'gemini', title: 'Zoo animals 1 (6): the ones to make first', attach: ['style-g1-animals.jpg'],
     files: 'animals/elephant, giraffe, monkey, lion, frog, polar-bear (.png)',
     note: 'Start here: Gemini made the first six animals, so this is the surest way to get the same hand. The lion, frog and polar bear come first because the app shows only their heads now.',
     text: `${STYLE}
@@ -192,7 +193,7 @@ Top row, left to right: 1. a big plain grey elephant with its trunk hanging down
 Bottom row, left to right: 4. a mustard-yellow lion with a big, long brown mane, whole body (4 legs)  5. a small leaf-green frog sitting, whole body (4 legs)  6. a big white polar bear, whole body (4 legs), with a thin closed dark-brown line all the way round its body, because the background is white too.`,
   },
   {
-    id: 'u11-animals-2', tool: 'gemini', title: 'Zoo animals 2 (6)', attach: ['style-g1-animals.jpg'],
+    id: 'u11-animals-2', ready: true, tool: 'gemini', title: 'Zoo animals 2 (6)', attach: ['style-g1-animals.jpg'],
     files: 'animals/tiger, zebra, parrot, seal, snake-long, snake-short (.png)',
     text: `${STYLE}
 
@@ -202,7 +203,7 @@ Top row, left to right: 1. a big orange tiger with black stripes, standing (4 le
 Bottom row, left to right: 4. a grey seal lying with its head up  5. a VERY LONG thin green snake, stretched out almost straight from the left edge of its cell to the right edge  6. a VERY SHORT green snake, the same thickness and pattern as the long one, but only one quarter of its length.`,
   },
   {
-    id: 'u11-leo-mia-like', tool: 'gemini', title: 'Leo and Mia: I like / I don\u2019t like (4)', attach: ['add-g1-leo-mia.jpg'],
+    id: 'u11-leo-mia-like', ready: true, tool: 'gemini', title: 'Leo and Mia: I like / I don\u2019t like (4)', attach: ['add-g1-leo-mia.jpg'],
     files: 'people/leo-like, leo-dont, mia-like, mia-dont (.png)',
     note: 'For now the app uses the old Leo and Mia with a turned-down mouth. With these the meaning can be read from the hands too.',
     text: `${STYLE}
@@ -217,7 +218,7 @@ Left to right:
 Correct anatomy: two arms, two hands with five fingers. Nothing else in the picture.`,
   },
   {
-    id: 'u11-mj-test', tool: 'mj', title: 'Style test: run it once, before anything else in Midjourney', attach: MJ_ATTACH,
+    id: 'u11-mj-test', ready: true, tool: 'mj', title: 'Style test: run it once, before anything else in Midjourney', attach: MJ_ATTACH,
     files: 'nothing to cut: send Claude the three best ones',
     note: 'Put both pictures in <b>Styles</b>; Add stays empty; Personalization and moodboards off. Run the prompt three times: with <code>--sw 100</code>, <code>--sw 200</code> and <code>--sw 400</code>. Lay the results beside style-g1-animals.jpg. The number that looks like the same hand is then used for every later Midjourney prompt; the ones below have 200.',
     text: mj('One big plain grey elephant standing, ' + SIDE),
@@ -293,6 +294,7 @@ const heading = text => { const h = document.createElement('h2'); h.textContent 
 heading('Unit 11 \u00b7 I like monkeys!');
 for (const sheet of [...UNIT_11, 'The Starter, Units 1–9 and 12–15', ...ALL_UNITS, 'Earlier sheets', ...SHEETS]) {
   if (typeof sheet === 'string') { heading(sheet); continue; }
+  if (sheet.ready) continue;
   const box = document.createElement('section');
   box.className = 'sheet' + (done.includes(sheet.id) ? ' done' : '');
   const attach = (sheet.attach || []).map(f => `<span><img src="../prompts/midjourney/${f}" alt="">${f}</span>`).join('');
