@@ -13,7 +13,7 @@ const PLACES5 = {
   tree: { a: .748, h: 510, under: [.79, 1.01, .25] },
   pool: { a: 1.905, h: 330, in: [.5, .46, .36, .66] },
   net: { a: 1.383, h: 390, in: [.5, .95, .36] },
-  'toy box': { a: .955, h: 400, in: [.5, .47, .38, .7], file: 'things/toy-box-open.webp', back: 'floor' },
+  'toy box': { a: 1.005, h: 400, in: [.5, .55, .38, .7], file: 'things/toy-box-open.webp', back: 'floor' },
 };
 const spotOf = (en, prep, x, y, h) => { const p = PLACES5[en], [px, py, ph] = p[prep]; return [x + (px - .5) * p.a * h, y - h + py * h, ph * h]; };
 // one thing of the park with somebody or something in, on or under it; what = null: only the place, with a ring where to look

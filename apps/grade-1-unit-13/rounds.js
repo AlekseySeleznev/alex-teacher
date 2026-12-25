@@ -6,11 +6,11 @@ const TOYS13 = ['ball', 'car', 'teddy', 'doll', 'kite', 'train', 'book'].map(thi
 
 // ── the bedroom ── every thing has its own places, so any mix of things looks right
 const PLACES = {
-  bed: [[170, 462, 225], [500, 462, 225]], cupboard: [[890, 455, 320]], shelf: [[185, 180, 66], [805, 180, 66]],
-  rug: [[720, 612, 130]], 'toy box': [[700, 474, 170]],
+  bed: [[163, 470, 205], [484, 470, 205]], cupboard: [[878, 455, 320]], shelf: [[185, 180, 66], [805, 180, 66]],
+  rug: [[720, 612, 130]], 'toy box': [[730, 480, 122]],
 };
 const FLOOR = [[[66, 606], [186, 606], [306, 606], [426, 606]], [[580, 596], [700, 596], [820, 596], [940, 596]]]; // two rows of toys
-const TALL = { ball: 100, car: 66, teddy: 112, doll: 112, kite: 118, train: 90, book: 96 };
+const TALL = { ball: 100, car: 66, teddy: 112, doll: 112, kite: 118, train: 80, book: 96 };
 function bedroom(has, more = {}) {
   let row = 0;
   const items = Object.entries(has).filter(([, n]) => n).sort(([a], [b]) => (PLACES[b] ? 1 : 0) - (PLACES[a] ? 1 : 0)).flatMap(([en, n]) => {
@@ -75,8 +75,8 @@ const mendThere = () => {
 };
 
 // ─────────────────────────── B · Is there …? ───────────────────────────
-const boxWith = x => scene(['toy-box-open'].map(() => [picture('', 'things/toy-box-open.webp'), 300, 560, 470]).concat([[x, 300, 330, 210, { cut: .8 }]]), { w: 600, h: 600 });
-const CLOSED = { ...scene([[thing('toy box'), 300, 560, 400]], { w: 600, h: 600, over: '<text x="300" y="150" font-size="130" font-weight="900" text-anchor="middle" fill="#b5277a">?</text>' }) };
+const boxWith = x => scene(['toy-box-open'].map(() => [picture('', 'things/toy-box-open.webp'), 300, 560, 470]).concat([[x, 300, 348, 210, { cut: .8 }]]), { w: 600, h: 600 });
+const CLOSED = { ...scene([[thing('toy box'), 300, 560, 285]], { w: 600, h: 600, over: '<text x="300" y="215" font-size="150" font-weight="900" text-anchor="middle" fill="#b5277a">?</text>' }) };
 const learnIsThere = () => {
   const ball = thing('ball'), car = thing('car'), kite = thing('kite'), leo = 'leo', mia = { who: 'mia', mirror: true };
   const open = boxWith(ball), q = askTrain13(ball), yes = 'like:Yes,|there|it:is.', no = 'no:No,|there|no:isn’t.';
@@ -104,9 +104,9 @@ const buildIsThere = () => some([...FURNITURE, ...TOYS13], 6).flatMap((x, i) => 
 
 // in, on, under: from Unit 5, now inside There's …
 const WHERE13 = {
-  under: x => scene([['bed', 420, 470, 380, {}], [x, 420, 520, 110]], { back: 'floor' }),
-  on: x => scene([['bed', 420, 520, 380], [x, 520, 330, 170]], { back: 'floor' }),
-  in: x => scene([[picture('', 'things/toy-box-open.webp'), 500, 530, 440], [x, 500, 318, 200, { cut: .8 }]], { back: 'floor' }),
+  under: x => scene([['bed', 420, 500, 420], [x, 420, 512, 98]], { back: 'floor' }),
+  on: x => scene([['bed', 420, 520, 380], [x, 500, 322, 170]], { back: 'floor' }),
+  in: x => scene([[picture('', 'things/toy-box-open.webp'), 500, 530, 440], [x, 500, 332, 200, { cut: .8 }]], { back: 'floor' }),
 };
 const whereIs = () => shuffled(['in', 'on', 'under', 'in', 'on', 'under', oneOf(['in', 'on']), 'under']).map((p, i) => {
   const x = [...TOYS13, ...TOYS13][i];

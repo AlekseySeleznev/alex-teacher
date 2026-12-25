@@ -28,7 +28,7 @@ const answer0 = (kind, x) => ({ name: () => tagged0(x), who: () => tagged0(x), h
 
 // a birthday cake with n candles
 function cake(n) {
-  const gap0 = Math.min(66, 430 / Math.max(n, 1)), x = i => 400 + (i - (n - 1) / 2) * gap0, y = i => 218 + 14 * (1 - ((x(i) - 400) / 215) ** 2);
+  const gap0 = Math.min(66, 430 / Math.max(n, 1)), x = i => 400 + (i - (n - 1) / 2) * gap0, y = i => 226 + 12 * (1 - ((x(i) - 400) / 215) ** 2);
   const candle = i => `<g transform="translate(${x(i)} ${y(i)})"><rect x="-9" y="-92" width="18" height="92" rx="5" fill="${['#d8452a', '#2f9e44', '#2458a8', '#e08a1e'][i % 4]}"/><path d="M-9 -66l18 -12v14l-18 12zM-9 -34l18 -12v14l-18 12z" fill="#fff" opacity=".6"/><path d="M0 -92v-10" stroke="#5a4632" stroke-width="4"/><path d="M0 -142q22 26 0 42q-22 -16 0 -42z" fill="#f2b431"/><path d="M0 -122q10 12 0 20q-10 -8 0 -20z" fill="#e2622c"/></g>`;
   return scene([put('things/cake.webp', 400, 520, 330), ...Array.from({ length: n }, (_, i) => candle(i))], { w: 800, h: 540 });
 }
