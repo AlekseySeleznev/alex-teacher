@@ -1,6 +1,6 @@
 // Grade 1, Unit 4 (Class Book Unit 4, Grammar Friends 1 pp. 22–25). Edit freely.
 // "he" / "she": which pictures there are (jobs/<word>-he.webp, jobs/<word>-she.webp; words with one picture have no -he / -she).
-// The .webp pictures are drawn by our own script (_sources/grade-1/draw/); a better picture may take the same name.
+// The jobs are painted (2026-12-25), in the same style as Leo and Mia. A new picture needs a clear shadow too (Unit 4, Shadows).
 addUnit({
   grade: 1,
   number: 4,

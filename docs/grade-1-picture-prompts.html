@@ -268,7 +268,7 @@ const JOBS_G1 = [
 ];
 const ROOM = (id, desc) => ({ id: 'g1-room-' + id, tool: 'gemini', title: 'Room: ' + id.replace('-', ' '), attach: G1_STYLE_ATTACH, files: `rooms/${id}.webp`,
   text: `${STYLE.replace(/BACKGROUND:[^\n]*\n/, '')}\n\n${LIKE}\nCreate one whole scene that fills the picture to its edges. Landscape 16:9. ${desc} Nobody in it. The view is straight from the front, like a doll's house, with a wide free floor in the front third, because children will stand there. Few details, light colours.` });
-const READY = [...[1, 2, 3, 4].flatMap(n => ['g1-leo-does-' + n, 'g1-mia-does-' + n]), 'g1-beach', 'g1-family'];   // painted on 2026-12-24 and 25, in the apps
+const READY = [...[1, 2, 3, 4].flatMap(n => ['g1-leo-does-' + n, 'g1-mia-does-' + n]), 'g1-beach', 'g1-family', 'g1-jobs-1', 'g1-jobs-2', 'g1-jobs-3'];   // painted on 2026-12-24 and 25, in the apps
 const ALL_UNITS = [
   ...[['leo', LEO, 'Leo'], ['mia', MIA, 'Mia']].flatMap(([who, like, name]) => DOES.map((six, i) => sheetOf(`${who}-does-${i + 1}`, `${name}: ${DOES_TITLE[i]}`, 'actions', `pictures of ${name}, the whole body from the hat to the shoes, one action in each`, six.map(([f, d]) => [`${who}-${f}`, `${name} ${d}.`]),
     { like, attach: ['add-g1-leo-mia.jpg'], note: i || who === 'mia' ? undefined : 'Start here: Units 14 and 15 use these the most. Check that every child has two arms and two legs.' }))),

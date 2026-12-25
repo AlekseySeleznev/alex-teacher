@@ -5,7 +5,7 @@ const JOBS = BANK.units.find(u => u.grade === 1 && u.number === 4).groups[0].wor
 // one person with a job: g = 'he' or 'she'
 const job = (x, g) => ({ ...x, g, image: x.he && x.she ? `${IMAGES}jobs/${x.en}-${g}.webp` : x.image });
 const MEN = JOBS.filter(x => x.he).map(x => job(x, 'he')), WOMEN = JOBS.filter(x => x.she).map(x => job(x, 'she'));
-const both = n => shuffled([...some(MEN, Math.ceil(n / 2)), ...some(WOMEN, Math.floor(n / 2))]);
+const both = (n, ok = () => true) => shuffled([...some(MEN.filter(ok), Math.ceil(n / 2)), ...some(WOMEN.filter(ok), Math.floor(n / 2))]);
 const G = { he: { big: '<he:He>', small: '<he:he>', wagon: 'he:He', low: 'he:he', other: 'she' }, she: { big: '<she:She>', small: '<she:she>', wagon: 'she:She', low: 'she:she', other: 'he' } };
 const aJob = x => `<it:${x.article}> ${x.en}`;
 const isText4 = x => `${G[x.g].big}<it:’s> ${aJob(x)}.`;
@@ -15,7 +15,7 @@ const askTrain4 = (x, g = x.g) => `it:Is|${G[g].low}|noun:${x.article} ${x.en}?`
 const short4 = (g, yes) => (yes ? `Yes, ${G[g].small} <it:is>.` : `No, ${G[g].small} <no:isn’t>.`);
 const shortTrain4 = (g, yes) => (yes ? `like:Yes,|${G[g].low}|it:is.` : `no:No,|${G[g].low}|no:isn’t.`);
 const SHORT4 = g => [`like:Yes, ${g} is.`, `no:No, ${g} isn’t.`];
-// another job for the same he or she; a picture of a vet also looks like a doctor (a white coat), so these two never meet
+// another job for the same he or she; a vet and a doctor, a pilot and a policeman look alike, so they never meet
 const NEAR = { doctor: ['vet', 'nurse'], vet: ['doctor'], nurse: ['doctor'], zookeeper: ['farmer', 'vet'], farmer: ['zookeeper'], policeman: ['pilot'], policewoman: ['pilot'], pilot: ['policeman', 'policewoman'], postman: ['policeman'] };
 const otherJob = x => oneOf((x.g === 'he' ? MEN : WOMEN).filter(y => y.en !== x.en && !(NEAR[x.en] || []).includes(y.en)));
 
@@ -61,9 +61,11 @@ const learnIsHe = () => {
       { pic: nurse, rows: [{ t: askTrain4(nurse) }, { t: shortTrain4('she', true), mark: true }, { t: shortTrain4('she', false), mark: false }] }),
   ];
 };
-const asks4 = n => { const l = both(n); return halfTrue(n).map((yes, i) => ({ x: l[i], yes, about: yes ? l[i] : otherJob(l[i]) })); };
+const asks4 = (n, ok) => { const l = both(n, ok); return halfTrue(n).map((yes, i) => ({ x: l[i], yes, about: yes ? l[i] : otherJob(l[i]) })); };
 const yesNo4 = () => asks4(10).map(({ x, yes, about }) => quiz([x], `${ask4(about, x.g)}   {${short4(x.g, yes)}}`, SHORT4(x.g), yes ? 0 : 1));
-const shadows4 = () => asks4(8).map(({ x, yes, about }) => peek(x, `${ask4(about, x.g)}   {${short4(x.g, yes)}}`, 'shadow'));
+// the shadow of these four is only a head and shoulders: nobody can say the job
+const PLAIN_SHADOW = ['doctor', 'vet', 'housewife', 'pupil'];
+const shadows4 = () => asks4(8, x => !PLAIN_SHADOW.includes(x.en)).map(({ x, yes, about }) => peek(x, `${ask4(about, x.g)}   {${short4(x.g, yes)}}`, 'shadow'));
 const buildIsHe = () => asks4(8).map(({ x, yes, about }, i) => (i % 2 ? order([x], shortTrain4(x.g, yes), { text: ask4(about, x.g) }) : order([{ who: kids(i / 2)[0], thumb: '❓' }, x], askTrain4(x))));
 const mendIsHe = () => asks4(9).map(({ x, yes, about }, i) => [
   () => fix([{ who: 'leo', thumb: '❓' }, x], `it:Is|[${G[x.g].low}/${G[G[x.g].other].low}]|noun:${x.article} ${x.en}?`),
