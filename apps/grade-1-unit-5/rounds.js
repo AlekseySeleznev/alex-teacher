@@ -5,14 +5,14 @@ const PARK = BANK.units.find(u => u.grade === 1 && u.number === 5).groups[0].wor
 const TOYS5 = ['ball', 'teddy', 'doll', 'car', 'train', 'kite'];
 
 // ── the park ── a = width : height of the picture; in / on / under = where a toy goes: [x, y, height] as parts of the picture,
-// + cut (how much of the toy is seen) or 'behind' (the toy is drawn first)
+// + cut (how much of the toy is seen)
 const PLACES5 = {
-  swing: { a: .904, h: 470, on: [.505, .655, .29], under: [.505, 1.01, .24] },
-  slide: { a: 1.012, h: 450, on: [.37, .69, .25], under: [.58, 1.01, .27] },
-  seesaw: { a: 2.675, h: 240, on: [.27, .53, .52], under: [.82, 1.02, .5] },
-  tree: { a: .857, h: 500, under: [.78, 1.01, .25] },
-  pool: { a: 1.877, h: 330, in: [.5, .64, .36, .66] },
-  net: { a: 1.219, h: 390, in: [.5, .97, .36, 'behind'] },
+  swing: { a: 1.079, h: 470, on: [.5, .665, .28], under: [.5, 1, .26] },
+  slide: { a: 1.17, h: 450, on: [.4, .65, .2], under: [.625, 1, .27] },
+  seesaw: { a: 2.336, h: 270, on: [.32, .66, .46], under: [.82, 1.02, .46] },
+  tree: { a: .748, h: 510, under: [.79, 1.01, .25] },
+  pool: { a: 1.905, h: 330, in: [.5, .46, .36, .66] },
+  net: { a: 1.383, h: 390, in: [.5, .95, .36] },
   'toy box': { a: .955, h: 400, in: [.5, .47, .38, .7], file: 'things/toy-box-open.webp', back: 'floor' },
 };
 const spotOf = (en, prep, x, y, h) => { const p = PLACES5[en], [px, py, ph] = p[prep]; return [x + (px - .5) * p.a * h, y - h + py * h, ph * h]; };
@@ -24,8 +24,7 @@ function placed(en, prep, what, x, y, h, big) {
   if (big) th *= big;
   if (!what) return [here, `<ellipse cx="${tx}" cy="${ty - th / 2}" rx="${th * .72}" ry="${th * .66}" fill="#fff" fill-opacity=".55" stroke="#d8452a" stroke-width="${h / 45}" stroke-dasharray="${h / 22} ${h / 30}"/>`];
   const tall = KID[what] ? { swing: 1.75, slide: 1.45, tree: 1.9, pool: 1.25 }[en] || 1 : 1;
-  const it = put(what, tx, ty, th * tall, typeof more === 'number' ? { cut: KID[what] ? .5 : more } : {});
-  if (more === 'behind') return [it, here];
+  const it = put(what, tx, ty, th * tall, more ? { cut: KID[what] ? .5 : more } : {});
   return [here, it, prep === 'in' && en === 'pool' ? `<path d="M${tx - th * .8} ${ty}q${th * .2}-${th * .14} ${th * .4} 0t${th * .4} 0 ${th * .4} 0 ${th * .4} 0" fill="none" stroke="#fff" stroke-width="${h / 48}" stroke-linecap="round"/>` : ''];
 }
 const look5 = (en, prep, what) => ({ ...scene(placed(en, prep, what, 450, 535, PLACES5[en].h), { back: PLACES5[en].back || 'park', w: 900 }), key: [en, prep, what].join() });
@@ -97,7 +96,7 @@ const whichPicture = () => Array.from({ length: 7 }, (_, i) => { // the same two
   return grid(`The ${what}<it:’s> <place:${options[k].prep}> the ${options[k].en}.`, options.map(x => look5(x.en, x.prep, what)), k);
 });
 // the whole park: five toys, one question after another about the same picture
-const BIG = { slide: [215, 420, 350], swing: [560, 420, 360], tree: [1010, 330, 300], pool: [330, 640, 200], seesaw: [900, 610, 190] };
+const BIG = { slide: [205, 420, 335], swing: [622, 420, 350], tree: [1010, 455, 350], pool: [330, 640, 200], seesaw: [880, 645, 178] };
 function park(all, ring) {
   const items = Object.keys(BIG).flatMap(en => { const here = all.filter(t => t.s.en === en); const base = placed(en, null, null, ...BIG[en]); return [...base, ...here.flatMap(t => placed(en, t.s.prep, t.what, ...BIG[en], 1.3).slice(1))]; });
   const r = ring && spotOf(ring.s.en, ring.s.prep, ...BIG[ring.s.en]).map((v, i) => (i === 2 ? v * 1.3 : v));

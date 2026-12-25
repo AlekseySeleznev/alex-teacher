@@ -14,7 +14,7 @@ addUnit({
       { en: "rice", mass: true, emoji: "🍚", image: "bank/grade-1/images/food/rice.webp" },
       { en: "meat", mass: true, emoji: "🥩", image: "bank/grade-1/images/food/meat.webp" },
       { en: "carrot", article: "a", emoji: "🥕", image: "bank/grade-1/images/food/carrot.webp" },
-      { en: "yogurt", mass: true, image: "bank/grade-1/images/food/yogurt.svg" },
+      { en: "yogurt", mass: true, image: "bank/grade-1/images/food/yogurt.webp" },
       { en: "fish", mass: true, emoji: "🐟", image: "bank/grade-1/images/food/fish.webp" },
       { en: "bread", mass: true, emoji: "🍞", image: "bank/grade-1/images/food/bread.webp" },
       { en: "ice cream", mass: true, emoji: "🍦", image: "bank/grade-1/images/food/ice-cream.webp" },

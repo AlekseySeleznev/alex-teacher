@@ -1,5 +1,5 @@
 // Grade 1, Unit 5 (Class Book Unit 5, Grammar Friends 1 pp. 26–29). Edit freely.
-// The .webp pictures are drawn by our own script (_sources/grade-1/draw/); a better picture may take the same name.
+// The park is painted (2026-12-25). A new picture of a park thing needs new places for the toys: PLACES5 in apps/grade-1-unit-5/rounds.js.
 addUnit({
   grade: 1,
   number: 5,
