@@ -90,10 +90,11 @@ const learnS6 = () => {
 };
 // four people, four things, four strings in a tangle
 const STRING = ['#d8452a', '#2458a8', '#2f9e44', '#7d55a5'];
-function tangle(people, things, to, only) {
-  const y = i => 78 + i * 148, lines = people.map((_, i) => (only !== undefined && only !== i ? '' : `<path d="M200 ${y(i)}C620 ${y(i) - 40} 480 ${y(to[i]) + 40} 880 ${y(to[i])}" fill="none" stroke="#fff" stroke-width="20"/><path d="M200 ${y(i)}C620 ${y(i) - 40} 480 ${y(to[i]) + 40} 880 ${y(to[i])}" fill="none" stroke="${STRING[i]}" stroke-width="10" stroke-linecap="round"/>`));
+function tangle(people, things, to, only) {   // the people stand above, their things lie below
+  const x = i => 250 + i * 400, path = i => `M${x(i)} 316C${x(i) - 40} 470 ${x(to[i]) + 40} 400 ${x(to[i])} 545`;
+  const lines = people.map((_, i) => (only !== undefined && only !== i ? '' : `<path d="${path(i)}" fill="none" stroke="#fff" stroke-width="30"/><path d="${path(i)}" fill="none" stroke="${STRING[i]}" stroke-width="16" stroke-linecap="round"/>`));
   const fade = i => (only === undefined || only === i ? 1 : .25);
-  return scene([...lines, ...people.map((x, i) => put(KID[x] ? x : x.en, 110, y(i) + 68, KID[x] ? 78 : 136, { cut: KID[x] ? .47 : 1, fade: fade(i) })), ...things.map((t, i) => put(t.en, 970, y(i) + 58, t.en === 'pencil case' ? 74 : 116, { fade: fade(to.indexOf(i)) }))], { w: 1080, h: 610 });
+  return scene([...lines, ...people.map((p, i) => put(KID[p] ? p : p.en, x(i), 306, KID[p] ? 150 : 284, { cut: KID[p] ? .47 : 1, fade: fade(i) })), ...things.map((t, i) => put(t.en, x(i), 772, t.en === 'pencil case' ? 160 : 224, { fade: fade(to.indexOf(i)) }))], { w: 1700, h: 790 });
 }
 const whose = () => [0, 1].flatMap(() => {
   const people = some(PEOPLE6, 4), things = some(THINGS6, 4); let to; do to = shuffled([0, 1, 2, 3]); while (to.filter((x, i) => x === i).length > 1);
@@ -113,7 +114,7 @@ const ROUNDS = {
     { title: 'My family', icon: '👨‍👩‍👧', flow: 'steps', make: familyWords, hint: 'Say it together' },
     { title: 'Learn', icon: '🚂', flow: 'steps', make: learnIm, learn: true, hint: 'I’m: hand on your heart · You’re: open hand' },
     { title: 'Who is it?', icon: '👂', flow: 'listen', make: whoTalks, hint: 'Who says it? · show 1, 2, 3 or 4 fingers' },
-    { title: 'I’m or You’re?', icon: '👉', flow: 'class', make: imOrYoure, hint: 'Look at the hand 👈 👉 and say it' },
+    { title: 'I’m or You’re?', icon: '👉', flow: 'class', make: imOrYoure, hint: 'Look at the hand and say it' },
     { title: 'are or aren’t?', icon: '🙅', flow: 'class', make: areOrArent, hint: 'Look who it is · You’re or You aren’t?' },
     { title: 'Build the train', icon: '🧩', flow: 'student', make: buildIm, hint: 'Click the words in order' },
     { title: 'Mend the train', icon: '🔧', flow: 'student', make: mendIm, hint: 'Which wagon is right?' },

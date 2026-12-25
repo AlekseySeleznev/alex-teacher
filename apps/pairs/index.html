@@ -4,588 +4,173 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Pair Maker</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/tools.css">
 <style>
-*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  .setup, .result { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 2vh; }
+  .classes { display: flex; flex-wrap: wrap; gap: .7vw; align-items: center; }
+  .setup h2 { font-size: clamp(22px, 5vh, 56px); font-weight: 900; }
+  .setup .num-grid { flex: 1; min-height: 0; grid-auto-rows: minmax(44px, 15vh); align-content: center; }
+  .key { display: inline-flex; align-items: center; gap: .35em; margin-left: 1.2em; } .key i { width: .9em; height: .9em; border: .45vh solid var(--boy); border-radius: .3em; background: #fff; } .key .girl { border-color: var(--girl); }
 
-:root {
-  --bg: #14152b;
-  --surface: #1d1f3d;
-  --card: #262a52;
-  --line: #34386a;
-  --accent3: #2dd4bf;
-  --accent4: #818cf8;
-  --text: #f3f4f6;
-  --muted: #9ca3af;
-  --boy: #86bff7;
-  --girl: #f4a9cb;
-  --radius: 18px;
-  --shadow: 0 8px 28px rgba(0,0,0,0.35);
-}
-
-html, body {
-  min-height: 100%;
-  font-family: 'Segoe UI', 'Arial Rounded MT Bold', Arial, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  user-select: none;
-}
-.hidden { display: none !important; }
-button { font-family: inherit; color: inherit; cursor: pointer; }
-
-.screen { display: none; min-height: 100vh; padding: 20px; }
-.screen.active { display: flex; flex-direction: column; align-items: center; }
-
-/* ---------- start screen ---------- */
-#screen-start {
-  justify-content: center; gap: 24px;
-  background: radial-gradient(circle at 25% 20%, #24274f 0%, #14152b 62%);
-}
-.logo {
-  font-size: clamp(2.6rem, 7vw, 4.4rem); font-weight: 900; text-align: center;
-  background: linear-gradient(90deg, var(--accent3), var(--accent4));
-  -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
-}
-.subtitle { color: var(--muted); font-size: 1.1rem; text-align: center; }
-.class-picker { display: flex; gap: 18px; flex-wrap: wrap; justify-content: center; }
-.class-btn {
-  min-width: 170px; padding: 26px 30px; border-radius: var(--radius);
-  border: 3px solid transparent; background: linear-gradient(135deg, var(--card), var(--surface));
-  box-shadow: var(--shadow); transition: transform .15s, border-color .15s;
-}
-.class-btn:hover { transform: translateY(-3px); border-color: var(--accent3); }
-.class-btn .cn { display: block; font-size: 2.2rem; font-weight: 800; }
-.class-btn .cs { display: block; margin-top: 6px; font-size: .9rem; color: var(--muted); }
-
-/* ---------- main screen ---------- */
-#screen-main { gap: 14px; padding: 16px; }
-.topbar {
-  width: 100%; max-width: 1100px; display: flex; align-items: center;
-  justify-content: space-between; gap: 12px; flex-wrap: wrap;
-}
-.top-actions { display: flex; gap: 8px; }
-.icon-btn {
-  font-size: 1.3rem; width: 46px; height: 46px; border-radius: 14px; border: none;
-  background: var(--surface);
-}
-.icon-btn:hover { background: var(--card); }
-.class-label { font-size: 1.6rem; font-weight: 800; color: var(--accent4); }
-.summary { color: var(--muted); font-size: .98rem; background: var(--surface); padding: 7px 16px; border-radius: 999px; }
-
-.view { width: 100%; max-width: 1100px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
-.view h2 { font-size: 1.7rem; margin-top: 6px; }
-.hint { color: var(--muted); }
-.legend { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: .95rem; }
-.dot { width: 14px; height: 14px; border-radius: 50%; display: inline-block; }
-.dot.boy { background: var(--boy); }
-.dot.girl { background: var(--girl); margin-left: 8px; }
-
-.num-grid {
-  width: 100%; max-width: 860px; display: grid; gap: 10px;
-  grid-template-columns: repeat(auto-fill, minmax(64px, 1fr));
-}
-.num {
-  height: 60px; border-radius: 14px; border: 3px solid transparent;
-  font-size: 1.35rem; font-weight: 800; background: var(--surface);
-  transition: transform .12s, opacity .2s, background .2s;
-}
-.num.boy { border-color: var(--boy); }
-.num.girl { border-color: var(--girl); }
-.num:hover { transform: translateY(-2px); }
-.num.absent { opacity: .35; text-decoration: line-through; background: transparent; }
-
-.setup-actions, .result-actions { display: flex; gap: 14px; align-items: center; flex-wrap: wrap; justify-content: center; margin-top: 8px; }
-.big-btn {
-  font-size: 1.5rem; font-weight: 800; padding: 22px 46px; border-radius: 22px; border: none;
-  background: linear-gradient(135deg, var(--accent3), var(--accent4)); color: #0c1b2a;
-  box-shadow: var(--shadow); transition: transform .15s;
-}
-.big-btn:hover { transform: translateY(-2px); }
-.big-btn.small { font-size: 1.15rem; padding: 14px 30px; border-radius: 16px; }
-.ghost-btn {
-  font-size: 1rem; font-weight: 700; padding: 12px 22px; border-radius: 14px;
-  border: 2px solid var(--line); background: transparent; color: var(--muted);
-}
-.ghost-btn:hover { border-color: var(--accent3); color: var(--text); }
-
-/* ---------- result ---------- */
-.status { min-height: 1.6em; color: var(--muted); font-size: 1.05rem; }
-.pair-grid {
-  width: 100%; display: grid; gap: 14px;
-  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-}
-.pair-card {
-  position: relative;
-  border: 2px dashed var(--line); border-radius: var(--radius); padding: 10px 12px 12px;
-  min-height: 104px; background: transparent;
-  transition: opacity .7s ease, transform .7s ease, background .7s ease, border-color .7s ease;
-}
-.pair-card.pending > * { opacity: 0; transform: translateY(8px); }
-.pair-card > * { transition: opacity .7s ease, transform .7s ease; }
-.pair-card.shown { border: 2px solid transparent; background: var(--surface); box-shadow: var(--shadow); }
-.pair-card.shown { cursor: pointer; }
-.pair-card.shown:hover { border-color: var(--accent3); }
-.pair-card.done { background: transparent; box-shadow: none; border-color: var(--line); }
-.pair-card.done .pair-chips, .pair-card.done .pair-title { opacity: .35; }
-.done-badge {
-  display: none; position: absolute; top: 8px; right: 10px; align-items: center; gap: 4px;
-  font-size: .8rem; font-weight: 800; color: #0c1b2a; background: var(--accent3);
-  padding: 3px 10px; border-radius: 999px;
-}
-.pair-card.done .done-badge { display: flex; }
-.chip.unknown { border-style: dashed; border-color: var(--muted); background: transparent; justify-content: center; }
-.chip.unknown .nm { font-size: 1.9rem; color: var(--muted); }
-.pair-title { font-size: .8rem; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); margin-bottom: 8px; }
-.pair-chips { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip {
-  flex: 1 1 105px; min-width: 105px; display: flex; align-items: center; gap: 8px;
-  padding: 6px 10px 6px 6px; border-radius: 14px; background: var(--card); border: 2px solid var(--line);
-}
-.chip.boy { border-color: var(--boy); }
-.chip.girl { border-color: var(--girl); }
-.chip .av {
-  width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
-  font-size: 1.35rem; flex: none; overflow: hidden;
-}
-.chip .av img { width: 100%; height: 100%; object-fit: cover; }
-.chip .nm { font-size: 1.5rem; font-weight: 800; line-height: 1; }
-.chip .who { display: block; font-size: .72rem; font-weight: 600; color: var(--muted); margin-top: 3px; max-width: 90px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-
-/* ---------- class composition controls ---------- */
-.class-setup { display: flex; gap: 12px 30px; flex-wrap: wrap; align-items: center; justify-content: center; background: var(--surface); padding: 12px 22px; border-radius: var(--radius); }
-.field { display: flex; align-items: center; gap: 12px; }
-.field label { font-weight: 700; }
-.stepper { display: flex; align-items: center; gap: 8px; }
-.stepper button { width: 38px; height: 38px; border-radius: 12px; border: none; background: var(--card); font-size: 1.2rem; font-weight: 800; }
-.stepper button:hover { background: var(--line); }
-.stepper output { min-width: 36px; text-align: center; font-size: 1.3rem; font-weight: 800; }
-.note { color: var(--muted); font-size: .9rem; }
-
-@media (prefers-reduced-motion: reduce) {
-  .pair-card, .pair-card > *, .num { transition: none !important; }
-}
+  .pair-grid { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 17vh); align-content: center; gap: 1.6vh 1.2vw; }
+  .pair { position: relative; display: flex; align-items: center; justify-content: center; gap: .6vw; min-width: 0; padding: .8vh .5vw; border: .4vh solid var(--ink); border-radius: 2.4vh; background: #fff; transition: opacity .5s; }
+  .pair:hover { background: #fdf0cf; }
+  .pair.wait { opacity: 0; pointer-events: none; }
+  .pair .one { flex: 0 1 auto; min-width: 1.9em; padding: .02em .22em; border: .55vh solid var(--boy); border-radius: 1.8vh; text-align: center; font-size: min(7.6vh, 4.2vw); font-weight: 900; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .pair .girl { border-color: var(--girl); }
+  .pair .nobody { border: .55vh dashed #8d7c66; color: var(--muted); }
+  .pair .one small { display: block; max-width: 6em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .36em; line-height: 1.25; }
+  .pair .one img { display: block; width: 1.3em; height: 1.3em; margin: .1em auto 0; border-radius: 50%; object-fit: cover; }
+  .pair.done { background: #e8f5e9; border-color: var(--ok); } .pair.done .one { opacity: .4; }
+  .pair .tick { display: none; position: absolute; top: -1.2vh; right: -.6vw; width: 5.4vh; height: 5.4vh; padding: 1vh; border: .4vh solid #fff; border-radius: 50%; background: var(--ok); }
+  .pair .tick path { fill: none; stroke: #fff; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; } .pair.done .tick { display: block; }
+  @media (prefers-reduced-motion: reduce) { .pair { transition: none; } }
 </style>
 </head>
 <body>
-
-<div id="screen-start" class="screen active">
-  <div class="logo">🤝 Pair Maker</div>
-  <div class="subtitle">Boy–girl partners, chosen at random</div>
-  <div class="class-picker" id="class-picker"></div>
+<div id="app">
+  <header><span data-menu-here></span><h1>Pair Maker</h1><div class="tool-end" data-help-here><button type="button" class="pill" data-act="sound" id="sound"></button></div></header>
+  <main class="setup" id="setup">
+    <div class="classes" id="classes"></div>
+    <h2>Who is absent today? Click the numbers.</h2>
+    <div class="num-grid" id="numbers"></div>
+  </main>
+  <main class="result" id="result" hidden><div class="pair-grid" id="pairs"></div></main>
+  <footer id="foot"></footer>
 </div>
 
-<div id="screen-main" class="screen">
-  <div class="topbar">
-    <button id="btn-back" class="icon-btn" title="Choose class">←</button>
-    <div class="class-label" id="class-label"></div>
-    <div class="summary" id="summary"></div>
-    <div class="top-actions">
-      <button id="btn-sound" class="icon-btn" title="Sound on / off">🔊</button>
-    </div>
-  </div>
-
-  <div id="view-setup" class="view">
-    <h2>Who is absent today?</h2>
-    <p class="hint">Tap the numbers of the students who are not here.</p>
-    <div class="class-setup">
-      <div class="field"><label>Students in class</label>
-        <div class="stepper"><button id="total-dec">−</button><output id="total-val">33</output><button id="total-inc">+</button></div></div>
-      <div class="field"><label>Last boy's number</label>
-        <div class="stepper"><button id="boys-dec">−</button><output id="boys-val">15</output><button id="boys-inc">+</button></div></div>
-      <div class="note" id="comp-note"></div>
-    </div>
-    <div class="legend"><span class="dot boy"></span>Boys <span class="dot girl"></span>Girls</div>
-    <div class="num-grid" id="num-grid"></div>
-    <div class="setup-actions">
-      <button id="btn-clear" class="ghost-btn">Clear absent</button>
-      <button id="btn-generate" class="big-btn">Generate pairs</button>
-    </div>
-  </div>
-
-  <div id="view-result" class="view hidden">
-    <div class="status" id="status"></div>
-    <div class="pair-grid" id="pair-grid"></div>
-    <div class="result-actions">
-      <button id="btn-edit" class="ghost-btn">Edit absent</button>
-      <button id="btn-skip" class="ghost-btn">Show all now</button>
-      <button id="btn-again" class="big-btn small">Pair again</button>
-    </div>
-  </div>
-</div>
-
+<script src="../../shared/grade-1-ui-sounds.js"></script>
 <script src="../../shared/roster.js"></script>
+<script src="../../shared/classes.js"></script>
 <script>
-// ═══════════════════════ SETTINGS / STORAGE ═══════════════════════
-const CLASSES = ["2/1", "2/2", "2/3"];
-const DEFAULT_CFG = { total: 33, boys: 15 }; // numbers 1..boys are boys, the rest girls
-const REVEAL_MS = 700;
-const reduceMotion = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+// Partners for the whole class: a boy and a girl in every pair as long as there are both, and other partners than last time.
+// First screen: the class and who is absent. "Make pairs" (Space) shows the pairs one after another; a click on a pair = finished.
+// The classes, their numbers and who is absent come from shared/classes.js (?grade=1 = the grade 1 classes).
+const REVEAL_MS = 550, STILL = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = id => document.getElementById(id);
+const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } };
+const save = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private window: it lasts until reload */ } };
+const lastKey = () => 'pairs_last_' + Classes.current().id.replace('/', '_');
+const GO = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 4 2.5Z" fill="currentColor"/></svg>';
+const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>';
 
-let cls = null;
-let cfg = { ...DEFAULT_CFG };
-let absent = new Set();
-let groups = [];
-let revealTimer = null;
-let muted = false;
+let screen = 'setup', groups = [], done = new Set(), shown = 0, timer = null, armed = false, muted = load('pairs_muted') === 1;
+const isBoy = n => n <= Classes.current().boys;
+const here = () => { const gone = Classes.absent(); return Array.from({ length: Classes.current().total }, (_, i) => i + 1).filter(n => !gone.has(n)); };
 
-function safeGet(key) { try { return localStorage.getItem(key); } catch (e) { return null; } }
-function safeSet(key, val) { try { localStorage.setItem(key, val); } catch (e) { /* storage unavailable */ } }
-const k = (name, c) => "pairs_" + name + "_" + c.replace("/", "_");
-
-function loadCfg(c) {
-  try {
-    const v = JSON.parse(safeGet(k("cfg", c)));
-    if (v && v.total >= 2 && v.total <= 40 && v.boys >= 0 && v.boys <= v.total) return v;
-  } catch (e) { /* use default */ }
-  return { ...DEFAULT_CFG };
-}
-function saveCfg() { safeSet(k("cfg", cls), JSON.stringify(cfg)); }
-
-// Absent list only lives for the current day, so tomorrow starts with everyone present.
-function todayKey() { const d = new Date(); return d.getFullYear() + "-" + (d.getMonth() + 1) + "-" + d.getDate(); }
-function loadAbsent(c) {
-  try {
-    const v = JSON.parse(safeGet(k("absent", c)));
-    if (v && v.date === todayKey()) return new Set(v.list);
-  } catch (e) { /* none */ }
-  return new Set();
-}
-function saveAbsent() { safeSet(k("absent", cls), JSON.stringify({ date: todayKey(), list: [...absent] })); }
-
-const isBoy = (n) => n <= cfg.boys;
-const allNumbers = () => Array.from({ length: cfg.total }, (_, i) => i + 1);
-const presentBoys = () => allNumbers().filter((n) => isBoy(n) && !absent.has(n));
-const presentGirls = () => allNumbers().filter((n) => !isBoy(n) && !absent.has(n));
-
-// ═══════════════════════ PAIRING ═══════════════════════
-function shuffle(a) {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
+// ── the pairs ──
+function shuffle(list) {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
   return a;
 }
-
-// Boy–girl pairs first. Whoever is left over (the bigger group) pairs up among themselves.
-// If one student is still left, they go LAST as a single card with a "?" — they choose a partner.
-function makeGroups(boys, girls) {
-  const b = shuffle([...boys]);
-  const g = shuffle([...girls]);
-  const out = [];
-  const mixedCount = Math.min(b.length, g.length);
-  for (let i = 0; i < mixedCount; i++) out.push([b[i], g[i]]);
-
-  const extra = b.length > g.length ? b.slice(mixedCount) : g.slice(mixedCount);
+// a boy and a girl first; whoever is left over pairs up among themselves; a last single child chooses a partner
+function mix() {
+  const b = shuffle(here().filter(isBoy)), g = shuffle(here().filter(n => !isBoy(n))), n = Math.min(b.length, g.length), out = [];
+  for (let i = 0; i < n; i++) out.push([b[i], g[i]]);
+  const extra = [...b.slice(n), ...g.slice(n)];
   for (let i = 0; i + 1 < extra.length; i += 2) out.push([extra[i], extra[i + 1]]);
-
-  shuffle(out);
-  if (extra.length % 2 === 1) out.push([extra[extra.length - 1]]);
-  return out;
+  return [...shuffle(out), ...(extra.length % 2 ? [[extra[extra.length - 1]]] : [])];
 }
-
-function pairKeys(group) {
-  const keys = [];
-  for (let i = 0; i < group.length; i++)
-    for (let j = i + 1; j < group.length; j++)
-      keys.push(Math.min(group[i], group[j]) + "-" + Math.max(group[i], group[j]));
-  return keys;
-}
-
-// Try many random pairings and keep the one that repeats the fewest partners from last time.
-function generateGroups() {
-  let last = new Set();
-  try { last = new Set(JSON.parse(safeGet(k("last", cls)) || "[]")); } catch (e) { /* ignore */ }
-  const boys = presentBoys();
-  const girls = presentGirls();
-  let best = null;
-  let bestScore = Infinity;
-  for (let t = 0; t < 300 && bestScore > 0; t++) {
-    const cand = makeGroups(boys, girls);
-    const score = cand.reduce((s, grp) => s + pairKeys(grp).filter((key) => last.has(key)).length, 0);
-    if (score < bestScore) { best = cand; bestScore = score; }
+const nameOf = pair => (pair.length === 2 ? `${Math.min(...pair)}-${Math.max(...pair)}` : null);
+// many tries; the one with the fewest partners from last time stays
+function makeGroups() {
+  const last = new Set(load(lastKey()) || []);
+  let best = null, again = Infinity;
+  for (let i = 0; i < 300 && again > 0; i++) {
+    const list = mix(), same = list.filter(p => last.has(nameOf(p))).length;
+    if (same < again) { best = list; again = same; }
   }
-  safeSet(k("last", cls), JSON.stringify(best.flatMap(pairKeys)));
+  save(lastKey(), best.map(nameOf).filter(Boolean));
   return best;
 }
+function makePairs() {
+  if (here().length < 2) return;
+  groups = makeGroups(); done = new Set(); shown = 0; armed = false; screen = 'result';
+  if (!STILL) timer = setTimeout(showNext, 300);
+  render();
+  if (STILL) showAll();
+}
+const NOTES = [392, 440, 523.25, 587.33, 659.25];
+function showNext() {
+  if (shown >= groups.length) { timer = null; foot(); return; }
+  $('pairs').children[shown++].classList.remove('wait');
+  uiSound.note(NOTES[shown * 3 % NOTES.length]);
+  timer = setTimeout(showNext, REVEAL_MS);
+}
+function showAll() { clearTimeout(timer); timer = null; shown = groups.length; for (const p of $('pairs').children) p.classList.remove('wait'); foot(); }
+function setup() { clearTimeout(timer); timer = null; armed = false; screen = 'setup'; render(); }
 
-// ═══════════════════════ SOUND (soft, no drum-roll) ═══════════════════════
-let audioCtx = null;
-function getCtx() {
-  if (!audioCtx) { try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; } }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
+// ── the screens ──
+const safe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function child(n) {
+  const info = typeof getStudent === 'function' ? getStudent(Classes.current().name, n) : null, name = info ? info.nickname || info.first || '' : '';
+  return `<span class="one ${isBoy(n) ? '' : 'girl'}">${info && info.photoUrl ? `<img src="${safe(info.photoUrl)}" alt="">` : ''}${n}${name && !/^Student \d+$/.test(name) ? `<small>${safe(name)}</small>` : ''}</span>`;
 }
-// One gentle sine "pluck" — quiet attack, long soft decay.
-function pluck(freq, when, peak, dur) {
-  const ctx = getCtx();
-  if (!ctx) return;
-  const t0 = ctx.currentTime + (when || 0);
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = "sine";
-  o.frequency.setValueAtTime(freq, t0);
-  g.gain.setValueAtTime(0.0001, t0);
-  g.gain.exponentialRampToValueAtTime(peak, t0 + 0.04);
-  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(t0); o.stop(t0 + dur + 0.05);
-}
-const PENTATONIC = [392.0, 440.0, 523.25, 587.33, 659.25]; // G4 A4 C5 D5 E5
-let lastNote = -1;
-function playRevealNote() {
-  if (muted) return;
-  let i;
-  do { i = Math.floor(Math.random() * PENTATONIC.length); } while (i === lastNote);
-  lastNote = i;
-  pluck(PENTATONIC[i], 0, 0.05, 0.9);
-}
-function playFinish() {
-  if (muted) return;
-  [261.63, 329.63, 392.0].forEach((f, i) => pluck(f, i * 0.12, 0.035, 1.8));
-}
-
-// ═══════════════════════ UI: START ═══════════════════════
-function buildClassPicker() {
-  const box = document.getElementById("class-picker");
-  box.innerHTML = "";
-  CLASSES.forEach((c) => {
-    const conf = loadCfg(c);
-    const b = document.createElement("button");
-    b.className = "class-btn";
-    b.innerHTML = '<span class="cn"></span><span class="cs"></span>';
-    b.querySelector(".cn").textContent = c;
-    b.querySelector(".cs").textContent = conf.total + " students · " + conf.boys + " boys / " + (conf.total - conf.boys) + " girls";
-    b.addEventListener("click", () => openClass(c));
-    box.appendChild(b);
-  });
-}
-
-function openClass(c) {
-  cls = c;
-  cfg = loadCfg(c);
-  absent = loadAbsent(c);
-  absent.forEach((n) => { if (n > cfg.total) absent.delete(n); });
-  document.getElementById("class-label").textContent = c;
-  showScreen("screen-main");
-  showView("setup");
-  renderComposition();
-  renderGrid();
-}
-
-function showScreen(id) {
-  document.querySelectorAll(".screen").forEach((s) => s.classList.remove("active"));
-  document.getElementById(id).classList.add("active");
-}
-function showView(name) {
-  document.getElementById("view-setup").classList.toggle("hidden", name !== "setup");
-  document.getElementById("view-result").classList.toggle("hidden", name !== "result");
-}
-
-// ═══════════════════════ UI: SETUP ═══════════════════════
-function renderGrid() {
-  const grid = document.getElementById("num-grid");
-  grid.innerHTML = "";
-  allNumbers().forEach((n) => {
-    const b = document.createElement("button");
-    b.className = "num " + (isBoy(n) ? "boy" : "girl") + (absent.has(n) ? " absent" : "");
-    b.textContent = n;
-    b.setAttribute("aria-pressed", absent.has(n) ? "true" : "false");
-    b.addEventListener("click", () => {
-      if (absent.has(n)) absent.delete(n); else absent.add(n);
-      saveAbsent();
-      b.classList.toggle("absent", absent.has(n));
-      b.setAttribute("aria-pressed", absent.has(n) ? "true" : "false");
-      updateSummary();
-    });
-    grid.appendChild(b);
-  });
-  updateSummary();
-}
-
-function updateSummary() {
-  const nb = presentBoys().length, ng = presentGirls().length;
-  document.getElementById("summary").textContent =
-    "Present " + (nb + ng) + " · " + nb + " boys · " + ng + " girls";
-  document.getElementById("btn-generate").disabled = nb + ng < 2;
-  document.getElementById("btn-generate").style.opacity = nb + ng < 2 ? 0.4 : 1;
-}
-
-document.getElementById("btn-clear").addEventListener("click", () => {
-  absent.clear(); saveAbsent(); renderGrid();
-});
-
-// ═══════════════════════ UI: RESULT ═══════════════════════
-function studentChip(n) {
-  const chip = document.createElement("div");
-  chip.className = "chip " + (isBoy(n) ? "boy" : "girl");
-
-  const av = document.createElement("div");
-  av.className = "av";
-  const info = typeof window.getStudent === "function" ? window.getStudent(cls, n) : null;
-  const avatar = typeof window.avatarFor === "function" ? window.avatarFor(cls, n) : null;
-  if (info && info.photoUrl) {
-    const img = document.createElement("img");
-    img.src = info.photoUrl; img.alt = "";
-    av.appendChild(img);
-  } else if (avatar) {
-    av.style.background = avatar.color;
-    av.textContent = avatar.emoji;
+function render() {
+  const c = Classes.current(), gone = Classes.absent();
+  $('setup').hidden = screen !== 'setup'; $('result').hidden = screen !== 'result';
+  document.querySelector('h1').textContent = screen === 'setup' ? 'Pair Maker' : `Pairs: ${c.name}`;
+  $('sound').textContent = muted ? 'Sound off' : 'Sound on';
+  if (screen === 'setup') {
+    $('classes').innerHTML = Classes.list().map(x => `<button type="button" class="pill ${x.id === c.id ? 'on' : ''}" data-class="${x.id}" aria-pressed="${x.id === c.id}">${safe(x.name)}</button>`).join('')
+      + `<button type="button" class="pill" style="margin-left:auto" data-act="edit">${Classes.grade === '1' ? 'Change names and numbers' : 'How many children?'}</button>`;
+    $('numbers').innerHTML = Array.from({ length: c.total }, (_, i) => i + 1).map(n => `<button type="button" class="${isBoy(n) ? '' : 'girl'} ${gone.has(n) ? 'away' : ''}" data-n="${n}" aria-pressed="${gone.has(n)}" aria-label="${n}${gone.has(n) ? ', absent' : ''}">${n}</button>`).join('');
   } else {
-    av.style.display = "none";
+    $('pairs').style.setProperty('--cols', groups.length > 15 ? 5 : groups.length > 8 ? 4 : 3);
+    $('pairs').innerHTML = groups.map((p, i) => `<button type="button" class="pair ${i < shown ? '' : 'wait'} ${done.has(i) ? 'done' : ''}" data-pair="${i}" aria-pressed="${done.has(i)}">${p.map(child).join('')}${p.length === 1 ? '<span class="one nobody">?</span>' : ''}${TICK}</button>`).join('');
   }
-
-  const text = document.createElement("div");
-  const nm = document.createElement("div");
-  nm.className = "nm";
-  nm.textContent = n;
-  text.appendChild(nm);
-
-  // skip the "Student 7" placeholders from roster.js — show only real names
-  const name = info ? (info.nickname || info.first || "") : "";
-  if (name && !/^Student \d+$/.test(name)) {
-    const who = document.createElement("span");
-    who.className = "who";
-    who.textContent = name;
-    text.appendChild(who);
-  }
-
-  chip.appendChild(av);
-  chip.appendChild(text);
-  return chip;
+  foot();
+}
+function foot() {
+  const list = here(), boys = list.filter(isBoy).length;
+  $('foot').innerHTML = screen === 'setup'
+    ? `<span class="say-line">${list.length} children are here<span class="key"><i></i>${boys} boys</span><span class="key"><i class="girl"></i>${list.length - boys} girls</span></span>
+       ${Classes.absent().size ? '<button type="button" class="pill" data-act="all-here">Everybody is here</button>' : ''}<button type="button" class="go" data-act="go" ${list.length < 2 ? 'disabled' : ''}>Make pairs ${GO}</button>`
+    : `<button type="button" class="pill" data-act="setup">Who is absent?</button>
+       <span class="say-line">${timer ? '' : done.size ? `${done.size} of ${groups.length} pairs have finished` : groups.some(p => p.length === 1) ? 'The child with “?” chooses a partner' : 'Click a pair when they finish'}</span>
+       ${timer ? `<button type="button" class="go" data-act="go">Show all ${GO}</button>` : `<button type="button" class="go" data-act="go">${armed ? 'Click again: new pairs' : `New pairs ${GO}`}</button>`}`;
+}
+function go() {
+  if (screen === 'setup') return makePairs();
+  if (timer) return showAll();
+  if (!armed) { armed = true; return foot(); }          // the pairs on the board are not lost with one press
+  makePairs();
 }
 
-function buildPairGrid() {
-  const grid = document.getElementById("pair-grid");
-  grid.innerHTML = "";
-  groups.forEach((grp, i) => {
-    const card = document.createElement("div");
-    card.className = "pair-card pending";
-    card.tabIndex = 0;
-    card.setAttribute("role", "button");
-    const title = document.createElement("div");
-    title.className = "pair-title";
-    title.textContent = grp.length === 1 ? "Choose a partner" : "Pair " + (i + 1);
-    const chips = document.createElement("div");
-    chips.className = "pair-chips";
-    grp.forEach((n) => chips.appendChild(studentChip(n)));
-    if (grp.length === 1) {
-      const q = document.createElement("div");
-      q.className = "chip unknown";
-      q.innerHTML = '<div class="nm">?</div>';
-      chips.appendChild(q);
-    }
-    const badge = document.createElement("div");
-    badge.className = "done-badge";
-    badge.textContent = "✓ Done";
-    card.appendChild(title);
-    card.appendChild(chips);
-    card.appendChild(badge);
-    const toggle = () => {
-      if (card.classList.contains("pending")) return;
-      const nowDone = !card.classList.contains("done");
-      card.classList.toggle("done", nowDone);
-      if (nowDone) doneSet.add(i); else doneSet.delete(i);
-      if (nowDone && !muted) pluck(784, 0, 0.03, 0.4);
-      if (!revealTimer) refreshStatus();
-    };
-    card.addEventListener("click", toggle);
-    card.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
-    });
-    grid.appendChild(card);
-  });
-}
-
-function setStatus(msg) { document.getElementById("status").textContent = msg; }
-
-let doneSet = new Set();
-function refreshStatus() {
-  const n = groups.length;
-  setStatus(doneSet.size === 0
-    ? n + (n === 1 ? " pair is ready. Tap a pair when it has finished." : " pairs are ready. Tap a pair when it has finished.")
-    : doneSet.size + " of " + n + " pairs done");
-}
-
-function finishReveal(withSound) {
-  clearTimeout(revealTimer);
-  revealTimer = null;
-  document.querySelectorAll(".pair-card.pending").forEach((c) => { c.classList.remove("pending"); c.classList.add("shown"); });
-  refreshStatus();
-  document.getElementById("btn-skip").classList.add("hidden");
-  if (withSound) playFinish();
-}
-
-function startReveal() {
-  const cards = [...document.querySelectorAll(".pair-card")];
-  document.getElementById("btn-skip").classList.toggle("hidden", reduceMotion);
-  if (reduceMotion) { finishReveal(false); return; }
-  setStatus("Making pairs…");
-  let i = 0;
-  const step = () => {
-    if (i >= cards.length) { finishReveal(true); return; }
-    cards[i].classList.remove("pending");
-    cards[i].classList.add("shown");
-    playRevealNote();
-    i++;
-    revealTimer = setTimeout(step, REVEAL_MS);
-  };
-  revealTimer = setTimeout(step, 500);
-}
-
-function generate() {
-  clearTimeout(revealTimer);
-  if (presentBoys().length + presentGirls().length < 2) return;
-  getCtx(); // unlock audio on this click
-  groups = generateGroups();
-  doneSet = new Set();
-  buildPairGrid();
-  showView("result");
-  startReveal();
-}
-
-document.getElementById("btn-generate").addEventListener("click", generate);
-document.getElementById("btn-again").addEventListener("click", generate);
-document.getElementById("btn-skip").addEventListener("click", () => finishReveal(false));
-document.getElementById("btn-edit").addEventListener("click", () => {
-  clearTimeout(revealTimer);
-  showView("setup");
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.closest('dialog')) return;
+  b.blur();
+  const act = b.dataset.act;
+  if (act !== 'go' && armed) { armed = false; foot(); }
+  if (b.dataset.class) { Classes.use(b.dataset.class); }
+  else if (b.dataset.n) { const set = Classes.absent(), n = Number(b.dataset.n); if (set.has(n)) set.delete(n); else set.add(n); Classes.setAbsent(Classes.current().id, set); }
+  else if (b.dataset.pair) { const i = Number(b.dataset.pair); if (done.has(i)) done.delete(i); else { done.add(i); uiSound.step(); } b.classList.toggle('done', done.has(i)); b.setAttribute('aria-pressed', done.has(i)); foot(); }
+  else if (act === 'go') go();
+  else if (act === 'setup') setup();
+  else if (act === 'edit') Classes.open({ edit: true });
+  else if (act === 'all-here') Classes.setAbsent(Classes.current().id, new Set());
+  else if (act === 'sound') { muted = !muted; uiSound.quiet(muted); save('pairs_muted', muted ? '1' : '0'); render(); uiSound.note(523.25); }
 });
-
-// ═══════════════════════ TOP BAR / SETTINGS ═══════════════════════
-document.getElementById("btn-back").addEventListener("click", () => {
-  clearTimeout(revealTimer);
-  buildClassPicker();
-  showScreen("screen-start");
+document.addEventListener('classes:changed', () => { if (screen === 'setup') render(); });
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]')) return;
+  if ([' ', 'Enter'].includes(e.key) && e.target.closest?.('button, a')) return;       // chosen with Tab: the key presses that button
+  if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); if (!e.repeat) go(); }
+  else if (['Escape', 'ArrowLeft', 'PageUp', 'Backspace'].includes(e.key) && screen === 'result') { e.preventDefault(); setup(); }
 });
-
-function syncSoundBtn() { document.getElementById("btn-sound").textContent = muted ? "🔇" : "🔊"; }
-document.getElementById("btn-sound").addEventListener("click", () => {
-  muted = !muted;
-  safeSet("pairs_muted", muted ? "1" : "0");
-  syncSoundBtn();
-  if (!muted) pluck(523.25, 0, 0.05, 0.6);
-});
-
-function renderComposition() {
-  document.getElementById("total-val").textContent = cfg.total;
-  document.getElementById("boys-val").textContent = cfg.boys;
-  document.getElementById("comp-note").textContent =
-    "Boys: 1–" + cfg.boys + " (" + cfg.boys + ") · Girls: " + (cfg.boys + 1) + "–" + cfg.total + " (" + (cfg.total - cfg.boys) + ")";
-}
-function applyCfgChange() {
-  cfg.boys = Math.min(cfg.boys, cfg.total);
-  absent.forEach((n) => { if (n > cfg.total) absent.delete(n); });
-  saveCfg(); saveAbsent(); renderComposition(); renderGrid();
-}
-document.getElementById("total-dec").addEventListener("click", () => { if (cfg.total > 2) { cfg.total--; applyCfgChange(); } });
-document.getElementById("total-inc").addEventListener("click", () => { if (cfg.total < 40) { cfg.total++; applyCfgChange(); } });
-document.getElementById("boys-dec").addEventListener("click", () => { if (cfg.boys > 0) { cfg.boys--; applyCfgChange(); } });
-document.getElementById("boys-inc").addEventListener("click", () => { if (cfg.boys < cfg.total) { cfg.boys++; applyCfgChange(); } });
-
-// ═══════════════════════ INIT ═══════════════════════
-muted = safeGet("pairs_muted") === "1";
-syncSoundBtn();
-buildClassPicker();
+uiSound.quiet(muted);
+render();
+window.HELP = { about: 'Partners for the whole class: a boy and a girl in every pair, and not the same partners as last time.', rows: [
+  ['=First', 'choose the class and click the numbers of the children who are absent.'],
+  ['Space', 'Make pairs. The button bottom right and a presentation clicker do the same.'],
+  ['=Click a pair', 'when the two children have finished.'],
+  ['=“?”', 'One child has no partner: he or she chooses a pair to join.'],
+  ['←', 'Back to the class.'],
+] };
 </script>
-<script src="../../shared/menu-button.js"></script>
+<script src="../../shared/grade-1-menu-button.js"></script>
 </body>
 </html>

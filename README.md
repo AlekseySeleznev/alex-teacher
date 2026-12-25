@@ -9,7 +9,8 @@ Browser apps for English lessons (grade 2, Family and Friends 2). No build step,
 | Path | What it is |
 |---|---|
 | `index.html` | Public teacher portfolio (the website home page) |
-| `menu.html` | Lesson menu |
+| `menu.html` | Lesson menu of grade 2 (with `?grade=1` it goes on to the grade 1 menu) |
+| `menu-grade-1.html`, `apps-grade-1.js` | Lesson menu of grade 1 and its list of units and activities |
 | `apps.js` | The list of apps and menu sections |
 | `apps/` | One folder per app |
 | `bank/` | Word bank: words, pictures and questions by unit, plus topic sets |
@@ -20,6 +21,12 @@ Browser apps for English lessons (grade 2, Family and Friends 2). No build step,
 | `_sources/` | Original pictures. Not in git and not on the website, so back it up separately |
 
 `shared/roster.js` holds the student list. Git ignores it, so back it up separately too.
+
+Grade 1 and the class tools (Pair Maker, Random Number, Word Bank, Reveal!, Classroom language) are newer than the grade 2
+apps on this branch, so they load their own copies of four shared files: `shared/grade-1-menu-button.js`, `grade-1-student-picker.js`,
+`grade-1-ui-sounds.js` and `grade-1-picture-book.css`. On the working branch these are the plain `menu-button.js`, `student-picker.js`,
+`ui-sounds.js` and `picture-book.css`, and one `menu.html` serves both grades. When grade 2 is published too, the copies and the
+two grade 1 files above go away. The classes (names, sizes, who is absent) are in `shared/classes.js`, the look of the tools in `shared/tools.css`.
 
 ## Rules
 

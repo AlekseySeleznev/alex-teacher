@@ -27,7 +27,7 @@ addUnit({
       { en: "orange", article: "an", emoji: "🍊", image: "bank/grade-1/images/food/orange.png" },
       { en: "egg", article: "an", emoji: "🥚", image: "bank/grade-1/images/food/egg.png" },
       { en: "ice cream", article: "an", emoji: "🍦", image: "bank/grade-1/images/food/ice-cream.webp" },
-      { en: "insect", article: "an", emoji: "🐞" },
+      { en: "insect", article: "an", emoji: "🐞", image: "bank/grade-1/images/animals/insect.webp" },
     ] },
   ],
   questions: [],

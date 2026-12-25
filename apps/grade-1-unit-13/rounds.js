@@ -6,8 +6,8 @@ const TOYS13 = ['ball', 'car', 'teddy', 'doll', 'kite', 'train', 'book'].map(thi
 
 // ── the bedroom ── every thing has its own places, so any mix of things looks right
 const PLACES = {
-  bed: [[163, 470, 205], [484, 470, 205]], cupboard: [[878, 455, 320]], shelf: [[185, 180, 66], [805, 180, 66]],
-  rug: [[720, 612, 130]], 'toy box': [[730, 480, 122]],
+  bed: [[176, 470, 190], [478, 470, 190]], cupboard: [[878, 455, 320]], shelf: [[185, 180, 66], [805, 180, 66]],
+  rug: [[500, 606, 116]], 'toy box': [[730, 480, 122]],
 };
 const FLOOR = [[[66, 606], [186, 606], [306, 606], [426, 606]], [[580, 596], [700, 596], [820, 596], [940, 596]]]; // two rows of toys
 const TALL = { ball: 100, car: 66, teddy: 112, doll: 112, kite: 118, train: 80, book: 96 };
@@ -35,7 +35,7 @@ const bedroomWords = () => shuffled(FURNITURE).map(x => flash([x], `{<it:${x.art
 
 const howMany = () => {
   const words = shuffled([...TOYS13, ...['pillow', 'bed'].map(thing)]);
-  return [2, 4, 5, 8, ...some([11, 12, 13, 14, 15, 16], 3), 20].map((n, i) => ({ ...flash([{ word: words[i], count: n }], `How many ${many(words[i])}?\n{<they:${capital(NUMBER[n])}>  ${n}}`) }));
+  return [2, 4, 5, 8, ...some([11, 12, 13, 14, 15, 16], 3), 20].map((n, i) => ({ ...flash([{ word: words[i], count: n }], `How many ${many(words[i])}?\n{<adj:${capital(NUMBER[n])}>  ${n}}`) }));
 };
 
 const learnThere = () => {
@@ -133,7 +133,7 @@ const remember = () => [0, 1].flatMap(() => {
   const has = { ...aRoom(), rug: 1 }, room = bedroom(has), not = shuffled([...['cupboard', 'toy box'].filter(k => !has[k]), ...TOYS13.map(t => t.en).filter(k => !has[k])]);
   const there = shuffled(Object.keys(has).filter(k => has[k] === 1));
   return [
-    { ...flash([room], 'Look!  <they:1, 2, 3 … 10>'), n: 0, flow: 'steps', plain: true },
+    { ...flash([room], 'Look!  <adj:1, 2, 3 … 10>'), n: 0, flow: 'steps', plain: true },
     ...shuffled([[there[0], true], [not[0], false], [there[1] || 'rug', true], [not[1], false]]).map(([k, yes]) =>
       quiz([HIDDEN], `<it:Is> there ${one(thing(k))}?\n{${yes ? YES13 : NO13}}`, SHORT13, yes ? 0 : 1, { after: [room] })),
   ];

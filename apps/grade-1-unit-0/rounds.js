@@ -59,7 +59,7 @@ const listenNames = () => { const people = shuffled(CLASS0); return Array.from({
   const x = people[i], options = shuffled([x, ...some(CLASS0.filter(y => y !== x), 3)]), text = i % 2 ? A0.who.say(x) : `Hello. ${A0.name.say(x)}`;
   return grid(`{${text}}`, options.map(o => tagged0(o)), options.indexOf(x), { heard: bare(text) });
 }); };
-const whoIsThis = () => shuffled([...some(FRIENDS0, 4), 'leo', 'mia', ...some(GROWN0, 3)]).map(x => peek(tagged0(x, '?'), `${Q0.who.ask}\n{${A0.who.say(x)}}`, 'shadow'));
+const whoIsThis = () => shuffled([...some(FRIENDS0, 4), 'leo', 'mia', ...some(GROWN0, 3)]).map(x => peek(tagged0(x, '?'), `${Q0.who.ask}\n{${A0.who.say(x)}}`, 'shadow', { whole: tagged0(x) }));
 const build0 = () => kinds0(9).map(({ kind, x }, i) => (i % 3 === 2 && kind !== 'how' ? order([answer0(kind, x)], A0[kind].train(x), { text: Q0[kind].ask }) : order([sign0(kind, x)], Q0[kind].train)));
 const mend0 = () => kinds0(9).map(({ kind, x }, i) => {
   if (kind === 'name') return i % 2 ? fix([sign0('name', x)], '[what:What/what:Who/what:How]|+it:’s|your:your|noun:name?') : fix([answer0('name', x)], `[my:My/your:Your/I]|noun:name|+it:’s|${NAME0(x)}.`, { text: Q0.name.ask });

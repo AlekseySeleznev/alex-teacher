@@ -2,7 +2,7 @@
 
 Starter, Units 1–9 and 13–15, built 2026-12-23 from an analysis of Grammar Friends 1 (its pages are named for every unit), the Class Book and
 the Workbook of Family and Friends 1. Units 11 and 12 have their own notes: `grade-1-unit-11.md`, `grade-1-unit-12.md`. Unit 10 and Review 3
-are older apps with their own code. All sentences, names and pictures are our own; nothing is copied from the book.
+were moved to the same code on 2026-12-25 (their page numbers, 50–53 and 48–49, are worked out from the units beside them: check them in the book). All sentences, names and pictures are our own; nothing is copied from the book.
 
 ## The same way in every unit
 

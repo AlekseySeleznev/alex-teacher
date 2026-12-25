@@ -70,7 +70,7 @@ const sOrNoS = () => {
   const list = shuffled([...some(LUNCH.filter(x => !x.plural), 4), ...some(['milk', 'bread', 'meat', 'juice', 'rice'].map(food), 4)]);
   return [...learn, ...list.map(x => ({
     kind: 'choose', word: x, count: countOf(x), nums: true, n: 1, options: ['s', 'none'], answer: x.mass ? 'none' : 's',
-    choices: { s: { colour: 'they', words: '🖐️  s' }, none: { colour: 'plain', words: '✊  no s' } },
+    choices: { s: { colour: 'they', words: 's', thumb: '🖐️' }, none: { colour: 'plain', words: 'no s', thumb: '✊' } },
     lines: () => [[say(LIKE), ' ', say(x.en), gap(x.mass ? '' : 's', 'they'), '.']],
   }))];
 };
@@ -215,7 +215,7 @@ const findAnswer = () => {
     const right = what[i] ? likeBits(f) : answerBits(yes[i]);
     return { kind: 'choose', n: 1, who: LEO_MIA(i)[1], yes: what[i] || yes[i], options: ['short', 'long'], answer: what[i] ? 'long' : 'short',
       ...(what[i] ? { word: DISH, count: 1, reveals: { word: f, count: countOf(f) } } : { word: f, count: countOf(f) }),
-      choices: { short: { colour: yes[i] ? 'like' : 'no', words: `${yes[i] ? '👍' : '👎'} ${short}` }, long: { colour: 'plain', words: `🤲 ${long}` } },
+      choices: { short: { colour: yes[i] ? 'like' : 'no', words: short, thumb: yes[i] ? '👍' : '👎' }, long: { colour: 'plain', words: long, thumb: '🤲' } },
       lines: () => [[say(what[i] ? whatBits : askBits(f))], [gap(right)]],
       speech: c => { const q = what[i] ? textOf(whatBits) : askText(f); return c.opened.size ? [q, textOf(right)] : q; } };
   });

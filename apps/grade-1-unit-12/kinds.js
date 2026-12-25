@@ -13,12 +13,12 @@ DRAW.duo = (c, fresh) => {
   $('lines').append(row(now.q, before.q, 'left', now.end ?? '?'), row(now.a, before.a, 'right'));
 
   const left = now.q && !now.a && !now.self ? asker(now.from) : person(now.from, true, Boolean(now.self));
-  if (now.self) left.appendChild(el('span', 'thumb', '👍'));
+  if (now.self) left.appendChild(sign('👍', 'thumb'));
   const answered = now.yes !== undefined;
   const right = person(now.to, now.yes !== false, answered);
   right.classList.add('right-side');
   if (answered) {
-    right.appendChild(el('span', 'thumb', now.yes ? '👍' : '👎'));
+    right.appendChild(sign(now.yes ? '👍' : '👎', 'thumb'));
     if (before.yes !== now.yes) right.classList.add('flip');
   }
   const f = frameCard(now.word, now.count);

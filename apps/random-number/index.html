@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Random Number</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/tools.css">
+<style>
+  .middle { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+  .big { width: 48vh; height: 48vh; display: grid; place-items: center; font-size: 28vh; font-weight: 900; line-height: 1; font-variant-numeric: tabular-nums;
+    background: var(--card); border: 1.4vh solid var(--mustard); border-radius: 50%; box-shadow: 0 1vh 0 var(--mustard-edge); }
+  .big.words { padding: 0 3vh; font-size: 6vh; line-height: 1.15; text-align: center; }
+  .big.rolling { color: var(--muted); }
+  .big.landed { animation: landed .35s ease-out; }
+  @keyframes landed { from { scale: .8; } 60% { scale: 1.06; } }
+  .num-grid button { height: 7.4vh; border-color: var(--ink); border-width: .3vh; font-size: clamp(18px, 4.6vh, 54px); }
+  .num-grid .picked { color: var(--ok); background: #dff0e0; border-color: transparent; }
+  .num-grid .now { background: var(--mustard); }
+  @media (prefers-reduced-motion: reduce) { .big.landed { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app">
+  <header><span data-menu-here></span><h1>Random Number</h1><div class="tool-end"><span id="classes" style="display:contents"></span><span data-help-here style="display:contents"></span></div></header>
+  <div class="middle"><div class="big" id="big" aria-live="polite"></div></div>
+  <div class="num-grid" id="grid"></div>
+  <footer><button type="button" class="pill" id="again">Start with everybody again</button><span class="say-line" id="hint"></span><button type="button" class="go" id="go"></button></footer>
+</div>
+<script src="../../shared/grade-1-ui-sounds.js"></script>
+<script src="../../shared/classes.js"></script>
+<script>
+// A random number from 1 to 33 (Space). Nobody comes twice until everybody has been picked.
+// A click on a number marks an absent student. The classes, their sizes and today's absent marks are the ones of every
+// class tool (shared/classes.js; ?grade=1 = the grade 1 classes). Who was picked is remembered for today (random_picked_…).
+
+const ROLL_MS = 900;
+const $ = id => document.getElementById(id);
+const key = (name, c) => name + '_' + c.replace('/', '_');
+function load(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* lasts until reload */ } }
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const loadToday = k => { const v = load(k); return new Set(v && v.date === today() && Array.isArray(v.list) ? v.list : []); };
+const saveToday = (k, set) => save(k, { date: today(), list: [...set] });
+
+const GO = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15a1 1 0 0 0 1.500.9l12-7.500a1 1 0 0 0 0-1.800l-12-7.500A1 1 0 0 0 4 2.500Z" fill="currentColor"/></svg>';
+let cls, total, absent, picked, current = null, rolling = null, armed = false;
+
+function readClass() {
+  const c = Classes.current();
+  stopRolling();
+  if (c.id !== cls) current = null;
+  cls = c.id;
+  total = c.total;
+  absent = Classes.absent();
+  picked = loadToday(key('random_picked', cls));
+  absent.forEach(n => picked.delete(n));
+  if (current > total || absent.has(current)) current = null;
+  render();
+}
+const numbers = () => Array.from({ length: total }, (_, i) => i + 1);
+const here = () => numbers().filter(n => !absent.has(n));
+const left = () => here().filter(n => !picked.has(n));
+const oneOf = list => list[Math.floor(Math.random() * list.length)];
+
+function next() {
+  if (rolling) return land();
+  if (!here().length) return;
+  if (!left().length) startAgain();
+  const chosen = oneOf(left());
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { rolling = { chosen }; return land(); }
+  rolling = { chosen, tick: setInterval(() => { $('big').textContent = oneOf(here()); uiSound.roll(); }, 70), end: setTimeout(land, ROLL_MS) };
+  current = null;
+  render();
+}
+function stopRolling() { if (rolling) { clearInterval(rolling.tick); clearTimeout(rolling.end); rolling = null; } }
+function land() {
+  current = rolling.chosen;
+  uiSound.student();
+  stopRolling();
+  picked.add(current);
+  saveToday(key('random_picked', cls), picked);
+  render();
+  $('big').classList.add('landed');
+}
+function startAgain() {
+  stopRolling();
+  picked.clear();
+  current = null;
+  saveToday(key('random_picked', cls), picked);
+  render();
+}
+function toggleAbsent(n) {
+  if (absent.has(n)) absent.delete(n);
+  else {
+    absent.add(n);
+    picked.delete(n);
+    saveToday(key('random_picked', cls), picked);
+  }
+  Classes.setAbsent(cls, absent);           // and the screen follows
+}
+
+function render() {
+  $('classes').innerHTML = Classes.list().map(c => `<button type="button" class="pill ${c.id === cls ? 'on' : ''}" data-class="${c.id}" aria-pressed="${c.id === cls}"></button>`).join('');
+  Classes.list().forEach((c, i) => { $('classes').children[i].textContent = c.name; });
+  $('grid').innerHTML = numbers().map(n => {
+    const how = absent.has(n) ? 'away' : n === current ? 'now' : picked.has(n) ? 'picked' : '';
+    return `<button type="button" class="${how}" data-n="${n}" aria-pressed="${absent.has(n)}" title="${absent.has(n) ? 'Absent: click to bring back' : 'Click if absent'}">${n}</button>`;
+  }).join('');
+  const all = here().length, done = all - left().length, big = $('big');
+  big.className = 'big' + (rolling ? ' rolling' : !all ? ' words' : '');
+  if (!rolling) big.textContent = !all ? 'Everybody is absent' : current ?? '?';
+  $('hint').textContent = `${done} of ${all} had a turn · click a number if a child is absent`;
+  $('again').textContent = armed ? 'Click again to start again' : 'Start with everybody again';
+  $('again').classList.toggle('armed', armed);
+  $('again').hidden = !picked.size;
+  $('go').innerHTML = `${all && !left().length && !rolling ? 'Everybody again' : current ? 'Next child' : 'Choose a child'} ${GO}`;
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('button');
+  if (!b || b.closest('dialog')) return;
+  b.blur();
+  const sure = armed;
+  armed = false;
+  if (b.dataset.class) Classes.use(b.dataset.class);
+  else if (b.dataset.n) toggleAbsent(Number(b.dataset.n));
+  else if (b.id === 'go') next();
+  else if (b.id === 'again') { if (sure) startAgain(); else { armed = true; render(); } }
+});
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || ![' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) return;
+  if ([' ', 'Enter'].includes(e.key) && e.target.closest?.('button, a')) return;       // chosen with Tab: the key presses that button
+  e.preventDefault();
+  if (!e.repeat) next();
+});
+window.addEventListener('storage', e => { if (e.key === key('pairs_absent', cls)) readClass(); });   // marked in Pair Maker in another tab
+document.addEventListener('classes:changed', readClass);
+
+readClass();
+window.HELP = { about: 'A child from the class, chosen by chance. Nobody comes twice until everybody has had a turn.', rows: [
+  ['=First', 'choose the class at the top.'],
+  ['Space', 'Choose a child. The button bottom right and a presentation clicker do the same.'],
+  ['=Click a number', 'if that child is absent today. Click again to bring the child back.'],
+  ['=Green numbers', 'have already had a turn.'],
+] };
+</script>
+<script src="../../shared/grade-1-menu-button.js"></script>
+</body>
+</html>

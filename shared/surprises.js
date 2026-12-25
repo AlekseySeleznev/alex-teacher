@@ -269,6 +269,7 @@ function showSurprise(kind) {
   for (kind of kinds) if ((ms = SURPRISE_KINDS[kind]())) break;
   if (!ms) return false;
   surpriseLast = Date.now(); surpriseKindLast = kind;
+  window.uiSound?.visitor?.(kind);        // very soft, and only while nobody speaks
   const mine = [...surpriseLayer().children];
   setTimeout(() => mine.forEach(el => el.remove()), ms);
   return true;

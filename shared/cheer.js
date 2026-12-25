@@ -8,6 +8,8 @@
 // Off under prefers-reduced-motion. Teacher: C plays the next big show in turn, on any screen.
 // Call it right after the right answer's render(); styles in shared/picture-book.css, the big shows' in
 // shared/cheer.css (loaded from here).
+// It also plays the sound (shared/ui-sounds.js): a right answer, the end of a round for a big one, or, with
+// cheer({ star: true }), a twinkle for something special. The app adds no sound of its own.
 // cheerPictures(() => [srcs]): the app's own pictures, for the show where they come down as cards.
 
 const PRAISE = ['Great!', 'Well done!', 'Super!', 'Brilliant!', 'Good job!', 'Excellent!', 'Yes!', 'Fantastic!', 'Perfect!'];
@@ -17,7 +19,8 @@ let lastPraise = '';
 const CHEER_ROOT = (document.currentScript?.src || '').replace(/shared\/cheer\.js.*$/, '');
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: CHEER_ROOT + 'shared/cheer.css' }));
 
-function cheer({ big = false, praiseBeside = '' } = {}) {
+function cheer({ big = false, praiseBeside = '', star = false } = {}) {
+  window.uiSound?.[big ? 'end' : star ? 'star' : 'right']?.();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // just after the render that drew the right answer (a timer, not a frame: it also runs in a hidden tab)
   setTimeout(() => {

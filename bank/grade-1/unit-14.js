@@ -9,7 +9,7 @@ addUnit({
   groups: [
     { name: "Actions", from: "Unit 14", words: [
       { en: "run", emoji: "🏃", image: "bank/grade-1/images/actions/leo-run.webp" },
-      { en: "fly", emoji: "🪽" },
+      { en: "fly", emoji: "🪽", image: "bank/grade-1/images/surprises/bird-1.webp" },
       { en: "walk", emoji: "🚶", image: "bank/grade-1/images/actions/mia-walk.webp" },
       { en: "talk", emoji: "💬", image: "bank/grade-1/images/actions/talk.webp" },
       { en: "swim", emoji: "🏊", image: "bank/grade-1/images/actions/mia-swim.webp" },

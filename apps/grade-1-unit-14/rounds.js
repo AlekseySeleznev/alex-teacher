@@ -2,7 +2,7 @@
 // and the short way to write sentences are in shared/grade-1-kinds.js. What each round is for: docs/grade-1-units.md.
 
 const VERBS = ['run', 'walk', 'jump', 'climb', 'swim', 'sing', 'dance', 'write', 'draw', 'cook', 'read'];
-const TALK14 = picture('talk', 'actions/talk.webp'), BIRD = thing('bird');
+const TALK14 = picture('talk', 'actions/talk.webp'), BIRD = thing('bird'), FLY = picture('fly', 'surprises/bird-1.webp');   // “fly” = the bird with its wings up
 // only what nobody can argue about: yes = it can, no = it can't
 const FACTS = [
   ['bird', ['fly', 'sing'], ['write', 'cook']], ['fish', ['swim'], ['walk', 'climb', 'fly']], ['rabbit', ['run', 'jump'], ['fly', 'write']],
@@ -22,13 +22,13 @@ const canWagon = yes => (yes ? 'do:can' : 'no:can’t');
 const shortCan = (it, yes) => (yes ? `Yes, ${it} <do:can>.` : `No, ${it} <no:can’t>.`);
 
 // ─────────────────────────── A · I can / I can't ───────────────────────────
-const actions = () => shuffled([...VERBS.map(deed), TALK14, { ...BIRD, en: 'fly' }]).map(x => flash([x], `{${x.en}}`));
+const actions = () => shuffled([...VERBS.map(deed), TALK14, FLY]).map(x => flash([x], `{${x.en}}`));
 
 const learnCan = () => {
-  const run = act('leo', 'run'), swim = act('leo', 'swim'), flap = { word: act('leo', 'flap'), mark: false }, bird = { word: BIRD };
+  const run = act('leo', 'run'), swim = act('leo', 'swim'), flap = { word: act('leo', 'flap'), mark: false }, bird = { word: FLY };
   return [
     show({ pics: [run], t: 'I|?|noun:run' }, { t: 'I|do:can|noun:run.' }, { pics: [swim], t: 'I|do:can|noun:swim.' }, { pics: [flap], t: 'I|?|noun:fly' }, { t: 'I|no:can’t|noun:fly.' },
-      { pics: [bird], t: 'It|?|noun:fly' }, { t: 'It|do:can|noun:fly.' }, { pics: [{ word: BIRD, mark: false }, act('mia', 'write')], t: 'It|?|noun:write' }, { t: 'It|no:can’t|noun:write.' }),
+      { pics: [bird], t: 'It|?|noun:fly' }, { t: 'It|do:can|noun:fly.' }, { pics: [{ word: BIRD }, { word: act('mia', 'write'), mark: false }], t: 'It|?|noun:write' }, { t: 'It|no:can’t|noun:write.' }),
     // only the first wagon changes: no -s anywhere
     show({ pics: [act('leo', 'swim')], t: 'I|do:can|noun:swim.' }, { t: 'he:He|do:can|noun:swim.' }, { pics: [act('mia', 'swim')], t: 'she:She|do:can|noun:swim.' }, { pics: [thing('dog')], t: 'it:It|do:can|noun:swim.' }),
     sheet({ pic: { word: run, mark: true }, rows: [{ t: 'I|do:can|noun:run.' }] }, { pic: flap, rows: [{ t: 'I|no:can’t|noun:fly.' }] }),
@@ -62,14 +62,14 @@ const whichRobot = () => Array.from({ length: 7 }, () => {
   }
 });
 
-const buildCan = () => shuffled([...facts(5).map(f => ({ pics: [{ word: f.animal, mark: f.yes }, deed2(f.verb)], t: `The ${f.animal.en}|${canWagon(f.yes)}|noun:${f.verb}.` })),
+const buildCan = () => shuffled([...facts(5).map(f => ({ pics: [f.animal, { word: deed2(f.verb), mark: f.yes }], t: `The ${f.animal.en}|${canWagon(f.yes)}|noun:${f.verb}.` })),
   ...some(VERBS, 4).map((v, i) => { const who = kids(i)[0], yes = i < 2; return { pics: [{ word: act(who, v), mark: yes }], t: `${who === 'leo' ? 'he:He' : 'she:She'}|${canWagon(yes)}|noun:${v}.` }; })]).map(x => order(x.pics, x.t));
-const deed2 = verb => (verb === 'fly' ? { ...BIRD, en: 'fly' } : deed(verb));
+const deed2 = verb => (verb === 'fly' ? FLY : deed(verb));
 
 // Thai: "bin mai dai" (fly not can); English keeps can't in the middle, and nothing takes an -s
 const mendCan = () => {
   const yes = shuffled(FACTS.filter(f => f.yes.length)), no = shuffled(FACTS);
-  const pics = (f, v, ok) => [{ word: f.animal, mark: ok }, deed2(v)];
+  const pics = (f, v, ok) => [f.animal, { word: deed2(v), mark: ok }];
   return shuffled([
     ...[0, 1, 2].map(i => { const f = yes[i], v = oneOf(f.yes); return fix(pics(f, v, true), `It|do:can|[noun:${v}/noun:${v === 'fly' ? 'flies' : v + 's'}].`); }),
     ...[3, 4].map(i => { const f = yes[i], v = oneOf(f.yes); return fix(pics(f, v, true), `It|[do:can/do:cans/it:is]|noun:${v}.`); }),
@@ -101,13 +101,13 @@ const yesNoCan = () => shuffled([...halfTrue(4).map((yes, i) => { const who = ki
 
 const buildCanIt = () => facts(6).flatMap(({ animal, yes, verb }, i) => [
   order([{ who: kids(i)[0], thumb: '❓' }, animal, deed2(verb)], `do:Can|it|noun:${verb}?`),
-  ...(i % 2 ? [order([{ word: animal, mark: yes }], yes ? 'like:Yes,|it|do:can.' : 'no:No,|it|no:can’t.', { text: `<do:Can> it ${verb}?` })] : []),
+  ...(i % 2 ? [order([animal, { word: deed2(verb), mark: yes }], yes ? 'like:Yes,|it|do:can.' : 'no:No,|it|no:can’t.', { text: `<do:Can> it ${verb}?` })] : []),
 ]);
 const mendCanIt = () => {
   const f = facts(8), q = x => `<do:Can> it ${x.verb}?`;
   return f.map((x, i) => (i < 2 ? fix(['leo', x.animal, deed2(x.verb)], `[do:Can/do:Do/it:Is]|it|noun:${x.verb}?`)
     : i === 2 ? fix(['mia', x.animal, deed2(x.verb)], `do:Can|it|[noun:${x.verb}/noun:${x.verb === 'fly' ? 'flies' : x.verb + 's'}]?`)
-    : fix([{ word: x.animal, mark: x.yes }], x.yes ? 'like:Yes,|it|[do:can/it:is/do:do].' : 'no:No,|it|[no:can’t/no:isn’t/no:don’t].', { text: q(x) })));
+    : fix([x.animal, { word: deed2(x.verb), mark: x.yes }], x.yes ? 'like:Yes,|it|[do:can/it:is/do:do].' : 'no:No,|it|[no:can’t/no:isn’t/no:don’t].', { text: q(x) })));
 };
 const secretRobot = () => Array.from({ length: 5 }, () => guessCard(robotTable(6), {
   stem: '<do:Can> it …?', q: v => `<do:Can> it ${v.en}?`, a: yes => shortCan('it', yes), reveal: r => `It’s the <adj:${r.colour}> robot!` }));

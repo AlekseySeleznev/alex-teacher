@@ -9,7 +9,7 @@
   .next { white-space: nowrap; }
   .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
   .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
-  .small-btn.armed { background: var(--no); border-color: var(--no); color: #fff; }
+  .small-btn.armed, .mb.armed { background: var(--no); border-color: var(--no); color: #fff; }
   .pclass { padding: .6vh 1.2vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .4vh solid var(--line-2); border-radius: 99px; }
   .pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
 
@@ -60,7 +60,7 @@
   .gain { font-size: 3vh; font-weight: 900; color: var(--ok); white-space: nowrap; }
 </style>
 <!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
-<link rel="stylesheet" href="../../shared/picture-book.css">
+<link rel="stylesheet" href="../../shared/grade-1-picture-book.css">
 </head>
 <body>
 <div id="app"></div>
@@ -97,6 +97,7 @@
 <script src="../../bank/grade-1/unit-13.js"></script>
 <script src="../../bank/grade-1/unit-14.js"></script>
 <script src="../../bank/grade-1/unit-15.js"></script>
+<script src="../../shared/grade-1-ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
@@ -135,6 +136,9 @@ function load(key) {
 function save(key, value) {
   try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* then it lasts until reload */ }
 }
+// grade 1: the way back stands first in the header, as in every grade 1 activity (.mb: shared/menu-button.js); grade 2 has it in the teacher's bar
+const up = (act, text) => (GRADE === 1 ? `<button type="button" class="mb" data-act="${act}">‹ ${text}</button>` : '');
+const quietBack = act => (GRADE === 1 ? '' : `<button class="back" data-act="${act}">‹ Back</button>`);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 function speak(text) {
@@ -153,15 +157,18 @@ function speak(text) {
 // every group of this grade that has pictures; a word without a picture stays out
 const UNITS = BANK.units.filter(u => u.grade === GRADE).map(u => ({
   number: u.number, title: u.title,
-  // grade 1 "Hair": its pictures are the friends, and one face fits several words (long, curly, brown)
-  groups: u.groups.filter(g => !(GRADE === 1 && g.name === 'Hair')).map(g => ({
+  // grade 1 "Hair": its pictures are the friends, and one face fits several words (long, curly, brown);
+  // "Describing words": an elephant for "big" would be called an elephant
+  groups: u.groups.filter(g => !(GRADE === 1 && ['Hair', 'Describing words'].includes(g.name))).map(g => ({
     key: u.number + '|' + g.name, name: g.name,
     words: g.words.filter(w => w.image).map(w => ({ en: w.en, src: '../../' + w.image, group: u.number + '|' + g.name })),
   })).filter(g => g.words.length),
 })).filter(u => u.groups.length);
 const GROUPS = Object.fromEntries(UNITS.flatMap(u => u.groups.map(g => [g.key, { ...g, unit: u.number }])));
 
-let chosen = (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
+// ?unit=4 (from the menu) plays with all the words of that unit; the words chosen here before stay saved for next time
+const ASKED = UNITS.find(u => u.number === Number(new URLSearchParams(location.search).get('unit')));
+let chosen = ASKED ? ASKED.groups.map(g => g.key) : (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
 // one picture, one word, and one word, one picture (as in Spell It!): the plainer (shorter) word stays
 const pictureOf = src => src.split('?')[0];
 function chosenWords() {
@@ -177,7 +184,7 @@ function chosenWords() {
 let coverPics = [];
 function wordsChanged() {
   chosen = UNITS.flatMap(u => u.groups.map(g => g.key)).filter(k => chosen.includes(k));   // in the book's order
-  save(KEYS.groups, chosen);
+  if (!ASKED) save(KEYS.groups, chosen);
   coverPics = shuffle(chosenWords().map(w => w.src)).slice(0, 4);
 }
 wordsChanged();
@@ -257,6 +264,7 @@ function openTile() {
   if (r.solved) return;
   if (r.opened >= TILES.length) return showPicture(false);
   r.opened++;
+  uiSound.step();
   paint();
 }
 
@@ -264,6 +272,7 @@ function closeTile() {
   const r = round();
   if (r.solved || !r.opened) return;
   r.opened--;
+  uiSound.step();
   paint();
 }
 
@@ -275,7 +284,7 @@ function showPicture(found) {
   if (found && teams === 'class') r.got = [0];
   paint(true);
   speak(r.word.en);
-  if (found) { pluck(); cheer(); }
+  if (found) cheer(); else uiSound.open();
   surpriseMaybe();
 }
 
@@ -284,6 +293,7 @@ function choose(k) {
   if (r.solved || k >= r.options.length || r.tried.includes(k)) return;
   if (r.options[k] === r.word) return showPicture(true);
   r.tried.push(k);
+  uiSound.again();
   paint();
   const el = app.querySelector(`.qopt[data-k="${k}"]`);
   if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -296,19 +306,20 @@ function choose(k) {
 function givePoint(t) {
   const r = round();
   if (!r.solved || !r.stars) return;
+  if (!r.got.includes(t)) uiSound.star();
   r.got = r.got.includes(t) ? r.got.filter(x => x !== t) : [...r.got, t];
   paint();
 }
 
 function nextRound() {
-  if (game.i < game.rounds.length - 1) { game.i++; state = { screen: 'round', fresh: true }; return render(); }
+  if (game.i < game.rounds.length - 1) { game.i++; uiSound.next(); state = { screen: 'round', fresh: true }; return render(); }
   state = { screen: 'finish' };
   render();
   cheer({ big: true });
 }
 
 function prevRound() {
-  if (game.i > 0) { game.i--; state = { screen: 'round', fresh: true }; return render(); }
+  if (game.i > 0) { game.i--; uiSound.next(); state = { screen: 'round', fresh: true }; return render(); }
   showScreen('cover');
 }
 
@@ -370,8 +381,8 @@ function renderCover() {
 
 function renderWords() {
   const n = chosenWords().length;
-  app.innerHTML = `<header>${where('Choose the words', `<span class="info">${n} words · a number takes the whole unit</span>`)}</header>
-    ${teacherBar('<button class="back" data-act="cover">◀ Back</button>')}
+  app.innerHTML = `<header>${up('cover', 'Reveal!')}${where('Choose the words', `<span class="info">${n} words · a number takes the whole unit</span>`)}</header>
+    ${teacherBar(quietBack('cover'))}
     <div class="page"><div class="units" style="grid-template-rows: repeat(${Math.ceil(UNITS.length / 2)}, auto)">${UNITS.map(u => {
       const on = u.groups.filter(g => chosen.includes(g.key)).length;
       return `<div class="unit-row">
@@ -388,11 +399,10 @@ function renderRound() {
   const r = round();
   const tiles = TILES.map((t, k) => `<polygon class="t${t.tone}" data-tile="${k}" points="${t.pts}"/>`).join('');
   const opts = r.options.map((o, k) => `<button class="qopt" data-act="opt" data-k="${k}"><b class="qn">${k + 1}</b><span>${esc(o.en)}</span></button>`).join('');
-  app.innerHTML = `<header>${where('Reveal!', bookmark(game.i + 1, game.rounds.length))}</header>
+  app.innerHTML = `<header>${up('leave', 'Reveal!')}${where(GRADE === 1 ? 'What is it?' : 'Reveal!', bookmark(game.i + 1, game.rounds.length))}</header>
     ${teacherBar(`<button class="small-btn" data-act="show">Show the picture</button>
       <button class="small-btn" data-act="picture">${icon('new')} New picture</button>
-      <button class="small-btn" data-act="leave">Leave game</button>
-      <button class="back" data-act="prev">◀ Back</button>`)}
+      ${GRADE === 1 ? '<button class="small-btn" data-act="prev">Picture before</button>' : `<button class="small-btn" data-act="leave">Leave game</button>${quietBack('prev')}`}`)}
     <section class="reveal">
       <div class="frame ${state.fresh ? 'fresh' : ''}" data-act="tile" aria-label="The hidden picture">
         <img src="${r.word.src}" alt="">
@@ -442,7 +452,7 @@ function renderFinish() {
   const sums = totals(), best = Math.max(...sums), out = teams === 'class' ? ` <small>of ${game.rounds.length * 3}</small>` : '';
   const rows = teamList().map((t, k) => `<div class="score-row team-${t.colour} ${sums[k] === best && best > 0 ? 'best' : ''}">
       ${icon('star')}<span>${t.name}</span><b>${sums[k]}${out}</b>${sums[k] === best && best > 0 && teams !== 'class' ? icon('trophy') : ''}</div>`).join('');
-  app.innerHTML = `${teacherBar('<button class="back" data-act="prev">◀ Back</button>')}
+  app.innerHTML = `${GRADE === 1 ? `<header>${up('cover', 'Reveal!')}</header>` : teacherBar(quietBack('prev'))}
     <div class="splash">
       <div class="hosts"><img src="${HOSTS[0].src}" alt="">
         <div class="middle"><h1 class="stamp-title">Well done, everybody!</h1><div class="scores">${rows}</div></div>
@@ -514,7 +524,13 @@ document.addEventListener('keydown', e => {
 document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
 
 render();
+if (GRADE === 1) window.HELP = { title: 'Reveal!', about: 'A picture hides under the tiles. The class guesses the word.', rows: [
+  ['Space', 'Open one more tile. A presentation clicker and a click on the picture do the same.'],
+  ['1|2|3|4|5', 'The word the class says. You can click it too.'],
+  ['=Stars', 'Fewer open tiles, more stars. A wrong word takes one star away.'],
+  ['=Words', 'choose the units on the first screen. There you also choose the class or teams.'],
+] };
 </script>
-<script src="../../shared/menu-button.js"></script>
+<script src="../../shared/grade-1-menu-button.js"></script>
 </body>
 </html>

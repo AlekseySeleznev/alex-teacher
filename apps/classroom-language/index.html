@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Classroom language</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+  .small-btn.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
+  .pclass { padding: .6vh 1.2vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .4vh solid var(--line-2); border-radius: 99px; }
+  .pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+  .next { white-space: nowrap; }
+
+  /* the cover */
+  .cover { margin-top: 3vh; }
+  .cover .host { --host: 54vh; }
+  .cover-middle { margin-top: 7vh; }   /* clear of the New Year garland */
+  .cover-pics { height: 15vh; gap: 1.2vw; }
+  .cover-pics .pic { height: 100%; width: auto; }
+  .cover .chapters { gap: 1.2vw; }
+  .cover .chapter { width: 13.6vw; }
+  .cover .chapter span { font-size: min(3.6vh, 2vw); }
+  .cover .chapter small { font-size: min(2.2vh, 1.2vw); }
+
+  /* a picture: the drawn one, or the cast standing in for it until it is drawn */
+  .pic { position: relative; aspect-ratio: 1; overflow: hidden; background: var(--card);
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .pic > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pic .cast { position: absolute; inset: 6% 4% 0; display: flex; align-items: flex-end; justify-content: center; gap: 2%; }
+  .pic .cast img { height: 84%; width: auto; max-width: 60%; object-fit: contain; object-position: bottom; }
+  .pic .cast img.big { height: 100%; }
+  .pic.turn { animation: card-turn .45s ease-out both; }
+  @keyframes card-turn { from { opacity: .3; transform: perspective(150vh) rotateY(-90deg); } to { opacity: 1; transform: none; } }
+
+  /* the stage: (the student) | the picture | the phrase in a speech bubble */
+  .stage { flex: 1; min-height: 0; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 4vw; padding: 0 3vw 0 2vw; }
+  .stage.with-student { grid-template-columns: auto auto minmax(0, 1fr); gap: 3vw; }
+  .pictures { height: min(70vh, 44vw); }
+  .with-student .pictures { height: min(64vh, 36vw); }
+  .pictures .pic { height: 100%; }
+  .side { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; width: 20vh; }
+  .side .who { width: 20vh; height: 20vh; font-size: 9vh; }
+  .side .who.wait { background: var(--card); color: var(--muted); border: .5vh dashed var(--ink-soft); }
+  .side .name { max-width: 100%; font-size: 4vh; font-weight: 900; text-align: center; overflow-wrap: anywhere; }
+  .side small { font-size: 2.4vh; font-weight: 800; color: var(--muted); text-align: center; }
+
+  .bubble { position: relative; justify-self: start; max-width: 100%; margin: 0; padding: 3vh 2.4vw; background: var(--card);
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft);
+    font-size: min(7.6vh, 4.3vw); line-height: 1.3; font-weight: 900; text-wrap: balance; }
+  .bubble::before, .bubble::after { content: ''; position: absolute; top: 50%; border-style: solid; border-color: transparent; }
+  .bubble::before { left: -4.6vh; margin-top: -2.6vh; border-width: 2.6vh 4.6vh 2.6vh 0; border-right-color: var(--ink); }
+  .bubble::after { left: -3.4vh; margin-top: -1.9vh; border-width: 1.9vh 3.5vh 1.9vh 0; border-right-color: var(--card); }
+  .bubble.new { animation: bubble-in .35s ease-out both; transform-origin: 0 50%; }
+  @keyframes bubble-in { from { opacity: 0; transform: scale(.7); } }
+  .bubble.empty { min-width: 16vw; color: var(--muted); border-style: dashed; border-color: var(--ink-soft); box-shadow: none; text-align: center; }
+  .bubble.empty::before { border-right-color: var(--ink-soft); }
+  .bubble.full { background: #fffdf3; }
+  .gap { display: inline-block; height: .78em; vertical-align: -.08em; margin: 0 .04em; background: var(--accent);
+    border-radius: var(--hand-2); transform: rotate(-1deg); }
+  .bubble .done-mark { display: inline-block; width: .9em; height: .9em; margin-left: .3em; vertical-align: -.1em; }
+  .done-mark path { fill: none; stroke: var(--ok); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+
+  .tally { font-size: 3vh; font-weight: 900; color: var(--muted); }
+  .tally b { color: var(--ink); font-size: 4vh; }
+  .level-btn { padding: 1.4vh 2vw; font-size: 3.2vh; font-weight: 900; }
+  .tick { width: 1.3em; height: 1.3em; vertical-align: -.25em; margin-right: .3em; }
+  .tick path { fill: none; stroke: var(--ok); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
+  footer .back-step { padding: 1vh 1.6vw; font-size: 2.6vh; font-weight: 900; background: var(--card); border: .4vh solid var(--ink-soft); border-radius: var(--hand-2); color: var(--muted); }
+
+  /* the round's end */
+  .end-stars { font-size: 6vh; font-weight: 900; }
+  .end-stars b { font-size: 9vh; color: var(--ok); }
+
+  /* the poster: all the phrases on one screen, left up during the lesson */
+  body.on-poster #app { padding: 1.4vh 1.4vw 1.4vh; }
+  .poster { flex: 1; min-height: 0; display: grid; grid-template: repeat(5, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 1.2vh 1vw; }
+  .pcard { display: flex; align-items: center; gap: 1vw; min-width: 0; min-height: 0; padding: .8vh 1vw .8vh .8vh; text-align: left; background: var(--card);
+    border: .45vh solid var(--ink); border-radius: var(--hand-2); }
+  .pcard:nth-child(2n) { border-radius: var(--hand); }
+  .pcard .pic { flex: none; height: 100%; border-width: .35vh; box-shadow: none; }
+  .pcard span { min-width: 0; font-size: min(4.4vh, 2.35vw); line-height: 1.15; font-weight: 900; text-wrap: balance; }
+  .pcard.lit { background: var(--pale); outline: .8vh solid var(--accent); outline-offset: .2vh; }
+  .poster-title { grid-area: 5 / 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 1vw 0 9vw; }
+  .poster-title h1 { font-size: min(5.4vh, 2.8vw); line-height: 1.05; }
+  .poster-title small { font-size: 2.2vh; font-weight: 800; color: var(--muted); }
+  .poster-title .back { margin-top: 1.2vh; font-size: 2.6vh; padding: .8vh 1.1vw; background: var(--card); border-color: var(--ink); color: var(--ink); }
+
+  @media (prefers-reduced-motion: reduce) { .pic.turn, .bubble.new { animation: none; } }
+</style>
+<link rel="stylesheet" href="../../shared/grade-1-picture-book.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="data.js"></script>
+<script src="../../shared/roster.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/grade-1-ui-sounds.js"></script>
+<script src="../../shared/classes.js"></script>
+<script src="../../shared/grade-1-student-picker.js" data-hidden></script>
+<script>
+// Classroom language: a picture of a classroom moment comes up; the children say the phrase for it.
+// The help goes away with H: the whole phrase → the first words with gaps → the picture only.
+//  · Say it: the whole class. Space shows the whole phrase (a cheer), then the next picture; ← the one before.
+//  · Your turn: the student picker chooses a student for each picture. W or ✓ Good = a cheer.
+//  · Quick round: 5, 8 or 10 pictures with no words; W or ✓ = a star for the class when they say it before Space shows it.
+//  · Poster: all the phrases on one screen, left up while the class works; a click lights one up and says it.
+// L says the phrase (British voice). The phrases are in data.js; until a picture is drawn its cast stands in.
+
+const ROOT = '../../';
+// ?grade=1 (from the grade 1 menu): Leo, Mia and their teacher in 14 scenes of their own; all are drawn to one scale
+const GRADE_1 = new URLSearchParams(location.search).get('grade') === '1';
+const G1 = `${ROOT}bank/grade-1/images/`;
+const HOSTS = GRADE_1 ? [['Leo', `${G1}people/leo.png`], ['Mia', `${G1}people/mia.png`]]
+  : [['Sam', `${ROOT}bank/images/cast/sam.png`], ['Alice', `${ROOT}bank/images/cast/alice.png`]];
+const host = ([name, src]) => `<img class="host" src="${src}" alt="${name}">`;
+const CLASSES = Classes.list().map(c => c.id);
+const KEYS = { cls: 'classlang_class', help: 'classlang_help', round: 'classlang_round' };
+const HELP = ['Whole phrase', 'First words', 'Picture only'];
+const ROUND_SIZES = [5, 8, 10];
+
+function load(key) { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } }
+function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value)); } catch (e) { /* lasts until reload */ } }
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const choose = (list, value, fallback) => (list.includes(value) ? value : fallback);
+const cycle = (list, value) => list[(list.indexOf(value) + 1) % list.length];
+function shuffle(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; }
+  return a;
+}
+
+function speak(text) {
+  try {
+    speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(text.replace(/…/g, 'this').replace(/’/g, "'"));
+    u.lang = 'en-GB';
+    u.rate = 0.85;
+    const voice = britishVoice();
+    if (voice) u.voice = voice;
+    speechSynthesis.speak(u);
+  } catch (e) { /* no voice is fine */ }
+}
+
+// ── THE CLASS (sizes and today's absent students are the ones of every class tool) ──
+// grade 1: one class for all activities (shared/classes.js); grade 2 remembers its own here
+let cls = GRADE_1 ? Classes.current().id : choose(CLASSES, load(KEYS.cls), CLASSES[0]);
+function useClass(c) {
+  cls = GRADE_1 ? Classes.current().id : choose(CLASSES, c, CLASSES[0]);
+  if (!GRADE_1) save(KEYS.cls, cls);
+  const { boys, total } = Classes.size(cls);
+  studentPicker.setClass({ name: 'classlang_' + cls, boys, total, absent: [...Classes.absent(cls)] });
+}
+const className = () => Classes.list().find(c => c.id === cls).name;
+document.addEventListener('classes:changed', () => { if (GRADE_1) { useClass(); render(); } });
+function studentName(n) {
+  const info = typeof getStudent === 'function' ? getStudent(cls, n) : null;
+  const name = info ? (info.nickname || info.first || '') : '';
+  return name && !/^Student \d+$/.test(name) ? name : '';
+}
+
+// ── THE PICTURES ───────────────────────────────────────────────
+// a drawn picture is images/<id>.jpg, listed in DRAWN (data.js); until then the cast stands in for it
+// (grade 1: bank/grade-1/images/class/<id>.webp, made by _sources/grade-1/make-class.py)
+const isDrawn = Object.fromEntries(DRAWN.map(id => [id, true]));
+const castSrc = who => (who === 'teacher' ? `${ROOT}apps/who-am-i/images/characters/teacher.png` : `${ROOT}bank/images/cast/${who}.png`);
+function picHtml(p, fresh = false) {
+  const inner = GRADE_1 ? `<img src="${G1}class/${p.id}.webp" alt="">` : isDrawn[p.id] ? `<img src="images/${p.id}.jpg" alt="">`
+    : `<div class="cast">${p.who.map(w => `<img class="${w === 'teacher' ? 'big' : ''}" src="${castSrc(w)}" alt="">`).join('')}</div>`;
+  return `<div class="pic ${fresh ? 'turn' : ''}">${inner}</div>`;
+}
+
+// the phrase: whole, with gaps for the [bracketed] words, or not at all
+PHRASES.forEach(p => { p.say = p.say.replace(/'/g, '’'); });
+const plain = p => p.say.replace(/[[\]]/g, '');
+const TICK = '<svg class="done-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+function bubbleHtml(p, level, shown, fresh) {
+  const klass = `bubble ${fresh ? 'new' : ''}`;
+  if (shown || level === 0) return `<p class="${klass} ${shown && level > 0 ? 'full' : ''}">${esc(plain(p))}${shown && level > 0 ? TICK : ''}</p>`;
+  if (level === 2) return `<p class="${klass} empty">…</p>`;
+  const gapped = esc(p.say).replace(/\[([^\]]+)\]/g, (_, words) => words.split(' ')
+    .map(w => `<span class="gap" style="width:${Math.max(1.4, w.length * .5)}em"></span>`).join(' '));
+  return `<p class="${klass}">${gapped}</p>`;
+}
+
+// ── STATE ──────────────────────────────────────────────────────
+let help = choose([0, 1, 2], load(KEYS.help), 0);
+let roundSize = choose(ROUND_SIZES, load(KEYS.round), 8);
+let deck = shuffle(PHRASES);              // the pictures in turn: every one once before any comes again
+let state = { screen: 'cover' };
+let lit = null;                           // the poster's lit card
+
+function nextDeck() {
+  const last = deck[deck.length - 1];
+  deck = shuffle(PHRASES);
+  if (deck[0] === last) deck.push(deck.shift());   // the same picture never twice in a row
+}
+const phrase = () => state.list[state.i];
+
+// Say it
+function startSay() {
+  state = { screen: 'say', list: deck, i: 0, shown: false, fresh: true };
+  render();
+}
+function sayStep(back = false) {
+  if (back) {
+    if (state.i === 0) return;
+    Object.assign(state, { i: state.i - 1, shown: false, fresh: true });
+    uiSound.next();
+    return render();
+  }
+  if (help > 0 && !state.shown) return reveal();
+  surpriseMaybe();
+  if (state.i + 1 >= state.list.length) { nextDeck(); state.list = deck; state.i = 0; } else state.i++;
+  uiSound.next();
+  Object.assign(state, { shown: false, fresh: true });
+  render();
+}
+function reveal() {
+  state.shown = state.pop = true;
+  render();
+  cheer();
+}
+
+// Your turn: one student, one picture
+let studentDeck = [];
+function startStudent() {
+  useClass(cls);
+  studentDeck = shuffle(PHRASES);
+  state = { screen: 'student', list: studentDeck, i: -1, good: 0 };
+  newTurn();
+}
+function newTurn() {
+  if (state.i + 1 >= state.list.length) { state.list = studentDeck = shuffle(PHRASES); state.i = -1; }
+  Object.assign(state, { i: state.i + 1, phase: 'pick', student: null, shown: false, fresh: true, praised: false });
+  render();
+  studentPicker.pick();
+  if (!studentPicker.isOpen()) startTalk();
+}
+function startTalk() { state.phase = 'say'; render(); }
+function studentStep() {
+  if (state.phase === 'pick') return studentPicker.isOpen() ? null : startTalk();
+  if (!state.shown && help > 0) { state.shown = state.pop = true; uiSound.open(); return render(); }
+  surpriseMaybe();
+  newTurn();
+}
+function goodAnswer() {
+  if (state.screen === 'student') {
+    if (state.phase === 'pick' || state.praised) return;
+    state.praised = true;
+    state.good++;
+    state.pop = !state.shown;
+    state.shown = true;
+  } else if (state.screen === 'round') {
+    if (state.shown) return;
+    state.stars++;
+    state.shown = state.pop = true;
+  } else return;
+  render();
+  cheer();
+}
+document.addEventListener('studentpicker:picked', e => { if (state.screen === 'student') { state.student = e.detail; render(); } });
+document.addEventListener('studentpicker:closed', () => { if (state.screen === 'student' && state.phase === 'pick') startTalk(); });
+
+// Quick round: the pictures alone
+function startRound() {
+  const list = shuffle(PHRASES).slice(0, roundSize);
+  state = { screen: 'round', list, i: 0, shown: false, stars: 0, fresh: true };
+  render();
+}
+function roundStep() {
+  if (!state.shown) { state.shown = state.pop = true; uiSound.open(); return render(); }
+  if (state.i + 1 < state.list.length) { Object.assign(state, { i: state.i + 1, shown: false, fresh: true }); uiSound.next(); return render(); }
+  state = { screen: 'end', stars: state.stars, total: state.list.length };
+  render();
+  cheer({ big: true });
+}
+
+function startPoster() { lit = null; state = { screen: 'poster' }; render(); }
+function toCover() { speechSynthesis.cancel?.(); state = { screen: 'cover' }; render(); }
+
+// Space, Enter, → or a click on the picture
+function forward() {
+  const s = state.screen;
+  if (s === 'cover') return startSay();
+  if (s === 'say') return sayStep();
+  if (s === 'student') return studentStep();
+  if (s === 'round') return roundStep();
+  if (s === 'end') return startRound();
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
+// grade 1: the way back stands first in the header, as in every grade 1 activity (.mb: shared/menu-button.js)
+const backButton = GRADE_1 ? '' : '<button class="back" data-act="cover">‹ Back</button>';
+const up = GRADE_1 ? '<button type="button" class="mb" data-act="cover">‹ Classroom language</button>' : '';
+const helpButton = () => `<button class="small-btn" data-act="help" title="H: less help">Help: ${HELP[help]}</button>`;
+const listenButton = `<button class="small-btn" data-act="listen" title="L: listen">${icon('listen')} Listen</button>`;
+const TICK_BTN = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+
+function renderCover() {
+  const four = ['help', 'toilet', 'finished', 'pencil'].map(id => PHRASES.find(p => p.id === id));
+  const classes = GRADE_1 ? `<button class="pclass on" data-act="who">${esc(className())} · ${Classes.current().total - Classes.absent().size} here</button>`
+    : CLASSES.map(c => `<button class="pclass ${c === cls ? 'on' : ''}" data-act="class" data-c="${c}">${c}</button>`).join('');
+  app.innerHTML = `${teacherBar(`${classes}${GRADE_1 ? '' : '<button class="small-btn" data-act="new-round" title="Everybody can be picked again">↺ New round</button>'}`)}
+    <div class="cover">
+      ${host(HOSTS[0])}
+      <div class="cover-middle">
+        <div class="cover-unit">Every lesson</div>
+        <h1 class="cover-title">Classroom language</h1>
+        <div class="cover-pics">${four.map(p => picHtml(p)).join('')}</div>
+        <nav class="chapters">
+          <button class="chapter main" data-act="say">${icon('words')}<span>Say it</span><small>all together</small></button>
+          <button class="chapter" data-act="student">${icon('practice')}<span>Your turn</span><small>one student</small></button>
+          <button class="chapter" data-act="round">${icon('star')}<span>Quick round</span><small>pictures only</small></button>
+          <button class="chapter" data-act="poster">${icon('dialogues')}<span>Poster</span><small>leave it up</small></button>
+        </nav>
+      </div>
+      ${host(HOSTS[1])}
+    </div>`;
+}
+
+function renderSay() {
+  const p = phrase(), { i, shown, fresh } = state;
+  const next = help > 0 && !shown ? 'Show ▶' : 'Next ▶';
+  app.innerHTML = `
+    <header>${up}${where('Say it', `${bookmark(i + 1, state.list.length)}`)}</header>
+    ${teacherBar(`${helpButton()}${listenButton}${backButton}`)}
+    <section class="stage">
+      <div class="pictures">${picHtml(p, fresh)}</div>
+      ${bubbleHtml(p, help, shown, fresh || state.pop)}
+    </section>
+    <footer>${i > 0 ? '<button class="back-step" data-act="step-back">‹ Back</button>' : '<span></span>'}
+      <span class="tally">${HELP[help]}</span>${nextButton(next)}</footer>`;
+}
+
+function renderStudent() {
+  const p = phrase(), { phase, student, shown, fresh } = state;
+  const name = student ? studentName(student) : '';
+  const count = studentPicker.count();
+  const ready = phase !== 'pick';
+  const next = phase === 'pick' ? 'Start ▶' : help > 0 && !shown ? 'Show ▶' : 'Next student ▶';
+  app.innerHTML = `
+    <header>${up}${where('Your turn', `${count.picked ? bookmark(count.picked, count.total) : ''}<span class="info">${esc(className())}</span>`)}</header>
+    ${teacherBar(`${helpButton()}${listenButton}${backButton}`)}
+    <section class="stage with-student">
+      <div class="side actor listens">
+        <div class="who ${student ? 's0' : 'wait'}">${student || '?'}</div>
+        ${name ? `<span class="name">${esc(name)}</span>` : ''}
+        <small>${phase === 'pick' ? 'Who is next?' : state.praised ? 'Well done!' : 'What do you say?'}</small>
+      </div>
+      <div class="pictures">${ready ? picHtml(p, fresh) : '<div class="pic"></div>'}</div>
+      ${ready ? bubbleHtml(p, help, shown, fresh || state.pop) : '<span></span>'}
+    </section>
+    <footer><span class="tally">Well done: <b>${state.good}</b></span>
+      <span class="splash-buttons">${ready && !state.praised ? `<button class="level-btn" data-act="good" title="W">${TICK_BTN}Good</button>` : ''}
+      ${nextButton(next, ready || !studentPicker.isOpen())}</span></footer>`;
+}
+
+function renderRound() {
+  const p = phrase(), { i, shown, fresh, stars } = state;
+  const last = i + 1 >= state.list.length;
+  const next = !shown ? 'Show ▶' : last ? 'Finish ▶' : 'Next ▶';
+  app.innerHTML = `
+    <header>${up}${where('Quick round', bookmark(i + 1, state.list.length))}</header>
+    ${teacherBar(`<button class="small-btn" data-act="round-size" title="How many pictures in a round">${roundSize} pictures</button>${listenButton}${backButton}`)}
+    <section class="stage">
+      <div class="pictures">${picHtml(p, fresh)}</div>
+      ${bubbleHtml(p, 2, shown, fresh || state.pop)}
+    </section>
+    <footer><span class="tally">★ <b>${stars}</b></span>
+      <span class="splash-buttons">${!shown ? `<button class="level-btn" data-act="good" title="W: they said it">${TICK_BTN}They said it</button>` : ''}
+      ${nextButton(next)}</span></footer>`;
+}
+
+function renderEnd() {
+  app.innerHTML = `${up ? `<header>${up}</header>` : teacherBar(backButton)}
+    <div class="splash"><div class="hosts"><img src="${HOSTS[0][1]}" alt="">
+      <div class="middle"><h1 class="season-garland-here">Well done!</h1><p class="end-stars">★ <b>${state.stars}</b> of ${state.total}</p></div>
+      <img src="${HOSTS[1][1]}" alt=""></div></div>
+    <footer><span></span>${nextButton('Again ▶')}</footer>`;
+}
+
+function renderPoster() {
+  const cards = PHRASES.map((p, k) => `<button class="pcard ${lit === k ? 'lit' : ''}" data-act="card" data-k="${k}">${picHtml(p)}<span>${esc(plain(p))}</span></button>`).join('');
+  app.innerHTML = `
+    <section class="poster">${cards}
+      <div class="poster-title"><h1>Classroom language</h1><small>click a phrase to hear it</small><button class="back" data-act="cover">‹ Back</button></div>
+    </section>`;
+}
+
+const SCREENS = { cover: renderCover, say: renderSay, student: renderStudent, round: renderRound, end: renderEnd, poster: renderPoster };
+function render() {
+  sameScreen([state.screen, state.i, state.phase, state.shown]);
+  document.body.classList.toggle('in-game', state.screen !== 'cover');
+  document.body.classList.toggle('on-poster', state.screen === 'poster');
+  SCREENS[state.screen]();
+  state.fresh = state.pop = false;
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+const PAUSE_MS = 350;
+let lastInput = -PAUSE_MS;
+function tooSoon() {
+  const now = performance.now();
+  if (now - lastInput < PAUSE_MS) return true;
+  lastInput = now;
+  return false;
+}
+function lessHelp() {
+  if (!['say', 'student'].includes(state.screen)) return;
+  help = (help + 1) % HELP.length;
+  save(KEYS.help, help);
+  render();
+}
+function listen() {
+  if (state.screen === 'poster') { if (lit !== null) speak(plain(PHRASES[lit])); return; }
+  if (state.list && phrase() && state.phase !== 'pick') speak(plain(phrase()));
+}
+
+function onClick(e) {
+  const el = e.target.closest('[data-act]');
+  if (!el) return ['say', 'student', 'round'].includes(state.screen) && e.target.closest('.pictures') && !tooSoon() ? forward() : null;
+  const act = el.dataset.act;
+  el.blur();
+  if (act === 'card') {
+    const k = Number(el.dataset.k);
+    lit = lit === k ? null : k;
+    if (lit !== null) speak(plain(PHRASES[k]));
+    return render();
+  }
+  if (act === 'who') return Classes.open({ again: () => studentPicker.reset() });
+  if (act === 'class') { useClass(el.dataset.c); return render(); }
+  if (act === 'help') return lessHelp();
+  if (act === 'listen') return listen();
+  if (act === 'round-size') { roundSize = cycle(ROUND_SIZES, roundSize); save(KEYS.round, roundSize); return render(); }
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'step-back') sayStep(true);
+  else if (act === 'say') startSay();
+  else if (act === 'student') startStudent();
+  else if (act === 'round') startRound();
+  else if (act === 'poster') startPoster();
+  else if (act === 'cover') toCover();
+  else if (act === 'good') goodAnswer();
+  else if (act === 'new-round') { studentPicker.reset(); el.textContent = '↺ Everybody again'; }
+}
+document.addEventListener('click', onClick);
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (state.screen !== 'cover') {
+    if (e.code === 'KeyH') return lessHelp();
+    if (e.code === 'KeyL') return listen();
+    if (e.code === 'KeyW') return tooSoon() ? null : goodAnswer();
+    if (e.key === 'ArrowLeft' && state.screen === 'say') { e.preventDefault(); return tooSoon() ? null : sayStep(true); }
+  }
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat || tooSoon()) return;
+  if (ahead) forward(); else if (state.screen !== 'cover') toCover();
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+cheerPictures(() => PHRASES.filter(p => isDrawn[p.id]).map(p => `images/${p.id}.jpg`));
+useClass(cls);
+render();
+if (GRADE_1) window.HELP = { title: 'Classroom language', about: 'Phrases the children need in every lesson. Look at the picture and say the phrase.', rows: [
+  ['=Say it', 'The whole class says every phrase.'],
+  ['=Your turn', 'One child says it. The numbers come from your class list.'],
+  ['=Quick round', 'Only pictures: say the phrase before you show it.'],
+  ['=Poster', 'All the phrases on one screen. Leave it up while the class works.'],
+  ['Space', 'Go on. A presentation clicker works too.'],
+  ['H|L', 'H gives less help: fewer words on the screen. L says the phrase.'],
+] };
+</script>
+<script src="../../shared/grade-1-menu-button.js"></script>
+</body>
+</html>

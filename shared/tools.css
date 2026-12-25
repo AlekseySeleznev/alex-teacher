@@ -1,0 +1,24 @@
+/* The look of the teacher's tools (Pair Maker, Random Number, Word Bank): the same paper, ink, letters and yellow button as the menu.
+   Link it after theme.css. The screen: a header (Menu, the name, the class, Help), the middle, a footer with the one yellow button. */
+:root { --ink: #2b2118; --paper: #faf4e6; --card: #fff; --teal: #23746f; --mustard: #f6c457; --mustard-edge: #b67d0c; --muted: #64533f; --hair: #dccfb4; --boy: #2e6bd6; --girl: #d6336c; --ok: #2e7d32; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+#app { gap: 2vh; padding: 1.8vh 2vw 2.4vh; }
+#app > header { justify-content: flex-start; gap: 1.2vw; min-height: 0; padding: 0; }
+#app > header h1, #app > header h2 { font-size: clamp(18px, 3.6vh, 40px); font-weight: 900; white-space: nowrap; }
+.tool-end { display: flex; align-items: center; gap: .8vw; margin-left: auto; }
+.pill { display: inline-flex; align-items: center; gap: .5em; min-height: 44px; padding: .35em 1em; border: 2px solid var(--ink); border-radius: 99px; background: #fff; font-size: clamp(15px, 2.5vh, 28px); font-weight: 900; white-space: nowrap; }
+.pill:hover { background: #fdf0cf; }
+.pill.on { background: var(--ink); color: #fff; }
+.pill small { font-size: .85em; font-weight: 800; color: var(--muted); } .pill.on small { color: #eadfcb; }
+.pill.armed { background: #b53a24; border-color: #b53a24; color: #fff; }
+.go { display: inline-flex; align-items: center; justify-content: center; gap: .5em; min-height: 8vh; min-width: 24vw; padding: .1em 1.4em .25em; border: 3px solid var(--ink); border-radius: 99px; background: var(--mustard); box-shadow: 0 .7vh 0 var(--mustard-edge);
+  font-size: clamp(20px, 3.8vh, 44px); font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.go:hover { background: #ffd273; } .go:active { transform: translateY(.4vh); box-shadow: 0 .3vh 0 var(--mustard-edge); }
+.go svg { width: .75em; height: .75em; flex: none; } .go[disabled] { opacity: .45; cursor: default; }
+#app > footer { min-height: 9vh; gap: 1vw; } #app > footer .go { margin-left: auto; }
+.say-line { font-size: clamp(15px, 2.7vh, 30px); font-weight: 800; color: var(--muted); }
+.num-grid { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 1.4vh .9vw; width: 100%; }
+.num-grid button { min-height: 44px; height: 100%; border: .45vh solid var(--boy); border-radius: 2vh; background: #fff; font-size: clamp(20px, 5.2vh, 60px); font-weight: 900; font-variant-numeric: tabular-nums; }
+.num-grid button:hover { background: #fdf0cf; } .num-grid .girl { border-color: var(--girl); }
+.num-grid .away { border-style: dashed; border-color: #8d7c66; background: transparent; color: #8d7c66; text-decoration: line-through; }
+@media (max-width: 900px) { .num-grid { grid-template-columns: repeat(7, minmax(0, 1fr)); } }

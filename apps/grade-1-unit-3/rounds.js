@@ -13,8 +13,8 @@ const part3 = en => ({ en, article: 'aeiou'.includes(en[0]) ? 'an' : 'a' });
 function light(en, n = BODY[en].length) {
   const rings = BODY[en].slice(0, n), shape = (r, more) => `<ellipse cx="${r[0]}" cy="${r[1]}" rx="${r[2]}" ry="${r[3]}" ${more}/>`;
   const [x, y, W1, H1] = HEAD.includes(en) ? [-31, 52, 370, 225] : [-196, 236, 700, 470], id = `m${en}${n}${Math.random().toString(36).slice(2, 7)}`;
-  return { ratio: W1 / H1, part: en, n: rings.length, scene: `<svg viewBox="${x} ${y} ${W1} ${H1}" aria-hidden="true"><mask id="${id}"><rect x="${x}" y="${y}" width="${W1}" height="${H1}" fill="#fff"/>${rings.map(r => shape(r, 'fill="#000"')).join('')}</mask>
-    <image href="../../${IMAGES}people/leo.png" width="308" height="700"/><rect x="${x}" y="${y}" width="${W1}" height="${H1}" fill="#fff6e6" opacity=".72" mask="url(#${id})"/>${rings.map(r => shape(r, `fill="none" stroke="#d8452a" stroke-width="${W1 / 90}"`)).join('')}</svg>` };
+  return { ratio: W1 / H1, part: en, n: rings.length, scene: `<svg viewBox="${x} ${y} ${W1} ${H1}" aria-hidden="true"><mask id="${id}" maskUnits="userSpaceOnUse" x="-2000" y="-2000" width="5000" height="5000"><path d="M-2000-2000h5000v5000h-5000z" fill="#fff"/>${rings.map(r => shape(r, 'fill="#000"')).join('')}</mask>
+    <image href="../../${IMAGES}people/leo.png" width="308" height="700"/><path d="M-2000-2000h5000v5000h-5000z" fill="#fff6e6" opacity=".72" mask="url(#${id})"/>${rings.map(r => shape(r, `fill="none" stroke="#d8452a" stroke-width="${W1 / 90}"`)).join('')}</svg>` };
 }
 const partText = (en, n) => (n === 1 ? `<it:${part3(en).article}> ${en}` : `${en}<they:s>`);
 

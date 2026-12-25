@@ -66,6 +66,15 @@ const scene = (items, { back = 'none', w: W1 = 1000, h: H1 = 560, over = '' } = 
   scene: `<svg viewBox="0 0 ${W1} ${H1}" aria-hidden="true">${(BACK[back] || (() => put(back, W1 / 2, H1, H1)))(W1, H1)}${items.map(i => (typeof i === 'string' ? i : put(...i))).join('')}${over}</svg>`,
 });
 
+// ── a lunch box, open ── has = { pear: 1, biscuit: 2 }; the name is on the front
+const BOX9 = { leo: ['#2f62ad', '#1f4a8c', 'Leo'], mia: ['#e57fa8', '#c45c87', 'Mia'], mum: ['#3f9a8c', '#2c7368', 'Mum'], dad: ['#dd7526', '#a95413', 'Dad'] };
+function lunch(has, who = 'leo', name = true) {
+  const list = Object.entries(has).flatMap(([en, n]) => Array.from({ length: n }, () => en)), [c, d, label] = BOX9[who], n = list.length, step = Math.min(n < 3 ? 250 : 200, 620 / n), big = n < 3 ? 1.4 : n < 4 ? 1.15 : .95;
+  const items = list.map((en, i) => put(en, 350 + (i - (n - 1) / 2) * step, 376, ({ sandwich: 150, biscuit: 140, drink: 205, pineapple: 220, banana: 150 }[en] || 160) * big));
+  return { ...scene([`<path d="M84 20h532a30 30 0 0 1 30 26l22 166H32L54 46a30 30 0 0 1 30-26z" fill="${d}"/><path d="M96 44h508l20 160H76z" fill="${c}" opacity=".75"/><path d="M20 206h660v186H20z" fill="${d}"/>`, ...items,
+    `<path d="M14 352h672v96a32 32 0 0 1-32 32H46a32 32 0 0 1-32-32z" fill="${c}"/>${name ? `<rect x="240" y="376" width="220" height="76" rx="38" fill="#fff2cf"/><text x="350" y="430" font-size="50" font-weight="800" text-anchor="middle" fill="#2b2118" font-family="inherit">${label}</text>` : ''}`], { w: 700, h: 490 }), has };
+}
+
 // ── figures ──
 // (a word may have its own "who": "she"; only Leo and Mia are drawn as persons)
 const specOf = x => (typeof x === 'string' ? (KID[x] ? { who: x } : { word: thing(x) }) : x.who && !KID[x.who] ? { ...x, word: x.word || x, who: undefined } : x);
@@ -74,14 +83,23 @@ function inner(x0) {
   const x = specOf(x0);
   if (typeof x === 'function') return x();
   if (x.scene) { const s = el('div', 'scene-in'); s.innerHTML = x.scene; return s; }
+  if (x.big === '🙂' || SIGNS[x.big]) return sign(x.big, 'big-sign');
   if (x.big) { const s = el('div', 'big-text'); s.appendChild(paint(el('span'), say(bitsIn(x.big)))); return s; }
   if (x.who) {
     const p = person(x.who, x.yes !== false, x.yes !== undefined);
     if (x.mirror) p.classList.add('right-side');
-    if (x.thumb) p.appendChild(el('span', 'thumb', x.thumb));
+    if (x.thumb) p.appendChild(sign(x.thumb, 'thumb'));
     return p;
   }
   return herd(x.word || x, x.count || 1);
+}
+// a name under a picture (with the head of Leo or Mia, for children who cannot read it yet); "?" = who or where is it?
+function nameTag(text) {
+  if (text === '?') return el('b', 'ask-tag k-what', '?');
+  const t = el('b', 'name-tag'), who = (text.match(/^(leo|mia)\b/i) || [])[1];
+  if (who) t.appendChild(el('i', `head head-${who.toLowerCase()}`));
+  t.append(...signed(text));
+  return t;
 }
 function fig(x0) {
   const x = specOf(x0);
@@ -91,9 +109,9 @@ function fig(x0) {
     if (x.scene) f.style.aspectRatio = x.ratio;
     f.appendChild(node); node = f;
   }
-  if (x.mark !== undefined) node.appendChild(mark(x.mark, 'face corner'));
-  if (x.tag) node.appendChild(el('b', 'name-tag', x.tag));
-  if (x.thumb && !x.who) node.appendChild(el('span', 'thumb', x.thumb));
+  if (x.mark !== undefined) { node.appendChild(mark(x.mark, 'face corner')); node.classList.toggle('not', !x.mark); }
+  if (x.tag) node.appendChild(nameTag(x.tag));
+  if (x.thumb && !x.who) node.appendChild(sign(x.thumb, 'thumb'));
   if (x.cls) node.classList.add(...x.cls.split(' '));
   return node;
 }
@@ -134,8 +152,8 @@ const flash = (pics, text, more = {}) => quiz(pics, text, undefined, 0, more);
 DRAW.quiz = c => (c.sideways ? [] : figs(isOpen(c) && c.after ? c.after : c.pics));
 BOX.quiz = (c, box) => (c.options || []).forEach((o, k) => {
   const [, colour, text] = o.match(/^(?:(\w+):)?([^]*)$/);
-  const b = el('button', `chip c-${colour || 'plain'} ${tryClass(c, k, isOpen(c))}`);
-  b.appendChild(paint(el('span'), say(bitsIn(text, 'own'))));
+  const b = el('button', `chip c-${tint(bare(text), colour)} ${tryClass(c, k, isOpen(c))}`);
+  for (const t of signed(text)) b.appendChild(typeof t === 'string' ? paint(el('span'), say(bitsIn(t, 'own'))) : t);
   box.appendChild(press(b, () => choose(k)));
 });
 
@@ -145,11 +163,19 @@ const grid = (text, options, answer, more = {}) => ({
 });
 function optionGrid(c, state, act1) {
   const n = c.options.length, box = el('div', `options many-${n}`);
+  if (c.row) { box.classList.add('one-row'); box.style.aspectRatio = c.row; }                        // tall pictures: four side by side
+  if (c.options.every(o => o.scene)) {                                // the frames take the shape of the scenes: no empty stripes at the sides
+    const cols = { 2: 2, 3: 3, 4: c.options[0].ratio < 1.2 ? 4 : 2, 6: 3, 8: 4 }[n];
+    if (cols === 4 && n === 4) box.classList.add('one-row');
+    box.style.aspectRatio = c.options[0].ratio * cols / (n / cols);
+    box.classList.add('scenes');
+  }
   c.options.forEach((o, k) => {
     const b = el('button', `option ${o.scene ? 'scene' : ''} ${state(k)}`);
     b.append(inner(o), el('b', 'number', String(k + 1)));
-    if (o.mark !== undefined) b.appendChild(mark(o.mark, 'face'));
-    if (o.tag) b.appendChild(el('b', 'name-tag', o.tag));
+    if (o.mark !== undefined) { b.appendChild(mark(o.mark, 'face')); b.classList.toggle('not', !o.mark); }
+    if (o.tag) b.appendChild(nameTag(o.tag));
+    if (o.with) { const h = el('span', 'holds'); h.appendChild(pic(o.with)); b.appendChild(h); }      // a friend with a ball
     box.appendChild(press(b, () => act1(k)));
   });
   return box;
@@ -216,7 +242,7 @@ DRAW.sort = c => {
       if (!now) return;
       stopCount();
       if (now.box === i) { c.counted = false; openStep(k); return; }
-      c.shaking = i; draw(false); c.shaking = null; uiSound.tick();
+      c.shaking = i; draw(false); c.shaking = null; uiSound.again();
     });
   });
   return [boxes[0], ...(now ? [fig({ ...specOf(now.pic), tall: true })] : []), boxes[1]];
@@ -228,7 +254,7 @@ const peek = (word, text, mode = 'zoom', more = {}) => ({
   lines: c => linesOf(text).map(l => l.map(p => (p.gap ? { ...p, i: c.n - 1 } : p))), speech: c => said(text, isOpen(c)), ...more,
 });
 DRAW.peek = c => {
-  const f = fig(c.word), p = f.querySelector('.pic'), k = c.opened.size;
+  const k = c.opened.size, f = fig(isOpen(c) && c.whole ? c.whole : c.word), p = f.querySelector('.pic');   // whole = the picture with its name, seen at the end
   f.classList.add('peek');
   if (c.mode === 'zoom') { p.style.transformOrigin = `${c.spotAt[0]}% ${c.spotAt[1]}%`; p.style.scale = [6, 3.6, 2.2, 1][k]; }
   else if (!k) p.classList.add('shadow');
@@ -254,7 +280,7 @@ function askSecret(c, i) {
   if (isOpen(c) || c.gone.includes(i)) return;
   c.now = i; c.asked = false;
   if (i === c.hidden) { openStep(0); return; }
-  c.gone.push(i); draw(false); uiSound.tick();
+  c.gone.push(i); draw(false); uiSound.step();
 }
 DRAW.secret = c => {
   const open = isOpen(c), first = open ? c.found || c.options[c.hidden] : c.cover;
@@ -313,7 +339,7 @@ DRAW.sheet = c => {
 
 // ── Ask a friend: the one who answered asks the next one ── the numbers stay beside the faces
 let lastSpeaker = null;
-const badge = n => say(n ? String(n) : '?', (n ? (n <= 15 ? 'boy' : 'girl') : 'none') + ' badge');
+const badge = n => say(n ? String(n) : '?', (n ? (isBoy(n) ? 'boy' : 'girl') : 'none') + ' badge');
 const askCard = (picture1, { q, yes, no, ...more }) => {
   const { word, count = 1 } = picture1.word ? picture1 : { word: picture1 };
   return { kind: 'ask', word, count, n: 1, free: true, choice: null, votes: { like: [], no: [] },
@@ -360,7 +386,7 @@ function askColumn(c, k) {
   if (isOpen(c) || c.waiting || c.asked1.includes(k)) return;
   Object.assign(c, { food: k, waiting: true, asked: true, wrongName: null });
   c.asked1.push(k);
-  draw(false); uiSound.tick();
+  draw(false); uiSound.step();
 }
 // everybody who it cannot be has gone: the next question, or the end
 function sendAway(c, list) {
@@ -368,7 +394,7 @@ function sendAway(c, list) {
   c.wrongName = null;
   if (!stillIn(c).some(i => cannotBe(c, i))) { c.waiting = false; c.asked = false; }
   if (!c.waiting && stillIn(c).length === 1) { openStep(0); return; }
-  draw(false); uiSound.tick();
+  draw(false); uiSound.step();
 }
 // Space: a student → (they ask; click the column, or Space asks a good question) → the others go away → …
 function guessNext(c, single) {
@@ -388,7 +414,7 @@ DRAW.guess = c => {
     rowPress: i => {
       if (!c.waiting || c.out.includes(i)) return;
       if (cannotBe(c, i)) { sendAway(c, [i]); return; }
-      c.wrongName = i; draw(false); c.wrongName = null; uiSound.tick();
+      c.wrongName = i; draw(false); c.wrongName = null; uiSound.again();
     },
   })];
 };

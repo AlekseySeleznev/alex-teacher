@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Classroom Menu</title>
+<!-- The lesson menu, for any teacher: 1 the book, 2 the unit, 3 the big yellow button or one activity of that unit.
+     The units and the activities are in apps.js. It remembers the last book and unit. Grade 1: it also shows which class is here,
+     what that class has played (the units save it, grade1_played) and where it stopped.
+     menu.html?grade=1 opens the grade 1 book, menu.html?grade=2&unit=12 a unit, menu.html?all games and tools. -->
+<link rel="stylesheet" href="shared/theme.css">
+<style>
+:root {
+  --ink: #3b2a1e; --paper: #faf4e6; --teal: #23746f; --teal-dark: #195853; --mustard: #f6c457; --mustard-edge: #b67d0c; --muted: #64533f; --hair: #dccfb4;
+  --hand: 14px 18px 15px 20px / 18px 14px 20px 15px;
+}
+html { font-size: clamp(14px, min(2.1vh, 1.2vw), 24px); }   /* the whole page grows with the screen and fits it without scrolling */
+html, body { height: auto; min-height: 100%; }
+body { min-height: 100vh; min-height: 100dvh; overflow: auto; user-select: auto; color: var(--ink); background: var(--paper); font-weight: 700;
+  display: flex; flex-direction: column; gap: .8rem; padding: .8rem clamp(12px, 2vw, 40px) .4rem; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--teal); outline-offset: 3px; }
+
+/* the three steps, in words (no numbers: a "2" next to the tabs reads as Unit 2) */
+.step { display: flex; align-items: center; gap: .5rem; font-size: 1.1rem; font-weight: 900; white-space: nowrap; }
+
+/* 1 the book */
+.top { display: flex; align-items: center; gap: .9rem; }
+h1 { margin-right: auto; font-size: 1.7rem; font-weight: 900; white-space: nowrap; }
+.books { display: flex; gap: .5rem; }
+.book { display: flex; align-items: baseline; gap: .55rem; min-height: 44px; padding: .5rem 1.1rem; border: 2px solid var(--hair); border-radius: 99px; background: #fff; font-size: 1.1rem; font-weight: 900; white-space: nowrap; }
+.book small { font-size: .95rem; font-weight: 700; color: var(--muted); }
+.book:hover { border-color: var(--ink); }
+.book.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.book.on small { color: #eadfcb; }
+.help { min-height: 44px; padding: .5rem 1.1rem; border: 2px solid var(--ink); border-radius: 99px; background: #fff; font-size: 1.05rem; font-weight: 900; white-space: nowrap; }
+.help:hover { background: #fff3cf; }
+
+/* 2 the unit: the tabs of one big book */
+.desk { flex: 1; display: flex; flex-direction: column; }
+.units { display: flex; align-items: stretch; gap: .3rem; padding: 0 1rem; }
+.units .step { padding: 0 .6rem .3rem 0; line-height: 1.15; }
+.units .step .short { display: none; }
+.unit { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: .15rem; min-height: 44px; padding: .4rem .15rem .35rem;
+  border: 2px solid var(--hair); border-bottom: 0; border-radius: 12px 14px 0 0; background: #f3ead3; font-size: 1.2rem; font-weight: 900; line-height: 1; }
+.unit img { width: 100%; height: 2.7rem; object-fit: contain; }
+.unit img[src$=".jpg"] { mix-blend-mode: multiply; }   /* these have a white background */
+.unit em { height: 2.7rem; font-style: normal; font-size: 2rem; line-height: 2.7rem; }
+.unit.word { flex-grow: 1.2; font-size: .95rem; }
+.unit small { font-size: .92rem; font-weight: 800; line-height: 1; color: var(--muted); white-space: nowrap; }
+.unit.on small { color: #fff; }
+.unit.last::after { content: ""; position: absolute; top: -.3rem; right: -.2rem; width: 1rem; height: 1rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--mustard); }
+.unit { position: relative; }
+.unit:hover { background: #fff; border-color: var(--ink); }
+.unit.on { z-index: 1; background: var(--teal); border-color: var(--ink); color: #fff; }
+.unit.on img, .unit.on em { padding: .15rem; border-radius: 9px; background: #fff; mix-blend-mode: normal; }
+.unit.every { flex: 1.9 1 0; justify-content: center; font-size: 1rem; line-height: 1.15; text-align: center; }
+.unit.every svg { width: 1.5rem; height: 1.5rem; margin-bottom: .1rem; }
+
+.sheet { flex: 1; display: grid; grid-template-columns: minmax(0, 20.5rem) minmax(0, 1fr); border: 2px solid var(--ink); border-radius: var(--hand); background: #fff; overflow: hidden; }
+
+/* 3 the unit: a book cover with one big button */
+.lesson { display: flex; flex-direction: column; justify-content: center; gap: .8rem; padding: 1.3rem 1.5rem; background: var(--teal); color: #fff; }
+.lesson .kicker { font-size: 1.05rem; font-weight: 900; letter-spacing: .14em; text-transform: uppercase; color: #ffe2a0; }
+.lesson h2 { margin-top: -.35rem; font-size: 2.15rem; font-weight: 900; line-height: 1.08; text-wrap: balance; }
+.lesson .says { font-size: 1.12rem; line-height: 1.3; }
+.pics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .5rem; }
+.pics span { display: grid; place-items: center; aspect-ratio: 1; padding: .3rem; border-radius: 12px; background: #fff; font-size: 2.2rem; line-height: 1; }
+.pics.two { grid-template-columns: repeat(2, minmax(0, 6.5rem)); }
+.pics img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
+.go { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 4rem; padding: .2rem .8rem 7px; border: 2px solid var(--ink); border-radius: var(--hand); background: var(--mustard);
+  box-shadow: inset 0 -6px 0 var(--mustard-edge); color: var(--ink); font-size: 1.6rem; font-weight: 900; line-height: 1.1; text-align: center; transition: transform .12s; }
+.go svg { flex: none; width: 1.2rem; height: 1.2rem; }
+.go:hover { background: #ffd273; transform: translateY(-2px); }
+.go:active { transform: translateY(2px); }
+.go:focus-visible, .words:focus-visible { outline-color: #fff; }
+.inside { margin-top: -.25rem; font-size: 1rem; text-align: center; }
+.words { align-self: center; min-height: 44px; display: grid; place-items: center; padding: .3rem 1.2rem; border: 2px solid #ffffff80; border-radius: 99px; font-size: 1.05rem; font-weight: 800; }
+.words:hover { border-color: #fff; background: var(--teal-dark); }
+
+/* or one activity of the unit: three columns named by what the children do */
+.choices { display: flex; flex-direction: column; gap: .8rem; min-width: 0; padding: 1rem 1.2rem 1.1rem; }
+.cols { flex: 1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; align-items: start; }
+.col { display: flex; flex-direction: column; gap: .5rem; min-width: 0; }
+.col.wide { grid-column: span 2; }
+.stack { display: flex; flex-direction: column; gap: 1.1rem; min-width: 0; }
+.col h3 { display: flex; align-items: center; gap: .5rem; padding-bottom: .35rem; border-bottom: 3px solid var(--c); font-size: 1.25rem; font-weight: 900; color: color-mix(in srgb, var(--c) 82%, #000); }
+.col h3 svg { flex: none; width: 1.5rem; height: 1.5rem; }
+.card { display: flex; align-items: center; gap: .7rem; min-height: 6.3rem; padding: .38rem .7rem; border: 2px solid color-mix(in srgb, var(--c) 30%, #fff); border-radius: var(--hand);
+  background: color-mix(in srgb, var(--c) 6%, #fff); transition: transform .12s, border-color .12s, box-shadow .12s; }
+.card:hover, .card:focus-visible { border-color: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 35%, #fff); transform: translateY(-2px); }
+.card:active { transform: translateY(2px); box-shadow: none; }
+.card > img, .card > em { flex: none; width: 3.9rem; height: 3.9rem; object-fit: contain; font-style: normal; font-size: 2.6rem; line-height: 3.9rem; text-align: center; }
+.card > img[src$=".jpg"] { mix-blend-mode: multiply; }
+.card > img[src*="shared/icons"] { transform: scale(1.22); }   /* these have wide margins */
+.lesson-menu .card > img { animation: none !important; }   /* no entrance (shared/motion.css) at every click on a unit */
+.card span { min-width: 0; }
+.card b { display: block; font-size: 1.2rem; font-weight: 900; line-height: 1.12; }
+.card small { display: block; margin-top: .15rem; font-size: 1rem; line-height: 1.22; }
+.card .crowd { display: flex; align-items: center; gap: .35rem; margin-top: .25rem; font-size: .95rem; font-weight: 800; white-space: nowrap; color: color-mix(in srgb, var(--c) 78%, #000); }
+.crowd svg { flex: none; height: .95rem; }
+
+/* grade 1: which class is here, and where it stopped */
+.strip { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.strip .step { margin-right: .3rem; }
+.strip button { min-height: 44px; padding: .3rem 1rem; border: 2px solid var(--hair); border-radius: 99px; background: #fff; font-size: 1.05rem; font-weight: 900; white-space: nowrap; }
+.strip button:hover { border-color: var(--ink); background: #fff3cf; }
+.strip button.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.strip button.quiet { border-color: transparent; background: none; color: var(--muted); text-decoration: underline; text-underline-offset: .25em; }
+.strip button.stopped { margin-left: auto; display: flex; align-items: center; gap: .5rem; border-color: var(--mustard-edge); background: #fff3cf; }
+.stopped::before { content: ""; width: .85rem; height: .85rem; border: 2px solid var(--ink); border-radius: 50%; background: var(--mustard); }
+.did { display: flex; align-items: center; gap: .3rem; margin-top: .5rem; font-size: 1rem; font-weight: 800; white-space: nowrap; }
+.did i { width: 1.15rem; height: .6rem; border: 2px solid #cdb893; border-radius: 99px; background: #fff; }
+.did i.yes { border-color: #2e7d32; background: #2e7d32; }
+.did em { margin-left: .4rem; font-style: normal; }
+.here { flex: none; margin-left: auto; padding: .35rem .8rem; border: 2px solid var(--mustard-edge); border-radius: 14px; background: #fff3cf; font-size: 1rem; font-weight: 900; line-height: 1.2; text-align: center; }
+
+/* grade 1: a grammar point of the book with its pages */
+.topic { min-height: 7.4rem; gap: 1.1rem; padding: .8rem 1.1rem; }
+.topic b { font-size: 1.6rem; }
+.topic small { margin-top: .3rem; font-size: 1.08rem; }
+.pages { flex: none; display: grid; place-items: center; align-content: center; width: 5.4rem; min-height: 5.2rem; padding: .3rem; border: 2px solid var(--ink); border-left-width: .5rem; border-radius: 4px 10px 10px 4px; background: #fff; text-align: center; font-size: .95rem; line-height: 1.15; }
+.pages strong { font-size: 1.4rem; font-weight: 900; }
+
+/* the children of the book stand in the free corner and say what to do first */
+.hint { flex: 1; display: flex; align-items: flex-end; justify-content: center; gap: .4rem; min-height: 0; margin-top: .4rem; }
+.hint img { height: 11rem; object-fit: contain; }
+.wide .hint { margin-top: 0; } .wide .hint img { height: 7.6rem; }
+.hint p { align-self: center; position: relative; max-width: 15rem; padding: .7rem 1rem; border: 2px solid var(--ink); border-radius: 18px; background: #fff8e4; font-size: 1.12rem; line-height: 1.25; text-align: center; }
+.col:has(.card:nth-of-type(3)) .hint { display: none; }   /* three cards fill the column */
+.col:has(.hint) { align-self: stretch; }
+.col:not(.wide) .hint { gap: .2rem; }
+.col:not(.wide) .hint img { height: 9.5rem; max-width: 27%; }
+.col:not(.wide) .hint p { padding: .55rem .6rem; font-size: 1.02rem; }
+
+/* all activities */
+.every-one { flex: 1; display: flex; flex-direction: column; gap: .7rem; padding: .9rem 1.3rem 1rem; border: 2px solid var(--ink); border-radius: var(--hand); background: #fff; }
+.every-one .lead { font-size: 1.12rem; }
+.every-one .col { gap: .35rem; }
+.every-one .col .card { min-height: 4.35rem; padding-block: .1rem; }
+.every-one .col .card > img { width: 3.1rem; height: 3.1rem; }
+.every-one .crowd { display: none; }
+.every-one .cols { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); }
+.every-one.few .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; }
+.every-one.few .col .card { min-height: 6.2rem; }
+.every-one.few .col .card > img { width: 4.4rem; height: 4.4rem; }
+.every-one.few .card b { font-size: 1.45rem; } .every-one.few .card small { font-size: 1.1rem; }
+.older { margin-top: .8rem; }
+.older summary { width: max-content; min-height: 44px; display: flex; align-items: center; gap: .5rem; padding: .3rem 1.1rem; border: 2px solid var(--hair); border-radius: 99px; font-weight: 800; cursor: pointer; list-style: none; }
+.older summary::-webkit-details-marker { display: none; }
+.older summary::after { content: "▾"; } .older[open] summary::after { content: "▴"; }
+.older summary:hover { border-color: var(--ink); }
+.older div { display: flex; flex-direction: column; gap: .4rem; margin-top: .6rem; }
+.every-one .older .card { min-height: 3.4rem; }
+.older .card > em { width: 2.4rem; height: 2.4rem; font-size: 1.7rem; line-height: 2.4rem; }
+
+.about { text-align: center; font-size: .95rem; }
+.about a { color: var(--muted); }
+.about a:hover { text-decoration: underline; }
+
+/* How it works */
+dialog#how { width: min(52rem, 94vw); max-height: 96vh; margin: auto; padding: 1.6rem 1.8rem; border: 3px solid var(--ink); border-radius: 22px; background: var(--paper); color: var(--ink); font-size: 1.15rem; line-height: 1.35; }
+dialog#how::backdrop { background: #3b2a1e99; }
+#how h2 { margin-bottom: .9rem; font-size: 1.7rem; font-weight: 900; }
+#how dl { display: grid; grid-template-columns: max-content 1fr; gap: .75rem 1.2rem; align-items: center; }
+#how dt { display: flex; gap: .3rem; justify-content: flex-end; }
+#how dd b { font-weight: 900; }
+kbd { display: inline-grid; place-items: center; min-width: 2.3rem; height: 2.3rem; padding: 0 .6rem; border: 2px solid var(--ink); border-bottom-width: 5px; border-radius: 9px; background: #fff; font: inherit; font-weight: 900; white-space: nowrap; }
+.sample { display: inline-flex; align-items: center; min-height: 2.3rem; padding: .2rem .9rem; border: 2px solid var(--ink); border-radius: 99px; background: #fff; font-size: 1.05rem; font-weight: 900; white-space: nowrap; }
+.sample.yellow { background: var(--mustard); }
+.dice { display: grid; place-items: center; width: 2.9rem; height: 2.9rem; border: 3px solid var(--ink); border-radius: 50%; background: #fff; }
+.dice svg { width: 1.5rem; height: 1.5rem; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; margin-bottom: 1.1rem; padding: 0; list-style: none; counter-reset: n; }
+.three li { counter-increment: n; padding: .7rem .8rem; border: 2px solid var(--hair); border-radius: 14px; background: #fff; }
+.three li::before { content: counter(n); display: grid; place-items: center; width: 1.8rem; height: 1.8rem; margin-bottom: .3rem; border-radius: 50%; background: var(--teal); color: #fff; font-weight: 900; }
+#how .go { width: 100%; margin-top: 1.2rem; min-height: 3.4rem; font-size: 1.3rem; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) { .card, .go { transition: none; } .card:hover, .go:hover { transform: none; } }
+
+/* an old 4:3 projector */
+@media (min-width: 901px) and (max-width: 1240px) {
+  html { font-size: clamp(13px, 1.95vh, 20px); }
+  .book small { display: none; }
+  .units { padding: 0 .5rem; gap: .2rem; }
+  .units .step .long { display: none; }
+  .units .step .short { display: inline; font-size: .95rem; }
+  .units .step { padding-right: .2rem; }
+  .sheet { grid-template-columns: minmax(0, 17.5rem) minmax(0, 1fr); }
+  .lesson { padding: 1rem 1.1rem; }
+  .lesson h2 { font-size: 1.9rem; }
+  .choices { padding: .9rem; }
+  .cols { gap: .7rem; }
+  .card { gap: .5rem; padding: .5rem; min-height: 7rem; }
+  .card > img, .card > em { width: 2.9rem; height: 2.9rem; }
+  .topic { padding: .7rem .9rem; }
+  .topic b { font-size: 1.4rem; }
+}
+/* a tablet or a phone */
+@media (max-width: 900px) {
+  html { font-size: 16px; }
+  .top { flex-wrap: wrap; }
+  h1 { width: 100%; }
+  .top .step { display: none; }
+  .choices .step { white-space: normal; }
+  .book small { display: none; }
+  .units { display: grid; grid-template-columns: repeat(auto-fill, minmax(3.6rem, 1fr)); padding: 0; margin-bottom: .8rem; }
+  .units .step { grid-column: 1 / -1; padding: 0; }
+  .units .step br { display: none; }
+  .unit { border-bottom: 2px solid var(--hair); border-radius: 12px; }
+  .unit.every { grid-column: span 2; }
+  .sheet { grid-template-columns: 1fr; }
+  .pics { max-width: 24rem; }
+  .cols, .every-one .cols { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
+  .col.wide { grid-column: auto; }
+  #how dl { grid-template-columns: 1fr; gap: .3rem; }
+  .three { grid-template-columns: 1fr; }
+  #how dt { justify-content: flex-start; margin-top: .6rem; }
+}
+</style>
+</head>
+<body class="lesson-menu">
+<header class="top">
+  <h1>Classroom Menu</h1>
+  <span class="step">Choose the book</span>
+  <nav class="books" id="books" aria-label="Book"></nav>
+  <button class="help" id="help">? Help</button>
+</header>
+<main class="desk" id="desk"></main>
+<p class="about"><a href="index.html">About the teacher</a></p>
+
+<dialog id="how" aria-labelledby="how-title">
+  <h2 id="how-title">How it works</h2>
+  <ol class="three">
+    <li><b>Choose the book and the unit</b> at the top.</li>
+    <li><b>Press Start</b>, or choose the pages or one activity.</li>
+    <li><b>Press Space</b> or your clicker. The yellow button does the same.</li>
+  </ol>
+  <dl>
+    <dt><kbd>Space</kbd><kbd>→</kbd></dt><dd><b>Go on.</b> Show the next step or the answer. A presentation clicker works too.</dd>
+    <dt><kbd>←</kbd></dt><dd><b>Go back</b> one step.</dd>
+    <dt><span class="dice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#fff" stroke="#3b2a1e" stroke-width="2"/><g fill="#3b2a1e"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></span></dt><dd><b>Choose a child.</b> The dice shows a number from your class list.</dd>
+    <dt><span class="sample">‹ Menu</span></dt><dd><b>Come back here</b> at any time. It is in the corner of every activity.</dd>
+    <dt><span class="sample">? Help</span></dt><dd><b>Grade 1:</b> every lesson and game explains its own buttons.</dd>
+    <dt><kbd>F11</kbd></dt><dd><b>Full screen</b> on Windows. On a Mac press <b>Ctrl + Cmd + F</b>.</dd>
+  </dl>
+  <button class="go" id="how-close">Got it</button>
+</dialog>
+
+<script src="apps-grade-1.js"></script>
+<script src="shared/classes.js" data-grade="1"></script>
+<script>
+const $ = id => document.getElementById(id);
+const BOOKS = { 1: 'Family and Friends 1', 2: 'Family and Friends 2' };
+const remember = (key, value) => { try { localStorage.setItem(key, value); } catch (e) { /* then it lasts until reload */ } };
+const recall = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+
+// ── what is on the screen: the book, the unit, or all activities ──
+const asked = new URLSearchParams(location.search);
+let grade = 1;                                               // on the website this menu is for grade 1; grade 2 has menu.html
+const unitIn = (g, n) => n !== null && n !== '' && UNITS[g].some(u => u.n === Number(n)) ? Number(n) : null;
+const chosen = {};
+for (const g of [1, 2]) chosen[g] = (g === grade ? unitIn(g, asked.get('unit')) : null) ?? unitIn(g, recall('menu_unit_' + g)) ?? 1;
+let every = asked.has('all');
+
+// ── small drawings ──
+const svg = (box, inner, size = '') => `<svg viewBox="0 0 ${box}"${size} aria-hidden="true">${inner}</svg>`;
+const ARROW = svg('20 20', '<path d="M4 2.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 4 2.5Z" fill="currentColor"/>');
+const GRID = svg('24 24', '<g fill="currentColor"><rect x="2" y="2" width="8.5" height="8.5" rx="2"/><rect x="13.5" y="2" width="8.5" height="8.5" rx="2"/><rect x="2" y="13.5" width="8.5" height="8.5" rx="2"/><rect x="13.5" y="13.5" width="8.5" height="8.5" rx="2"/></g>');
+const person = x => `<circle cx="${x}" cy="5" r="3.6" fill="currentColor"/><path d="M${x - 6} 17c0-4.4 2.4-7 6-7s6 2.6 6 7Z" fill="currentColor"/>`;
+const PEOPLE = { one: 1, pairs: 2, class: 3, teams: 3, each: 3 };
+const people = who => svg(`${PEOPLE[who] * 13} 17`, Array.from({ length: PEOPLE[who] }, (_, i) => person(i * 13 + 6.5)).join(''), ` style="width:${PEOPLE[who] * .72}rem"`);
+const HEAD = {
+  speak: svg('24 24', '<path d="M4 3h16a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2h-8l-5 4.5V17H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="currentColor"/>'),
+  write: svg('24 24', '<path d="m3 21 1.4-5.6L16.6 3.2a2 2 0 0 1 2.8 0l1.4 1.4a2 2 0 0 1 0 2.8L8.6 19.6Z" fill="currentColor"/>'),
+  play: svg('24 24', '<rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="currentColor"/><g fill="#fff"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g>'),
+  grammar: svg('24 24', '<path d="M12 5.5C9.5 3.6 6 3 2 3v15c4 0 7.5 .6 10 2.5 2.5-1.9 6-2.5 10-2.500V3c-4 0-7.5 .6-10 2.500Z" fill="currentColor"/><path d="M12 5.500v15" stroke="#fff" stroke-width="1.6"/>'),
+  tools: svg('24 24', '<circle cx="12" cy="7" r="5" fill="currentColor"/><path d="M2.5 22c0-6 3.8-9 9.5-9s9.5 3 9.5 9Z" fill="currentColor"/>'),
+};
+
+// ── the pieces ──
+const link = (a, u) => `apps/${a.folder}/${a.page && u ? a.page : 'index.html'}${u && a.open !== undefined ? a.open.replace('#', u.n) : grade === 1 && a.query1 || a.query || ''}`;
+const picture = a => a.pic ? `<img src="${grade === 1 && a.pic1 || a.pic}" alt="">` : `<em aria-hidden="true">${a.icon}</em>`;
+const card = (a, u) => `<a class="card" href="${link(a, u)}">${picture(a)}<span><b>${a.name}</b>${a.does ? `<small>${a.does}</small>` : ''}${a.who ? `<span class="crowd">${people(a.who)}${WHO[a.who]}</span>` : ''}</span></a>`;
+const column = (id, title, color, cards, wide) => `<section class="col${wide ? ' wide' : ''}" style="--c:${color}"><h3>${HEAD[id]}${title}</h3>${cards.join('')}</section>`;
+const forGrade = a => a.grade === 'both' || (a.grade || 2) === grade;
+const count = n => `${n} activities`;
+
+// ── grade 1: what the class that is here has played ({ 'g1-1|5': { A1: time, … } }, saved by shared/grade-1-unit.js) ──
+const RECENT = 60 * 864e5;                                   // the units forget a round after two months
+const pagesOf = u => u.topics[0][1].match(/^\d+/)[0];
+function playedBy(id) {
+  let all = {};
+  try { all = JSON.parse(localStorage.getItem('grade1_played')) || {}; } catch (e) { /* nothing yet */ }
+  return Object.entries(all).filter(([key]) => key.split('|')[0] === id).map(([key, rounds]) => [key.split('|')[1], Object.entries(rounds).filter(([, t]) => Date.now() - t < RECENT)]);
+}
+const playedIn = u => playedBy(Classes.current().id).find(([n]) => n === String(u.n))?.[1] || [];
+// the last page of this class: { u, topic, time }
+function stoppedAt() {
+  let last = null;
+  for (const [n, rounds] of playedBy(Classes.current().id)) {
+    const u = UNITS[1].find(x => String(x.n) === n);
+    for (const [round, time] of u ? rounds : []) if (!last || time > last.time) last = { u, topic: u.topics.find(t => t[2] === round[0]) || u.topics[0], time };
+  }
+  return last;
+}
+const day = t => {
+  const days = Math.round((new Date().setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+  return days === 0 ? 'today' : days === 1 ? 'yesterday' : new Date(t).toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+};
+const safe = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+function classStrip() {
+  const now = Classes.current(), last = stoppedAt();
+  return `<div class="strip"><span class="step">Which class is here?</span>${Classes.list().map(c => `<button type="button" class="${c.id === now.id ? 'on' : ''}" data-class="${c.id}" aria-pressed="${c.id === now.id}">${safe(c.name)}</button>`).join('')}
+    <button type="button" class="quiet" data-names>Change</button>
+    ${last && last.u.n !== chosen[1] ? `<button type="button" class="stopped" data-unit-go="${last.u.n}" title="${safe(now.name)} was here ${day(last.time)}">Stopped in ${last.u.label ? 'the Starter' : nameOf(last.u)}</button>` : ''}</div>`;
+}
+
+function unitTabs() {
+  const last = grade === 1 ? stoppedAt() : null;
+  const tab = u => {
+    const face = u.pics ? `<img src="${u.pics[0]}" alt="">` : `<em aria-hidden="true">${u.emoji[0]}</em>`;
+    const on = !every && u.n === chosen[grade];
+    return `<button class="unit${on ? ' on' : ''}${u.label ? ' word' : ''}${last && last.u === u ? ' last' : ''}" data-unit="${u.n}"${on ? ' aria-current="true"' : ''} aria-label="${nameOf(u)}: ${u.title}" title="${u.title}">${face}${u.label || u.n}${u.topics ? `<small>p. ${pagesOf(u)}</small>` : ''}</button>`;
+  };
+  return `<nav class="units" aria-label="Units"><span class="step"><span class="long">Choose <br>the unit</span><span class="short">Unit</span></span>${UNITS[grade].map(tab).join('')}
+    <button class="unit every${every ? ' on' : ''}" data-every${every ? ' aria-current="true"' : ''}>${GRID}Games <br>and tools</button></nav>`;
+}
+const nameOf = u => u.label || `Unit ${u.n}`;
+
+// the book cover of the unit, with the big button
+function lesson(u) {
+  const g = grade === 1 ? '&grade=1' : '';
+  const words = `apps/word-bank/index.html?unit=${u.n}${g}`;
+  const pics = u.pics ? u.pics.map(p => `<span><img src="${p}" alt=""></span>`) : u.emoji.map(e => `<span aria-hidden="true">${e}</span>`);
+  const inside = u.topics ? `${count(u.topics.reduce((sum, t) => sum + t[3], 0))} for this unit` : u.inside;
+  return `<section class="lesson">
+    <p class="kicker">${u.label ? 'Starter unit' : nameOf(u)}</p>
+    <h2>${u.title}</h2>
+    ${u.says ? `<p class="says">${u.says}</p>` : ''}
+    <div class="pics${pics.length === 2 ? ' two' : ''}">${pics.join('')}</div>
+    ${u.app ? `<a class="go" href="apps/${u.app}/index.html">${ARROW}${u.label ? 'Start' : `Start ${nameOf(u)}`}</a><p class="inside">${inside}</p>`
+            : `<a class="go" href="${words}">${ARROW}Learn the words</a><p class="inside">Then choose an activity</p>`}
+    ${u.app && u.n > 0 ? `<a class="words" href="${words}">See the words</a>` : ''}
+    ${grade === 2 ? `<a class="words" href="apps/worksheets/index.html?unit=${u.n}">Print a sheet</a>` : ''}
+  </section>`;
+}
+
+const hint = (left, says, right) => `<div class="hint"><img src="${left}.png" alt=""><p>${says}</p><img src="${right}.png" alt=""></div>`;
+function unitPage() {
+  const u = UNITS[grade].find(x => x.n === chosen[grade]);
+  const cardsIn = id => APPS.filter(a => a.group === id && forGrade(a) && !a.older && a.units && a.units.includes(u.n)).map(a => card(a, u));
+  const cols = GROUPS.map(g => [g, cardsIn(g.id)]).filter(([, cards]) => cards.length)
+    .map(([g, cards], i) => column(g.id, g.title, g.color, grade === 2 && i === 0 ? [...cards, hint(B + 'cast/sam', u.app ? 'New here? Press the yellow button!' : 'First the words, then a game!', B + 'cast/alice')] : cards));
+  // grade 1: the grammar points with their pages in the book, the other activities beside them
+  const done = grade === 1 ? playedIn(u) : [], last = grade === 1 ? stoppedAt() : null;
+  const topic = ([title, pages, part, n]) => {
+    const yes = done.filter(([round]) => round[0] === part && Number(round.slice(1)) <= n).map(([round]) => Number(round.slice(1)));
+    const did = yes.length ? `<span class="did">${Array.from({ length: n }, (_, i) => `<i class="${yes.includes(i + 1) ? 'yes' : ''}"></i>`).join('')}<em>${yes.length} of ${n} played</em></span>` : `<small>${count(n)}</small>`;
+    return `<a class="card topic" href="apps/${u.app}/index.html${part ? '?part=' + part : ''}">
+    <span class="pages">page${/\D/.test(pages) ? 's' : ''}<strong>${pages}</strong></span><span><b>${title}</b>${did}</span>${last && last.u === u && last.topic[2] === part ? `<span class="here">Last time:<br>${day(last.time)}</span>` : ''}</a>`;
+  };
+  const body = u.topics ? column('grammar', 'Grammar Friends 1', '#cf5a2a', [...u.topics.map(topic), hint(G1 + 'people/leo', 'Open the grammar book. Which page is it today?', G1 + 'people/mia')], true) + (cols.length ? `<div class="stack">${cols.reverse().join('')}</div>` : '') : cols.join('');
+  return `<div class="sheet">${lesson(u)}
+    <div class="choices">${grade === 1 ? classStrip() : ''}<p class="step">${!u.app ? 'Learn the words, or choose one activity' : u.topics ? 'Press Start, or choose the pages' : 'Press Start, or choose one activity'}</p><div class="cols">${body}</div></div></div>`;
+}
+
+function everyPage() {
+  const list = APPS.filter(a => forGrade(a) && !a.only);
+  // the activities not used in lessons now are folded under the teacher's column
+  const older = list.filter(a => a.older);
+  const fold = older.length ? `<details class="older"><summary>Older activities (${older.length})</summary><div style="--c:#8a7a63">${older.map(a => card(a)).join('')}</div></details>` : '';
+  const groups = GROUPS.map(g => [g, list.filter(a => a.group === g.id && !a.older)]).filter(([, l]) => l.length);
+  const part = ([g, l]) => column(g.id, g.title, g.color, [...l.map(a => card(a)), g.id === 'tools' ? fold : '']);
+  // few activities (grade 1): what the children do on the left, the teacher's tools on the right, all of them bigger
+  const cols = list.length < 9 ? [`<div class="stack">${groups.filter(([g]) => g.id !== 'tools').map(part).join('')}</div>`, ...groups.filter(([g]) => g.id === 'tools').map(part)] : groups.map(part);
+  return `<div class="every-one${list.length < 9 ? ' few' : ''}"><p class="lead">Games, reviews and tools for any lesson. Choose the words inside the activity.</p><div class="cols">${cols.join('')}</div></div>`;
+}
+
+function render() {
+  $('books').innerHTML = [1, 2].map(g => `<button class="book${g === grade ? ' on' : ''}" data-grade="${g}"${g === grade ? ' aria-current="true"' : ''}>Grade ${g}<small>${BOOKS[g]}</small></button>`).join('');
+  $('desk').innerHTML = unitTabs() + (every ? everyPage() : unitPage());
+}
+// the book and the unit for next time (the Menu button of an activity comes back to them)
+function rememberPlace() {
+  remember('menu_grade', grade);
+  remember('menu_unit_' + grade, chosen[grade]);
+}
+function change(what, focus) {
+  what();
+  rememberPlace();
+  try { history.replaceState(null, '', `?grade=${grade}${every ? '&all' : '&unit=' + chosen[grade]}`); } catch (e) { /* a page opened by double-click may not */ }
+  render();
+  document.querySelector(focus)?.focus({ preventScroll: true });
+}
+
+// ── clicks and keys ──
+$('books').addEventListener('click', e => {
+  const b = e.target.closest('[data-grade]');
+  if (b && b.dataset.grade === '2') location.href = 'menu.html';
+  else if (b) change(() => { every = false; }, '.book.on');
+});
+$('desk').addEventListener('click', e => {
+  const go = e.target.closest('[data-unit-go]'), cls = e.target.closest('[data-class]');
+  if (cls) { Classes.use(cls.dataset.class); return document.querySelector('.strip .on')?.focus({ preventScroll: true }); }
+  if (e.target.closest('[data-names]')) return Classes.open({ edit: true });
+  if (go) return change(() => { chosen[1] = Number(go.dataset.unitGo); }, '.unit.on');
+  const b = e.target.closest('.unit');
+  if (b) change(() => { every = 'every' in b.dataset; if (!every) chosen[grade] = Number(b.dataset.unit); }, '.unit.on');
+});
+$('help').addEventListener('click', () => $('how').showModal());
+$('how-close').addEventListener('click', () => $('how').close());
+$('how').addEventListener('click', e => { if (e.target === $('how')) $('how').close(); });
+document.addEventListener('classes:changed', render);
+// ? opens the help; ← and → turn to the unit before and after
+document.addEventListener('keydown', e => {
+  if (document.querySelector('dialog[open]')) return;
+  if (e.key === '?') return $('how').showModal();
+  const step = { ArrowLeft: -1, ArrowRight: 1 }[e.key];
+  if (!step || every || e.metaKey || e.ctrlKey || e.altKey) return;
+  const list = UNITS[grade], next = list[list.findIndex(u => u.n === chosen[grade]) + step];
+  if (next) change(() => { chosen[grade] = next.n; }, '.unit.on');
+});
+render();
+rememberPlace();
+</script>
+<script src="shared/motion.js"></script>
+<script src="shared/season.js"></script>
+</body>
+</html>

@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classroom Menu</title>
+<!-- grade 1 has its own menu page; the Menu buttons of its apps still come here with ?grade=1 -->
+<script>if (new URLSearchParams(location.search).get('grade') === '1') location.replace('menu-grade-1.html' + location.search);</script>
 <link rel="stylesheet" href="shared/theme.css">
 <style>
 /* the menu scrolls, unlike the apps */
@@ -74,7 +76,7 @@ section.three .card { min-height: 10vh; padding-block: .6vh; }
 </head>
 <body class="lesson-menu">
 <h1>🏫 Classroom Menu</h1>
-<nav class="grades"><a href="menu.html" id="grade-2">Grade 2</a><a href="menu.html?grade=1" id="grade-1">Grade 1</a></nav>
+<nav class="grades"><a href="menu.html" id="grade-2">Grade 2</a><a href="menu-grade-1.html" id="grade-1">Grade 1</a></nav>
 <main id="menu"></main>
 <details class="more" id="more" hidden><summary></summary><div class="more-grid" id="more-grid"></div></details>
 <p class="about"><a href="index.html">About the teacher</a></p>

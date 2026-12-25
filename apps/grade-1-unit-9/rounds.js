@@ -9,14 +9,6 @@ const gotTrain = (yes, x, n = 1) => `I|${yes ? '+do:’ve' : 'no:haven’t'}|got
 const ask9 = (x, n = 1) => `<do:Have> you got ${an9(x, n)}?`, askTrain9 = (x, n = 1) => `do:Have|you|got|${anT(x, n)}?`;
 const YES9 = 'Yes, I <do:have>.', NO9 = 'No, I <no:haven’t>.', YES9_T = 'like:Yes,|I|do:have.', NO9_T = 'no:No,|I|no:haven’t.', SHORT9 = ['like:Yes, I have.', 'no:No, I haven’t.'];
 
-// ── a lunch box, open ── has = { pear: 1, biscuit: 2 }; the name is on the front
-const BOX9 = { leo: ['#2f62ad', '#1f4a8c', 'Leo'], mia: ['#e57fa8', '#c45c87', 'Mia'], mum: ['#3f9a8c', '#2c7368', 'Mum'], dad: ['#dd7526', '#a95413', 'Dad'] };
-function lunch(has, who = 'leo', name = true) {
-  const list = Object.entries(has).flatMap(([en, n]) => Array.from({ length: n }, () => en)), [c, d, label] = BOX9[who], n = list.length, step = Math.min(n < 3 ? 210 : 170, 580 / n), big = n < 3 ? 1.25 : 1;
-  const items = list.map((en, i) => put(en, 350 + (i - (n - 1) / 2) * step, 372, ({ sandwich: 128, biscuit: 118, drink: 178, pineapple: 188, banana: 128 }[en] || 138) * big));
-  return { ...scene([`<path d="M84 20h532a30 30 0 0 1 30 26l22 166H32L54 46a30 30 0 0 1 30-26z" fill="${d}"/><path d="M96 44h508l20 160H76z" fill="${c}" opacity=".75"/><path d="M20 206h660v186H20z" fill="${d}"/>`, ...items,
-    `<path d="M14 352h672v96a32 32 0 0 1-32 32H46a32 32 0 0 1-32-32z" fill="${c}"/>${name ? `<rect x="240" y="376" width="220" height="76" rx="38" fill="#fff2cf"/><text x="350" y="430" font-size="50" font-weight="800" text-anchor="middle" fill="#2b2118" font-family="inherit">${label}</text>` : ''}`], { w: 700, h: 490 }), has };
-}
 const boxOf = n => Object.fromEntries(some(FOOD9, n).map(x => [x.en, 1]));
 const no9 = x => ({ word: x, mark: false }), yes9 = x => ({ word: x, mark: true });
 const MY9 = ['pencil', 'ruler', 'rubber', 'bag', 'book', 'ball', 'bike', 'scooter', 'kite', 'teddy', 'doll', 'puzzle', 'umbrella', 'train'].map(thing).map(x => ({ ...x, article: x.en === 'umbrella' ? 'an' : 'a' }));
@@ -39,9 +31,9 @@ const leoOrMia = () => [0, 1].flatMap(() => {
   return shuffled([[got(true, f[0], 1), 0], [got(true, f[0], 2), 1], [got(true, f[2], 2), 0], [got(true, f[3]), 1], [got(false, f[3]), 0], [got(false, f[2]), 1]]).slice(0, 5).map(([text, who]) => grid(text, boxes, who));
 });
 const whichBox = () => Array.from({ length: 8 }, () => {
-  const [a, b, c, d] = some(FOOD9, 4), sets = [[a, b], [a, c], [b, c], [a, d]], who = ['leo', 'mia', 'mum', 'dad'], text = `${got(true, a)}   ${got(false, b)}`, only = `${got(true, c)}`;
+  const [a, b, c, d] = some(FOOD9, 4), sets = [[a, b], [a, c], [b, c], [a, d]], who = ['leo', 'mia', 'mum', 'dad'], text = `{${got(true, a)}}\n{${got(false, b)}}`, only = `${got(true, c)}`;
   const options = sets.map((s, i) => lunch(Object.fromEntries(shuffled(s).map(x => [x.en, 1])), who[i], false)), k = 1, order1 = shuffled([0, 1, 2, 3]);
-  return grid(`{${text}   ${only}}`, order1.map(i => options[i]), order1.indexOf(k), { heard: [got(true, a), got(false, b), only].map(bare), small: true });
+  return grid(`${text}\n{${only}}`, order1.map(i => options[i]), order1.indexOf(k), { heard: [got(true, a), got(false, b), only].map(bare), beside: true });
 });
 const gotOrNot = () => { const l = shuffled(FOOD9); return halfTrue(10).map((yes, i) => quiz([kids(i)[0], { word: l[i], mark: yes }], `{I${yes ? '<do:’ve>' : ' <no:haven’t>'} got} ${an9(l[i])}.`, ['do:I’ve got', 'no:I haven’t got'], yes ? 0 : 1)); };
 const buildGot = () => { const l = shuffled(FOOD9); return halfTrue(8).map((yes, i) => { const n = yes && i % 3 === 0 ? 2 : 1; return order([kids(i)[0], { word: l[i], count: n, mark: yes }], gotTrain(yes, l[i], n)); }); };

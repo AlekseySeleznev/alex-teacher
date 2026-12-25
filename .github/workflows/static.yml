@@ -37,7 +37,7 @@ jobs:
         # Only what visitors need. Notes, the archive and tool settings stay off the website.
         run: |
           mkdir -p _site/shared
-          cp -R index.html menu.html apps.js apps bank _site/
+          cp -R index.html menu.html menu-grade-1.html apps.js apps-grade-1.js apps bank _site/
           cp shared/*.js shared/*.css _site/shared/
           cp -R shared/fonts _site/shared/
           cp -R shared/icons _site/shared/

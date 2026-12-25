@@ -71,10 +71,10 @@ const ROUNDS = {
     { title: 'Toys', icon: '🧸', flow: 'steps', make: toyWords, hint: 'Say it together' },
     { title: 'Learn', icon: '🚂', flow: 'steps', make: learnMy, learn: true, hint: 'my: hand on your heart · your: open hand to a friend' },
     { title: 'Listen!', icon: '👂', flow: 'listen', make: listenMy, hint: 'Who speaks? · everybody shows 1, 2, 3 or 4 fingers' },
-    { title: 'my or your?', icon: '👉', flow: 'class', make: myOrYour, hint: 'Look: who speaks 💬 and whose toy is it?' },
+    { title: 'my or your?', icon: '👉', flow: 'class', make: myOrYour, hint: 'Look: who speaks, and whose toy is it?' },
     { title: 'Build the train', icon: '🧩', flow: 'student', make: buildMy, hint: 'Click the words in order' },
     { title: 'Mend the train', icon: '🔧', flow: 'student', make: mendMy, hint: 'Which wagon is right?' },
-    { title: 'Show it', icon: '✋', flow: 'student', make: showIt, hint: 'Take your own thing 👈 or your friend’s 👉 and say it' },
+    { title: 'Show it', icon: '✋', flow: 'student', make: showIt, hint: 'Take your own thing or your friend’s and say it' },
   ],
   B: [
     { title: 'Learn', icon: '🚂', flow: 'steps', make: learnIsThis, learn: true, hint: 'A question: Is jumps to the front' },
