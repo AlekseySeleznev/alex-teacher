@@ -1,5 +1,5 @@
 // Grade 1, Unit 6 (Class Book Unit 6, Grammar Friends 1 pp. 30–33). Edit freely.
-// The .webp pictures are drawn by our own script (_sources/grade-1/draw/); a better picture may take the same name.
+// The family is painted (2026-12-25), in the same style as Leo and Mia.
 addUnit({
   grade: 1,
   number: 6,
