@@ -14,3 +14,17 @@ html.season-garland .season-garland-here { isolation: isolate; }
 html.season-garland .season-garland-here::before { content: ""; position: absolute; left: 50%; translate: -50% 0; top: 0;
   width: min(94%, 150vh); aspect-ratio: 2063 / 222; z-index: -1;
   pointer-events: none; background: url("../bank/images/season/new-year/garland.png") center top / 100% 100% no-repeat; }
+
+/* grade 1 has its own garland, painted like its other pictures: one swag of 8 bulbs (1116 × 336) that repeats from edge
+   to edge; ::after is its light, a glow that runs slowly along the bulbs */
+html.season-garland.season-grade-1 .cover::before, html.season-garland.season-grade-1 .season-garland-here::before,
+html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { content: ""; position: absolute; left: 0; right: 0; top: 0;
+  width: auto; height: 28vh; aspect-ratio: auto; translate: none; pointer-events: none; background: url("../bank/grade-1/images/season/new-year/garland.webp") 0 0 / 62vh auto round no-repeat; }
+html.season-garland.season-grade-1 .cover::after { z-index: 0; }
+html.season-garland.season-grade-1 .season-garland-here::after { z-index: -1; }
+html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { background-image: url("../bank/grade-1/images/season/new-year/garland-light.webp");
+  -webkit-mask: linear-gradient(90deg, #0008 0 38%, #000 50%, #0008 62% 100%) 0 0 / 300% 100%;
+  mask: linear-gradient(90deg, #0008 0 38%, #000 50%, #0008 62% 100%) 0 0 / 300% 100%; animation: garland-light 10s linear infinite; }
+@keyframes garland-light { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { animation: none; -webkit-mask: none; mask: none; opacity: .6; } }

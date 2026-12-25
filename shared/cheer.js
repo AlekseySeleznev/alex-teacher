@@ -108,13 +108,15 @@ function confettiBurst(r) {
 // animation at once (delays, no timers), so taking the box away ends the show cleanly.
 // New show: add a function to CHEER_SHOWS.
 
+// the surprises' pictures (grade 1 has its own: shared/surprises.js knows which)
+const cheerPic = name => typeof surpriseSrc === 'function' ? surpriseSrc(name) : `${CHEER_ROOT}bank/images/surprises/${name}.png`;
 let cheerPicturesOf = () => [];
 function cheerPictures(list) { cheerPicturesOf = list; }
 
 const CHEER_SHOWS = (() => {
   const pick = list => list[Math.floor(Math.random() * list.length)];
   const colour = () => pick(CONFETTI_COLOURS);
-  const drawn = name => `${CHEER_ROOT}bank/images/surprises/${name}.png`;
+  const drawn = name => cheerPic(name);
   const vw = x => innerWidth * x / 100, vh = y => innerHeight * y / 100;
   const word = () => pick(['Great!', 'Super!', 'Bravo!', 'Wow!', 'Yes!']);
 
@@ -347,14 +349,14 @@ const CHEER_SHOWS = (() => {
         const snow = put(box, 'cheer-snow', rand(0, innerWidth), -30, [{ translate: '0 0', opacity: 1 }, { translate: `${rand(-40, 40)}px ${vh(55)}px`, opacity: 1 }, { translate: `${rand(-40, 40)}px ${vh(108)}px`, opacity: 1 }], { duration: rand(2400, 3800), delay: rand(0, 1800) });
         snow.style.width = snow.style.height = vh(rand(1.2, 2.6)) + 'px';
       }
-      const sleigh = put(box, 'cheer-pet', -w, y, [0, 1, 2, 3, 4].map(k => ({ translate: `${(innerWidth + w * 1.1) * k / 4}px ${vh(k % 2 ? -2 : 2)}px`, rotate: (k % 2 ? 2 : -3) + 'deg', easing: 'ease-in-out' })), { duration: ms }, `<img src="${SEASON_DIR}sleigh.png" alt="">`);
+      const sleigh = put(box, 'cheer-pet', -w, y, [0, 1, 2, 3, 4].map(k => ({ translate: `${(innerWidth + w * 1.1) * k / 4}px ${vh(k % 2 ? -2 : 2)}px`, rotate: (k % 2 ? 2 : -3) + 'deg', easing: 'ease-in-out' })), { duration: ms }, `<img src="${seasonPic('sleigh')}" alt="">`);
       sleigh.style.width = w + 'px';
       for (let k = 0; k < 9; k++) {
         const part = .16 + k * .085, h = vh(rand(8, 12)), floor = innerHeight - y - vh(14) - h, spin = rand(-25, 25), delay = ms * part;
         const gift = hidden(put(box, 'cheer-pet', (innerWidth + w * 1.1) * part - w * .9, y + vh(12), [
           { translate: '0 0', rotate: '0deg', scale: .4, easing: 'cubic-bezier(.5, 0, .9, .6)' }, { translate: `0 ${floor}px`, rotate: spin + 'deg', scale: 1, offset: .4, easing: 'cubic-bezier(.2, .6, .4, 1)' },
           { translate: `0 ${floor - vh(9)}px`, rotate: '0deg', offset: .55, easing: 'cubic-bezier(.6, 0, .8, .4)' }, { translate: `0 ${floor}px`, rotate: '0deg', scale: 1, opacity: 1, offset: .7 }, { opacity: 1, offset: .88 },
-          { translate: `0 ${floor}px`, scale: 1, opacity: 0 }], { duration: 2000, delay }, `<img src="${SEASON_DIR}present.png" alt="">`), delay);
+          { translate: `0 ${floor}px`, scale: 1, opacity: 0 }], { duration: 2000, delay }, `<img src="${seasonPic('present')}" alt="">`), delay);
         gift.style.height = h + 'px';
         gift.firstChild.style.filter = `hue-rotate(${[0, 190, 280][k % 3]}deg)`;
       }
@@ -412,5 +414,5 @@ document.addEventListener('keydown', e => {
 });
 // their pictures are there before the first show
 addEventListener('load', () => ['balloon', 'plane', 'dog-run', 'cat-walk', 'duckling', 'frog', 'snail'].forEach(name => {
-  new Image().src = `${CHEER_ROOT}bank/images/surprises/${name}.png`;
+  new Image().src = cheerPic(name);
 }));

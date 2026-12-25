@@ -1,7 +1,9 @@
 // Helpers for the "living picture book" look (shared/picture-book.css), used by the grade 2 lesson apps.
 // Every screen has the same grammar: where we are at the top left (with a bookmark for the step), the stage in
 // the middle, one "go on" button at the bottom right, and the teacher's buttons in a quiet bar at the top right.
-const icon = name => `<img class="icon" src="../../shared/icons/${name}.png" alt="">`;
+// an app opened with ?grade=1 (Reveal!) takes the grade 1 pictures from bank/grade-1/images/icons/
+const ICONS_GRADE_1 = new URLSearchParams(location.search).get('grade') === '1' ? { star: 'star', words: 'words', trophy: 'medal' } : {};
+const icon = name => `<img class="icon" src="../../${ICONS_GRADE_1[name] ? `bank/grade-1/images/icons/${ICONS_GRADE_1[name]}.webp` : `shared/icons/${name}.png`}" alt="">`;
 const teacherBar = buttons => (buttons ? `<nav class="teacher" aria-label="Teacher">${buttons}</nav>` : '');
 const bookmark = (i, n) => `<div class="bookmark" aria-label="${i} of ${n}"><b>${i}</b><small>of ${n}</small></div>`;
 const where = (title, extra = '') => `<div class="where"><h2 class="talk-chip">${title}</h2>${extra}</div>`;

@@ -14,6 +14,7 @@
 // Off under prefers-reduced-motion. Styles: shared/surprises.css, loaded from here.
 // Grade 1 apps: <script src="…/surprises.js" data-cast="grade-1" data-key="KeyF"> — Leo, Mia and the grade 1
 // friends instead of Sam's, and F instead of S (S is "listen" there). The app's own boxes need z-index 1.
+// Grade 1 (also any app opened with ?grade=1) shows only its own pictures, never a grade 2 one: SURPRISE_G1_PICS.
 // Pictures: bank/images/cast/ and bank/images/surprises/ (transparent PNGs; sheet "Surprises" in
 // docs/picture-prompts.html). New kinds: add a function to SURPRISE_KINDS that puts its element in the
 // layer and returns how long it runs (0 when it does not fit the screen).
@@ -24,7 +25,11 @@ const SURPRISE_CHANCE = 0.5;          // the chance at a calm moment once the ga
 const SURPRISE_ROOT = (document.currentScript?.src || '').replace(/shared\/surprises\.js.*$/, '');
 const CAST_DIR = SURPRISE_ROOT + 'bank/images/cast/', SURPRISE_DIR = SURPRISE_ROOT + 'bank/images/surprises/';
 const SURPRISE_SCRIPT = document.currentScript?.dataset || {};
-const SURPRISE_GRADE_1 = SURPRISE_SCRIPT.cast === 'grade-1';
+const SURPRISE_GRADE_1 = SURPRISE_SCRIPT.cast === 'grade-1' || new URLSearchParams(location.search).get('grade') === '1';
+const SURPRISE_G1 = SURPRISE_ROOT + 'bank/grade-1/images/';
+// pictures the grade 1 words already have; the others are in bank/grade-1/images/surprises/
+const SURPRISE_G1_PICS = { 'cat-walk': 'animals/cat.png', frog: 'animals/frog.webp', kite: 'things/kite.webp' };
+const surpriseSrc = name => SURPRISE_GRADE_1 ? SURPRISE_G1 + (SURPRISE_G1_PICS[name] || `surprises/${name}.webp`) : SURPRISE_DIR + name + '.png';
 const SURPRISE_KEY_CODE = SURPRISE_SCRIPT.key || 'KeyS';
 if (!document.querySelector('link[href$="shared/surprises.css"]')) {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SURPRISE_ROOT + 'shared/surprises.css' }));
@@ -56,7 +61,7 @@ function surprisePic(srcs, faces, go, cls) {
   surpriseLayer().append(wrap);
   return wrap;
 }
-const cast = name => CAST_DIR + name + '.png', drawn = name => SURPRISE_DIR + name + '.png';
+const cast = name => CAST_DIR + name + '.png', drawn = surpriseSrc;
 const leftOrRight = () => (Math.random() < 0.5 ? 'left' : 'right');
 const between = (lo, hi) => lo + Math.random() * (hi - lo);
 // something the children can see at a point: a picture, a button, or a box with a fill or an outline
@@ -74,12 +79,13 @@ const sideIsFree = side => [0.35, 0.55, 0.75].every(f => !seenAt(innerWidth * (s
 // is the bottom of the page free at x (in vw), so a pet peeking up there is not hidden behind the app?
 const spotIsFree = x => [x + 2, x + 6, x + 10].every(vx => [0.82, 0.92].every(f => !seenAt(innerWidth * vx / 100, innerHeight * f)));
 
-const PETS = { cat: 'left', dog: 'right' };      // the way each sitting pet picture looks
 // everyone who can pop up from the bottom edge, and the way their picture looks
-const PEEKERS = { cat: [cast('cat'), 'left'], dog: [cast('dog'), 'right'],
+const PEEKERS = SURPRISE_GRADE_1
+  ? { cat: [SURPRISE_G1 + 'animals/cat.png', 'right'], dog: [SURPRISE_G1 + 'animals/dog.png', 'right'],
+    monkey: [SURPRISE_G1 + 'animals/monkey.webp', 'front'], rabbit: [SURPRISE_G1 + 'animals/rabbit.png', 'right'] }
+  : { cat: [cast('cat'), 'left'], dog: [cast('dog'), 'right'],
   hamster: [SURPRISE_ROOT + 'bank/images/pets/hamster.png', 'front'], rabbit: [SURPRISE_ROOT + 'bank/images/pets/rabbit.png', 'right'] };
 // Sam's friends who can rise from the bottom, say hello and sink again (all of them look at the class)
-const SURPRISE_G1 = SURPRISE_ROOT + 'bank/grade-1/images/';
 const SURPRISE_FRIENDS = SURPRISE_GRADE_1
   ? ['people/leo', 'people/mia', 'friends/girl-long-curly-brown', 'friends/boy-short-curly-blond', 'friends/girl-short-straight-brown',
      'friends/girl-long-straight-brown', 'friends/girl-long-straight-blond', 'friends/boy-short-straight-blond'].map(n => SURPRISE_G1 + n + '.png')
@@ -131,7 +137,7 @@ const SURPRISE_KINDS = {
   // the dog hops across the bottom
   hop() {
     const go = leftOrRight();
-    surprisePic([cast('dog')], PETS.dog, go, `hop ${go}`);
+    surprisePic([PEEKERS.dog[0]], PEEKERS.dog[1], go, `hop ${go}`);
     return 7000;
   },
   // a sitting pet pops up from the bottom edge, looks around and sinks again
@@ -277,9 +283,9 @@ function surpriseMaybe() {
 // The teacher's keys (by the key's place, so they work with a Thai or Russian keyboard layout too):
 // S shows the next surprise in turn, so all of them can be seen one by one; Shift+S switches the
 // surprises at calm moments on and off. A short note at the bottom says which.
-const SURPRISE_NAMES = { bird: 'Robin', butterfly: 'Butterfly', plane: 'Paper plane', balloon: 'Balloon',
+const SURPRISE_NAMES = { bird: SURPRISE_GRADE_1 ? 'Bird' : 'Robin', butterfly: 'Butterfly', plane: 'Paper plane', balloon: 'Balloon',
   stroll: 'Cat walks', hop: 'Dog hops', peek: 'Pet peeks up', lean: SURPRISE_GRADE_1 ? 'Leo or Mia leans in' : 'Sam or Alice leans in', snail: 'Snail',
-  bunny: 'Rabbit hops', friend: 'A friend says hello', flock: 'Three robins', balloons: 'Bunch of balloons',
+  bunny: 'Rabbit hops', friend: 'A friend says hello', flock: SURPRISE_GRADE_1 ? 'Three birds' : 'Three robins', balloons: 'Bunch of balloons',
   loop: 'Plane loops the loop', snow: 'Snowflakes', bubbles: 'Soap bubbles', bee: 'Bumblebee', leaf: 'Leaf in the wind',
   cloud: 'Little cloud', frog: 'Frog hops', kite: 'Kite', ducklings: 'Ducklings', chase: 'Dog chases the cat' };
 let surpriseTurn = 0;

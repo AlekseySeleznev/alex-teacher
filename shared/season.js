@@ -28,6 +28,9 @@ const SEASON = (() => {
   return Object.keys(SEASONS).find(id => on(SEASONS[id])) || '';
 })();
 const SEASON_DIR = SEASON_ROOT + `bank/images/season/${SEASON}/`;
+// grade 1 has its own sleigh, reindeer, present and garland (Leo and Mia's holiday clothes lie in SEASON_DIR)
+const SEASON_GRADE_1 = typeof SURPRISE_GRADE_1 !== 'undefined' && SURPRISE_GRADE_1;
+const seasonPic = name => SEASON_GRADE_1 && !['leo', 'mia'].includes(name) ? SEASON_ROOT + `bank/grade-1/images/season/${SEASON}/${name}.webp` : SEASON_DIR + name + '.png';
 const seasonHas = {};                  // picture name -> true once it has loaded
 
 // swaps the everyday cast pictures for the season's ones in a part of the page
@@ -47,20 +50,20 @@ const SEASON_SURPRISES = {
   // a sleigh full of presents flies across the top
   sleigh() {
     const go = leftOrRight();
-    surprisePic([SEASON_DIR + 'sleigh.png'], 'right', go, `fly sleigh ${go}`).style.top = between(11, 20) + 'vh';   // below the garland
+    surprisePic([seasonPic('sleigh')], 'right', go, `fly sleigh ${go}`).style.top = between(11, 20) + 'vh';   // below the garland
     return 6000;
   },
   // a reindeer walks along the bottom
   reindeer() {
     const go = leftOrRight();
-    surprisePic([SEASON_DIR + 'reindeer.png'], 'right', go, `walk ${go}`);
+    surprisePic([seasonPic('reindeer')], 'right', go, `walk ${go}`);
     return 10000;
   },
   // a present pops up from the bottom edge, wiggles and sinks again
   present() {
     const spots = [8, 22, 36, 50, 64, 78].filter(x => spotIsFree(x));
     if (!spots.length) return 0;
-    surprisePic([SEASON_DIR + 'present.png'], 'front', 'front', 'peek').style.left = pickSome(spots) + 'vw';
+    surprisePic([seasonPic('present')], 'front', 'front', 'peek').style.left = pickSome(spots) + 'vw';
     return 4200;
   },
 };
@@ -72,8 +75,9 @@ if (SEASON) {
     document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SEASON_ROOT + 'shared/season.css' }));
   }
   document.documentElement.dataset.season = SEASON;
+  document.documentElement.classList.toggle('season-grade-1', SEASON_GRADE_1);
   if (typeof SURPRISE_FAVOURITES !== 'undefined') SURPRISE_FAVOURITES.push(...season.favourites);
-  season.drawn.forEach(name => {
+  season.drawn.filter(name => !(SEASON_GRADE_1 && ['sam', 'alice'].includes(name))).forEach(name => {
     const picture = new Image();
     picture.onload = () => {
       seasonHas[name] = true;
@@ -85,7 +89,7 @@ if (SEASON) {
         if (typeof SURPRISE_FAVOURITES !== 'undefined') SURPRISE_FAVOURITES.push(name);
       }
     };
-    picture.src = SEASON_DIR + name + '.png';
+    picture.src = seasonPic(name);
   });
   // every new screen the app draws gets dressed too
   new MutationObserver(changes => changes.forEach(c => c.addedNodes.forEach(n => { if (n.nodeType === 1) seasonDress(n); })))
