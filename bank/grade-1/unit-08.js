@@ -1,5 +1,5 @@
 // Grade 1, Unit 8 (Class Book Unit 8, Grammar Friends 1 pp. 40–43). Edit freely.
-// The .webp pictures are drawn by our own script (_sources/grade-1/draw/); a better picture may take the same name.
+// The rooms are painted (2026-12-25). A new room must be 960 x 660, with an empty floor in the middle: in Unit 8 the family stands there.
 addUnit({
   grade: 1,
   number: 8,

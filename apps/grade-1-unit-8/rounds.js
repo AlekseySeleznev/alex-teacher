@@ -26,16 +26,17 @@ const SHORT8 = g => [`like:Yes, ${g} ${g === 'they' ? 'are' : 'is'}.`, `no:No, $
 
 // ── pictures ──
 const fileOf = room => `rooms/${room.replace(' ', '-')}`;
-const standIn = (k, x, y, W1, h) => WHO8[k].ids.map((id, i, l) => put(id, x + (l.length === 1 ? 0 : (i - .5) * W1 * .42), y, h * (KID[id] ? .98 : .86)));
+// (the children stand on the floor at y; the grown-ups are painted to the waist, so the edge of the picture, low, cuts them)
+const standIn = (k, x, y, W1, h, low = y) => WHO8[k].ids.map((id, i, l) => put(id, x + (l.length === 1 ? 0 : (i - .5) * W1 * .42), KID[id] ? y : low, h * (KID[id] ? .98 : .86)));
 // one room with somebody in it
-const roomWith = (room, k) => scene([put(fileOf(room) + '.webp', 320, 440, 440), ...(k ? standIn(k, 330, 436, 640, 300) : [])], { w: 640, h: 440 });
+const roomWith = (room, k) => scene([put(fileOf(room) + '.webp', 320, 440, 440), ...(k ? standIn(k, 330, 436, 640, 300, 446) : [])], { w: 640, h: 440 });
 const faces = (k, more = {}) => WHO8[k].ids.map(id => (KID[id] ? { word: KID[id], ...more } : { word: thing(id), ...more }));
 // the whole house and its garden: at = { room: who }
 const HOUSE = { bedroom: [445, 160], bathroom: [755, 160], 'living room': [300, 372], kitchen: [600, 372], 'dining room': [900, 372] }, RW = 290, RH = 199.4;
 function house(at = {}, { ring, floor, dark } = {}) {
-  const rooms = Object.entries(HOUSE).map(([room, [x, y]]) => { const off = (floor && floorOf(room) !== floor); return `<g${off ? ' opacity=".22"' : ''}>${put(fileOf(room) + '.webp', x + RW / 2, y + RH, RH)}${dark ? `<rect x="${x}" y="${y}" width="${RW}" height="${RH}" fill="#2b2118" opacity=".0"/>` : ''}${at[room] ? standIn(at[room], x + RW / 2, y + RH - 2, RW, 142).join('') : ''}</g>`; });
+  const rooms = Object.entries(HOUSE).map(([room, [x, y]]) => { const off = (floor && floorOf(room) !== floor); return `<g${off ? ' opacity=".22"' : ''}>${put(fileOf(room) + '.webp', x + RW / 2, y + RH, RH)}${dark ? `<rect x="${x}" y="${y}" width="${RW}" height="${RH}" fill="#2b2118" opacity=".0"/>` : ''}${at[room] ? standIn(at[room], x + RW / 2, y + RH - 2, RW, 142, y + RH).join('') : ''}</g>`; });
   const box = ([x, y], c, w1 = 9) => `<rect x="${x - 4}" y="${y - 4}" width="${RW + 8}" height="${RH + 8}" rx="8" fill="none" stroke="${c}" stroke-width="${w1}"/>`;
-  return scene([`<path d="M0 0h1230v620H0z" fill="#cfe7ef"/><path d="M0 470h1230v150H0z" fill="#8fb45f"/>`, `<g${floor ? ' opacity=".35"' : ''}>${put('park/tree.webp', 74, 500, 230)}${put('things/flower.webp', 200, 560, 70)}</g>`, ...(at.garden ? standIn('' + at.garden, 150, 604, RW * .82, 165) : []),
+  return scene([`<path d="M0 0h1230v620H0z" fill="#cfe7ef"/><path d="M0 470h1230v150H0z" fill="#8fb45f"/>`, `<g${floor ? ' opacity=".35"' : ''}>${put('park/tree.webp', 74, 500, 230)}${put('things/flower.webp', 200, 560, 70)}</g>`, ...(at.garden ? standIn('' + at.garden, 150, 604, RW * .82, 165, 624) : []),
     `<path d="M280 372L430 262V372zM1210 372L1060 262V372z" fill="#c8552f"/><path d="M405 162L745 14 1085 162z" fill="#c8552f"/><path d="M405 162L745 14 1085 162" fill="none" stroke="#8f3a1e" stroke-width="12" stroke-linejoin="round"/><path d="M288 366h914v216H288zM433 152h624v216H433z" fill="#f3dcae" stroke="#8f3a1e" stroke-width="5"/>`,
     ...rooms, ring && HOUSE[ring] ? box(HOUSE[ring], '#d8452a', 11) : ring === 'garden' ? '<ellipse cx="146" cy="520" rx="140" ry="98" fill="none" stroke="#d8452a" stroke-width="11"/>' : ''], { w: 1230, h: 620 });
 }
