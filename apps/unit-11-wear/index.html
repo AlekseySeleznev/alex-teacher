@@ -111,8 +111,8 @@
   .choices { display: flex; justify-content: center; gap: 2vw; }
   .choice { min-width: 22vw; padding: 2vh 2.6vw; font-size: min(6vh, 4vw); font-weight: 900; background: var(--card); border: .6vh solid var(--edge); border-radius: 3vh; box-shadow: 0 .8vh 0 var(--shadow); }
   .choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
-  .choice.wrong { opacity: .3; }
-  .solved .choice:not(.right) { opacity: .3; }
+  .choice.wrong { opacity: .55; }
+  .solved .choice:not(.right) { opacity: .55; }
   .choices.pictures { flex: 1; min-height: 0; width: 100%; }
   .choice.pic { flex: 0 1 28%; min-width: 0; min-height: 0; display: flex; padding: 1.2vh 1vw; }
   .choice.pic img { width: 100%; height: 100%; object-fit: contain; }
@@ -212,7 +212,7 @@
 <!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
 <link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
-<body>
+<body data-home="Unit 11">
 <div id="app"></div>
 <div id="copy-panel"></div>
 
@@ -355,9 +355,9 @@ const student = role => (role + state.turn) % 2;
 const roleOf = i => (i + state.turn) % 2;
 const badge = i => `<div class="who s${roleOf(i)}">${label(state.students[i])}</div>`;
 
-// Every screen has the same grammar: where we are at the top left, the stage in the middle,
-// one "go on" button at the bottom right, and the teacher's buttons in a quiet bar at the top right
-// (it lights up under the mouse, or with Esc).
+// Every screen has the same grammar: the way out at the top left, then where we are; the stage in the middle;
+// one "go on" button at the bottom right with "Back" beside it; the teacher's other buttons in a quiet bar at the
+// top right (it lights up under the mouse, or with Esc).
 
 // a line comes from its speaker's side of the stage; 'both' sits in the middle
 function lineHtml({ who, text, tone }) {
@@ -384,8 +384,7 @@ function renderTalk() {
   const actor = role => `<div class="actor s${role} ${speaks(role) ? 'on' : 'off'}">
       <div class="who s${role}">${label(state.students[student(role)])}</div><span>${role === 0 ? 'asks' : 'answers'}</span></div>`;
   app.innerHTML = `
-    <header>${where(TALKS[talkId].name, bookmark(state.turn * steps.length + state.step + 1, 2 * steps.length))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <header>${wayOut('Pairs', 'leave')}${where(TALKS[talkId].name, bookmark(state.turn * steps.length + state.step + 1, 2 * steps.length))}</header>
     <section class="stage ${now.surprise ? 'surprise' : ''}">
       ${actor(0)}
       <div class="scene">
@@ -394,7 +393,7 @@ function renderTalk() {
       </div>
       ${actor(1)}
     </section>
-    <footer><div class="act">${swap ? icon('new') + ' Swap roles!' : cueHtml(now.act) + now.act[1]}</div>${nextButton('Next ▶')}</footer>`;
+    <footer><div class="act">${swap ? icon('new') + ' Swap roles!' : cueHtml(now.act) + now.act[1]}</div><div class="splash-buttons">${backButton}${nextButton('Next ▶')}</div></footer>`;
   standActors();      // shared/picture-book.js
 }
 
@@ -408,7 +407,7 @@ function render() {
   if (revealTimer) stopReveal();
   // a redraw of the same screen (a tap, a wrong answer) does not replay its entrance animations
   sameScreen([state.screen, state.ex, state.level, state.i, state.step, state.solved, state.pairId, state.tab, state.turn]);
-  // the Menu button would cover the Back button, so it shows on the start screen only
+  // the Menu button shows on the start screen only; on the others the way out stands in its place
   document.body.classList.toggle('in-game', state.screen !== 'start');
   // pair screens: the copy panel on the left
   const split = Boolean(room) && ['pool', 'call', 'talk', 'finish', 'alldone'].includes(state.screen);
@@ -439,7 +438,7 @@ function render() {
   splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
       <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
-    nextButton('Next pair ▶'), backButton);
+    backButton + nextButton('Next pair ▶'), '', wayOut('Pairs', 'leave'));
 }
 
 // the quiz (shared/quiz.js, questions in quiz.js): it takes the keys and clicks while it runs
@@ -470,6 +469,7 @@ function onMouse(e) {
   if (tooSoon()) return;
   if (act === 'next') forward();
   else if (act === 'back') back();
+  else if (act === 'home') showScreen('start');
   else if (act === 'talk') startTalk(el.dataset.id);
   else if (act === 'words') showWords();
   else if (act === 'practice') showScreen('practice');
@@ -496,7 +496,8 @@ function onMouse(e) {
     // new pairs wipe the "Done" marks, so ask first if somebody has already talked
     if (!room.list.some(p => p.done) || confirmed(el, 'Tap again: erase ✓')) makePool();
   } else if (act === 'leave') {
-    if (confirmed(el, 'Tap again to leave')) showScreen('pool');
+    if (state.screen === 'finish') { markDone(state.pairId); showScreen('pool'); }     // this pair has talked
+    else if (confirmed(el, 'Tap again to leave')) showScreen('pool');
   }
 }
 

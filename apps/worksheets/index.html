@@ -12,7 +12,8 @@
 :root { --ink: #111; --line: .3mm; --hand: 'School hand', Chalkboard, cursive; --big: Superclarendon, Rockwell, serif; }
 body { background: #d8d5cd; color: var(--ink); font-family: Futura, 'Century Gothic', 'Trebuchet MS', sans-serif; font-weight: 500; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 
-.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid #111; font-size: 16px; }
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: center; padding: 1.8vh 2vw; background: #fff; border-bottom: 1px solid #111; font-size: 16px; }
+.bar [data-menu-here] { margin-right: auto; }
 .bar nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
 .bar nav b { font-weight: 500; margin-right: 6px; }
 .bar nav button { min-width: 38px; height: 38px; border: 1px solid #b9b5aa; background: #fff; color: inherit; font: inherit; cursor: pointer; }
@@ -148,11 +149,11 @@ h2 .min { display: none; margin-left: auto; font: 500 13pt/1 var(--hand); }
 </head>
 <body>
 <div class="bar">
+  <span data-menu-here></span>
   <nav id="units" aria-label="Unit"><b>Unit</b></nav>
   <button class="print" onclick="window.print()">Print</button>
   <label><input type="checkbox" id="answers"> Answers for the teacher</label>
   <span>PDF: <a id="pdf">sheet</a>, <a id="pdf-answers">answers</a></span>
-  <a href="../../menu.html">Menu</a>
 </div>
 <main id="sheets"></main>
 
@@ -271,5 +272,6 @@ show($('answers').checked);
 $('answers').onchange = e => show(e.target.checked);
 document.fonts.load("600 17pt 'School hand'").finally(draw);
 </script>
+<script src="../../shared/menu-button.js"></script>
 </body>
 </html>

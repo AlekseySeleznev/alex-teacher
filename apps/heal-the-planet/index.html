@@ -13,6 +13,7 @@
   .teacher .small-btn .icon { height: 3vh; margin: 0; }
   .teacher .small-btn.armed { background: var(--no); border-color: var(--no); color: #fff; }
   .teacher .gap-l { margin-left: .8vw; }
+  @media (max-aspect-ratio: 3/2) { #bar .small-btn { padding-inline: .6vw; } }
 
   .board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 30vw) minmax(0, 1fr); gap: 2vw; }
 
@@ -65,7 +66,6 @@
   .choice .mark { position: absolute; right: -1.2vh; top: -1.6vh; width: 5vh; height: 5vh; padding: .5vh; border-radius: 50%; }
 
   /* footer: the teacher marks the answer on the left, the one way on at the bottom right */
-  footer { padding-left: 8vw; }
   .marks { display: flex; gap: 1.2vw; }
   .mark-btn { display: inline-flex; align-items: center; gap: .8vw; padding: 1.2vh 2vw; font-size: 3.4vh; font-weight: 900;
     background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand-2); box-shadow: 0 .6vh 0 #cdb991; }
@@ -98,7 +98,7 @@
 </head>
 <body>
 <div id="app">
-  <header id="head"></header>
+  <header><div class="way-out" data-menu-here></div><div id="title"></div></header>
   <div id="bar"></div>
 
   <main class="board">
@@ -458,7 +458,7 @@ function renderFooter() {
 // HEADER AND TEACHER'S BAR
 // ═══════════════════════════════════════════════════════════════
 function renderHead() {
-  $('head').innerHTML = where('Heal the Planet', `<div class="info">Prepositions · ${MODES[mode].replace('&', '&amp;')}</div>`);
+  $('title').innerHTML = where('Heal the Planet', '<div class="info">Prepositions</div>');
   $('bar').innerHTML = teacherBar(
     Object.entries(MODES).map(([m, name]) => `<button class="small-btn ${m === mode ? 'on' : ''}" data-mode="${m}">${name.replace('&', '&amp;')}</button>`).join('') +
     `<button class="small-btn gap-l" id="btn-sound" title="Sound (M)">${soundOn ? 'Sound on' : 'Sound off'}</button>

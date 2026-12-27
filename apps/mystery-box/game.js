@@ -292,14 +292,14 @@
     play: () => {
       const cards = state.cards.map(c => `<button class="animal" data-act="card" data-card="${c}"><span class="turn"><span class="face"><span class="pic">${picture(c)}</span><span>${c}</span></span><span class="reverse">${wholeBox()}</span></span></button>`);
       cards.splice(3, 0, `<div class="middle"><div class="shaker">${wholeBox()}</div><div class="bubble" hidden></div></div>`);
-      return `<header>${where('Mystery Box', `${bookmark(state.round + 1, ROUNDS)}<div class="tickets"></div>`)}</header>
-        ${teacherBar(`${helpButton()}${voiceButton()}<button class="back" data-act="cover">◀ Start</button>`)}
+      return `<header>${wayHome('cover')}${where('What is it?', `${bookmark(state.round + 1, ROUNDS)}<div class="tickets"></div>`)}</header>
+        ${teacherBar(helpButton() + voiceButton())}
         <div class="line">${listen}<span></span><img class="cue" src="${CUES}thumbs-up.png" alt="" hidden></div>
         <section class="board"><div class="ring cards">${cards.join('')}</div>
-          <div class="side"><div class="asks"></div>${nextButton('')}</div><div class="reveal" hidden></div></section>`;
+          <div class="side"><div class="asks"></div><div class="splash-buttons">${stepBack()}${nextButton('')}</div></div><div class="reveal" hidden></div></section>`;
     },
 
-    end: () => `<section class="end"><div class="hosts"><img src="${HOSTS}sam.png" alt="Sam"><div class="middle"><h1 class="stamp-title">Well done!</h1></div><img src="${HOSTS}alice.png" alt="Alice"></div>
+    end: () => `${wayHome('next')}<section class="end"><div class="hosts"><img src="${HOSTS}sam.png" alt="Sam"><div class="middle"><h1 class="stamp-title">Well done!</h1></div><img src="${HOSTS}alice.png" alt="Alice"></div>
       <div class="found">${state.found.map(c => `<div><div class="pic">${picture(c)}</div><span>${c}</span></div>`).join('')}</div></section>
       <footer><span></span>${nextButton('Play again ▶')}</footer>`,
   };
@@ -375,6 +375,8 @@
     }
     const button = app.querySelector('.side .next');
     button.textContent = goText();
+    // a card is chosen: "Back" returns to the questions (without a card the yellow button itself does)
+    app.querySelector('.side .step-back').hidden = !(s.phase === 'guess' && s.chosen && left() && inside().length > 1 && s.shown.length);
     button.classList.toggle('ready', !['think', 'no'].includes(s.phase) && !(s.phase === 'guess' && !s.chosen && left()));
     const tickets = app.querySelector('.tickets');
     tickets.innerHTML = Array.from({ length: LIMIT }, (_, k) => `<i class="${k < left() ? '' : 'used'}">?</i>`).join('');
@@ -399,7 +401,7 @@
     if (state.screen === 'play') paint();
   }
   const ACTS = {
-    next, help: lessHelp, voice: switchVoice, who: () => studentPicker.pick(),
+    next, back, help: lessHelp, voice: switchVoice, who: () => studentPicker.pick(),
     hear: () => { if (state.said && state.phase !== 'think') speak(state.said); },
     classes: () => Classes.open({ again: studentPicker.reset }),
     cover: el => { if (confirmed(el, 'Leave this game?')) go({ screen: 'cover' }); },

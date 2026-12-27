@@ -238,7 +238,7 @@ function renderPractice() {
   const tabRow = tabs.length ? `<div class="ptabs">${tabs.map(t => `<button class="tab ${t === practiceTab ? 'on' : ''}" data-act="ptab" data-t="${t}">${t}</button>`).join('')}</div>` : '';
   const shown = Object.entries(EXERCISES).filter(([, e]) => !tabs.length || e.tab === practiceTab);
   app.innerHTML = `
-    <header>${where('Practice')}${tabRow}</header>${teacherBar(`<div class="pclasses">${classes}</div>${backButton}`)}
+    <header>${wayHome()}${where('Practice')}${tabRow}</header>${teacherBar(`<div class="pclasses">${classes}</div>`)}
     <div class="splash"><div class="talks practice">${shown.map(([id, e]) => `<div class="practice-item">
       <button class="talk-card" data-act="exercise" data-id="${id}" data-level="book"><img src="${srcOf(e.picture)}" alt=""><span>${e.name}</span></button>
       <div class="level-row">${levelsOf(id).map(l => `<button class="level-btn ${l}" data-act="exercise" data-id="${id}" data-level="${l}">${LEVELS[l]}</button>`).join('')}</div>
@@ -306,8 +306,8 @@ function orderHtml(item) {
 function renderExercise() {
   const item = state.items[state.i];
   app.innerHTML = `
-    <header>${where(`${EXERCISES[state.ex].name} · ${LEVELS[state.level]}`, bookmark(state.i + 1, state.items.length))}</header>
-    ${teacherBar(`${typeof fingerSwitch === 'function' ? fingerSwitch(item) : ''}<button class="small-btn" data-act="quit">${icon('practice')} Exercises</button>`)}
+    <header>${wayOut('Exercises', 'quit')}${where(`${EXERCISES[state.ex].name} · ${LEVELS[state.level]}`, bookmark(state.i + 1, state.items.length))}</header>
+    ${teacherBar(typeof fingerSwitch === 'function' ? fingerSwitch(item) : '')}
     <section class="exercise ${item.kind} ${state.solved ? 'solved' : ''}">${{ order: orderHtml, choose: chooseHtml, ...(typeof TASK_HTML === 'object' ? TASK_HTML : {}) }[item.kind](item)}</section>
     <footer><span class="footer-left"></span><div class="splash-buttons">${typeof fingerBanner === 'function' ? fingerBanner() : ''}${state.solved ? `<button class="back" data-act="listen">${icon('listen')} Listen</button>` : ''}
       <button class="next ${state.solved ? 'ready' : ''}" data-act="next">Next ▶</button></div></footer>`;
@@ -325,5 +325,5 @@ function renderExDone() {
         ${typeof starJarHtml === 'function' && state.of ? starJarHtml(state.stars, state.of) : ''}</div>
       <img src="${KIT_CAST}alice.png" alt=""></div>`,
     `${again}${sayIt}${nextButton({ book: `${icon('star')} Extra ▶`, extra: `${icon('star')} More Extra ▶`, say: `${icon('dialogues')} Say more ▶` }[state.level])}`,
-    `<button class="back" data-act="quit-done">${icon('practice')} Exercises</button>`);
+    '', wayOut('Exercises', 'quit-done'));
 }

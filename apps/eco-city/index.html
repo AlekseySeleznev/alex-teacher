@@ -127,10 +127,13 @@ html, body {
 
 /* ===================== MAIN SCREEN ===================== */
 #screen-main { justify-content: flex-start; gap: 18px; padding: 16px; }
+/* the way out, in the place of the Menu button */
+#btn-back { position: absolute; left: 2vw; top: 1.8vh; }
+.in-game [data-menu-button], #city-overlay:not(.hidden) ~ .mb-float { display: none; }
 
 .topbar {
   width: 100%;
-  max-width: 900px;
+  max-width: min(900px, 100vw - 360px);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -499,7 +502,7 @@ html, body {
   z-index: 55;
   display: flex;
   flex-direction: column;
-  padding: 16px;
+  padding: 1.8vh 2vw 16px;
   gap: 12px;
 }
 .city-top { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; }
@@ -636,8 +639,8 @@ html, body {
 
 <!-- ══════════════════ MAIN SCREEN ══════════════════ -->
 <div id="screen-main" class="screen">
+  <button id="btn-back" class="mb"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Eco-City</button>
   <div class="topbar">
-    <button id="btn-back" class="icon-btn" title="Back">←</button>
     <div class="class-label" id="class-label">2/1</div>
     <div class="jar-wrap">
       <div class="jar" id="jar"><div class="jar-fill" id="jar-fill"></div></div>
@@ -700,6 +703,7 @@ html, body {
 <!-- ══════════════════ ECO-CITY OVERLAY ══════════════════ -->
 <div id="city-overlay" class="hidden">
   <div class="city-top">
+    <button class="mb" id="btn-close-city"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Lesson</button>
     <div class="city-title">🌍 Our Eco-City</div>
     <span class="demo-badge hidden" id="demo-badge">DEMO</span>
     <div class="city-progress">
@@ -707,7 +711,6 @@ html, body {
       <span id="city-level-text">Level 0/10</span>
       <span id="city-built-text"></span>
     </div>
-    <button class="icon-btn" id="btn-close-city" title="Back to the lesson">✕</button>
   </div>
   <div class="city-stage">
     <svg id="cityscape" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMid meet" xmlns="http://www.w3.org/2000/svg">
@@ -1351,6 +1354,7 @@ document.getElementById("btn-back").addEventListener("click", () => {
 function showScreen(id) {
   document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
   document.getElementById(id).classList.add("active");
+  document.body.classList.toggle("in-game", id !== "screen-start");   // Menu stands on the first screen only
 }
 
 // ═══════════════════════ CALL STUDENT ═══════════════════════

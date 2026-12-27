@@ -27,13 +27,14 @@ const MARKS = { yes: mark('M5 12.5l4.5 4.5L19 7.5'), no: mark('M6.5 6.5l11 11M17
 // a student is a number from the class list, or '?' for "choose a partner"
 const label = s => (typeof s === 'number' ? '#' + s : s);
 
-// html in the middle, the way on at the bottom right, the teacher's buttons in the quiet bar
-function splash(html, buttons, teacher = '') {
-  app.innerHTML = `${teacherBar(teacher)}<div class="splash">${html}</div>
+// html in the middle, the way on at the bottom right (buttons), the teacher's buttons in the quiet bar,
+// the way out at the top left (wayOut or wayHome of picture-book.js)
+function splash(html, buttons, teacher = '', out = '') {
+  app.innerHTML = `${out}${teacherBar(teacher)}<div class="splash">${html}</div>
     <footer><span class="footer-left"></span><div class="splash-buttons">${buttons}</div></footer>`;
 }
 const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
-const backButton = '<button class="back" data-act="back">◀ Back</button>';
+const backButton = stepBack();     // one step back, before the "go on" button
 
 // a double click or a bouncing clicker must not jump over a screen
 const PAUSE_MS = 350;
@@ -49,9 +50,9 @@ function tooSoon() {
 let armedTimer = null;
 function confirmed(el, question) {
   if (el.classList.contains('armed')) { clearTimeout(armedTimer); return true; }
-  const text = el.textContent;
+  const text = el.innerHTML;
   el.classList.add('armed');
   el.textContent = question;
-  armedTimer = setTimeout(() => { el.classList.remove('armed'); el.textContent = text; }, 3000);
+  armedTimer = setTimeout(() => { el.classList.remove('armed'); el.innerHTML = text; }, 3000);
   return false;
 }

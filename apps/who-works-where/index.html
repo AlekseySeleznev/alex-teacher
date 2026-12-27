@@ -83,7 +83,7 @@
   .option:not([aria-disabled="true"]):hover { border-color: var(--accent); }
   .option.right { border-color: var(--ok); background: #e8f5e9; }
   .option.right.no { border-color: var(--no); background: #fbe9e4; }
-  .option.wrong { opacity: .3; }
+  .option.wrong { opacity: .55; }
 
   .frame { display: flex; flex-wrap: wrap; align-items: center; gap: .4em; border-style: dashed; }
   .frame.with-face { margin-top: 1.9em; }
@@ -191,7 +191,7 @@
   body.split .card span { font-size: min(4.4vh, 1.9vw); }
 </style>
 </head>
-<body>
+<body data-home="Unit 9">
 <div id="app"></div>
 <div id="copy-panel"></div>
 
@@ -431,7 +431,7 @@ function render() {
   if (revealTimer) stopReveal();
   // a redraw of the same screen (a tap, a wrong answer) does not replay its entrance animations
   sameScreen([state.screen, state.step, state.turn, state.phase, state.flipped, state.solved, state.pairId, state.tab, state.i]);
-  // the Menu button would cover the Back button, so it shows on the start screen only
+  // the Menu button shows on the start screen only; on the others the way out stands in its place
   document.body.classList.toggle('in-game', state.screen !== 'start');
   // pair screens: the copy panel on the left (as in Unit 10)
   const split = Boolean(room) && ['pool', 'call', 'meet', 'play', 'free', 'finish', 'alldone'].includes(state.screen);
@@ -466,7 +466,7 @@ function render() {
       : `<div class="hosts"><img src="${img('kids', 'sam')}" alt="">
         <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
         <img src="${img('kids', 'alice')}" alt=""></div>`,
-      more + nextButton('Next pair ▶'), backButton);
+      more + backButton + nextButton('Next pair ▶'), '', wayOut('Pairs', 'leave'));
   }
   if (state.screen === 'free') return renderFree();
   const kid = KIDS[state.kid];
@@ -484,8 +484,7 @@ function talkScreen({ kid, pictures, scene, asker, question, answer, answers, st
   const actor = i => `<div class="actor s${i} ${i === asker ? 'asks' : 'listens'}">
     <div class="who s${i}">${label(state.students[i])}</div><span>${i === asker ? 'asks' : 'answers'}</span></div>`;
   app.innerHTML = `
-    <header>${where(`<span class="kid-face"><img src="${img('kids', state.kid)}" alt=""></span>${kid.name}’s family`, bookmark(...step))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <header>${wayOut('Pairs', 'leave')}${where(`<span class="kid-face"><img src="${img('kids', state.kid)}" alt=""></span>${kid.name}’s family`, bookmark(...step))}</header>
     <section class="stage">
       ${actor(0)}
       <div class="scene">
@@ -496,7 +495,7 @@ function talkScreen({ kid, pictures, scene, asker, question, answer, answers, st
       </div>
       ${actor(1)}
     </section>
-    <footer><span></span>${nextButton('Next ▶', state.solved)}</footer>`;
+    <footer><div class="splash-buttons">${backButton}${nextButton('Next ▶', state.solved)}</div></footer>`;
 }
 
 // the bookmark counts the whole dialogue: the two warm-up questions, then the four about the relative;
@@ -611,6 +610,7 @@ function onMouse(e) {
   if (tooSoon()) return;
   if (act === 'next') forward();
   else if (act === 'back') back();
+  else if (act === 'home') showScreen('start');
   else if (act === 'round2') secondRound();
   else if (act === 'talk') { chooseTalk(el.dataset.id); showScreen('classes'); }
   else if (act === 'pick') pickFree(el.dataset.v);
@@ -631,7 +631,8 @@ function onMouse(e) {
     // new pairs wipe the "Done" marks, so ask first if somebody has already talked
     if (!room.list.some(p => p.done) || confirmed(el, 'Tap again: erase ✓')) makePool();
   } else if (act === 'leave') {
-    if (confirmed(el, 'Tap again to leave')) showScreen('pool');
+    if (state.screen === 'finish') { markDone(state.pairId); showScreen('pool'); }     // this pair has talked
+    else if (confirmed(el, 'Tap again to leave')) showScreen('pool');
   }
 }
 

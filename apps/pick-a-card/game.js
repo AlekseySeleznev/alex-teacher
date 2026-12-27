@@ -184,7 +184,7 @@
   // ── SCREENS ──────────────────────────────────────────────────
   const gapped = (text, fill) => text.replace('___', fill ? `<span class="filled">${fill}</span>` : '<span class="gap wide">&nbsp;</span>');
   const whoHtml = what => `<span class="who-now"><b>${game.who}</b>${what}</span>`;
-  const top = (title, extra = '') => `<header>${where(title, bookmark(Math.min(game.turn + 1, TURNS), TURNS) + extra)}</header>`;
+  const top = (out, title, extra = '') => `<header>${out}${where(title, bookmark(Math.min(game.turn + 1, TURNS), TURNS) + extra)}</header>`;
   const bar = (part, all) => `<span class="goal"><i style="width:${Math.min(100, part / all * 100)}%"></i></span>`;
   const goalHtml = (more = 0) => `<div class="together"><span>Together: ${together() + more}</span>${bar(together() + more, GOAL)}<span>${GOAL}</span></div>`;
 
@@ -208,8 +208,8 @@
     // the phrase to ask with: another free card as the example each time
     const called = game.who !== null, free = COLUMNS.flatMap((_, c) => POINTS.map((_, r) => [c, r])).filter(([c, r]) => isFree(c, r));
     const [c, r] = free[(game.turn * 5 + 1) % free.length];
-    return `${top(game.cls, called ? `${whoHtml('chooses')}<span class="ask-for">“${COLUMNS[c].name} for ${NUMBER_WORDS[r]}, please!”</span>` : '<span class="info">Who chooses now?</span>')}
-      ${teacherBar('<button class="small-btn" data-act="scores">Scores</button><button class="small-btn" data-act="leave">Leave</button>')}
+    return `${top(wayHome('leave'), game.cls, called ? `${whoHtml('chooses')}<span class="ask-for">“${COLUMNS[c].name} for ${NUMBER_WORDS[r]}, please!”</span>` : '<span class="info">Who chooses now?</span>')}
+      ${teacherBar('<button class="small-btn" data-act="scores">Scores</button>')}
       <section class="board ${called ? '' : 'wait'}">${COLUMNS.map((col, k) => `<div class="col-name ${game.column === k ? 'on' : ''}">${icon(col.icon)}<span>${col.name}</span></div>`).join('')}${cells}</section>
       <footer>${goalHtml()}<div class="foot-right">${called ? `<button class="small-btn" data-act="nothere">${game.who} isn’t here</button>` : ''}${nextButton(called ? 'Surprise card ▶' : 'Who chooses? ▶')}</div></footer>`;
   }
@@ -262,8 +262,10 @@
       count: 'Show! ▶', show: 'Show the answer', done: game.turn === TURNS - 1 ? 'Scores ▶' : 'Board ▶',
     }[o.phase];
     const mine = done ? `<button class="team-chip ${o.points ? 'got bump' : ''}" data-act="points" title="Change the points"><span>${game.who}</span><b>+${o.points}</b></button>` : '';
-    return `${top(`${col.name}<span class="chip-pts">${POINTS[o.r]}</span>`, `${whoHtml(o.second && !done ? `try again! +${SECOND}` : '')}<span class="info">${doing}</span>`)}
-      ${done ? '' : teacherBar('<button class="back" data-act="back">◀ Board</button>')}${stage}
+    // once it is done the points are kept, so the way out is the same as the yellow button
+    const out = done ? wayOut(game.turn === TURNS - 1 ? 'Scores' : 'Board', 'next') : wayOut('Board', 'back');
+    return `${top(out, `${col.name}<span class="chip-pts">${POINTS[o.r]}</span>`, `${whoHtml(o.second && !done ? `try again! +${SECOND}` : '')}<span class="info">${doing}</span>`)}
+      ${stage}
       <footer><div class="foot-left">${mine}${goalHtml(o.points)}</div>${nextButton(go)}</footer>`;
   }
 
@@ -274,7 +276,7 @@
       return `<div class="one ${n in game.got ? 'now' : had ? 'had' : ''}"><b>${n}</b>${had ? `<span>${icon('star')}${points[n] || ''}</span>` : ''}</div>`; };
     const middle = game.turn < TURNS;
     const zero = game.cls === TRY || !Object.keys(turns).length ? '' : '<button class="small-btn" data-act="zero">Start from zero</button>';
-    return `${teacherBar(middle ? '<button class="back" data-act="back">◀ Board</button>' : '')}
+    return `${middle ? wayOut('Board', 'back') : wayHome('next')}
       <div class="end"><div class="end-top"><img src="${KIT_CAST}sam.png" alt=""><h1 class="stamp-title">Well done${game.cls === TRY ? '' : `, ${game.cls}`}!</h1><img src="${KIT_CAST}alice.png" alt=""></div>
         <div class="everybody" style="--n:${columns};--rows:${Math.ceil(all.length / columns)}">${all.map(one).join('')}</div>${goalHtml()}</div>
       <footer><div class="foot-left">${zero}</div>${nextButton('Finish ▶')}</footer>`;
@@ -283,7 +285,7 @@
   function render() {
     const o = game.open;
     sameScreen([game.screen, game.turn, o && [o.c, o.r, o.phase === 'done']]);
-    document.body.classList.toggle('in-game', game.screen !== 'start');     // hides the Menu button
+    document.body.classList.toggle('in-game', game.screen !== 'start');     // hides the Menu button; the way out stands in its place
     app.innerHTML = { start: startHtml, board: boardHtml, card: cardHtml, scores: scoresHtml }[game.screen]();
   }
 

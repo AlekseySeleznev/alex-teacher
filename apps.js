@@ -6,12 +6,12 @@
 // The columns of the menu
 const GROUPS = [
   { id: 'speak', title: 'Speak',            color: '#cf5a2a' },
-  { id: 'write', title: 'Write and check',  color: '#2f6fb0' },
+  { id: 'write', title: 'Write',            color: '#2f6fb0' },
   { id: 'play',  title: 'Play',             color: '#7a55c2' },
   { id: 'tools', title: 'For the teacher',  color: '#23746f' },
 ];
 
-// Who works in an activity: the small line at the bottom of its card
+// Who works in an activity: the tooltip of its card
 const WHO = {
   one:   'One student',
   pairs: 'In pairs',
@@ -84,9 +84,10 @@ const UNITS = {
   ],
 };
 
+// The order counts: on a unit's page the first two of a column are big cards, the others small names under them.
 // group:  the column (GROUPS). older: true puts it at the bottom of "Games and tools" (not used in lessons now).
 // folder: apps/<folder>/index.html; page: another page of that folder; query: added to the link on "Games and tools".
-// name, does: the name and what the children do, in words any teacher understands. who: see WHO.
+// name, does: the name and what the children do, in words any teacher understands (22 letters at most: one line on the card). who: see WHO.
 // pic:    a picture of ours (icon: an emoji for docs/check-apps.html and for a card without a picture).
 // units:  the units where the card stands; leave it out for something that belongs to no unit ("Games and tools" only).
 // open:   what is added to the link when it is opened from a unit; # becomes the number of the unit.
@@ -94,7 +95,7 @@ const UNITS = {
 // grade:  1 = grade 1 only, 'both' = both books, left out = grade 2.
 // pic1:   the picture of a 'both' activity in the grade 1 book (grade 1 never shows a grade 2 picture); query1: its link there.
 const COPY = (unit, screen, icon, does) => ({ group: 'write', folder: 'copy-it', query: `?screen=${screen}`, open: `?screen=${screen}`, units: [unit], only: true, icon, name: 'Copy it', does, who: 'each', pic: ICONS + 'practice.png' });
-const TALK = (unit, folder, open, icon) => ({ group: 'speak', folder, open, units: [unit], only: true, icon, name: 'Dialogues', does: 'Two students act out a dialogue', who: 'pairs', pic: ICONS + 'dialogues.png' });
+const TALK = (unit, folder, open, icon) => ({ group: 'speak', folder, open, units: [unit], only: true, icon, name: 'Dialogues', does: 'Act out a dialogue', who: 'pairs', pic: ICONS + 'dialogues.png' });
 const APPS = [
   // the units' own apps: "Start" on the menu comes from UNITS; here are their dialogues
   TALK(1, 'unit-1-things', '?open=next', '🖍️'),
@@ -108,41 +109,41 @@ const APPS = [
   TALK(14, 'unit-14-photos', '?open=next', '📷'),
   TALK(15, 'unit-15-well-done', '?open=next', '🏅'),
 
-  { group: 'speak', folder: 'stories', icon: '📚', name: 'Story', does: 'Six pictures: listen, order, act it out', who: 'class', pic: B + 'cast-new/robot/robot.png', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'speak', folder: 'describe-it', icon: '🖼️', name: 'Describe it!', does: 'Talk about a big picture', who: 'class', pic: B + 'unit-01/cut/picture.png', units: [10, 11, 12, 13, 14, 15], open: '?unit=#' },
-  { group: 'speak', folder: 'who-am-i', icon: '🕵️', name: 'Who Am I?', does: 'Ask about the day, guess the person', who: 'class', pic: B + 'cast-new/sam/thinking.png', units: [6, 8] },
-  { group: 'speak', folder: 'sounds', icon: '👂', name: 'Sounds', does: 'Listen and say the sounds of the unit', who: 'class', pic: ICONS + 'listen.png', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'speak', folder: 'rhymes', icon: '🎶', name: 'Rhymes', does: 'Five-minute warm-up: cat, hat, bat', who: 'class', pic: G1 + 'animals/cat.png' },
-  { group: 'speak', folder: 'dialog-trainer', icon: '💬', name: 'Dialog Trainer', does: 'Short dialogues on many topics', who: 'pairs', pic: ICONS + 'dialogues.png' },
+  { group: 'speak', folder: 'stories', icon: '📚', name: 'Story', does: 'Listen and act it out', who: 'class', pic: B + 'cast-new/robot/robot.png', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'speak', folder: 'describe-it', icon: '🖼️', name: 'Describe it!', does: 'Talk about a picture', who: 'class', pic: B + 'unit-01/cut/picture.png', units: [10, 11, 12, 13, 14, 15], open: '?unit=#' },
+  { group: 'speak', folder: 'who-am-i', icon: '🕵️', name: 'Who Am I?', does: 'Ask, then guess who', who: 'class', pic: B + 'cast-new/sam/thinking.png', units: [6, 8] },
+  { group: 'speak', folder: 'sounds', icon: '👂', name: 'Sounds', does: 'Listen and say', who: 'class', pic: ICONS + 'listen.png', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'speak', folder: 'rhymes', icon: '🎶', name: 'Rhymes', does: 'Warm-up: cat, hat, bat', who: 'class', pic: G1 + 'animals/cat.png' },
+  { group: 'speak', folder: 'dialog-trainer', icon: '💬', name: 'Dialogue Trainer', does: 'Short dialogues', who: 'pairs', pic: ICONS + 'dialogues.png' },
 
-  { group: 'write', folder: 'dictation', icon: '✍️', name: 'Dictation', does: 'Look at the picture, write the word', who: 'each', pic: B + 'unit-01/things/pencil.webp', units: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15], page: 'dictation.html', open: '?unit=#' },
   // one screen to copy into the notebook, nothing else on it (the screens are in apps/copy-it/data.js)
   COPY(1, 'unit-1-this', '👉', 'this, that, these, those'),
   COPY(2, 'unit-2-they', '😊', 'they’re, they aren’t'),
-  COPY(3, 'unit-3-can', '🚲', '2 screens: can · behind, next to'),
-  COPY(11, 'unit-11-clock', '🕒', '2 screens: the clock · a letter to Santa'),
+  COPY(3, 'unit-3-can', '🚲', 'can · next to, behind'),
+  COPY(11, 'unit-11-clock', '🕒', 'Clock, letter to Santa'),
   COPY(12, 'unit-12-doing', '🎂', 'I’m …ing, he’s …ing'),
   COPY(13, 'unit-13-bigger', '🐄', 'bigger, smaller, faster'),
-  COPY(14, 'unit-14-was', '📷', 'was, wasn’t, were, weren’t'),
+  COPY(14, 'unit-14-was', '📷', 'was, were, weren’t'),
   COPY(15, 'unit-15-there-were', '🏅', 'some, any, men, women'),
-  { group: 'write', folder: 'test-prep', icon: '📝', name: 'Test practice', does: 'Tasks like the ones in the unit test', who: 'class', pic: ICONS + 'medal.png', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'write', folder: 'spell-it', icon: '✏️', name: 'Spell It!', does: 'Write the word on the board', who: 'one', pic: B + 'unit-01/board.webp', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'write', folder: 'new-year-party', icon: '🎆', name: 'The New Year Party', does: 'Spell the words, then make the picture', who: 'class', pic: B + 'season/new-year/present.png' },
+  { group: 'write', folder: 'dictation', icon: '✍️', name: 'Dictation', does: 'Look, write the word', who: 'each', pic: B + 'unit-01/things/pencil.webp', units: [1, 2, 3, 4, 5, 6, 8, 9, 10, 11, 12, 13, 14, 15], page: 'dictation.html', open: '?unit=#' },
+  { group: 'write', folder: 'test-prep', icon: '📝', name: 'Test practice', does: 'For the unit test', who: 'class', pic: ICONS + 'medal.png', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'write', folder: 'spell-it', icon: '✏️', name: 'Spell It!', does: 'Write on the board', who: 'one', pic: B + 'unit-01/board.webp', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'write', folder: 'new-year-party', icon: '🎆', name: 'The New Year Party', does: 'Spell and decorate', who: 'class', pic: B + 'season/new-year/present.png' },
 
-  { group: 'play', folder: 'quiz', icon: '🏆', name: 'Word Quiz', does: 'Ten questions about the words', who: 'teams', pic: ICONS + 'trophy.png', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'play', folder: 'pick-a-card', icon: '🃏', name: 'Pick a Card!', does: 'Choose a card, answer, get points', who: 'class', pic: ICONS + 'star.png', units: [12] },
+  { group: 'play', folder: 'quiz', icon: '🏆', name: 'Word Quiz', does: 'Ten quick questions', who: 'teams', pic: ICONS + 'trophy.png', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'play', folder: 'pick-a-card', icon: '🃏', name: 'Pick a Card!', does: 'Answer and get points', who: 'class', pic: ICONS + 'star.png', units: [12] },
   { group: 'play', folder: 'mystery-box', icon: '📦', name: 'Mystery Box', does: 'Ask, then guess', who: 'class', pic: 'apps/mystery-box/images/box.svg', units: [13], open: '?unit=#', only: true },
-  { group: 'play', folder: 'reveal', icon: '🧩', name: 'Reveal!', does: 'Guess the hidden picture', who: 'teams', pic: B + 'unit-07/present.jpg', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'play', folder: 'bingo', icon: '🎉', name: 'Bingo!', does: 'Write words, listen, cross them out', who: 'each', pic: ICONS + 'party.png', units: upTo(1, 15), open: '?unit=#' },
-  { group: 'play', folder: 'heal-the-planet', icon: '🌱', name: 'Heal the Planet', does: 'Where is it? behind, between …', who: 'class', pic: 'apps/heal-the-planet/images/planet-healthy.png', units: [3] },
-  { group: 'play', folder: 'whats-the-time', icon: '🕒', name: 'What’s the time?', does: 'Learn the clock and play', who: 'class', pic: B + 'clocks/quarter-past.svg', units: [8, 11] },
+  { group: 'play', folder: 'whats-the-time', icon: '🕒', name: 'What’s the time?', does: 'Learn the clock', who: 'class', pic: B + 'clocks/quarter-past.svg', units: [8, 11] },
+  { group: 'play', folder: 'reveal', icon: '🧩', name: 'Reveal!', does: 'Guess the picture', who: 'teams', pic: B + 'unit-07/present.jpg', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'play', folder: 'bingo', icon: '🎉', name: 'Bingo!', does: 'Listen and cross out', who: 'each', pic: ICONS + 'party.png', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'play', folder: 'heal-the-planet', icon: '🌱', name: 'Heal the Planet', does: 'Where is it?', who: 'class', pic: 'apps/heal-the-planet/images/planet-healthy.png', units: [3] },
 
-  { group: 'tools', folder: 'word-bank', icon: '📖', name: 'Word Bank', does: 'All the words with pictures', pic: ICONS + 'words.png' },
+  { group: 'tools', folder: 'word-bank', icon: '📖', name: 'Word Bank', does: 'Words with pictures', pic: ICONS + 'words.png' },
   { group: 'tools', folder: 'pairs', icon: '🤝', name: 'Pair Maker', does: 'Make boy and girl pairs', pic: ICONS + 'pairs.png', pic1: G1 + 'icons/pairs.webp', query1: '?grade=1', grade: 'both' },
-  { group: 'tools', folder: 'random-number', icon: '🎲', name: 'Random Number', does: 'Choose a child from your class', pic: ICONS + 'star.png', pic1: G1 + 'icons/star.webp', query1: '?grade=1', grade: 'both' },
+  { group: 'tools', folder: 'random-number', icon: '🎲', name: 'Random Number', does: 'Choose a child', pic: ICONS + 'star.png', pic1: G1 + 'icons/star.webp', query1: '?grade=1', grade: 'both' },
   // on a unit's page it is the button "Print a sheet" on the left (menu.html)
-  { group: 'tools', folder: 'worksheets', icon: '🖨️', name: 'Printed sheets', does: 'Two pages for every unit, with answers', pic: ICONS + 'practice.png' },
-  { group: 'tools', folder: 'classroom-language', icon: '🙋', name: 'Classroom language', does: 'Phrases for class, and a poster', pic: B + 'cast-new/sam/pointing.png', pic1: G1 + 'class/my-turn.webp', query1: '?grade=1', grade: 'both' },
+  { group: 'tools', folder: 'worksheets', icon: '🖨️', name: 'Printed sheets', does: 'Sheets with answers', pic: ICONS + 'practice.png' },
+  { group: 'tools', folder: 'classroom-language', icon: '🙋', name: 'Classroom language', does: 'Phrases and a poster', pic: B + 'cast-new/sam/pointing.png', pic1: G1 + 'class/my-turn.webp', query1: '?grade=1', grade: 'both' },
 
   { group: 'play',  folder: 'eco-city', icon: '🌍', name: 'Eco-City Builder', does: 'Units 1–6', older: true },
   { group: 'write', folder: 'grammar-mini-games', icon: '🧩', name: 'Grammar Mini-Games', does: 'a / an, questions', older: true },
@@ -154,8 +155,8 @@ const APPS = [
 
   // grade 1: the units' own apps come from UNITS (their topics)
   { grade: 1, group: 'write', folder: 'grade-1-review-3', icon: '🥪', name: 'Review 3', does: 'Units 7, 8 and 9 again', who: 'class', pic: G1 + 'icons/medal.webp', units: [7, 8, 9] },
-  { grade: 1, group: 'play', folder: 'reveal', query: '?grade=1', icon: '🧩', name: 'Reveal!', does: 'Guess the hidden picture', who: 'teams', pic: G1 + 'icons/present.webp', units: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: '?grade=1&unit=#' },
-  { grade: 1, group: 'tools', folder: 'word-bank', query: '?grade=1', icon: '📖', name: 'Word Bank', does: 'All the words with pictures', pic: G1 + 'icons/words.webp' },
+  { grade: 1, group: 'play', folder: 'reveal', query: '?grade=1', icon: '🧩', name: 'Reveal!', does: 'Guess the picture', who: 'teams', pic: G1 + 'icons/present.webp', units: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15], open: '?grade=1&unit=#' },
+  { grade: 1, group: 'tools', folder: 'word-bank', query: '?grade=1', icon: '📖', name: 'Word Bank', does: 'Words with pictures', pic: G1 + 'icons/words.webp' },
 ];
 // docs/check-apps.html opens the unit apps too
 for (const grade of [1, 2]) for (const u of UNITS[grade]) if (u.app && !APPS.some(a => a.folder === u.app)) APPS.push({ grade, folder: u.app, icon: '📗', name: `Unit ${u.n} ${u.title}`, does: '', only: true });

@@ -91,7 +91,7 @@
   .choices { display: flex; justify-content: center; gap: 2vw; }
   .choice { background: var(--card); box-shadow: .3vh .6vh 0 var(--ink-soft); font-weight: 900; }
   .choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
-  .choice.wrong, .solved .choice:not(.right) { opacity: .35; }
+  .choice.wrong, .solved .choice:not(.right) { opacity: .55; }
   .thumbs { gap: 5vw; }
   .thumbs .choice { display: flex; align-items: center; gap: 1.4vw; padding: 1.2vh 2.6vw 1.2vh 2vw; font-size: min(6vh, 3.4vw); }
   .thumb { width: 10vh; height: 10vh; }
@@ -185,7 +185,7 @@
   @media (prefers-reduced-motion: reduce) { #app *, #app { animation-duration: 0s !important; animation-delay: 0s !important; transition: none !important; } }
 </style>
 </head>
-<body>
+<body data-home="Rhymes">
 <div id="app"></div>
 
 <script src="data.js"></script>

@@ -16,5 +16,5 @@ function renderCall() {
     <h1 class="choose-title">${state.students[1] === '?' ? 'Choose a partner!' : 'Your dialogue'}</h1>
     <div class="talks choose">${cards}</div>`,
     '<button class="next ready" data-act="next">Start ▶</button>',
-    `<button class="back" data-act="back">${icon('pairs')} List</button>${replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>'}`);
+    replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>', wayOut('Pairs', 'back'));
 }

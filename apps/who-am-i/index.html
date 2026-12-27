@@ -8,13 +8,13 @@
 <style>
   /* header: where we are, and the teacher's quiet bar */
   .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
-  body:not(.in-game) header { padding-right: 58vw; }
+  body:not(.in-game) header { padding-right: 56vw; }
   .teacher .small-btn { display: inline-flex; align-items: center; gap: .4vw; font-weight: 800; white-space: nowrap; }
   .teacher .small-btn .icon { height: 3vh; margin: 0; }
   .teacher .gap-l { margin-left: .8vw; }
   /* on a 4:3 projector the teacher's bar needs the room of the subtitle */
   @media (max-aspect-ratio: 3/2) { header .info { display: none; } }
-  kbd { font: inherit; font-size: .72em; font-weight: 800; opacity: .7; margin-left: .3em; }
+  kbd { font: inherit; font-size: max(.72em, 2.2vh); font-weight: 800; opacity: .85; margin-left: .3em; }
 
   /* the board: the four clues on the left, the suspects' file on the right (Alex, 2026-12-14) */
   .board { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); gap: 2vw; }
@@ -64,7 +64,7 @@
     background: var(--soft) repeating-linear-gradient(135deg, transparent 0 1.4vh, rgba(59, 42, 30, .06) 1.4vh 2.8vh);
     transition: opacity .35s, transform .35s, background-color .2s; }
   .flap b { font-size: min(4.8vh, 2.7vw); font-weight: 900; line-height: 1.1; }
-  .flap small { font-size: 1.7vh; font-weight: 800; color: var(--muted); }
+  .flap small { font-size: 2.2vh; font-weight: 800; color: var(--muted); }
   @media (hover: hover) { .clue:not(.open):hover .flap { background-color: #f3e6c6; } }
   .clue.open .flap { opacity: 0; transform: translateX(30%); pointer-events: none; }
 
@@ -95,13 +95,12 @@
   .act .cue { height: 17vh; width: auto; margin: -9vh 0 -1.2vh; }
 
   /* footer: what to do, and the one way on */
-  body:not(.in-game) footer { padding-left: 8vw; }
   .turn { font-size: 2.8vh; font-weight: 800; color: var(--muted); }
-  .next kbd { font-size: .55em; }
+  .next kbd { font-size: max(.55em, 2.2vh); }
 </style>
 <link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
-<body>
+<body data-home="Clues">
 <div id="app">
   <header id="head"></header>
   <div id="bar"></div>
@@ -143,7 +142,7 @@ const $ = id => document.getElementById(id);
 const article = name => /^[aeiou]/i.test(name) ? 'an' : 'a';
 const iAm = ch => `I'm ${aName(ch)}!`;
 
-$('head').innerHTML = where('Who Am I?', '<div class="info">Daily routines</div>');
+$('head').innerHTML = '<div class="way-out" data-menu-here></div>' + where('Who Am I?', '<div class="info">Daily routines</div>');
 
 function renderBar() {
   $('bar').innerHTML = teacherBar(`

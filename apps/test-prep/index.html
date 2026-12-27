@@ -10,7 +10,6 @@
 .pclass { padding: .6vh 1.2vw; font-size: 2.4vh; font-weight: 800; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: 99px; }
 .pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
 .talk-chip { padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
-.cover { margin-top: 5vh; }
 .cover-middle { padding-top: 6vh; gap: 2vh; }
 .cover-pics { height: 11vh; }
 .chapter { width: 15vw; }
@@ -30,7 +29,7 @@
 .pick { font: inherit; padding: 0 .35em; margin: 0 .05em; background: var(--card); border: .45vh solid var(--ink-soft); border-radius: var(--hand-2); box-shadow: 0 .5vh 0 var(--shadow); }
 @media (hover: hover) { .pick:hover { background: var(--pale); } }
 .pick.right { color: var(--ok); border-color: var(--ok); background: #e8f5e9; box-shadow: 0 0 0 .5vh var(--ok); }
-.pick.wrong { opacity: .35; text-decoration: line-through; }
+.pick.wrong { opacity: .55; text-decoration: line-through; }
 .shake { animation: quiz-shake .45s ease; }
 
 /* a gap to fill in: the word is there but hidden until the answer */
@@ -56,7 +55,7 @@
 /* pictures to choose from */
 button.card { color: inherit; }
 @media (hover: hover) { button.card:not(.wrong):not(.yes):hover { background: var(--pale); } }
-button.card.wrong { opacity: .3; }
+button.card.wrong { opacity: .55; }
 .card.with-label { flex-direction: column; align-items: center; gap: .6vh; }
 .card.with-label img { flex: 1; min-height: 0; height: auto; }
 .card.with-label span { font-size: min(4vh, 2.6vw); font-weight: 900; }
@@ -104,7 +103,7 @@ button.card.wrong { opacity: .3; }
 <!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
 <link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
-<body>
+<body data-home="Tasks">
 <div id="app"></div>
 
 <script src="../../shared/ui-sounds.js"></script>
@@ -536,6 +535,7 @@ function html(text) { const box = el('div'); box.innerHTML = text; return [...bo
 
 function showStart() {
   round = null;
+  document.body.classList.remove('in-game');     // the Menu button stands on this screen only
   app.textContent = '';
   const test = current;
   if (TESTS.length > 1) {
@@ -574,32 +574,40 @@ function startRound(test, task) {
   showItem();
 }
 
+// the way out: back to the tasks of this test
+function wayUp() {
+  document.body.classList.add('in-game');
+  const [out] = html(wayHome());
+  out.addEventListener('click', showStart);
+  return out;
+}
+
 function showItem() {
   const { test, task, items, i } = round;
   app.textContent = '';
   const header = el('header');
-  header.append(...html(where(`${test.tasks.indexOf(task) + 1}. ${task.title}`, bookmark(i + 1, items.length))));
-  const bar = teacherNav();
-  bar.appendChild(button('small-btn', 'Tasks', showStart));
+  header.append(wayUp(), ...html(where(`${test.tasks.indexOf(task) + 1}. ${task.title}`, bookmark(i + 1, items.length))));
   const stage = el('section', 'exercise');
-  app.append(header, bar, stage);
+  app.append(header, stage);
 
   const drawn = DRAW[task.type](stage, items[i], task);
   round.steps = [...drawn.steps];
 
   const footer = el('footer');
-  const back = button('back', '◀ Back', previous);
-  back.disabled = i === 0;
-  if (i === 0) back.style.visibility = 'hidden';
   const right = el('div', 'splash-buttons');
   round.helpButton = null;
   if (drawn.help) {
     round.helpButton = button('back', drawn.help.label, () => { if (drawn.help.use()) round.helpButton.disabled = true; });
     right.appendChild(round.helpButton);
   }
+  if (i > 0) {
+    const [back] = html(stepBack());
+    back.addEventListener('click', previous);
+    right.appendChild(back);
+  }
   round.mainButton = button('next ready', 'Show answer', showAll);
   right.appendChild(round.mainButton);
-  footer.append(back, right);
+  footer.append(right);
   app.appendChild(footer);
 }
 
@@ -648,7 +656,7 @@ function showFinish() {
   const right = el('div', 'splash-buttons');
   right.append(button('back', 'Again', () => startRound(test, task)), button('next ready', 'Tasks ▶', showStart));
   footer.append(el('span'), right);
-  app.append(splash, footer);
+  app.append(wayUp(), splash, footer);
   if (typeof cheer === 'function') cheer({ big: true });
   if (typeof surpriseMaybe === 'function') surpriseMaybe();
 }

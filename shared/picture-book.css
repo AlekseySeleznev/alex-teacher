@@ -4,27 +4,35 @@
 
 /* ── screen grammar and the unit's cover (layout; the look below dresses it) ── */
 /* ── one grammar for every screen ─────────────────────────────
-   top left: where we are (+ a bookmark with the step); middle: the stage;
-   bottom right: the one button that goes on; top right: the teacher's quiet bar */
+   top left: the way out, then where we are (+ a bookmark with the step); middle: the stage;
+   bottom right: "Back" and the one button that goes on; top right: the teacher's quiet bar */
 #app { position: relative; }
 header { justify-content: flex-start; min-height: 7vh; padding-right: 14vw; }
+/* the way out (wayOut in picture-book.js) stands exactly where the Menu button is on the first screen (menu-button.js) */
+.way-out { flex: none; align-self: flex-start; }
+#app > .way-out { position: absolute; left: 2vw; top: 1.8vh; z-index: 5; }
+header > .way-out { margin: .2vh -1vw 0 0; }
+header.wide { padding-right: 0; }     /* no teacher's bar on this screen */
+.way-out[data-menu-here] { display: flex; gap: .6vw; }     /* the Menu button in a header */
 .where { display: flex; align-items: flex-start; gap: 1.4vw; min-width: 0; }
 :where(.where .talk-chip) { padding: 1.2vh 1.8vw; font-weight: 900; }   /* an app's own .talk-chip padding still wins */
 .where h2.talk-chip { font-size: 3.2vh; line-height: 1.2; white-space: nowrap; }
 .where .info { align-self: center; min-width: 0; text-align: left; font-size: 2.6vh; }
-.bookmark { margin-top: -1.6vh; width: 7.4vh; padding: 1.2vh 0 2.6vh; text-align: center; line-height: 1;
+.bookmark { flex: none; margin-top: -1.6vh; width: 7.4vh; padding: 1.2vh 0 2.6vh; text-align: center; line-height: 1;
   clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 78%, 0 100%); background: var(--accent); }
 .bookmark b { display: block; font-size: 3.8vh; font-weight: 900; }
-.bookmark small { display: block; font-size: 1.7vh; font-weight: 800; }
+.bookmark small { display: block; font-size: 2.2vh; font-weight: 800; }
 .teacher { position: absolute; top: 1.4vh; right: 1.6vw; z-index: 5; display: flex; align-items: center; gap: .6vw;
   opacity: .92; transition: opacity .2s; }
 .teacher:hover, .teacher:focus-within, body.teacher-on .teacher { opacity: 1; }
 .teacher .back, .teacher .small-btn, .teacher .pclass { font-size: 2.2vh; padding: .8vh 1.1vw; }
 footer { justify-content: space-between; }
 footer .splash-buttons { margin-left: auto; }
+footer .step-back { flex: none; }
+.splash-buttons:has(> .step-back) { gap: 1.2vw; }
 
 /* the unit's cover */
-.cover { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1vw; padding: 2vh 2vw 0; }
+.cover { flex: 1; min-height: 0; margin-top: 7vh;   /* room above it for the Menu button */ display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1vw; padding: 2vh 2vw 0; }
 /* both children in a box of the same shape (as wide as Sam with his arm up), so in a narrow column they shrink together
    and stay equally tall. An app changes the height with --host. */
 .cover .host { --host: 60vh; width: min(100%, calc(var(--host) * .455)); height: auto; aspect-ratio: 364 / 800; object-fit: contain; object-position: bottom; }
@@ -52,7 +60,10 @@ h1 .icon { height: 1.1em; margin: 0 .2em; }
 /* Pair screens are split: on the left the class copies dialogues (shared/copy-panel.js), on the right a pair talks */
 #copy-panel { display: none; position: fixed; left: 0; top: 0; bottom: 0; width: 48vw; flex-direction: column; gap: 1.4vh; padding: 1.6vh 1vw 2vh 1.2vw; background: var(--card); border-right: .5vh dashed var(--edge); }
 body.split #copy-panel { display: flex; }
-body.split #app { margin-left: 48vw; width: 52vw; }
+body.split #app { margin-left: 48vw; width: 52vw; z-index: 2; }
+/* the way out stays at the top left of the whole screen, over the copy panel, whose head begins after it */
+body.split #app .way-out { position: absolute; left: -46vw; top: 1.8vh; margin: 0; }
+body.split .cp-head { min-height: 44px; padding-left: calc(clamp(15px, 2.5vh, 28px) * 6.6 + 2vw); }
 body.split .tiles { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1.4vh .8vw; }
 body.split .chip { font-size: 3.6vh; min-width: 1.9em; }
 body.split .tile > span { gap: .5vw; }
@@ -229,6 +240,15 @@ body.split::after { content: ""; position: fixed; top: 0; bottom: 0; left: 48vw;
 }
 /* on the half page of the open book */
 body.split .hosts { gap: 1.2vw; }
+body.split footer .act { flex: 0 1 auto; min-width: 0; gap: .8vw; padding-inline: 1.2vw; font-size: min(3.2vh, 1.8vw); line-height: 1.05; }   /* "Back" stands in this row too; a long line wraps */
+/* a narrow screen (4:3): the title gives its place to the tabs, which say the same, and "Back" is only its arrow */
+@media (max-aspect-ratio: 3/2) {
+  header.wide .where, header:has(.ptabs) .where { display: none; }
+  header.wide .tabs { gap: .6vw; } header.wide .tab { padding-inline: 1.6vw; }
+  body.split footer .step-back { width: 44px; padding: 0; font-size: 0; }
+  body.split footer .step-back svg { width: 20px; height: 20px; }
+  body.split footer .act { gap: .5vw; padding-inline: .8vw; }
+}
 body.split .hosts > img { height: 34vh; }
 body.split .stamp-title { font-size: min(6vh, 2.7vw); padding: 1vh 2vw; }
 
@@ -351,7 +371,7 @@ body.same-screen #app :is(.say, .card, .mark, .talk-card, .word-card, .tile, .ch
 .qopt.pic span { font-size: min(4.2vh, 2.4vw); text-align: center; }
 .qopt.right { background: #e8f5e9; border-color: var(--ok); box-shadow: 0 0 0 .6vh var(--ok); color: var(--ok); }
 .qopt.right .qn { background: var(--ok); }
-.qopt.wrong { opacity: .3; }
+.qopt.wrong { opacity: .55; }   /* faded, but still readable (3:1) */
 .qopt.shake { animation: quiz-shake .45s ease; }
 @keyframes quiz-shake { 20%, 60% { translate: -1.2vw 0; } 40%, 80% { translate: 1.2vw 0; } }
 @media (hover: hover) { .quiz:not(.solved) .qopt:not(.wrong):hover { background: var(--pale); } }
@@ -363,7 +383,7 @@ body.same-screen #app :is(.say, .card, .mark, .talk-card, .word-card, .tile, .ch
 .team-chip b { min-width: 5.4vh; padding: .2vh .8vh; border-radius: 99px; background: var(--team); color: #fff; text-align: center; font-size: 3.6vh; }
 .team-chip.got { background: var(--team); color: #fff; }
 .team-chip.got b { background: #fff; color: var(--team); }
-.team-chip.wait { opacity: .6; cursor: default; }
+.team-chip.wait { opacity: .8; cursor: default; }
 /* choosing the teams */
 .quiz-setup .hosts > img { height: 34vh; }
 .quiz-setup .hosts .middle { gap: 2vh; padding-bottom: 2vh; }
@@ -462,8 +482,7 @@ img[src*="images/clothes/"][src$=".jpg"] { mix-blend-mode: multiply; }
    colour (45% white over the paper, which also softens the grain from .05 to .0275) to blend with */
 .cover-pics { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .0275 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px fixed, color-mix(in srgb, #fff 45%, var(--paper)); }
 
-/* a grade 1 activity (html.g1, set by menu-button.js): Menu and Help stand top left, above the cover, as in the units */
-.g1 .cover { margin-top: 7.5vh; }
+/* a grade 1 activity (html.g1, set by menu-button.js) */
 .g1 .cover .host { --host: 50vh; }
 .g1 header .mb { position: relative; z-index: 6; }
 .g1 #app > .teacher { top: 1.8vh; right: 2vw; }

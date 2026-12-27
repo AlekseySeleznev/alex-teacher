@@ -2,7 +2,7 @@
 // Screens: classes (choose a class) -> setup (absent students) -> pool (the pairs) -> alldone.
 // The unit gives: poolKey(c) (its own localStorage key for the queue and the "Done" marks), poolFor() (the line
 // above "Choose a class"), poolInfo() (a few words before "n of m done"), renderCall() (the called pair's screen),
-// startPair(students, pairId), and state, render, showScreen, badge.
+// startPair(students, pairId), and state, render, showScreen, badge; and data-act="home" goes to its first screen.
 // Uses shared/lesson-kit.js (shuffle, splash, backButton, app), shared/ui-sounds.js and shared/picture-book.js.
 
 const CLASSES = ['2/1', '2/2', '2/3'];
@@ -153,14 +153,14 @@ function stopReveal() {
 }
 
 // ── SCREENS ────────────────────────────────────────────────────
-const pageHead = (title, info = '', teacher = backButton) =>
-  `<header>${where(title, info ? `<span class="info">${info}</span>` : '')}</header>${teacherBar(teacher)}`;
+const pageHead = (title, info = '', teacher = '') =>
+  `<header>${wayHome()}${where(title, info ? `<span class="info">${info}</span>` : '')}</header>${teacherBar(teacher)}`;
 
 function renderClasses() {
   // what the class is chosen for, above the title, so the teacher sees it
   splash(`<div class="cover-unit">${poolFor()}</div><h1>Choose a class</h1><div class="class-row">${CLASSES.map(c =>
     `<button class="class-btn" data-act="class" data-c="${c}">${c}</button>`).join('')}</div>`,
-    '', backButton);
+    '', '', wayHome());
 }
 
 function renderSetup() {
@@ -176,7 +176,7 @@ function renderSetup() {
       <div class="numbers">${allNumbers().map(n => `<button class="num ${isBoy(n) ? 'boy' : 'girl'} ${absent.has(n) ? 'away' : ''}"
         data-act="absent" data-n="${n}" aria-pressed="${absent.has(n)}">${n}</button>`).join('')}</div>
     </div>
-    <footer><span></span><button class="next ${here.length > 1 ? 'ready' : ''}" data-act="make">Make pairs ▶</button></footer>`;
+    <footer><div class="splash-buttons">${backButton}<button class="next ${here.length > 1 ? 'ready' : ''}" data-act="make">Make pairs ▶</button></div></footer>`;
 }
 
 function renderPool() {
@@ -184,18 +184,18 @@ function renderPool() {
   const chip = n => `<span class="chip ${isBoy(n) ? 'boy' : 'girl'}">${n}</span>`;
   // a short title: with the copy panel open, a long one ran under the teacher's buttons
   app.innerHTML = `${pageHead(`${room.cls} · Pairs`, `${poolInfo()}${done} of ${room.list.length} done`,
-    `<button class="back" data-act="setup">Absent students</button><button class="back" data-act="make">New pairs</button>${backButton}`)}
+    `<button class="back" data-act="setup">Absent students</button><button class="back" data-act="make">New pairs</button>`)}
     <div class="page">
       <div class="tiles">${room.list.map(p => `<button class="tile ${p.done ? 'done' : ''}" data-act="call" data-id="${p.id}">
         <small>${p.done ? '✓ Done' : p.id + 1}</small>
         <span>${chip(p.s[0])}${p.s.length === 2 ? chip(p.s[1]) : '<span class="chip">?</span>'}</span></button>`).join('')}</div>
     </div>
-    <footer><span></span>
-      <button class="next ready" data-act="next">${done === room.list.length ? 'All done ▶' : 'Call next pair ▶'}</button>
+    <footer><div class="splash-buttons">${backButton}
+      <button class="next ready" data-act="next">${done === room.list.length ? 'All done ▶' : 'Call next pair ▶'}</button></div>
     </footer>`;
 }
 
 function renderAllDone() {
   splash(`<h1>${icon('party')} All pairs are done! ${icon('trophy')}</h1><div class="line">Great job, ${room.cls}!</div>`,
-    '<button class="next ready" data-act="next">See the list ▶</button>');
+    '<button class="next ready" data-act="next">See the list ▶</button>', '', wayHome());
 }

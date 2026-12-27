@@ -19,8 +19,9 @@ html, body {
   color: var(--text); overflow: hidden;
 }
 button { font-family: inherit; color: inherit; cursor: pointer; border: none; }
-.app { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.05fr); padding: 1.4vh 1.6vw; gap: 1.4vh; }
+.app { height: 100vh; display: grid; grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.05fr); padding: 1.8vh 2vw 1.4vh; gap: 1.4vh; }
 
+[data-menu-here] { align-self: flex-start; }
 header { display: flex; align-items: center; gap: 12px; }
 h1 { font-size: clamp(20px, 2.6vw, 38px); color: var(--gold); margin-right: auto; }
 .classes { display: flex; gap: 6px; }
@@ -122,6 +123,7 @@ h1 { font-size: clamp(20px, 2.6vw, 38px); color: var(--gold); margin-right: auto
 <body>
 <div class="app">
   <header>
+    <span data-menu-here></span>
     <h1>📓 Class Log</h1>
     <div class="classes" id="classes"></div>
     <button class="tool" id="btn-next">🔄 Next question <kbd>Space</kbd></button>

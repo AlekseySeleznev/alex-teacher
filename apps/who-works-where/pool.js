@@ -14,5 +14,5 @@ function renderCall() {
     <div class="called">${badge(0)}${badge(1)}</div>
     <h1>${state.students[1] === '?' ? 'Choose a partner!' : 'Your turn!'}</h1>`,
     '<button class="next ready" data-act="next">Start ▶</button>',
-    `<button class="back" data-act="back">${icon('pairs')} List</button>${replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>'}`);
+    replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>', wayOut('Pairs', 'back'));
 }

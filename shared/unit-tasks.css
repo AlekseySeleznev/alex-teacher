@@ -35,7 +35,7 @@
 /* find the mistake */
 .fix-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vh 1vw; }
 .fix-word { padding: 1vh 1.4vw; font-size: min(7vh, 4.2vw); font-weight: 900; line-height: 1.15; color: var(--ink); background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
-.fix-word.wrong { opacity: .4; }
+.fix-word.wrong { opacity: .55; }
 .fix-word.fixed { display: flex; gap: .8vw; border-color: var(--ok); background: #e8f5e9; }
 .fix-word.fixed s { color: var(--no); } .fix-word.fixed b { color: var(--ok); }
 .solved .fix-word { box-shadow: none; }

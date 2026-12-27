@@ -13,7 +13,7 @@
 html, body { height: 100%; }
 body {
   display: grid; grid-template: auto auto minmax(0, 1fr) auto auto / minmax(0, 1fr); gap: 2vh;
-  height: 100vh; height: 100dvh; padding: 1.6vh 2vw 1.6vh; overflow: hidden;
+  height: 100vh; height: 100dvh; padding: 1.8vh 2vw 1.6vh; overflow: hidden;
   background: var(--paper); color: var(--ink); font-family: var(--font); font-weight: 900; user-select: none;
 }
 button { font: inherit; color: inherit; cursor: pointer; border: 0; background: none; }
@@ -370,7 +370,7 @@ body .sp-big { font-family: var(--font); }
 #count.go { font-size: min(26vh, 20vw); color: var(--like); }
 
 /* ── cover ── */
-#cover { position: fixed; inset: 0; z-index: 5; display: none; grid-template: auto minmax(0, 1fr) auto / 16vw minmax(0, 1fr) 16vw; gap: 0 1vw; padding: 1.6vh 2vw 0; background: var(--paper); }
+#cover { position: fixed; inset: 0; z-index: 5; display: none; grid-template: auto minmax(0, 1fr) auto / 16vw minmax(0, 1fr) 16vw; gap: 0 1vw; padding: 1.8vh 2vw 0; background: var(--paper); }
 .home #cover { display: grid; }
 .cover-top { grid-column: 1 / -1; grid-row: 1; display: flex; justify-content: space-between; height: 0; }
 .cover-top > * { align-self: flex-start; z-index: 1; }

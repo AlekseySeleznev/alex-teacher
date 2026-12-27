@@ -13,7 +13,6 @@
   .next { white-space: nowrap; }
 
   /* the cover: the scenes of the set to choose from */
-  .cover { margin-top: 5vh; }
   .cover .host { --host: 52vh; }
   .cover-middle { margin-top: 9vh; gap: 1.8vh; }   /* clear of the New Year garland */
   .sets { display: flex; gap: .6vw; flex-wrap: wrap; justify-content: center; }
@@ -128,7 +127,7 @@
     border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
   .warm-option:nth-child(2) { border-radius: var(--hand-2); }
   .warm-option.yes { background: var(--ok); color: #fff; }
-  .warm-option.no { opacity: .4; text-decoration: line-through; text-decoration-color: var(--no); }
+  .warm-option.no { opacity: .55; text-decoration: line-through; text-decoration-color: var(--no); }
 
   /* Questions: the question and the answer beside the picture */
   .cover .chapters { gap: 1vw; }
@@ -154,7 +153,6 @@
   .spot { position: absolute; transform: translate(-50%, -50%); border: .7vh solid var(--accent); border-radius: 50%; pointer-events: none;
     box-shadow: 0 0 0 .4vh var(--ink), 0 0 0 200vmax rgba(23, 21, 15, .4); animation: spot-in .35s ease-out; }
   @keyframes spot-in { from { opacity: 0; transform: translate(-50%, -50%) scale(1.6); } }
-  footer .back-step { padding: 1vh 1.6vw; font-size: 2.6vh; font-weight: 900; background: var(--card); border: .4vh solid var(--ink-soft); border-radius: var(--hand-2); color: var(--muted); }
   @media (prefers-reduced-motion: reduce) { .spot { animation: none; } }
   .asking .qa { justify-self: stretch; display: flex; flex-direction: column; gap: 3vh; min-width: 0; }
   .qa p { margin: 0; padding: 2.2vh 1.6vw; font-size: min(5.6vh, 3.1vw); line-height: 1.25; font-weight: 900; border: var(--line-w) solid var(--ink); text-wrap: balance; }
@@ -172,7 +170,7 @@
 </style>
 <link rel="stylesheet" href="../../shared/picture-book.css?v=2">
 </head>
-<body>
+<body data-home="Describe it!">
 <div id="app"></div>
 
 <!-- the key words' pictures come from the word bank -->
@@ -752,7 +750,6 @@ function forward() {
 
 // ── SCREENS ────────────────────────────────────────────────────
 const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
-const backButton = '<button class="back" data-act="cover">◀ Back</button>';
 const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
 function renderCover() {
@@ -795,7 +792,7 @@ function helpHtml(scene) {
 function teacherButtons(extra = '') {
   return `<button class="small-btn" data-act="help" title="H: less help">Help: ${HELP[help]}</button>
     <button class="small-btn ${ideas ? 'on' : ''}" data-act="ideas" title="I: sentences for the teacher">Ideas</button>
-    ${extra}<button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`;
+    ${extra}<button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>`;
 }
 
 function renderBlitz() {
@@ -805,7 +802,7 @@ function renderBlitz() {
   const bare = help === 2 && !ideas;
   const below = phase === 'pick' ? '' : state.timeUp ? '<div class="time-up">Time!</div>' : phase === 'done' ? '' : timerHtml();
   app.innerHTML = `
-    <header>${where('Blitz', (count.picked ? bookmark(count.picked, count.total) : '') + `<span class="info">${cls} · ${esc(scene.title)}</span>`)}</header>
+    <header>${wayHome('cover')}${where('Blitz', (count.picked ? bookmark(count.picked, count.total) : '') + `<span class="info">${cls} · ${esc(scene.title)}</span>`)}</header>
     ${teacherBar(teacherButtons(`<button class="small-btn" data-act="seconds" title="Seconds for one sentence">${seconds} s</button>`))}
     <section class="stage ${bare ? 'bare' : ''}">
       <div class="side">
@@ -836,7 +833,7 @@ function renderMemory() {
     : `<div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>`;
   const next = { look: 'Turn it over ▶', recall: 'Show the picture ▶', check: 'Next picture ▶' }[phase];
   app.innerHTML = `
-    <header>${where('Memory', `<span class="info">${esc(scene.title)}</span>`)}</header>
+    <header>${wayHome('cover')}${where('Memory', `<span class="info">${esc(scene.title)}</span>`)}</header>
     ${teacherBar(teacherButtons(`<button class="small-btn" data-act="groups" title="How many groups">${scores.length} groups</button>
       <button class="small-btn" data-act="look-seconds" title="Seconds to look">${lookSeconds} s</button>`))}
     <section class="stage ${!helpNow ? 'bare' : ''}">${side}${pic}<div class="help">${helpNow}</div></section>
@@ -857,15 +854,15 @@ function renderLook() {
   const spot = lit ? `<span class="spot" style="left:${lit.cut[0]}%;top:${lit.cut[1]}%;width:${lit.cut[2]}%;height:${lit.cut[2] * 4 / 3}%"></span>` : '';
   const next = step < n - 1 ? 'Next ▶' : step === n - 1 ? 'Picture only ▶' : 'Next picture ▶';
   app.innerHTML = `
-    <header>${where('Look', `${bookmark(step + 1, n + 1)}<span class="info">${esc(scene.title)}</span>`)}</header>
+    <header>${wayHome('cover')}${where('Look', `${bookmark(step + 1, n + 1)}<span class="info">${esc(scene.title)}</span>`)}</header>
     ${teacherBar(`<button class="small-btn ${ideas ? 'on' : ''}" data-act="ideas" title="I: sentences for the teacher">Ideas</button>
-      <button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`)}
+      <button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>`)}
     <section class="stage look ${bare ? 'bare' : ''}">
       <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}">${spot}</div>
       ${panel}
     </section>
-    <footer>${step > 0 ? '<button class="back-step" data-act="step-back">◀ Back</button>' : '<span></span>'}
-      ${s ? '' : '<span class="tally">Now say it all!</span>'}${nextButton(next)}</footer>`;
+    <footer><span></span>
+      ${s ? '' : '<span class="tally">Now say it all!</span>'}<div class="splash-buttons">${step > 0 ? stepBack('step-back') : ''}${nextButton(next)}</div></footer>`;
 }
 
 function renderWarm() {
@@ -877,8 +874,8 @@ function renderWarm() {
     data-act="answer" data-k="${k}" ${solved || (missed && t !== c.answer) ? 'disabled' : ''}>${keep(t)}</button>`).join('');
   const next = !solved ? 'Show ▶' : i + 1 < deck.length ? 'Next ▶' : 'The big picture ▶';
   app.innerHTML = `
-    <header>${where('Warm-up', `${bookmark(i + 1, deck.length)}<span class="info">${esc(scene.title)}</span>`)}</header>
-    ${teacherBar(`<button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`)}
+    <header>${wayHome('cover')}${where('Warm-up', `${bookmark(i + 1, deck.length)}<span class="info">${esc(scene.title)}</span>`)}</header>
+    ${teacherBar(`<button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>`)}
     <section class="warm">
       <div class="warm-pic ${state.fresh ? 'turn' : ''}">${c.pic.cut ? pieceHtml(c.pic.cut, ROOT + scene.image) : `<img src="${c.pic.src}" alt="">`}</div>
       <p class="warm-say">${say}${c.end}</p>
@@ -894,9 +891,9 @@ function renderAsk() {
     : `<p class="reply wait">${asked && askHelp === 0 && qa.start ? esc(qa.start) + ' …' : '…'}</p>`;
   const next = !asked ? 'Question ▶' : !replied ? 'Answer ▶' : i + 1 < list.length ? 'Next question ▶' : 'Next picture ▶';
   app.innerHTML = `
-    <header>${where('Questions', `${bookmark(i + 1, list.length)}<span class="info">${esc(scene.title)}</span>`)}</header>
+    <header>${wayHome('cover')}${where('Questions', `${bookmark(i + 1, list.length)}<span class="info">${esc(scene.title)}</span>`)}</header>
     ${teacherBar(`<button class="small-btn" data-act="ask-help" title="H: less help">Help: ${ASK_HELP[askHelp]}</button>
-      <button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>${backButton}`)}
+      <button class="small-btn" data-act="picture" title="N: the next picture">${icon('new')} Picture</button>`)}
     <section class="stage look asking">
       <div class="scene ${state.fresh ? 'turn' : ''}"><img src="${ROOT + scene.image}" alt="${esc(scene.title)}"></div>
       <div class="qa"><p class="ask">${ask}</p>${reply}</div>

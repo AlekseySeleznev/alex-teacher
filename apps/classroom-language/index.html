@@ -13,7 +13,6 @@
   .next { white-space: nowrap; }
 
   /* the cover */
-  .cover { margin-top: 3vh; }
   .cover .host { --host: 54vh; }
   .cover-middle { margin-top: 7vh; }   /* clear of the New Year garland */
   .cover-pics { height: 15vh; gap: 1.2vw; }
@@ -66,7 +65,6 @@
   .level-btn { padding: 1.4vh 2vw; font-size: 3.2vh; font-weight: 900; }
   .tick { width: 1.3em; height: 1.3em; vertical-align: -.25em; margin-right: .3em; }
   .tick path { fill: none; stroke: var(--ok); stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; }
-  footer .back-step { padding: 1vh 1.6vw; font-size: 2.6vh; font-weight: 900; background: var(--card); border: .4vh solid var(--ink-soft); border-radius: var(--hand-2); color: var(--muted); }
 
   /* the round's end */
   .end-stars { font-size: 6vh; font-weight: 900; }
@@ -81,16 +79,15 @@
   .pcard .pic { flex: none; height: 100%; border-width: .35vh; box-shadow: none; }
   .pcard span { min-width: 0; font-size: min(4.4vh, 2.35vw); line-height: 1.15; font-weight: 900; text-wrap: balance; }
   .pcard.lit { background: var(--pale); outline: .8vh solid var(--accent); outline-offset: .2vh; }
-  .poster-title { grid-area: 5 / 1; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; padding: 0 1vw 0 9vw; }
-  .poster-title h1 { font-size: min(5.4vh, 2.8vw); line-height: 1.05; }
-  .poster-title small { font-size: 2.2vh; font-weight: 800; color: var(--muted); }
-  .poster-title .back { margin-top: 1.2vh; font-size: 2.6vh; padding: .8vh 1.1vw; background: var(--card); border-color: var(--ink); color: var(--ink); }
+  .poster-title { grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start; }
+  .poster-title .way-out { margin: .4vh 0 0 .6vw; }     /* the page is .4vh and .6vw nearer to the edges here (body.on-poster) */
+  .poster-title small { padding: 0 1vw .8vh 1.4vw; font-size: 2.6vh; font-weight: 800; color: var(--muted); }
 
   @media (prefers-reduced-motion: reduce) { .pic.turn, .bubble.new { animation: none; } }
 </style>
 <link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
-<body>
+<body data-home="Classroom language">
 <div id="app"></div>
 
 <script src="data.js"></script>
@@ -297,9 +294,7 @@ function forward() {
 
 // ── SCREENS ────────────────────────────────────────────────────
 const nextButton = (text, ready = true) => `<button class="next ${ready ? 'ready' : ''}" data-act="next">${text}</button>`;
-// grade 1: the way back stands first in the header, as in every grade 1 activity (.mb: shared/menu-button.js)
-const backButton = GRADE_1 ? '' : '<button class="back" data-act="cover">‹ Back</button>';
-const up = GRADE_1 ? '<button type="button" class="mb" data-act="cover">‹ Classroom language</button>' : '';
+const up = wayHome('cover');
 const helpButton = () => `<button class="small-btn" data-act="help" title="H: less help">Help: ${HELP[help]}</button>`;
 const listenButton = `<button class="small-btn" data-act="listen" title="L: listen">${icon('listen')} Listen</button>`;
 const TICK_BTN = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
@@ -331,13 +326,13 @@ function renderSay() {
   const next = help > 0 && !shown ? 'Show ▶' : 'Next ▶';
   app.innerHTML = `
     <header>${up}${where('Say it', `${bookmark(i + 1, state.list.length)}`)}</header>
-    ${teacherBar(`${helpButton()}${listenButton}${backButton}`)}
+    ${teacherBar(`${helpButton()}${listenButton}`)}
     <section class="stage">
       <div class="pictures">${picHtml(p, fresh)}</div>
       ${bubbleHtml(p, help, shown, fresh || state.pop)}
     </section>
-    <footer>${i > 0 ? '<button class="back-step" data-act="step-back">‹ Back</button>' : '<span></span>'}
-      <span class="tally">${HELP[help]}</span>${nextButton(next)}</footer>`;
+    <footer><span class="tally">${HELP[help]}</span>
+      <span class="splash-buttons">${i > 0 ? stepBack('step-back') : ''}${nextButton(next)}</span></footer>`;
 }
 
 function renderStudent() {
@@ -348,7 +343,7 @@ function renderStudent() {
   const next = phase === 'pick' ? 'Start ▶' : help > 0 && !shown ? 'Show ▶' : 'Next student ▶';
   app.innerHTML = `
     <header>${up}${where('Your turn', `${count.picked ? bookmark(count.picked, count.total) : ''}<span class="info">${esc(className())}</span>`)}</header>
-    ${teacherBar(`${helpButton()}${listenButton}${backButton}`)}
+    ${teacherBar(`${helpButton()}${listenButton}`)}
     <section class="stage with-student">
       <div class="side actor listens">
         <div class="who ${student ? 's0' : 'wait'}">${student || '?'}</div>
@@ -369,7 +364,7 @@ function renderRound() {
   const next = !shown ? 'Show ▶' : last ? 'Finish ▶' : 'Next ▶';
   app.innerHTML = `
     <header>${up}${where('Quick round', bookmark(i + 1, state.list.length))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="round-size" title="How many pictures in a round">${roundSize} pictures</button>${listenButton}${backButton}`)}
+    ${teacherBar(`<button class="small-btn" data-act="round-size" title="How many pictures in a round">${roundSize} pictures</button>${listenButton}`)}
     <section class="stage">
       <div class="pictures">${picHtml(p, fresh)}</div>
       ${bubbleHtml(p, 2, shown, fresh || state.pop)}
@@ -380,7 +375,7 @@ function renderRound() {
 }
 
 function renderEnd() {
-  app.innerHTML = `${up ? `<header>${up}</header>` : teacherBar(backButton)}
+  app.innerHTML = `${up}
     <div class="splash"><div class="hosts"><img src="${HOSTS[0][1]}" alt="">
       <div class="middle"><h1 class="season-garland-here">Well done!</h1><p class="end-stars">★ <b>${state.stars}</b> of ${state.total}</p></div>
       <img src="${HOSTS[1][1]}" alt=""></div></div>
@@ -390,8 +385,8 @@ function renderEnd() {
 function renderPoster() {
   const cards = PHRASES.map((p, k) => `<button class="pcard ${lit === k ? 'lit' : ''}" data-act="card" data-k="${k}">${picHtml(p)}<span>${esc(plain(p))}</span></button>`).join('');
   app.innerHTML = `
-    <section class="poster">${cards}
-      <div class="poster-title"><h1>Classroom language</h1><small>click a phrase to hear it</small><button class="back" data-act="cover">‹ Back</button></div>
+    <section class="poster">
+      <div class="poster-title">${up}<small>Click a phrase to hear it.</small></div>${cards}
     </section>`;
 }
 

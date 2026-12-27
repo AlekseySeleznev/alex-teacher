@@ -356,7 +356,6 @@ function forward() {
 }
 
 // ── SCREENS ────────────────────────────────────────────────────
-const coverButton = '<button class="back" data-act="cover">◀ Back</button>';
 const listenButton = `<button class="small-btn" data-act="listen" title="L: listen again">${icon('listen')} Listen</button>`;
 const moreButton = '<button class="small-btn" data-act="more" title="M: other words with this rhyme">↻ More words</button>';
 const wordsButton = () => `<button class="small-btn ${wordsOn ? '' : 'off'}" data-act="words" aria-pressed="${wordsOn}" title="W: show the words all the time">Abc</button>`;
@@ -366,8 +365,8 @@ const thumb = way => `<svg class="thumb ${way}" viewBox="0 0 64 64" aria-hidden=
 const askLine = text => `<p class="ask" aria-live="polite">${text}</p>`;
 // the three parts of the warm-up: the full dot is now
 const trail = () => (warm ? `<span class="trail" title="5-minute warm-up">${['cards', 'yesno', 'silly'].map(part => `<i class="${part === state.screen ? 'on' : ''}"></i>`).join('')}</span>` : '');
-const gameHead = (question, withWords = false) => `<header>${where(GAMES[state.screen].name, trail() + bookmark(state.i + 1, state.items.length))}</header>
-  ${teacherBar(`${fingerSwitch(now())}${withWords ? wordsButton() : ''}${listenButton}${coverButton}`)}${askLine(question)}`;
+const gameHead = (question, withWords = false) => `<header>${wayHome('cover')}${where(GAMES[state.screen].name, trail() + bookmark(state.i + 1, state.items.length))}</header>
+  ${teacherBar(`${fingerSwitch(now())}${withWords ? wordsButton() : ''}${listenButton}`)}${askLine(question)}`;
 const goText = () => (state.solved ? (state.i + 1 < state.items.length || (warm && state.screen === 'yesno') ? 'Next ▶' : 'Finish ▶') : hasFingers(now()) && !state.fingers ? '3, 2, 1 ▶' : 'Answer ▶');
 const gameFoot = () => `<footer><span class="foot-left"></span>${fingerBanner()}${nextButton(goText())}</footer>`;
 const choiceClass = (item, k) => (state.solved && k === item.answer ? 'right' : state.tried.includes(k) ? 'wrong' : '');
@@ -392,11 +391,11 @@ function renderCover() {
 function renderCards() {
   const fam = familyNow(), list = state.words, word = list[state.i];
   const tabs = `<nav class="tabs">${cardFamilies().map(f => families()[f]).map(x => `<button class="tab f${x.f} ${x.f === state.f ? 'on' : ''}" data-act="family" data-k="${x.f}">${familyHtml(x)}</button>`).join('')}</nav>`;
-  const head = `<header>${where(GAMES.cards.name, trail() + tabs)}</header>${teacherBar(`${hasMore() ? moreButton : ''}${listenButton}${coverButton}`)}`;
+  const head = `<header>${wayHome('cover')}${where(GAMES.cards.name, trail() + tabs)}</header>${teacherBar(`${hasMore() ? moreButton : ''}${listenButton}`)}`;
   if (state.all) {
     app.innerHTML = `${head}${askLine('Clap and say!')}
       <section class="stage"><div class="sheet f${fam.f}">${list.map((w, k) => `<button class="big-card ${w.text.length > 5 ? 'long' : ''}" data-act="say" data-word="${w.text}" data-said="${k}"><span class="w">${wordHtml(w)}</span>${img(w.text)}</button>`).join('')}</div></section>
-      <footer><span class="foot-left"></span>${nextButton(nextFamily() !== undefined ? 'Next rhyme ▶' : `${GAMES.yesno.name} ▶`)}</footer>`;
+      <footer><span class="foot-left"></span><div class="splash-buttons">${stepBack('step-back')}${nextButton(nextFamily() !== undefined ? 'Next rhyme ▶' : `${GAMES.yesno.name} ▶`)}</div></footer>`;
     return;
   }
   // a new word: the old first letters fall out, the new ones drop in, wait a moment beside the rhyme and join it (h … at → hat)
@@ -412,7 +411,7 @@ function renderCards() {
       <div class="minis">${list.map((w, k) => (k < state.i || (k === state.i && state.shown)
         ? `<button class="mini ${k === state.i ? 'last' : ''}" data-act="say" data-word="${w.text}">${img(w.text)}<span>${wordHtml(w)}</span></button>` : '<span class="mini empty"></span>')).join('')}</div>
     </section>
-    <footer><span class="foot-left"></span>${nextButton(!state.shown ? 'Picture ▶' : state.i + 1 < list.length ? 'Next word ▶' : 'All together ▶')}</footer>`;
+    <footer><span class="foot-left"></span><div class="splash-buttons">${state.i || state.shown ? stepBack('step-back') : ''}${nextButton(!state.shown ? 'Picture ▶' : state.i + 1 < list.length ? 'Next word ▶' : 'All together ▶')}</div></footer>`;
 }
 
 const picCard = (w, k) => `<button class="pic-card f${w.f} ${state.solved ? 'fam' : ''}" data-act="say" data-word="${w.text}" data-said="${k}">${img(w.text)}${seeWords() ? `<span class="w">${state.solved ? wordHtml(w) : esc(w.text)}</span>` : ''}</button>`;
@@ -471,7 +470,7 @@ function renderPairs() {
   const { cards, open, found, peek } = state;
   const done = found.length === cards.length;
   if (!app.querySelector('.board') || app.querySelector('.board').cards !== cards) {
-    app.innerHTML = `<header>${where(GAMES.pairs.name)}</header>${teacherBar(coverButton)}${askLine('')}
+    app.innerHTML = `<header>${wayHome('cover')}${where(GAMES.pairs.name)}</header>${askLine('')}
       <section class="board">${cards.map((w, k) => `<button class="flip open peek f${w.f}" data-act="turn" data-k="${k}" data-said="${k}" aria-label="Card ${k + 1}"><i class="back-face"><b>${k + 1}</b></i><i class="front-face">${img(w.text)}<span>${wordHtml(w)}</span></i></button>`).join('')}</section>
       <footer></footer>`;
     app.querySelector('.board').cards = cards;
@@ -490,7 +489,7 @@ function renderPairs() {
 
 function renderEnd() {
   const again = state.game === 'warm', next = nextGame(state.game), draws = state.game === 'silly';
-  app.innerHTML = `${teacherBar(coverButton)}
+  app.innerHTML = `${wayHome('cover')}
     <div class="splash"><h1 class="season-garland-here">${draws ? 'Now draw your own!' : 'Well done!'}</h1>
       <p class="say-them">${draws ? 'Choose two words that rhyme.' : 'Say them all!'}</p>
       <div class="again-words">${state.words.map(w => `<button class="word f${w.f}" data-act="say" data-word="${w.text}">${wordHtml(w)}</button>`).join('')}</div>
@@ -534,6 +533,7 @@ document.addEventListener('click', e => {
   else if (act === 'choose') choose(Number(k));
   else if (act === 'turn') turn(Number(k));
   else if (act === 'cover') toCover();
+  else if (act === 'step-back') cardBack();
 });
 
 document.addEventListener('keydown', e => {

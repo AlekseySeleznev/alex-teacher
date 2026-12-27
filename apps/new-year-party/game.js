@@ -173,7 +173,7 @@
     if (right) {
       party().querySelectorAll('.spot').forEach(el => el.remove());
       line(fact(word, where), where, 'yes');
-      app.querySelector('.side .next').classList.add('gone');
+      app.querySelector('.side .splash-buttons').classList.add('gone');
       if (byClass) { cheer(); surpriseMaybe(); } else uiSound.open();
       return sayThenGoOn(fact(word, where), 800);
     }
@@ -276,8 +276,7 @@
   // ── SCREENS ──────────────────────────────────────────────────
   const listen = '<button class="hear" data-act="hear" aria-label="Listen">' + icon('listen') + '</button>';
   const whoButton = '<button class="small-btn" data-act="who">Who is next?</button>';
-  const leave = '<button class="back" data-act="cover">◀ Places</button>';
-  const top = (title, extra = '') => `<header>${where(title, extra + (['make', 'build'].includes(state.screen) ? whoHtml() : ''))}</header>`;
+  const top = (title, extra = '') => `<header>${wayHome('cover')}${where(title, extra + (['make', 'build'].includes(state.screen) ? whoHtml() : ''))}</header>`;
   const goText = () => {
     const s = state;
     if (s.screen === 'make') return s.got < s.word.length ? 'Show the word ▶' : s.i + 1 < place().steps.length ? 'Next word ▶' : 'To the picture ▶';
@@ -292,44 +291,43 @@
         <img class="host" src="${HOSTS}alice.png" alt="Alice"></div>`,
 
     words: () => `${top(place().title, '<span class="info">Listen and say.</span>')}
-      ${teacherBar(`<button class="small-btn" data-act="picture">Go to the picture</button>${leave}`)}
+      ${teacherBar(`<button class="small-btn" data-act="picture">Go to the picture</button>`)}
       <section class="six">${words(place()).map((w, k) => `<button class="word-card" data-act="word" data-n="${k}"><img src="${PICS[w].src}" alt=""><span>${w}</span></button>`).join('')}</section>
       <footer>${listen}${nextButton('Make the words ▶')}</footer>`,
 
     make: () => {
       const { word, letters, got, from, i } = state, solved = got === word.length;
       return `${top('Make the word', bookmark(i + 1, place().steps.length))}
-        ${teacherBar(`${whoButton}<button class="small-btn" data-act="picture">Go to the picture</button>${leave}`)}
+        ${teacherBar(`${whoButton}<button class="small-btn" data-act="picture">Go to the picture</button>`)}
         <section class="make"><div class="cards"><div class="card"><img src="${PICS[word].src}" alt=""></div></div>
           <div class="make-side">${listen}
             <div class="boxes build ${solved ? 'solved' : ''}" style="--n:${word.length}">${[...word].map((ch, k) => `<i class="${k < got && k >= from ? 'in' : ''}">${k < got ? ch : ''}</i>`).join('')}</div>
             <div class="letters">${letters.map((l, k) => `<button class="letter ${l.used || solved ? 'used' : ''}" data-act="letter" data-k="${k}">${l.ch}</button>`).join('')}</div></div></section>
-        <footer><span></span>${nextButton(goText())}</footer>`;
+        <footer><div class="splash-buttons">${stepBack()}${nextButton(goText())}</div></footer>`;
     },
 
     names: () => `${top(place().title)}
-      ${teacherBar(leave)}
       <section class="build-screen names-only"><div class="line"><span>What can you see?</span></div>
         <div class="fit">${partyHtml(place(), 0, place().names.map(([w, x, y]) => `<button class="tag" data-act="name" data-w="${w}" style="left:${x}%;top:${y}%">${w}</button>`).join(''))}</div>
-        <div class="side">${nextButton('Start ▶')}</div></section>`,
+        <div class="side"><div class="splash-buttons">${stepBack()}${nextButton('Start ▶')}</div></div></section>`,
 
     build: () => {
       const { i, step, spots, phase, tray } = state, p = place();
       const done = phase === 'done', count = done ? i + 1 : i, placed = words(p).slice(0, count);
       const numbers = spots.map((s, k) => `<button class="spot" data-act="spot" data-where="${s.where}" style="left:${s.x}%;top:${standing(step.put, s).middle.toFixed(2)}%">${k + 1}</button>`).join('');
       return `${top(p.title, bookmark(i + 1, p.steps.length))}
-        ${teacherBar(whoButton + leave)}
+        ${teacherBar(whoButton)}
         <section class="build-screen"><div class="line">${listen}<span>${coloured(done ? fact(step.put, step.where) : order(step.put, step.where), step.where)}</span></div>
           <div class="fit">${partyHtml(p, count, done ? '' : numbers)}</div>
           <div class="side"><div class="tray">${tray.map(w => `<div class="thing ${placed.includes(w) ? 'away' : ''}" data-word="${w}"><img src="${PICS[w].src}" alt="" draggable="false"></div>`).join('')}</div>
-            ${done ? nextButton('').replace('class="next', 'class="gone next') : nextButton(goText())}</div></section>`;
+            <div class="splash-buttons ${done ? 'gone' : ''}">${stepBack()}${nextButton(done ? '' : goText())}</div></div></section>`;
     },
 
-    ready: () => `${teacherBar(leave)}
+    ready: () => `${wayHome('cover')}
       <section class="ready-screen"><h1 class="stamp-title">${place().title} is ready!</h1><div class="fit">${partyHtml(place(), place().steps.length)}</div></section>
       <footer><span></span>${nextButton(ready.length === PLACES.length ? 'To the party ▶' : 'Next place ▶')}</footer>`,
 
-    end: () => `<section class="party-end"><div class="hosts"><img src="${HOSTS}sam.png" alt="Sam"><div class="middle"><h1 class="stamp-title">Happy New Year!</h1></div><img src="${HOSTS}alice.png" alt="Alice"></div>
+    end: () => `${wayHome('cover')}<section class="party-end"><div class="hosts"><img src="${HOSTS}sam.png" alt="Sam"><div class="middle"><h1 class="stamp-title">Happy New Year!</h1></div><img src="${HOSTS}alice.png" alt="Alice"></div>
       <div class="three">${PLACES.map(p => partyHtml(p, p.steps.length)).join('')}</div></section>
       <footer><span></span>${nextButton('Finish ▶')}</footer>`,
   };
@@ -352,7 +350,7 @@
     if (s.phase === 'done') sayThenGoOn(fact(s.step.put, s.step.where)); else say(order(s.step.put, s.step.where));
   }
   const ACTS = {
-    next, hear, who: () => studentPicker.pick(),
+    next, back, hear, who: () => studentPicker.pick(),
     cover: () => go({ screen: 'cover' }),
     classes: () => Classes.open({ again: studentPicker.reset }),
     place: el => openPlace(Number(el.dataset.p)),
@@ -371,7 +369,7 @@
     // letters and numbers may come quickly one after another
     if (act === 'letter') return letter(state.letters[el.dataset.k].ch, Number(el.dataset.k));
     if (act === 'spot') return putThere(state.chosen || state.step.put, el.dataset.where);
-    if (['next', 'cover', 'place', 'picture'].includes(act) && (tooSoon() || act === 'next' && justCame())) return;
+    if (['next', 'back', 'cover', 'place', 'picture'].includes(act) && (tooSoon() || act === 'next' && justCame())) return;
     ACTS[act](el);
   });
   document.addEventListener('mousedown', e => { if (e.button === 1) e.preventDefault(); });

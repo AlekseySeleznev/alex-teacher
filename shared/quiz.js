@@ -19,7 +19,8 @@
 // While the quiz runs, the app's screen is 'quiz' and its render() calls renderQuiz() (so the Menu button,
 // the copy panel and the student picker stay hidden). The quiz takes the keys and clicks it needs first.
 // Keys: Space / Enter / → / PageDown go on, ← / Backspace / PageUp go back, 1–4 choose an answer.
-// Needs shared/picture-book.js (icon, teacherBar, where, bookmark) and picture-book.css (the .quiz styles);
+// The way out has the app's name: <body data-home="Unit 9">.
+// Needs shared/picture-book.js (icon, wayHome, stepBack, where, bookmark) and picture-book.css (the .quiz styles);
 // shared/cheer.js and shared/surprises.js are used when they are there.
 
 const QUIZ_TEAMS_KEY = 'quiz_teams';
@@ -159,7 +160,7 @@ function quizSetupHtml() {
   const choice = (id, label, sub) => `<button class="quiz-teams ${quiz.teams === String(id) ? 'on' : ''}" data-q="teams" data-t="${id}">
       <span class="quiz-dots">${QUIZ_TEAM_SETS[id].map(t => `<i class="team-${t.colour}"></i>`).join('')}</span>
       <b>${label}</b><small>${sub}</small></button>`;
-  return `${teacherBar('<button class="back" data-q="back">◀ Back</button>')}
+  return `${wayHome('leave-now', 'q')}
     <div class="splash quiz-setup">
       <div class="hosts"><img src="${QUIZ_CAST}sam.png" alt="">
         <div class="middle"><h1 class="stamp-title">${icon('trophy')} ${quiz.title}</h1>
@@ -190,8 +191,7 @@ function quizQuestionHtml() {
   const chips = quizTeams().map((t, k) => `<button class="team-chip team-${t.colour} ${quiz.points[quiz.i].includes(k) ? 'got' : ''} ${shown ? '' : 'wait'}"
       data-q="point" data-t="${k}">${quizFaces(t)}<span>${t.name}</span><b>${totals[k]}</b></button>`).join('');
   const layout = pictureAnswers ? 'answers-pics' : (pics ? 'with-pic' : 'words-only');
-  return `<header>${where(quiz.title, bookmark(quiz.i + 1, quiz.questions.length))}</header>
-    ${teacherBar('<button class="small-btn" data-q="leave">Leave quiz</button><button class="back" data-q="back">◀ Back</button>')}
+  return `<header>${wayHome('leave', 'q')}${where(quiz.title, bookmark(quiz.i + 1, quiz.questions.length))}</header>
     <section class="quiz ${layout} ${shown ? 'solved' : ''}">
       ${pictureAnswers
         ? `<div class="quiz-ask">${pics ? `<div class="cards small">${pics}</div>` : ''}<div class="say">${ask}</div></div>
@@ -200,7 +200,7 @@ function quizQuestionHtml() {
            <div class="quiz-side"><div class="say">${ask}</div><div class="qopts n${q.options.length}">${opts}</div></div>`}
     </section>
     <footer><div class="team-chips">${chips}</div>
-      ${quizNext(shown ? (last ? 'Scores ▶' : 'Next ▶') : 'Show answer')}</footer>`;
+      <div class="splash-buttons">${stepBack('back', 'q')}${quizNext(shown ? (last ? 'Scores ▶' : 'Next ▶') : 'Show answer')}</div></footer>`;
 }
 
 function quizScoresHtml() {
@@ -214,14 +214,14 @@ function quizScoresHtml() {
         <div class="team-name">${quizFaces(t)}<span>${t.name}</span></div></div>`).join('')}</div>` : '';
   const rows = cols || quizTeams().map((t, k) => `<div class="score-row team-${t.colour} ${totals[k] === best && best > 0 ? 'best' : ''}">
       ${quizFaces(t)}<span>${t.name}</span><b>${totals[k]}${out}</b>${totals[k] === best && best > 0 ? icon('trophy') : ''}</div>`).join('');
-  return `${teacherBar('<button class="back" data-q="back">◀ Back</button>')}
+  return `${wayHome('leave-now', 'q')}
     <div class="splash">
       <div class="hosts"><img src="${QUIZ_CAST}sam.png" alt="">
         <div class="middle"><h1 class="stamp-title">Well done, everybody!</h1><div class="scores">${rows}</div></div>
         <img src="${QUIZ_CAST}alice.png" alt=""></div>
     </div>
     <footer><span></span><div class="splash-buttons">
-      <button class="back" data-q="again">${icon('new')} New quiz</button>
+      <button class="back" data-q="again">${icon('new')} New quiz</button>${stepBack('back', 'q')}
       <button class="next ready" data-q="leave-now">Finish ▶</button></div></footer>`;
 }
 
@@ -255,9 +255,10 @@ function quizClick(e) {
   else if (what === 'leave') {
     // two clicks, so the scores are not lost by accident
     if (el.classList.contains('armed')) { clearTimeout(quizArmed); return quizLeave(); }
+    const text = el.innerHTML;
     el.classList.add('armed');
     el.textContent = 'Click again to leave';
-    quizArmed = setTimeout(() => { el.classList.remove('armed'); el.textContent = 'Leave quiz'; }, 3000);
+    quizArmed = setTimeout(() => { el.classList.remove('armed'); el.innerHTML = text; }, 3000);
   }
 }
 window.addEventListener('click', e => { if (e.button === 0) quizClick(e); }, true);

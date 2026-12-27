@@ -266,6 +266,12 @@ document.addEventListener('keydown', (e) => {
     }
 });
 
+// the way out at the top left; after the dictation there is nothing to lose, so it does not ask
+function leaveDictation() {
+    if (activeScreen === 'screen-finish') window.location.href = 'index.html';
+    else requestExit();
+}
+
 function requestExit() {
     if (activeScreen === 'screen-welcome') {
         window.location.href = 'index.html';
@@ -274,7 +280,7 @@ function requestExit() {
     // Freeze the clock while the question is open
     const wasRunning = (activeScreen === 'screen-dictation' && !isPaused);
     if (wasRunning) pauseTimer();
-    if (confirm('Back to the menu?')) {
+    if (confirm('Back to all units?')) {
         window.location.href = 'index.html';
     } else if (wasRunning) {
         resumeTimer();
@@ -370,6 +376,8 @@ function showScreen(screenId) {
 
     document.getElementById(screenId).classList.remove('hidden');
     activeScreen = screenId;
+    // "Back" is there only when there is a word to go back to
+    document.querySelectorAll('.step-back').forEach((b) => b.classList.toggle('hidden', currentWordIndex === 0));
 
     scheduleCursorHide();
 }

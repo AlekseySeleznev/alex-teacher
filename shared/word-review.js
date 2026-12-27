@@ -22,7 +22,7 @@ function renderWords() {
   const list = wordList(state.tab);
   const columns = WORD_COLUMNS[state.tab] || 5;
   app.innerHTML = `
-    <header>${where('Words')}<div class="tabs">${tabs}</div></header>${teacherBar(backButton)}
+    <header class="wide">${wayHome()}${where('Words')}<div class="tabs">${tabs}</div></header>
     <div class="word-grid ${state.tab}" style="grid-template-columns: repeat(${columns}, minmax(0, 1fr)); grid-template-rows: repeat(${Math.ceil(list.length / columns)}, minmax(0, 1fr))">${list.map((w, i) =>
       `<button class="word-card" data-act="word" data-i="${i}">${wordPicture(w)}<span>${w.name}</span></button>`).join('')}</div>`;
 }
@@ -31,8 +31,7 @@ function renderWord() {
   const list = wordList(state.tab);
   const w = list[state.i];
   app.innerHTML = `
-    <header>${where(WORD_TABS[state.tab], bookmark(state.i + 1, list.length))}</header>
-    ${teacherBar(`<button class="back" data-act="grid">▦ All ${WORD_TABS[state.tab].toLowerCase()}</button>${backButton}`)}
+    <header>${wayOut('Words', 'grid')}${where(WORD_TABS[state.tab], bookmark(state.i + 1, list.length))}</header>
     <div class="word-big ${state.tab}">${wordPicture(w)}<span>${w.name}</span></div>
-    <footer><span></span><button class="next ready" data-act="next">Next ▶</button></footer>`;
+    <footer><div class="splash-buttons">${state.i ? backButton : ''}<button class="next ready" data-act="next">Next ▶</button></div></footer>`;
 }

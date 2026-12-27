@@ -30,7 +30,7 @@
 </head>
 <body>
 <div id="app">
-  <header><span data-menu-here></span><h1>Pair Maker</h1><div class="tool-end" data-help-here><button type="button" class="pill" data-act="sound" id="sound"></button></div></header>
+  <header><span data-menu-here id="menu"></span><button type="button" class="mb" data-act="setup" id="out" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pair Maker</button><h1>Pair Maker</h1><div class="tool-end" data-help-here><button type="button" class="pill" data-act="sound" id="sound"></button></div></header>
   <main class="setup" id="setup">
     <div class="classes" id="classes"></div>
     <h2>Who is absent today? Click the numbers.</h2>
@@ -53,6 +53,7 @@ const load = k => { try { return JSON.parse(localStorage.getItem(k)); } catch (e
 const save = (k, v) => { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); } catch (e) { /* private window: it lasts until reload */ } };
 const lastKey = () => 'pairs_last_' + Classes.current().id.replace('/', '_');
 const GO = '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 4 2.5Z" fill="currentColor"/></svg>';
+const BACK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 const TICK = '<svg class="tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.500l4.500 4.500L19 7"/></svg>';
 
 let screen = 'setup', groups = [], done = new Set(), shown = 0, timer = null, armed = false, muted = load('pairs_muted') === 1;
@@ -112,6 +113,7 @@ function render() {
   const c = Classes.current(), gone = Classes.absent();
   $('setup').hidden = screen !== 'setup'; $('result').hidden = screen !== 'result';
   document.querySelector('h1').textContent = screen === 'setup' ? 'Pair Maker' : `Pairs: ${c.name}`;
+  $('menu').hidden = !($('out').hidden = screen === 'setup');          // the way out: to the menu, or from the pairs to the first screen
   $('sound').textContent = muted ? 'Sound off' : 'Sound on';
   if (screen === 'setup') {
     $('classes').innerHTML = Classes.list().map(x => `<button type="button" class="pill ${x.id === c.id ? 'on' : ''}" data-class="${x.id}" aria-pressed="${x.id === c.id}">${safe(x.name)}</button>`).join('')
@@ -128,9 +130,8 @@ function foot() {
   $('foot').innerHTML = screen === 'setup'
     ? `<span class="say-line">${list.length} children are here<span class="key"><i></i>${boys} boys</span><span class="key"><i class="girl"></i>${list.length - boys} girls</span></span>
        ${Classes.absent().size ? '<button type="button" class="pill" data-act="all-here">Everybody is here</button>' : ''}<button type="button" class="go" data-act="go" ${list.length < 2 ? 'disabled' : ''}>Make pairs ${GO}</button>`
-    : `<button type="button" class="pill" data-act="setup">Who is absent?</button>
-       <span class="say-line">${timer ? '' : done.size ? `${done.size} of ${groups.length} pairs have finished` : groups.some(p => p.length === 1) ? 'The child with “?” chooses a partner' : 'Click a pair when they finish'}</span>
-       ${timer ? `<button type="button" class="go" data-act="go">Show all ${GO}</button>` : `<button type="button" class="go" data-act="go">${armed ? 'Click again: new pairs' : `New pairs ${GO}`}</button>`}`;
+    : `<span class="say-line">${timer ? '' : done.size ? `${done.size} of ${groups.length} pairs have finished` : groups.some(p => p.length === 1) ? 'The child with “?” chooses a partner' : 'Click a pair when they finish'}</span>
+       <span class="tool-end"><button type="button" class="mb" data-act="setup">${BACK}Back</button><button type="button" class="go" data-act="go">${timer ? `Show all ${GO}` : armed ? 'Click again: new pairs' : `New pairs ${GO}`}</button></span>`;
 }
 function go() {
   if (screen === 'setup') return makePairs();

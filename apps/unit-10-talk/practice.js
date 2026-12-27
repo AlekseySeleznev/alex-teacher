@@ -326,7 +326,7 @@ function renderPractice() {
   }
   const classes = CLASSES.map(c => `<button class="pclass ${c === practiceClass ? 'on' : ''}" data-act="pclass" data-c="${c}">${c}</button>`).join('');
   app.innerHTML = `
-    <header>${where('Practice')}</header>${teacherBar(`<div class="pclasses">${classes}</div>${backButton}`)}
+    <header>${wayHome()}${where('Practice')}</header>${teacherBar(`<div class="pclasses">${classes}</div>`)}
     <div class="splash"><div class="talks practice">${Object.entries(EXERCISES).map(([id, e]) => `<div class="practice-item">
       <button class="talk-card" data-act="exercise" data-id="${id}" data-level="book"><img src="${img(...e.picture)}" alt=""><span>${e.name}</span></button>
       <div class="level-row"><button class="level-btn" data-act="exercise" data-id="${id}" data-level="book">${LEVELS.book}</button><button class="level-btn extra" data-act="exercise" data-id="${id}" data-level="extra">${LEVELS.extra}</button></div>
@@ -434,8 +434,7 @@ function orderHtml(item) {
 function renderExercise() {
   const item = state.items[state.i];
   app.innerHTML = `
-    <header>${where(`${EXERCISES[state.ex].name} · ${LEVELS[state.level]}`, bookmark(state.i + 1, state.items.length))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="quit">${icon('practice')} Exercises</button>`)}
+    <header>${wayOut('Exercises', 'quit')}${where(`${EXERCISES[state.ex].name} · ${LEVELS[state.level]}`, bookmark(state.i + 1, state.items.length))}</header>
     <section class="exercise ${item.kind} ${state.solved ? 'solved' : ''}">${item.kind === 'order' ? orderHtml(item) : chooseHtml(item)}</section>
     <footer><span class="footer-left"></span><div class="splash-buttons">${state.solved ? `<button class="back" data-act="listen">${icon('listen')} Listen</button>` : ''}
       <button class="next ${state.solved ? 'ready' : ''}" data-act="next">Next ▶</button></div></footer>`;
@@ -453,5 +452,5 @@ function renderExDone() {
         ${typeof starJarHtml === 'function' && state.of ? starJarHtml(state.stars, state.of) : ''}</div>
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
     `${again}${nextButton(state.level === 'book' ? `${icon('star')} Extra ▶` : `${icon('star')} More Extra ▶`)}`,
-    `<button class="back" data-act="quit-done">${icon('practice')} Exercises</button>`);
+    '', wayOut('Exercises', 'quit-done'));
 }

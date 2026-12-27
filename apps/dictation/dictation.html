@@ -9,8 +9,10 @@
     <link rel="stylesheet" href="../../shared/picture-book.css">
     <link rel="stylesheet" href="css/look.css">
 </head>
-<body>
+<body class="in-game">
 <div id="app">
+    <!-- the way out, in the place of the Menu button (docs/style-rules.md, section 2) -->
+    <button class="mb way-out" onclick="leaveDictation()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>All units</button>
 
     <div id="screen-welcome" class="container">
         <p class="instruction-text">Write down today's date:</p>
@@ -44,12 +46,9 @@
         </div>
 
         <p class="key-hint">
-            Space: pause / next step &nbsp;·&nbsp; ← → : words &nbsp;·&nbsp; S: spell &nbsp;·&nbsp; M: sound &nbsp;·&nbsp; F: full screen &nbsp;·&nbsp; Esc: menu
+            Space: pause / next step &nbsp;·&nbsp; ← → : words &nbsp;·&nbsp; S: spell &nbsp;·&nbsp; M: sound &nbsp;·&nbsp; F: full screen &nbsp;·&nbsp; Esc: all units
         </p>
 
-        <div style="margin-top: 14px;">
-            <button class="back" onclick="window.location.href='index.html'">◀ All units</button>
-        </div>
     </div>
 
     <div id="screen-dictation" class="container wide hidden">
@@ -73,8 +72,9 @@
         <div id="student-number" class="student-box">-</div>
 
         <div id="randomizer-actions" class="button-group">
-            <button id="btn-roll" class="next ready" onclick="rollStudent()">Roll a student 🎲</button>
             <button id="btn-reroll" class="back hidden" onclick="rollStudent()">Again</button>
+            <button class="mb step-back" onclick="goPrev()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
+            <button id="btn-roll" class="next ready" onclick="rollStudent()">Roll a student 🎲</button>
             <button id="btn-confirm-student" class="next ready hidden" onclick="confirmStudent()">OK ▶</button>
         </div>
         <div id="check-student-dots" class="dots" role="img" aria-label="Word 1 of 10"></div>
@@ -89,6 +89,7 @@
         <!-- One main button: Show the Answer → Next Word (Space does the same) -->
         <div class="button-group">
             <button id="btn-spell" class="back hidden" onclick="spellAnswer()">Spell it 🔤</button>
+            <button class="mb step-back" onclick="goPrev()"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Back</button>
             <button id="btn-answer" class="next ready" onclick="mainCheckAction()">Show the answer</button>
         </div>
     </div>
@@ -98,7 +99,6 @@
             <div class="middle"><h1 class="stamp-title">Well done!</h1><p>The dictation is finished. Great focus today!</p></div>
             <img src="../../bank/images/cast/alice.png" alt=""></div>
         <div class="button-group">
-            <button class="back" onclick="window.location.href='index.html'">◀ All units</button>
             <button class="next ready" onclick="resetApp()">Once more ↻</button>
         </div>
     </div>

@@ -33,7 +33,7 @@ Browser apps for English lessons (grade 2, Family and Friends 2). No build step,
 7. A new app is a new folder plus one entry in `apps.js`. No app files in the root folder.
 8. Every app page ends with the Menu button:
    `<script src="../../shared/menu-button.js"></script>`
-   ("‹ Menu": in the header place `data-menu-here` if the app has one, else in the corner). An app that sets `window.HELP = { about, rows }` before it gets a "? Help" button with its keys.
+   ("‹ Menu", always at the top left: in the place `data-menu-here`, first in the header, if the app has one, else in the corner, which the first screen leaves free). On the inner screens (`body.in-game`) the way out one level up stands in exactly the same place, and "‹ Back" stands directly left of the yellow button: `wayHome()`, `wayOut()` and `stepBack()` in `shared/picture-book.js`, `<body data-home="Name of the first screen">`; the rule is in `docs/style-rules.md`, section 2. An app that sets `window.HELP = { about, rows }` before it gets a "? Help" button with its keys.
 9. Text inside the apps is in British English, as in Family and Friends (colour, maths, mum, favourite).
    Speech uses a British voice (`shared/british-voice.js`). Rhymes, Sounds and Stories play recordings instead (see The recorded voice).
 
@@ -53,7 +53,7 @@ grammar and the unit cover) and `shared/picture-book.js` (`icon`, `where`, `book
 `shared/cheer.js`: a cheer for a right answer (the one who answered hops, a praise stamp, sometimes confetti); `cheer({ big: true })` on a finish page plays one of ten big shows (fireworks, balloons, a disco …; C shows the next one; look in `shared/cheer.css`).
 `shared/ui-sounds.js`: the sounds of all apps. There are three sets (wood, strings and paper, bells and bubbles): one set plays all day in every app, the next day another one. The calendar date decides (`ORDER` in the file) and nothing is saved; `?sounds=wood`, `string` or `bell` at the end of an app's address tries one set out. Each set has one sound for each moment: `uiSound.right()`, `again()`, `next()`, `step()`, `open()`, `listen()`, `star()`, `student()`, `end()` … (the list is at the top of the file; made by the browser, no sound files). A new app loads it before its own script and calls these names, never its own notes; `cheer()` already plays the right answer, the star and the end, and a press on a button taps by itself. `uiSound.quiet(true)` is for an app's own sound button. Hear them all, and see which set each day has, in `docs/sound-choice.html`. A new or changed sound goes into all three sets.
 `shared/quiz.js`: the team quiz (a Quiz chapter on the Unit 9 and Unit 10 covers): 10 questions with numbered answers for fingers, 1–4 to choose, Space to show and go on, a click on a team for its point; each unit's `quiz.js` makes the questions.
-`shared/lesson-kit.js`: the small helpers every unit app uses (`app`, `shuffle`, `draw`, the ✓/✗ marks, `label`, `splash`, the Next and Back buttons, the pause after a press).
+`shared/lesson-kit.js`: the small helpers every unit app uses (`app`, `shuffle`, `draw`, the ✓/✗ marks, `label`, `splash`, the Next button, the pause after a press).
 `shared/pair-pool.js`: the pair pool of the units (choose the class, mark absent students, make pairs, call the next pair); each unit's `pool.js` gives its storage key and its "your turn" screen.
 `shared/word-review.js`: the Words chapter (a grid of pictures, then one big word at a time); each unit's `words.js` gives its tabs and words.
 `shared/season.js`: from 1 December to 14 January Sam and Alice wear New Year clothes everywhere, a garland hangs over the cover and a sleigh, a reindeer and a present join the surprises (pictures in `bank/images/season/new-year/`; `?season=new-year` to try it in another month, `?season=none` to switch it off). Styles in `shared/season.css` (the script loads them). Grade 1 apps load it too: the sleigh, the reindeer and the present join their surprises, and the garland hangs over their "Well done!" screen (`class="season-garland-here"`). Leo and Mia wear New Year clothes on the Reveal! cover and in the surprises; inside a lesson about clothes they keep the everyday ones (`<main data-season-keep>`).
@@ -77,16 +77,21 @@ some older ones are stored in app folders and the bank points to them. Prompts f
 
 ## The menu
 
-`menu.html` has three steps, written in words: choose the book, choose the unit, press Start (the unit's own app) or choose one activity. The activities stand in columns
-by what the children do: Speak, Write and check, Play. "Games and tools" shows the ones for any lesson, the teacher's tools
-and, folded, the older apps. The menu remembers the book and the unit. It fits a 1366×768 and a 1024×768 screen without scrolling:
-keep it to four cards in a column. "Print a sheet" on the left opens the unit's printed sheet.
+`menu.html` has three steps: choose the book, choose the unit, press Start (the unit's own app) or choose one activity. The activities stand in columns
+by what the children do: Speak, Write, Play. **Each column has two big cards; the others are small names under them.** The order in `APPS` decides:
+the first two activities of a column on that unit are the big ones, so put what is used most first. Keep to three small names, or they do not fit on one line.
+"Games and tools" shows the activities for any lesson, the teacher's tools and, folded, the older apps. The menu remembers the book and the unit.
+It fits a 1366×768 and a 1024×768 screen without scrolling. "Words" and "Print a sheet" on the left open the unit's words and its printed sheet;
+a unit without its own app (Grade 2, Units 4–8) has "Words" on the yellow button.
+On the green cover nothing moves from unit to unit: the title always keeps room for two lines (`twoLines`), the small links one row, and the pictures take the rest.
+There are four text sizes, each with one job (`--t-title`, `--t-name`, `--t-part`, `--t-small` at the top of the file); nothing on a unit is smaller than `--t-small` (at least 2.2% of the screen height).
 
-- A card in `APPS` has a name, one short line about what the children do (`does`), who works (`who`) and a picture (`pic`).
+- A card in `APPS` has a name, one short line about what the children do (`does`, 22 letters at most), who works (`who`) and a picture (`pic`).
+  On a unit the line and who works are in the tooltip (rest the mouse on the card); on "Games and tools" the line is on the card.
 - `units: [3, 11]` puts it on those units. A `#` in `open` becomes the number of the unit, so the activity opens with the right words (`?unit=N`).
 - `older: true` folds it away. `menu.html?grade=2&unit=12` opens one unit, `menu.html?all` all activities.
 - An activity opened with `?unit=N` must not change the words the teacher saved in it.
-- Grade 1: "Which class is here?" chooses the class for all tools. The page shows what that class has played (the units save it in `grade1_played`,
+- Grade 1: the class buttons at the top right choose the class for all tools (more than four classes or long names become one button). The page shows what that class has played (the units save it in `grade1_played`,
   forgotten after two months), "Last time" on its last pages and a yellow dot on its last unit. The last number of a topic in `UNITS[1]` is its number of rounds:
   change it when a `rounds.js` gets more or fewer rounds.
 

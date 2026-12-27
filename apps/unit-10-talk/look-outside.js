@@ -101,10 +101,9 @@ function renderLook() {
       </div>`;
   }
   app.innerHTML = `
-    ${teacherBar(`<span class="look-count">${state.i + 1} of ${state.order.length}</span>
-      <button class="small-btn" data-act="look-exit">Unit 10</button>${backButton}`)}
+    ${wayHome('look-exit')}${teacherBar(`<span class="look-count">${state.i + 1} of ${state.order.length}</span>`)}
     <div class="look-words">${said}</div>
-    <footer><span></span>${nextButton('Next ▶')}</footer>`;
+    <footer><div class="splash-buttons">${state.i || state.step ? backButton : ''}${nextButton('Next ▶')}</div></footer>`;
 }
 
 function renderLookDone() {
@@ -115,7 +114,7 @@ function renderLookDone() {
       <img src="../../bank/images/cast/alice.png" alt=""></div>`,
     `<button class="back" data-act="look" data-round="1">${icon('new')} Weather again</button>
      ${nextButton(one ? 'Clothes ▶' : 'New clothes ▶')}`,
-    '<button class="small-btn" data-act="look-exit">Unit 10</button>');
+    '', wayHome('look-exit'));
 }
 
 // ── THE HOUSE AND ITS WEATHER ──────────────────────────────────

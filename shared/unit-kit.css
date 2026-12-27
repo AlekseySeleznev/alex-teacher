@@ -113,8 +113,8 @@ body .sp-corner { left: 2vw; right: auto; bottom: 2.4vh; }
 .choices { display: flex; justify-content: center; gap: 2vw; }
 .choice { min-width: 22vw; padding: 2vh 2.6vw; font-size: min(6vh, 4vw); font-weight: 900; background: var(--card); border: .6vh solid var(--edge); border-radius: 3vh; box-shadow: 0 .8vh 0 var(--shadow); }
 .choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
-.choice.wrong { opacity: .3; }
-.solved .choice:not(.right) { opacity: .3; }
+.choice.wrong { opacity: .55; }
+.solved .choice:not(.right) { opacity: .55; }
 .choices.pictures { flex: 1; min-height: 0; width: 100%; }
 .choice.pic { flex: 0 1 28%; min-width: 0; min-height: 0; display: flex; padding: 1.2vh 1vw; }
 .choice.pic img { width: 100%; height: 100%; object-fit: contain; }

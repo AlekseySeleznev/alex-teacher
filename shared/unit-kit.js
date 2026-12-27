@@ -92,7 +92,7 @@ function renderCall() {
     <h1 class="choose-title">${state.students[1] === '?' ? 'Choose a partner!' : 'Your dialogue'}</h1>
     <div class="talks choose">${cards}</div>`,
     '<button class="next ready" data-act="next">Start ▶</button>',
-    `<button class="back" data-act="back">${icon('pairs')} List</button>${replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>'}`);
+    replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>', wayOut('Pairs', 'back'));
 }
 
 // ── THE COPY PANEL (shared/copy-panel.js) ──────────────────────
@@ -266,8 +266,7 @@ function renderTalk() {
   const actor = role => `<div class="actor s${role} ${speaks(role) ? 'on' : 'off'}">
       <div class="who s${role}">${label(state.students[student(role)])}</div><span>${role === 0 ? 'asks' : 'answers'}</span></div>`;
   app.innerHTML = `
-    <header>${where(TALKS[talkId].name, bookmark(state.turn * steps.length + state.step + 1, 2 * steps.length))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <header>${wayOut('Pairs', 'leave')}${where(TALKS[talkId].name, bookmark(state.turn * steps.length + state.step + 1, 2 * steps.length))}</header>
     <section class="stage ${now.surprise ? 'surprise' : ''}">
       ${actor(0)}
       <div class="scene">
@@ -276,7 +275,7 @@ function renderTalk() {
       </div>
       ${actor(1)}
     </section>
-    <footer><div class="act">${swap ? icon('new') + ' Swap roles!' : cueHtml(now.act) + now.act[1]}</div>${nextButton('Next ▶')}</footer>`;
+    <footer><div class="act">${swap ? icon('new') + ' Swap roles!' : cueHtml(now.act) + now.act[1]}</div><div class="splash-buttons">${backButton}${nextButton('Next ▶')}</div></footer>`;
   standActors();
 }
 
@@ -321,7 +320,7 @@ function render() {
   splash(`<div class="hosts"><img src="${KIT_CAST}sam.png" alt="">
       <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
       <img src="${KIT_CAST}alice.png" alt=""></div>`,
-    nextButton('Next pair ▶'), backButton);
+    backButton + nextButton('Next pair ▶'), '', wayOut('Pairs', 'leave'));
 }
 
 // ── INPUT ──────────────────────────────────────────────────────
@@ -341,6 +340,7 @@ function onMouse(e) {
   if (typeof TASK_ACTS === 'object' && TASK_ACTS[act]) TASK_ACTS[act](el);
   else if (act === 'next') forward();
   else if (act === 'back') back();
+  else if (act === 'home') showScreen('start');
   else if (act === 'talk') startTalk(el.dataset.id);
   else if (act === 'words') showWords();
   else if (act === 'practice') showScreen('practice');
@@ -367,13 +367,15 @@ function onMouse(e) {
     // new pairs wipe the "Done" marks, so ask first if somebody has already talked
     if (!room.list.some(p => p.done) || confirmed(el, 'Tap again: erase ✓')) makePool();
   } else if (act === 'leave') {
-    if (confirmed(el, 'Tap again to leave')) showScreen('pool');
+    if (state.screen === 'finish') { markDone(state.pairId); showScreen('pool'); }     // this pair has talked
+    else if (confirmed(el, 'Tap again to leave')) showScreen('pool');
   }
 }
 
 // ── START ──────────────────────────────────────────────────────
 function startUnit() {
   document.title = `Unit ${UNIT.number} ${UNIT.title}`;
+  document.body.dataset.home = `Unit ${UNIT.number}`;     // on the way out (wayHome)
   setUpWords();
   const pictures = UNIT.pictures();
   loadPictures(pictures);

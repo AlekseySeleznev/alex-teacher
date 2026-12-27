@@ -3,339 +3,106 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dialog Trainer — F&F2</title>
+<title>Dialogue Trainer</title>
+<link rel="stylesheet" href="../../shared/theme.css">
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+  .next, .back, .level-btn { white-space: nowrap; }
+  .level-btn { padding: 1.4vh 1.8vw; font-size: 3vh; font-weight: 900; }
+  .level-btn:disabled { opacity: .45; cursor: default; }
 
-  body {
-    font-family: 'Segoe UI', Arial, sans-serif;
-    background: #1a1a2e;
-    color: #fff;
-    min-height: 100vh;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    overflow: hidden;
+  /* ── the pair: the cover, with Alice beside the girl's number and Sam beside the boy's ── */
+  #app .cover .host { --host: 56vh; transform: scaleX(-1); }   /* both look at the numbers */
+  .pair { display: flex; align-items: flex-start; justify-content: center; gap: 4vw; }
+  .player { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
+  .player h2 { font-size: 4.4vh; font-weight: 900; line-height: 1; }
+  /* pink and blue mean girl and boy, as in the pair lists */
+  .number { display: grid; place-items: center; width: 23vh; height: 23vh; border-width: 1.4vh; border-style: solid; border-radius: 50%; background: var(--card);
+    font-size: 12vh; font-weight: 900; line-height: 1; box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .number.pop { animation: number-pop .35s ease; }
+  @keyframes number-pop { 40% { transform: scale(1.12); } 70% { transform: scale(.95); } }
+  .used { font-size: 2.6vh; font-weight: 800; color: var(--muted); }
+  .ways { display: flex; align-items: center; gap: 1.4vw; margin-top: 1vh; }
+
+  /* ── choosing a dialogue: sixteen equal white cards ── */
+  .pair-now { display: flex; gap: .6vw; align-self: center; }
+  .pair-now .chip { background: var(--card); font-size: 3.4vh; padding: 0 .3em; }
+  .topics { flex: 1; min-height: 0; display: grid; grid-template: repeat(4, minmax(0, 1fr)) / repeat(4, minmax(0, 1fr)); gap: 1.6vh 1.2vw; }
+  .topic { display: flex; align-items: center; gap: .8vw; min-width: 0; padding: .8vh .8vw; background: var(--card); color: var(--ink);
+    border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft);
+    font-size: 4.4vh; font-weight: 900; line-height: 1.05; text-align: left; text-wrap: balance; transition: transform .15s ease; }
+  .topic:nth-child(2n) { border-radius: var(--hand-2); }
+  .topic .pics { flex: none; display: flex; justify-content: center; width: 7.6vw; height: 100%; }
+  .topic img { flex: 1; min-width: 0; height: 100%; object-fit: contain; }
+  /* a 4:3 screen: the picture stands above the words, so that a long word has the whole card */
+  @media (max-aspect-ratio: 3/2) {
+    .topic { flex-direction: column; justify-content: center; gap: .4vh; text-align: center; }
+    .topic .pics { flex: 1; min-height: 0; width: 100%; }
+    .topic img { flex: 0 1 auto; }
   }
+  @media (hover: hover) { .topic:hover { background: var(--pale); transform: translateY(-.4vh); } }
 
-  .phase { width: 100vw; height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-  .phase { display: none; }
-  .phase.active { display: flex; }
-
-  /* ══ PHASE 1: RANDOMIZER ══ */
-  #phase-random { gap: 36px; }
-
-  #phase-random h1 {
-    font-size: 2.4rem;
-    letter-spacing: 2px;
-    color: #e2b96f;
-    text-transform: uppercase;
-  }
-
-  .cards-row { display: flex; gap: 80px; align-items: center; }
-
-  .player-card { display: flex; flex-direction: column; align-items: center; gap: 16px; }
-
-  .player-label { font-size: 1.6rem; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
-  .girl-label { color: #ff85c1; }
-  .boy-label  { color: #85c1ff; }
-
-  .number-bubble {
-    width: 220px; height: 220px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 6.5rem; font-weight: 900;
-    box-shadow: 0 8px 40px rgba(0,0,0,0.5);
-    transition: transform 0.15s ease;
-    position: relative; overflow: hidden;
-  }
-  .number-bubble::after {
-    content: ''; position: absolute; top: 10%; left: 15%;
-    width: 40%; height: 30%; background: rgba(255,255,255,0.2);
-    border-radius: 50%; transform: rotate(-30deg);
-  }
-  .girl-bubble { background: radial-gradient(circle at 35% 35%, #ff9ed2, #d63384); color: #fff; }
-  .boy-bubble  { background: radial-gradient(circle at 35% 35%, #74b9ff, #0056b3); color: #fff; }
-
-  .number-bubble.pop { animation: pop 0.35s ease; }
-  @keyframes pop {
-    0%  { transform: scale(1); }
-    40% { transform: scale(1.18); }
-    70% { transform: scale(0.92); }
-    100%{ transform: scale(1); }
-  }
-
-  .used-count { font-size: 0.9rem; color: #aaa; }
-
-  .reroll-btn {
-    padding: 13px 32px; font-size: 1.1rem; font-weight: 700;
-    border: none; border-radius: 50px; cursor: pointer;
-    letter-spacing: 1px; text-transform: uppercase;
-    transition: transform 0.1s, opacity 0.2s;
-  }
-  .reroll-btn:active { transform: scale(0.95); }
-  .reroll-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-  .girl-btn { background: #ff85c1; color: #fff; }
-  .boy-btn  { background: #85c1ff; color: #fff; }
-
-  .divider { width: 4px; height: 180px; background: linear-gradient(to bottom, transparent, #e2b96f, transparent); border-radius: 4px; }
-
-  #start-dialog-btn {
-    padding: 18px 60px; font-size: 1.5rem; font-weight: 700;
-    background: linear-gradient(135deg, #e2b96f, #c8860a);
-    color: #1a1a2e; border: none; border-radius: 50px; cursor: pointer;
-    letter-spacing: 2px; text-transform: uppercase;
-    box-shadow: 0 6px 30px rgba(226,185,111,0.4);
-    transition: transform 0.1s, box-shadow 0.1s;
-  }
-  #start-dialog-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(226,185,111,0.5); }
-  #start-dialog-btn:active { transform: scale(0.97); }
-
-  #random-dialog-btn {
-    padding: 18px 36px; font-size: 1.5rem; font-weight: 700;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
-    color: #fff; border: none; border-radius: 50px; cursor: pointer;
-    letter-spacing: 2px; text-transform: uppercase;
-    box-shadow: 0 6px 30px rgba(167,139,250,0.35);
-    transition: transform 0.1s, box-shadow 0.1s;
-  }
-  #random-dialog-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 40px rgba(167,139,250,0.5); }
-  #random-dialog-btn:active { transform: scale(0.97); }
-
-  .reset-pool-btn {
-    background: none; border: 1px solid #555; color: #888;
-    padding: 8px 20px; border-radius: 20px; cursor: pointer; font-size: 0.85rem;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .reset-pool-btn:hover { border-color: #aaa; color: #ccc; }
-
-  /* ══ PHASE 2: DIALOG PICKER ══ */
-  #phase-picker { gap: clamp(12px, 2.4vh, 28px); padding: 2vh 40px; }
-
-  #phase-picker h2 {
-    font-size: 1.8rem; color: #e2b96f; letter-spacing: 1px; text-transform: uppercase;
-  }
-
-  .picker-pair-label { font-size: 1.1rem; color: #aaa; }
-
-  .picker-grid {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 14px;
-    width: 100%;
-    max-width: 1100px;
-  }
-
-  .picker-card {
-    background: rgba(255,255,255,0.06);
-    border: 2px solid rgba(255,255,255,0.08);
-    border-radius: 18px;
-    padding: 18px 16px;
-    cursor: pointer;
-    text-align: center;
-    transition: background 0.15s, border-color 0.15s, transform 0.1s;
-    display: flex; flex-direction: column; align-items: center; gap: 8px;
-  }
-  .picker-card:hover { background: rgba(226,185,111,0.12); border-color: #e2b96f; transform: translateY(-3px); }
-
-  .picker-emoji { font-size: 2rem; }
-  .picker-topic { font-size: 1rem; font-weight: 700; color: #fff; line-height: 1.3; }
-  .picker-lines { font-size: 0.78rem; color: #888; }
-
-  .picker-random-btn {
-    padding: 14px 44px; font-size: 1.15rem; font-weight: 700;
-    background: linear-gradient(135deg, #a78bfa, #7c3aed);
-    color: #fff; border: none; border-radius: 50px; cursor: pointer;
-    letter-spacing: 1px; text-transform: uppercase;
-    transition: transform 0.1s;
-  }
-  .picker-random-btn:active { transform: scale(0.96); }
-
-  .picker-back-btn {
-    background: none; border: 1px solid #555; color: #888;
-    padding: 8px 22px; border-radius: 20px; cursor: pointer; font-size: 0.9rem;
-    transition: border-color 0.2s, color 0.2s;
-  }
-  .picker-back-btn:hover { border-color: #aaa; color: #ccc; }
-
-  /* ══ PHASE 3: DIALOG VIEW ══ */
-  #phase-dialog { gap: 24px; padding: 36px; }
-
-  .dialog-header { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; justify-content: center; }
-  .dialog-pair { font-size: 1.4rem; color: #e2b96f; font-weight: 700; }
-  .dialog-topic-badge {
-    font-size: 1rem; color: #aaa;
-    background: rgba(255,255,255,0.07);
-    padding: 6px 18px; border-radius: 20px;
-  }
-
-  .dialog-box {
-    width: 100%; max-width: 900px;
-    background: rgba(255,255,255,0.04);
-    border-radius: 24px; padding: 30px 40px;
-    display: flex; flex-direction: column; gap: 16px;
-    border: 1px solid rgba(255,255,255,0.08);
-    overflow-y: auto; max-height: 62vh;
-  }
-
-  .line {
-    display: flex; align-items: flex-start; gap: 18px;
-    padding: 14px 18px; border-radius: 16px;
-    transition: background 0.2s, transform 0.12s;
-    cursor: pointer;
-  }
-  .line:hover { transform: scale(1.01); }
-  .line.girl-line { background: rgba(255,133,193,0.11); }
-  .line.boy-line  { background: rgba(133,193,255,0.11); }
-  .line.highlight.girl-line { background: rgba(255,133,193,0.30); box-shadow: 0 0 0 2px #ff85c1; }
-  .line.highlight.boy-line  { background: rgba(133,193,255,0.30); box-shadow: 0 0 0 2px #85c1ff; }
-
-  .speaker-badge {
-    min-width: 62px; height: 62px; border-radius: 50%;
-    display: flex; align-items: center; justify-content: center;
-    font-size: 1.35rem; font-weight: 900; flex-shrink: 0;
-  }
-  .girl-badge { background: radial-gradient(circle at 35% 35%, #ff9ed2, #d63384); color: #fff; }
-  .boy-badge  { background: radial-gradient(circle at 35% 35%, #74b9ff, #0056b3); color: #fff; }
-
-  .line-text { font-size: 1.75rem; line-height: 1.4; font-weight: 600; align-self: center; }
-  .girl-line .line-text { color: #ffb8dd; }
-  .boy-line  .line-text { color: #b8d8ff; }
-
-  .dialog-controls { display: flex; gap: 16px; align-items: center; flex-wrap: wrap; justify-content: center; }
-
-  .ctrl-btn {
-    padding: 13px 30px; font-size: 1rem; font-weight: 700;
-    border: none; border-radius: 50px; cursor: pointer;
-    text-transform: uppercase; letter-spacing: 1px;
-    transition: transform 0.1s, opacity 0.2s;
-  }
-  .ctrl-btn:active { transform: scale(0.95); }
-
-  #choose-btn   { background: linear-gradient(135deg, #e2b96f, #c8860a); color: #1a1a2e; }
-  #swap-btn     { background: linear-gradient(135deg, #a78bfa, #7c3aed); color: #fff; }
-  #next-dlg-btn { background: linear-gradient(135deg, #6ee7b7, #059669); color: #fff; }
-  #back-to-rand { background: rgba(255,255,255,0.09); color: #ccc; }
+  /* ── the dialogue: the one who starts on the left (teal), the partner on the right (tomato) ──
+     --f is the size of the words: fitTalk() makes it as big as the screen allows, never under 4.4vh */
+  .talk { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-evenly; gap: var(--gap, 1vh); padding: 0 1vw; }
+  .talk .row { gap: 1.8vw; }
+  .talk .row.s1 { flex-direction: row-reverse; }
+  .talk .who { width: 7.4vh; height: 7.4vh; font-size: 4.4vh; line-height: 1; }
+  .talk .say { min-width: 0; padding: var(--pad, .9vh) 1.4vw; background: var(--card); color: var(--ink); font-size: calc(var(--f, 4.4) * 1vh); font-weight: 800;
+    line-height: 1.15; text-align: left; text-wrap: balance; }
+  .talk .s0 .say { --role: var(--role-a); --tint: #e3f0ee; }
+  .talk .s1 .say { --role: var(--role-b); --tint: #fbe7e1; }
+  .talk .row .say.now { background: var(--tint); box-shadow: 0 0 0 .6vh var(--role); }
+  .talk .row.s0 .say.now::after { border-right-color: var(--tint); }
+  .talk .row.s1 .say.now::after { border-left-color: var(--tint); }
+  @media (hover: hover) { .talk .say:hover { box-shadow: 0 0 0 .3vh var(--role); } }
+  /* the lines come one after another when a dialogue opens */
+  .talk .row { animation: settle .35s ease-out calc(var(--i) * 40ms) both; }
+  body.same-screen .talk .row { animation: none; }
 </style>
+<!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
+<link rel="stylesheet" href="../../shared/picture-book.css">
 </head>
-<body>
+<body data-home="Pair">
+<div id="app"></div>
 
-<!-- ══════════════════ PHASE 1: RANDOMIZER ══════════════════ -->
-<div id="phase-random" class="phase active">
-  <h1>🎲 Pick your pair</h1>
-
-  <div class="cards-row">
-    <div class="player-card">
-      <div class="player-label girl-label">👧 Girl</div>
-      <div class="number-bubble girl-bubble" id="girl-num">—</div>
-      <div class="used-count" id="girl-used">0 / 17 used</div>
-      <button class="reroll-btn girl-btn" id="girl-reroll" onclick="reroll('girl')">🔄 Reroll</button>
-    </div>
-
-    <div class="divider"></div>
-
-    <div class="player-card">
-      <div class="player-label boy-label">👦 Boy</div>
-      <div class="number-bubble boy-bubble" id="boy-num">—</div>
-      <div class="used-count" id="boy-used">0 / 16 used</div>
-      <button class="reroll-btn boy-btn" id="boy-reroll" onclick="reroll('boy')">🔄 Reroll</button>
-    </div>
-  </div>
-
-  <div style="display:flex;gap:16px;align-items:center;">
-    <button id="start-dialog-btn" onclick="goToPicker()">📚 Choose Dialog</button>
-    <button id="random-dialog-btn" onclick="goToRandomDialog()">🎲 Random</button>
-  </div>
-  <button class="reset-pool-btn" onclick="resetPools()">↺ Reset all numbers</button>
-</div>
-
-<!-- ══════════════════ PHASE 2: PICKER ══════════════════ -->
-<div id="phase-picker" class="phase">
-  <h2>📚 Choose a dialog</h2>
-  <div class="picker-pair-label" id="picker-pair"></div>
-
-  <div class="picker-grid" id="picker-grid"></div>
-
-  <div style="display:flex;gap:16px;align-items:center;">
-    <button class="picker-back-btn" onclick="showPhase('phase-random')">← Back</button>
-    <button class="picker-random-btn" onclick="pickRandom()">🎲 Random dialog</button>
-  </div>
-</div>
-
-<!-- ══════════════════ PHASE 3: DIALOG VIEW ══════════════════ -->
-<div id="phase-dialog" class="phase">
-  <div class="dialog-header">
-    <div class="dialog-pair" id="pair-label"></div>
-    <div class="dialog-topic-badge" id="topic-label"></div>
-  </div>
-
-  <div class="dialog-box" id="dialog-box"></div>
-
-  <div class="dialog-controls">
-    <button class="ctrl-btn" id="back-to-rand" onclick="showPhase('phase-random')">⌂ Home</button>
-    <button class="ctrl-btn" id="choose-btn" onclick="showPhase('phase-picker')">📚 Choose</button>
-    <button class="ctrl-btn" id="swap-btn" onclick="swapRoles()">⇄ Swap</button>
-    <button class="ctrl-btn" id="next-dlg-btn" onclick="nextDialog()">Next →</button>
-  </div>
-</div>
-
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/season.js"></script>
 <script>
-// ── POOLS ──────────────────────────────────────────────────────
-const girlPool = { min: 17, max: 33 };
-const boyPool  = { min: 1,  max: 16 };
-let girlUsed = new Set(), boyUsed = new Set();
-let girlCurrent = null, boyCurrent = null;
+// Dialogue Trainer: chance picks a girl and a boy, the teacher picks a dialogue (or chance does), and the two read it aloud.
+// A click on a line marks it. Three screens: pair -> topics -> talk.
 
-function pickFrom(pool, usedSet) {
+// ── POOLS ──────────────────────────────────────────────────────
+const PLAYERS = {
+  girl: { name: 'Girl', min: 17, max: 33, used: new Set(), now: null },
+  boy:  { name: 'Boy',  min: 1,  max: 16, used: new Set(), now: null },
+};
+const sizeOf = p => p.max - p.min + 1;
+
+function pickFrom(p) {
   const available = [];
-  for (let n = pool.min; n <= pool.max; n++)
-    if (!usedSet.has(n)) available.push(n);
+  for (let n = p.min; n <= p.max; n++)
+    if (!p.used.has(n)) available.push(n);
   return available.length ? available[Math.floor(Math.random() * available.length)] : null;
 }
 
 function reroll(side) {
-  if (side === 'girl') {
-    const n = pickFrom(girlPool, girlUsed);
-    if (n === null) return;
-    if (girlCurrent !== null) girlUsed.add(girlCurrent);
-    girlCurrent = n;
-    animateBubble('girl-num', n);
-    document.getElementById('girl-used').textContent = `${girlUsed.size} / 17 used`;
-    document.getElementById('girl-reroll').disabled = (17 - girlUsed.size - 1) <= 0;
-  } else {
-    const n = pickFrom(boyPool, boyUsed);
-    if (n === null) return;
-    if (boyCurrent !== null) boyUsed.add(boyCurrent);
-    boyCurrent = n;
-    animateBubble('boy-num', n);
-    document.getElementById('boy-used').textContent = `${boyUsed.size} / 16 used`;
-    document.getElementById('boy-reroll').disabled = (16 - boyUsed.size - 1) <= 0;
-  }
-}
-
-function animateBubble(id, n) {
-  const el = document.getElementById(id);
-  el.textContent = n;
-  el.classList.remove('pop');
-  void el.offsetWidth;
-  el.classList.add('pop');
+  const p = PLAYERS[side], n = pickFrom(p);
+  if (n === null) return;
+  if (p.now !== null) p.used.add(p.now);
+  p.now = n;
 }
 
 function resetPools() {
-  girlUsed.clear(); boyUsed.clear();
-  girlCurrent = null; boyCurrent = null;
-  document.getElementById('girl-num').textContent = '—';
-  document.getElementById('boy-num').textContent = '—';
-  document.getElementById('girl-used').textContent = '0 / 16 used';
-  document.getElementById('boy-used').textContent = '0 / 17 used';
-  document.getElementById('girl-reroll').disabled = false;
-  document.getElementById('boy-reroll').disabled = false;
+  for (const p of Object.values(PLAYERS)) { p.used.clear(); p.now = null; }
 }
 
-// ── DIALOGS ────────────────────────────────────────────────────
-const dialogs = [
+// ── DIALOGUES ──────────────────────────────────────────────────
+// pics: our own pictures for the card (paths from the project folder); role A starts, B answers
+const dialogues = [
   {
-    emoji: '👋',
+    pics: ['bank/images/cast-new/sam/waving.png'],
     topic: "Greetings",
     lines: [
       { role: 'A', text: "Hello! What's your name?" },
@@ -347,7 +114,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🎒',
+    pics: ['bank/images/unit-01/pencil-case.webp'],
     topic: "School objects",
     lines: [
       { role: 'A', text: "What's this?" },
@@ -359,7 +126,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '👨‍👩‍👧',
+    pics: ['bank/images/cast-new/family/mum.png', 'bank/images/cast-new/family/dad.png'],
     topic: "My family",
     lines: [
       { role: 'A', text: "Have you got a brother?" },
@@ -372,7 +139,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🌈',
+    pics: ['apps/heal-the-planet/images/grow/rainbow.png'],
     topic: "Colours & numbers",
     lines: [
       { role: 'A', text: "How many books have you got?" },
@@ -384,11 +151,11 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🏫',
+    pics: ['bank/images/cast-new/word-cards/school.webp'],
     topic: "At school",
     lines: [
       { role: 'A', text: "Stand up, please!" },
-      { role: 'B', text: "Ok! … Can I sit down now?" },
+      { role: 'B', text: "OK! … Can I sit down now?" },
       { role: 'A', text: "Yes, sit down. Open your book, please." },
       { role: 'B', text: "Which page?" },
       { role: 'A', text: "Page twelve. Look at the picture." },
@@ -396,7 +163,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🎽',
+    pics: ['apps/heal-the-planet/images/bag.png'],
     topic: "My things",
     lines: [
       { role: 'A', text: "Excuse me, is this your bag?" },
@@ -409,7 +176,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🦕',
+    pics: ['bank/images/sounds/bus.webp'],
     topic: "Jurassic World trip",
     lines: [
       { role: 'A', text: "Did you go on the school trip on Tuesday?" },
@@ -423,7 +190,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🐶',
+    pics: ['bank/images/cast/dog.png'],
     topic: "My pet",
     lines: [
       { role: 'A', text: "Have you got a pet?" },
@@ -436,7 +203,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🍎',
+    pics: ['apps/stories/images/stage/pizza.webp'],
     topic: "Food I like",
     lines: [
       { role: 'A', text: "Do you like apples?" },
@@ -448,19 +215,19 @@ const dialogs = [
     ]
   },
   {
-    emoji: '⚽',
+    pics: ['bank/images/unit-03/things/bike.webp'],
     topic: "I can / I can't",
     lines: [
       { role: 'A', text: "Can you swim?" },
       { role: 'B', text: "Yes, I can! Can you ride a bike?" },
       { role: 'A', text: "No, I can't. But I can play football!" },
-      { role: 'B', text: "Cool! Can you jump rope?" },
+      { role: 'B', text: "Cool! Can you skip?" },
       { role: 'A', text: "Yes, I can. Can you draw?" },
       { role: 'B', text: "Yes, I can draw very well!" },
     ]
   },
   {
-    emoji: '🌤️',
+    pics: ['apps/unit-10-talk/images/weather/sunny.jpg'],
     topic: "The weather",
     lines: [
       { role: 'A', text: "What's the weather like today?" },
@@ -472,7 +239,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🛍️',
+    pics: ['bank/images/cast-new/word-cards/shop.webp'],
     topic: "At the shop",
     lines: [
       { role: 'A', text: "Hello! Can I help you?" },
@@ -480,24 +247,24 @@ const dialogs = [
       { role: 'A', text: "Here you are. Anything else?" },
       { role: 'B', text: "How much is this ruler?" },
       { role: 'A', text: "It's two pounds." },
-      { role: 'B', text: "Ok! I'd like the ruler too, please." },
+      { role: 'B', text: "OK! I'd like the ruler too, please." },
       { role: 'A', text: "That's four pounds altogether. Thank you!" },
     ]
   },
   {
-    emoji: '🌳',
+    pics: ['bank/images/unit-05/playground.webp'],
     topic: "At the park",
     lines: [
       { role: 'A', text: "Do you want to play in the park?" },
       { role: 'B', text: "Yes! I love the park. Let's go to the swings!" },
-      { role: 'A', text: "Ok! Can you see the big tree over there?" },
+      { role: 'A', text: "OK! Can you see the big tree over there?" },
       { role: 'B', text: "Yes! Let's climb it!" },
       { role: 'A', text: "I can't climb trees. Can you?" },
       { role: 'B', text: "Yes, I can! Come on, I'll help you!" },
     ]
   },
   {
-    emoji: '📅',
+    pics: ['bank/images/rhymes/play.webp'],
     topic: "Days of the week",
     lines: [
       { role: 'A', text: "What day is it today?" },
@@ -509,7 +276,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🛏️',
+    pics: ['bank/images/sounds/bed.webp'],
     topic: "My bedroom",
     lines: [
       { role: 'A', text: "What's in your bedroom?" },
@@ -521,7 +288,7 @@ const dialogs = [
     ]
   },
   {
-    emoji: '🐘',
+    pics: ['bank/images/rhymes/zoo.png'],
     topic: "Favourite animals",
     lines: [
       { role: 'A', text: "What's your favourite animal?" },
@@ -534,104 +301,133 @@ const dialogs = [
   },
 ];
 
-// ── NAVIGATION ──────────────────────────────────────────────────
-function showPhase(id) {
-  document.querySelectorAll('.phase').forEach(p => p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
+// ── STATE ──────────────────────────────────────────────────────
+let screen = 'pair';      // pair | topics | talk
+let current = 0;          // which dialogue
+let swapped = false;      // false: the girl starts
+let marked = -1;          // the line the teacher clicked
+
+function show(name) { screen = name; render(); }
+
+function needPair() {
+  for (const side of ['girl', 'boy']) if (PLAYERS[side].now === null) reroll(side);
 }
 
-function goToRandomDialog() {
-  if (girlCurrent === null) reroll('girl');
-  if (boyCurrent  === null) reroll('boy');
-  openDialog(Math.floor(Math.random() * dialogs.length));
-}
-
-function goToPicker() {
-  if (girlCurrent === null) reroll('girl');
-  if (boyCurrent  === null) reroll('boy');
-  document.getElementById('picker-pair').textContent =
-    `👧 #${girlCurrent}  —  👦 #${boyCurrent}`;
-  buildPickerGrid();
-  showPhase('phase-picker');
-}
-
-function buildPickerGrid() {
-  const grid = document.getElementById('picker-grid');
-  grid.innerHTML = '';
-  dialogs.forEach((d, i) => {
-    const card = document.createElement('div');
-    card.className = 'picker-card';
-    card.innerHTML = `
-      <div class="picker-emoji">${d.emoji}</div>
-      <div class="picker-topic">${d.topic}</div>
-      <div class="picker-lines">${d.lines.length} lines</div>`;
-    card.onclick = () => openDialog(i);
-    grid.appendChild(card);
-  });
-}
-
-function pickRandom() {
-  openDialog(Math.floor(Math.random() * dialogs.length));
-}
-
-// ── DIALOG VIEW ─────────────────────────────────────────────────
-let currentDialogIdx = 0;
-let swapped = false;
-let highlightedLine = -1;
-
-function openDialog(idx) {
-  currentDialogIdx = idx;
+function openDialogue(i) {
+  needPair();
+  current = i;
   swapped = false;
-  highlightedLine = -1;
-  renderDialog();
-  showPhase('phase-dialog');
+  marked = -1;
+  show('talk');
+}
+const openRandom = () => openDialogue(Math.floor(Math.random() * dialogues.length));
+
+const curly = text => text.replace(/'/g, '’');   // the apostrophe of the other apps
+
+// ── SCREENS ────────────────────────────────────────────────────
+function renderPair() {
+  const player = side => {
+    const p = PLAYERS[side];
+    return `<section class="player" data-side="${side}">
+      <h2>${p.name}</h2>
+      <div class="number ${side}"></div>
+      <p class="used"></p>
+      <button class="level-btn" data-act="reroll" data-side="${side}">${icon('new')} New number</button>
+    </section>`;
+  };
+  app.innerHTML = `${teacherBar('<button class="back" data-act="reset">Reset all numbers</button>')}
+    <div class="cover">
+      <img class="host" src="../../bank/images/cast/alice.png" alt="Alice">
+      <div class="cover-middle">
+        <h1 class="cover-title">Pick your pair</h1>
+        <div class="pair">${player('girl')}${player('boy')}</div>
+        <div class="ways">
+          <button class="level-btn" data-act="random">Random dialogue</button>
+          <button class="next ready" data-act="topics">Choose a dialogue ▶</button>
+        </div>
+      </div>
+      <img class="host" src="../../bank/images/cast/sam.png" alt="Sam">
+    </div>`;
+  paintNumbers();
 }
 
-function renderDialog() {
-  const d = dialogs[currentDialogIdx];
-  document.getElementById('pair-label').textContent =
-    `👧 #${girlCurrent}  vs  👦 #${boyCurrent}`;
-  document.getElementById('topic-label').textContent = d.emoji + ' ' + d.topic;
-
-  const box = document.getElementById('dialog-box');
-  box.innerHTML = '';
-
-  d.lines.forEach((line, idx) => {
-    const isGirl = swapped ? (line.role === 'B') : (line.role === 'A');
-    const div = document.createElement('div');
-    div.className = `line ${isGirl ? 'girl-line' : 'boy-line'}${idx === highlightedLine ? ' highlight' : ''}`;
-    div.onclick = () => { highlightedLine = (highlightedLine === idx) ? -1 : idx; renderDialog(); };
-
-    const badge = document.createElement('div');
-    badge.className = `speaker-badge ${isGirl ? 'girl-badge' : 'boy-badge'}`;
-    badge.textContent = isGirl ? `#${girlCurrent}` : `#${boyCurrent}`;
-
-    const text = document.createElement('div');
-    text.className = 'line-text';
-    text.textContent = line.text;
-
-    div.appendChild(badge);
-    div.appendChild(text);
-    box.appendChild(div);
-  });
+// a new number changes only the numbers, so nothing else on the screen moves
+function paintNumbers(popped) {
+  for (const [side, p] of Object.entries(PLAYERS)) {
+    const box = app.querySelector(`.player[data-side="${side}"]`);
+    const number = box.querySelector('.number');
+    number.textContent = p.now === null ? '?' : p.now;
+    box.querySelector('.used').textContent = `${p.used.size} of ${sizeOf(p)} used`;
+    box.querySelector('[data-act="reroll"]').disabled = sizeOf(p) - p.used.size - 1 <= 0;
+    if (popped === side) { number.classList.remove('pop'); void number.offsetWidth; number.classList.add('pop'); }
+  }
 }
 
-function nextDialog() {
-  currentDialogIdx = (currentDialogIdx + 1) % dialogs.length;
-  highlightedLine = -1;
-  swapped = false;
-  renderDialog();
+function renderTopics() {
+  const chip = side => `<span class="chip ${side}" aria-label="${PLAYERS[side].name} ${PLAYERS[side].now}">${PLAYERS[side].now}</span>`;
+  app.innerHTML = `<header class="wide">${wayHome('pair')}${where('Choose a dialogue', `<div class="pair-now">${chip('girl')}${chip('boy')}</div>`)}</header>
+    <div class="topics">${dialogues.map((d, i) => `<button class="topic" data-act="open" data-i="${i}" title="${d.lines.length} lines">
+      <span class="pics">${d.pics.map(src => `<img src="../../${src}" alt="">`).join('')}</span><span>${curly(d.topic)}</span></button>`).join('')}</div>
+    <footer><span></span><div class="splash-buttons"><button class="level-btn" data-act="random">Random dialogue</button></div></footer>`;
 }
 
-function swapRoles() {
-  swapped = !swapped;
-  highlightedLine = -1;
-  renderDialog();
+function renderTalk() {
+  const d = dialogues[current];
+  const starts = swapped ? PLAYERS.boy : PLAYERS.girl, answers = swapped ? PLAYERS.girl : PLAYERS.boy;
+  app.innerHTML = `<header class="wide">${wayOut('Dialogues', 'topics')}${where(curly(d.topic), bookmark(current + 1, dialogues.length))}</header>
+    <main class="talk">${d.lines.map((line, i) => {
+      const role = line.role === 'A' ? 0 : 1, p = role ? answers : starts;
+      return `<div class="row s${role}" style="--i: ${i}"><span class="who s${role}" aria-label="${p.name} ${p.now}">${p.now}</span>
+        <button class="say ${i === marked ? 'now' : ''}" data-act="mark" data-i="${i}" aria-pressed="${i === marked}">${curly(line.text)}</button></div>`;
+    }).join('')}</main>
+    <footer><span></span><div class="splash-buttons">
+      <button class="level-btn" data-act="pair">New pair</button>
+      <button class="level-btn" data-act="swap">Swap roles</button>
+      <button class="next ready" data-act="next">Next dialogue ▶</button></div></footer>`;
+  fitTalk();
 }
 
-// init
-reroll('girl');
-reroll('boy');
+// the words as big as the screen allows, so that the whole dialogue is seen at once without scrolling
+function fitTalk() {
+  const talk = app.querySelector('.talk');
+  if (!talk) return;
+  // offsets, not scrollHeight: the lines may still be sliding in
+  const first = talk.firstElementChild, last = talk.lastElementChild;
+  const fits = () => last.offsetTop + last.offsetHeight - first.offsetTop <= talk.clientHeight;
+  const set = (f, gap, pad) => { talk.style.setProperty('--f', f); talk.style.setProperty('--gap', gap + 'vh'); talk.style.setProperty('--pad', pad + 'vh'); };
+  for (let f = 6; f >= 4.4; f = Math.round((f - 0.1) * 10) / 10) { set(f, 1, .9); if (fits()) return; }
+  set(4.4, .5, .3);   // the longest one on a 4:3 screen: the words stay, the space between them gives way
+}
+window.addEventListener('resize', fitTalk);
+document.fonts?.ready.then(fitTalk);   // Nunito is narrower than the font that stands in for it
+
+function render() {
+  sameScreen([screen, screen === 'talk' && [current, swapped]]);
+  document.body.classList.toggle('in-game', screen !== 'pair');   // Menu stands on the first screen only
+  ({ pair: renderPair, topics: renderTopics, talk: renderTalk })[screen]();
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const { act, side, i } = el.dataset;
+  if (act === 'reroll') { reroll(side); paintNumbers(side); }
+  else if (act === 'reset') { resetPools(); paintNumbers(); }
+  else if (act === 'pair') show('pair');
+  else if (act === 'topics') { needPair(); show('topics'); }
+  else if (act === 'random') openRandom();
+  else if (act === 'open') openDialogue(Number(i));
+  else if (act === 'next') openDialogue((current + 1) % dialogues.length);
+  else if (act === 'swap') { swapped = !swapped; marked = -1; render(); }
+  else if (act === 'mark') {
+    marked = marked === Number(i) ? -1 : Number(i);
+    app.querySelectorAll('.talk .say').forEach((say, k) => { say.classList.toggle('now', k === marked); say.setAttribute('aria-pressed', k === marked); });
+  }
+});
+
+needPair();
+render();
 </script>
 <script src="../../shared/menu-button.js"></script>
 </body>

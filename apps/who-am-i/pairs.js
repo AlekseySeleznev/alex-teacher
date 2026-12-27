@@ -86,7 +86,7 @@ function renderCall() {
     <div class="called small">${badge(0)}${badge(1)}</div>
     <h1>${state.students[1] === '?' ? 'Choose a partner!' : 'Who Am I?'}</h1>`,
     nextButton('Start ▶'),
-    `<button class="back" data-act="back">${icon('pairs')} List</button>${replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>'}`);
+    replay ? '' : '<button class="back" data-act="skip">Later ⤵</button>', wayOut('Pairs', 'back'));
 }
 
 const GAP = '<span class="gap">&nbsp;</span>';
@@ -119,8 +119,7 @@ function renderTalk() {
   const actor = role => `<div class="actor s${role} on"><div class="who s${role}">${label(state.students[student(role)])}</div><span>${role === 0 ? 'asks' : 'answers'}</span></div>`;
   const screen = state.turn * ROUND_SCREENS + Math.min(state.step, GUESS) + 1;
   app.innerHTML = `
-    <header>${where('Who Am I?', bookmark(screen, 2 * ROUND_SCREENS))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <header>${wayOut('Pairs', 'leave')}${where('Who Am I?', bookmark(screen, 2 * ROUND_SCREENS))}</header>
     <section class="stage">
       ${actor(0)}
       <div class="scene">
@@ -129,14 +128,14 @@ function renderTalk() {
       </div>
       ${actor(1)}
     </section>
-    <footer>${now.act}${nextButton(state.step === GUESS ? 'Reveal ▶' : 'Next ▶')}</footer>`;
+    <footer>${now.act}<div class="splash-buttons">${backButton}${nextButton(state.step === GUESS ? 'Reveal ▶' : 'Next ▶')}</div></footer>`;
   standActors();
 }
 
 function renderFinish() {
   splash(`<div class="hosts"><img src="../../bank/images/cast/sam.png" alt="">
       <div class="middle"><h1 class="stamp-title">Great talking!</h1><div class="line">${badge(0)} ${badge(1)}</div></div>
-      <img src="../../bank/images/cast/alice.png" alt=""></div>`, nextButton('Next pair ▶'), backButton);
+      <img src="../../bank/images/cast/alice.png" alt=""></div>`, backButton + nextButton('Next pair ▶'), '', wayOut('Pairs', 'leave'));
 }
 
 const SCREENS = { classes: renderClasses, setup: renderSetup, pool: renderPool, call: renderCall, alldone: renderAllDone,
@@ -162,6 +161,7 @@ function onPairMouse(e) {
   if (tooSoon()) return;
   if (act === 'next') forward();
   else if (act === 'back') back();
+  else if (act === 'home') setMode('clues');
   else if (act === 'class') openClass(el.dataset.c);
   else if (act === 'setup') showScreen('setup');
   else if (act === 'call') callPair(Number(el.dataset.id));
@@ -169,7 +169,10 @@ function onPairMouse(e) {
   else if (act === 'make') {
     // new pairs wipe the "Done" marks, so ask first if somebody has already talked
     if (!room.list.some(p => p.done) || confirmed(el, 'Tap again: erase ✓')) makePool();
-  } else if (act === 'leave') { if (confirmed(el, 'Tap again to leave')) showScreen('pool'); }
+  } else if (act === 'leave') {
+    if (state.screen === 'finish') { markDone(state.pairId); showScreen('pool'); }     // this pair has talked
+    else if (confirmed(el, 'Tap again to leave')) showScreen('pool');
+  }
 }
 document.addEventListener('click', e => { if (e.button === 0) onPairMouse(e); });
 document.addEventListener('auxclick', e => { if (e.button === 1 && mode === 'dialog') { e.preventDefault(); onPairMouse(e); } });

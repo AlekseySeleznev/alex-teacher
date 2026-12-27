@@ -11,7 +11,6 @@
 .next { white-space: nowrap; }
 
 /* ── the cover: the three places ── */
-.cover { margin-top: 5vh; }
 .cover-middle { gap: 2.6vh; }
 .chapters { margin-top: 0; }
 .chapter.place { position: relative; width: 17vw; padding: 1.2vh .8vw 1.6vh; gap: 1.2vh; }
@@ -75,7 +74,10 @@
 .spot.tried { background: #f7d9d0; color: var(--no); border-color: var(--no); }
 @media (hover: hover) { .spot:hover { background: var(--accent); } }
 .tag { position: absolute; z-index: 20; translate: -50% -50%; padding: .1em .55em; border: .35vh solid var(--ink); border-radius: var(--hand); background: #fffdf7; font-size: max(5.6cqh, 20px); font-weight: 900; line-height: 1.2; white-space: nowrap; }
-.side .next { width: 100%; padding: 1.8vh .4vw; font-size: min(3.4vh, 2vw); }
+.side .next { flex: 1; min-width: 0; padding: 1.8vh .4vw; font-size: min(3.4vh, 1.8vw); }
+.side .splash-buttons { gap: .6vw; }
+.side .step-back { width: 44px; padding: 0; font-size: 0; }          /* the column is narrow: only the arrow */
+.side .step-back svg { width: 20px; height: 20px; }
 .side .gone { visibility: hidden; }          /* after a right answer; it keeps its room, so nothing jumps */
 .names-only .side { justify-content: flex-end; }
 
@@ -94,7 +96,7 @@
 @media (prefers-reduced-motion: reduce) { .shake, .boxes i.in, .line.pop span { animation: none; } }
 </style>
 </head>
-<body>
+<body data-home="Places">
 <div id="app"></div>
 
 <script src="../../shared/ui-sounds.js"></script>

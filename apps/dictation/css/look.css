@@ -36,7 +36,7 @@ p { color: var(--muted); font-size: 2.8vh; }
   border-radius: var(--hand-2); padding: 1vh 2.4vw; margin: 0 0 2vh; }
 .unit-title { font-size: 4.6vh; margin: 0 0 2.4vh; }
 .good-luck-text { font-size: 4vh; margin: 2vh 0 2vh; color: var(--role-a); }
-.key-hint { font-size: 1.9vh; margin: 2.4vh 0 0; color: var(--muted); }
+.key-hint { font-size: 2.2vh; margin: 2.4vh 0 0; color: var(--muted); }
 .choose-rows { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
 .choose-row { display: flex; align-items: center; gap: .8vw; }
 .choose-label { width: 7vw; text-align: right; font-size: 2.8vh; font-weight: 900; color: var(--muted); }

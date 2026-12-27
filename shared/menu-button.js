@@ -1,9 +1,10 @@
 // The "‹ Menu" button that leads back to menu.html, the same in every activity, and the Help window of an activity.
 // Use at the end of <body>:  <script src="../../shared/menu-button.js"></script>
 //
-// Where it stands: in the element with data-menu-here, if the app has one (the first place in its header); otherwise it floats
-// in the corner: bottom left, in a grade 1 activity top left. If it covers something, add data-corner="top-left" (or top-right,
-// bottom-right), or data-offset="120" to move it that many pixels away from the top or bottom edge.
+// Where it stands: always at the top left, before the screen's name (docs/style-rules.md, section 2): in the element with
+// data-menu-here, if the app has one (the first place in its header); otherwise it floats in the corner, so the first screen
+// leaves about 8.6vh free there. On the inner screens (body.in-game) the way out one level up stands in the same place:
+// wayOut() in shared/picture-book.js, in the same .mb look.
 // Grade 1 activities add data-grade="1" (or open with ?grade=1) to go back to the grade 1 menu.
 //
 // Help: an app that sets  window.HELP = { about: 'one sentence', rows: [['Space', 'what it does'], …] }  before this script gets a
@@ -12,18 +13,15 @@
   const script = document.currentScript;
   const grade1 = script.dataset.grade === '1' || new URLSearchParams(location.search).get('grade') === '1';
   if (grade1) document.documentElement.classList.add('g1');     // an app can give the grade 1 pages their own look
-  const [v, h] = (script.dataset.corner || (grade1 ? 'top-left' : 'bottom-left')).split('-');
-  const offset = script.dataset.offset ? `${Number(script.dataset.offset)}px` : grade1 ? '1.8vh' : '8px';
   const place = document.querySelector('[data-menu-here]');
 
   const style = document.createElement('style');
   style.textContent = `
-  .mb { display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: .3em 1em .3em .8em; border: 2px solid #2b2118; border-radius: 99px; background: #fff; color: #2b2118;
+  .mb { box-sizing: border-box; display: inline-flex; align-items: center; justify-content: center; gap: .4em; min-height: 44px; padding: .3em 1em .3em .8em; border: 2px solid #2b2118; border-radius: 99px; background: #fff; color: #2b2118;
     font: 900 clamp(15px, 2.5vh, 28px)/1.1 "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; text-decoration: none; white-space: nowrap; cursor: pointer; }
   .mb:hover { background: #fdf0cf; } .mb:focus-visible { outline: 3px solid #23746f; outline-offset: 3px; }
   .mb svg { width: .8em; height: .8em; flex: none; }
-  .mb-float { position: fixed; z-index: 2147483000; display: flex; gap: .6vw; }
-  html:not(.g1) .mb-float .mb { min-height: 38px; font-size: 16px; }
+  .mb-float { position: fixed; left: 2vw; top: 1.8vh; z-index: 2147483000; display: flex; gap: .6vw; }
   .mb-help { width: min(94vw, 105vh); max-height: 92vh; margin: auto; padding: 3vh 3vw; border: 3px solid #2b2118; border-radius: 3vh; background: #fffaf0; color: #2b2118; font: 700 clamp(15px, 2.8vh, 32px)/1.35 "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; overflow: auto; }
   .mb-help::backdrop { background: #2b211899; }
   .mb-help h2 { font-size: 1.5em; font-weight: 900; margin: 0 0 .3em; } .mb-help p { margin: 0 0 1em; color: #64533f; }
@@ -45,7 +43,7 @@
   link.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4l-8 8 8 8" fill="none" stroke="currentColor" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Menu';
   link.dataset.menuButton = '';
   const home = place || Object.assign(document.createElement('div'), { className: 'mb-float' });
-  if (!place) { home.style[v] = offset; home.style[h] = grade1 ? '2vw' : '8px'; document.body.appendChild(home); }
+  if (!place) document.body.appendChild(home);
   home.prepend(link);
 
   if (window.HELP) {

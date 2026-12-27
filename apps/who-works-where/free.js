@@ -197,14 +197,13 @@ const freeActor = i => `<div class="actor s${i}"><div class="who s${i}">${label(
 
 function renderFree() {
   app.innerHTML = `
-    <header>${where(TALKS.free.name, bookmark(FREE_PHASES.indexOf(state.phase) + 1, FREE_PHASES.length))}</header>
-    ${teacherBar(`<button class="small-btn" data-act="leave">${icon('pairs')} Pairs</button>${backButton}`)}
+    <header>${wayOut('Pairs', 'leave')}${where(TALKS.free.name, bookmark(FREE_PHASES.indexOf(state.phase) + 1, FREE_PHASES.length))}</header>
     <section class="stage">
       ${freeActor(0)}
       <div class="scene chat">${freeParts()}</div>
       ${freeActor(1)}
     </section>
-    <footer><span></span>${nextButton('Next ▶')}</footer>`;
+    <footer><div class="splash-buttons">${backButton}${nextButton('Next ▶')}</div></footer>`;
 }
 
 // the finish screen shows the plan, as far as cards were tapped (nothing if all was just said aloud)
