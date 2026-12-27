@@ -18,7 +18,7 @@
 
 const LIMIT = 5;            // questions for one box
 const ON_TABLE = 6;         // cards on the screen. Few things at once: the children are seven and read slowly
-const OFFERED = 4;          // questions on the screen; when one was asked, a new one takes its place
+const OFFERED = 3;          // questions on the screen, all different (Alex, 2026-12-28: three, not four); when one was asked, a new one takes its place
 const BANK = '../../bank/images/';
 
 // "Is it bigger than a donkey?"
@@ -84,41 +84,43 @@ function allTexts(set) {
 }
 
 // ── WHICH CARDS AND QUESTIONS COME UP ──
-// the fewest questions that always find the animal, if the class asks well; 99: two animals cannot be told apart
-function fewest(left, questions) {
-  if (left.length < 2) return 0;
-  let best = 99;
-  for (const q of questions) {
-    const yes = left.filter(c => q.yes.includes(c)), no = left.filter(c => !q.yes.includes(c));
-    if (!yes.length || !no.length) continue;
-    const others = questions.filter(x => x !== q);
-    best = Math.min(best, 1 + Math.max(fewest(yes, others), fewest(no, others)));
-  }
-  return best;
-}
 // does the answer turn any of these cards over?
 const hasNews = (q, cards) => cards.some(c => q.yes.includes(c)) && cards.some(c => !q.yes.includes(c));
 // two questions that split the cards in the same way tell the class the same thing
 const sameNews = (a, b, cards) => [0, cards.length].includes(cards.filter(c => a.yes.includes(c) === b.yes.includes(c)).length);
 // the questions for these cards: an animal in a question stands on a card, and the answer is not the same for all
 const questionsFor = (set, cards) => set.questions.filter(q => (!q.than || cards.includes(q.than)) && hasNews(q, cards));
-// The first four questions alone are enough to find every one of the six animals. The ones that were not asked stay
-// on the screen, so this is true until the box opens.
+// Three different questions: each has another word (bigger, smaller, brown …), and another animal too, if there is such a question.
+const otherWord = (a, b) => a.sign !== b.sign;
+const otherAnimal = (a, b) => !a.than || a.than !== b.than;
+const allDifferent = (list, rule) => list.every((a, i) => list.slice(i + 1).every(b => rule(a, b)));
+// The first three: two compare, one is easy; one of them at least turns over two cards or more, whatever the box says.
 function goodStart(cards, list) {
-  const compare = list.filter(q => q.compare);
-  return compare.length >= 2 && compare.length < list.length                            // most of them compare, one or two are easy
+  const compare = list.filter(q => q.compare), yes = q => cards.filter(c => q.yes.includes(c)).length;
+  return compare.length === 2 && allDifferent(list, otherWord) && allDifferent(list, otherAnimal)
     && !list.some((a, i) => list.slice(i + 1).some(b => sameNews(a, b, cards)))
-    && fewest(cards, list) < LIMIT;                                                     // one question may be wasted
+    && list.some(q => yes(q) >= 2 && yes(q) <= cards.length - 2);
 }
 function choicesOf(list, n) {
   if (!n) return [[]];
   return list.flatMap((x, i) => choicesOf(list.slice(i + 1), n - 1).map(rest => [x, ...rest]));
 }
 const goodStarts = (set, cards) => choicesOf(questionsFor(set, cards), OFFERED).filter(list => goodStart(cards, list));
-// all tables of six cards that have a good start and enough new questions for later
-const goodTables = set => choicesOf(Object.keys(set.cards), ON_TABLE).filter(cards => questionsFor(set, cards).length >= OFFERED + 3 && goodStarts(set, cards).length);
-// what may take the place of a question that was asked: something that still helps, if there is such a question
-function newQuestions(set, cards, left, gone) {
-  const rest = questionsFor(set, cards).filter(q => !gone.includes(q)), good = rest.filter(q => hasNews(q, left));
-  return good.length ? good : rest;
+// all tables of six cards that have a good start and enough questions: four may be asked before the last one, and three must still be on the screen
+const goodTables = set => choicesOf(Object.keys(set.cards), ON_TABLE).filter(cards => questionsFor(set, cards).length >= LIMIT - 1 + OFFERED && goodStarts(set, cards).length);
+// The questions for the next step, each in its place. A question that was asked goes, and so does one that can't help any more
+// (its answer is the same for all the cards that still stand). New ones come: first those that help, then so that two compare and one is easy.
+// So one question at least always helps, and five are enough for six cards.
+function nextQuestions(set, cards, left, shown, asked) {
+  const next = shown.map(q => (!asked.includes(q) && hasNews(q, left) ? q : null));
+  while (next.length < OFFERED) next.push(null);
+  next.forEach((kept, k) => {
+    if (kept) return;
+    const others = next.filter(Boolean), needsCompare = others.filter(q => q.compare).length < 2;
+    const score = q => (hasNews(q, left) ? 8 : 0) + (others.every(o => otherAnimal(o, q)) ? 4 : 0) + (Boolean(q.compare) === needsCompare ? 2 : 0) + Math.random();
+    const fresh = questionsFor(set, cards).filter(q => !asked.includes(q) && !others.includes(q)), better = fresh.filter(q => others.every(o => otherWord(o, q)));
+    const free = better.length ? better : fresh;         // very late in a box the words may run out: then "bigger" may come twice, with two animals
+    next[k] = free.map(q => [score(q), q]).sort((a, b) => b[0] - a[0])[0]?.[1] || null;
+  });
+  return next.filter(Boolean);
 }

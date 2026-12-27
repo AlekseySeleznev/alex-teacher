@@ -79,12 +79,12 @@
 .bubble.yes { color: var(--ok); }
 .bubble.no { color: var(--no); }
 
-/* ── the questions: four to choose from … ── */
+/* ── the questions: three to choose from … ── */
 .side { min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
 .asks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
-.q { flex: 1 1 0; min-height: 0; max-height: 17.5vh; display: flex; align-items: center; gap: 1.4vw; padding: 0 1vw; text-align: left; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .6vh 0 #cdb991; }
+.q { flex: 1 1 0; min-height: 0; max-height: 24vh; display: flex; align-items: center; gap: 1.4vw; padding: 0 1vw; text-align: left; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .6vh 0 #cdb991; }
 .q:nth-child(2n) { border-radius: var(--hand-2); }
-.q .tx { font-size: min(5.8vh, 3.9vw); font-weight: 900; line-height: 1.12; white-space: nowrap; }
+.q .tx { font-size: min(6.4vh, 3.9vw); font-weight: 900; line-height: 1.12; white-space: nowrap; }
 .q.new { animation: pop .4s ease-out .15s both; }
 @media (hover: hover) { .q:hover { background: #fdf3d6; } }
 .asks .gap { display: inline-block; width: 3.6em; height: .95em; vertical-align: -.12em; }
@@ -103,7 +103,7 @@
 .voice.off { border-color: var(--no); color: var(--no); }
 
 /* the little picture of a question: the box is "it", beside it the animal it is compared with */
-.sign { flex: none; position: relative; zoom: 1.25; width: 13vh; height: 7.6vh; display: flex; align-items: flex-end; justify-content: center; gap: .5vh; }
+.sign { flex: none; position: relative; zoom: 1.4; width: 13vh; height: 7.6vh; display: flex; align-items: flex-end; justify-content: center; gap: .5vh; }
 .sign .box { height: 5vh; }
 .sign img { height: 5vh; width: auto; max-width: 6.2vh; object-fit: contain; object-position: bottom; filter: var(--tone, none); }
 .sign.bigger .box { height: 7vh; } .sign.bigger img { height: 4.2vh; }
@@ -115,7 +115,7 @@
 .sign .road { position: absolute; left: 0; bottom: -.2vh; width: 100% !important; height: 1.8vh !important; }
 .signs-only .q { justify-content: center; }
 .signs-only .q .tx { display: none; }
-.signs-only .q .sign { zoom: 1.5; }
+.signs-only .q .sign { zoom: 1.9; }
 
 /* ── the box is open ── */
 .reveal { position: absolute; inset: -.6vh -.4vw; z-index: 6; display: grid; place-items: end center; }

@@ -1,5 +1,5 @@
 // Mystery Box. An animal hides in the box, six cards stand round it, and the class has five questions.
-//   1. Four questions are on the screen. A child asks one ("Is it bigger than a donkey?"), the teacher clicks it, the box answers.
+//   1. Three questions are on the screen. A child asks one ("Is it bigger than a donkey?"), the teacher clicks it, the box answers.
 //   2. The CLASS says which cards go away. The teacher turns them over; the game never does it by itself. A card that must
 //      stay comes back, and the line says why ("The goat isn’t bigger than a donkey."). "Ready" shows what was missed.
 //   3. "Is it a donkey?" opens the box. A wrong guess costs a question. After the five questions the class can still guess,
@@ -7,7 +7,7 @@
 // The screen shows only what the class needs for this step: while it works on one question, the others are not there.
 // Words, facts and the choice of cards and questions are in data.js. Saved in the browser: how much help the questions show, and whether the voice is on.
 //
-// Keys: Space, Enter, the clicker: the yellow button · 1–4: a question · G: guess · 0: who asks? · H: less help · L: listen · M: voice on or off
+// Keys: Space, Enter, the clicker: the yellow button · 1–3: a question · G: guess · 0: who asks? · H: less help · L: listen · M: voice on or off
 //       Tab and Enter reach every card and every button.
 (() => {
   const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -106,8 +106,8 @@
   }
   function openRound(round, found) {
     const hidden = nextAnimal(), cards = shuffle(any(tables.filter(t => t.includes(hidden)))), shown = shuffle(any(goodStarts(SET, cards)));
-    // shown: the questions on the screen; seen: these and the ones before them
-    go({ screen: 'play', round, found, hidden, cards, shown, seen: [...shown], out: new Set(), asked: 0, now: null, chosen: null, who: null, phase: 'ask' });
+    // shown: the questions on the screen; used: the ones the class has asked
+    go({ screen: 'play', round, found, hidden, cards, shown, used: [], out: new Set(), asked: 0, now: null, chosen: null, who: null, phase: 'ask' });
     if (round) uiSound.next();
     line(WHAT);
     say([WHAT], 600);
@@ -115,10 +115,8 @@
   // the class is ready for the next question, or for the guess
   function goOn() {
     const s = state, cards = inside();
-    if (s.now) {                                    // a new question takes the place of the one that was asked
-      const more = newQuestions(SET, s.cards, cards, s.seen), k = s.shown.indexOf(s.now.q);
-      if (more.length) { s.shown[k] = any(more); s.seen.push(s.shown[k]); } else s.shown.splice(k, 1);
-    }
+    if (s.now?.q) s.used.push(s.now.q);
+    s.shown = nextQuestions(SET, s.cards, cards, s.shown, s.used);      // new questions for the one that was asked and for those that can't help any more
     Object.assign(s, { now: null, chosen: null, who: null, bubble: null });
     if (cards.length === 1) return choose(cards[0]);
     if (!left()) return startGuess();
@@ -329,7 +327,7 @@
     if (s.phase === 'open') return s.round + 1 < ROUNDS ? 'Next box ▶' : 'Finish ▶';
     return '…';
   };
-  // the side of the questions: four to choose from, or the one the class works on now
+  // the side of the questions: three to choose from, or the one the class works on now
   const lines = (q, whole) => {
     const [first, rest, one] = questionLines(q);
     return `${first}${one ? ' ' : '<br>'}${whole ? rest : '<i class="gap"></i>?'}`;
@@ -429,7 +427,7 @@
       if (e.code === 'KeyL') return once(ACTS.hear);
       if (e.code === 'Digit0' || e.code === 'Numpad0') return once(ACTS.who);
       if (e.code === 'KeyG' && state.phase === 'ask') return once(startGuess);
-      const n = /^(?:Digit|Numpad)([1-4])$/.exec(e.code);
+      const n = /^(?:Digit|Numpad)([1-3])$/.exec(e.code);
       if (n && state.shown[n[1] - 1]) return once(() => ask(state.shown[n[1] - 1].id));
     }
     if ([' ', 'Enter'].includes(e.key) && onButton(e)) return;
@@ -445,7 +443,7 @@
   cheerPictures(() => NAMES.map(c => SET.cards[c].src));
   window.HELP = { title: 'Mystery Box', about: 'The class asks the box and guesses the animal.', rows: [
     ['Space', 'The yellow button.'],
-    ['1|2|3|4', 'The question a child asks. Everybody says it again.'],
+    ['1|2|3', 'The question a child asks. Everybody says it again.'],
     ['=Click a card', 'Turn it over when the class says so.'],
     ['=Ready', 'Shows the cards the class forgot.'],
     ['G', 'We know it! Choose a card, then ask the box.'],
