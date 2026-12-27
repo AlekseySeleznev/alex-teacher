@@ -12,7 +12,8 @@
 //   uiSound.count()    3, 2, 1 …                        uiSound.show()     … Show!
 //   uiSound.second()   one of the last seconds          uiSound.time()     time is up
 //   uiSound.note(hz, wait)   one calm note (pairs come up one by one)
-//   uiSound.visitor('frog')  the small visitors of shared/surprises.js: very soft, and only while nobody speaks
+//   uiSound.visitor('frog')  the small visitors of shared/surprises.js, each with its own sound: soft, and only while nobody speaks;
+//                            visitor() sends the last one away
 // shared/cheer.js plays right(), star() and end() itself: an app that calls cheer() adds no sound of its own.
 // uiSound.setOf(date) says which set a day has; uiSound.use('bell') keeps one set on this page, use() goes back to the day's.
 // uiSound.quiet(true) switches the sounds off on this page, for an app with its own sound button. Grade 1 has the 🔔 button
@@ -45,9 +46,10 @@
   // noise through a band that may move: paper, a hand clap, the knock of a stick
   function noise(out, at, dur, band, vol, { to = band, q = 1, shape = gone(6), seed = 7, rough = 0 } = {}) {
     const from = Math.round(at * RATE), n = Math.min(out.length - from, Math.ceil(dur * RATE)), rnd = dice(seed);
+    const bandAt = typeof band === 'function' ? band : t => band * (to / band) ** t;
     let low = 0, mid = 0, crackle = 1, round1 = 0, round2 = 0;
     for (let i = 0; i < n; i++) {
-      const t = i / n, g = 2 * Math.sin(Math.PI * Math.min(band * (to / band) ** t, 7000) / RATE);
+      const t = i / n, g = 2 * Math.sin(Math.PI * Math.min(bandAt(t), 7000) / RATE);
       if (rough && i % 90 === 0) crackle = 1 - rough * rnd();
       const high = (rnd() * 2 - 1) - low - mid / q;
       mid += g * high; low += g * mid;
@@ -126,6 +128,56 @@
     for (let k = 0; k < 9; k++) struck(out, at + rnd() * 0.05, 2300 + rnd() * 2600, vol * (0.1 + 0.12 * rnd()), [[1, 1, 0.16 + rnd() * 0.14], [1.52, 0.4, 0.1]], 0.001);
   }
   const chirp = (out, at, dur, points, vol = 1) => slide(out, at, dur, points, vol, { over: [1, 0.05] });
+  // ── THE VISITORS' OWN SOUNDS ─────────────────────────────────
+  // the way through the points of a list [part of the time, Hz]
+  const along = points => t => {
+    let k = 0;
+    while (k < points.length - 2 && t > points[k + 1][0]) k++;
+    const [t0, f0] = points[k], [t1, f1] = points[k + 1];
+    return f0 * (f1 / f0) ** Math.min(1, (t - t0) / (t1 - t0));
+  };
+  const pass = t => Math.sin(Math.PI * t) ** 1.3;                             // it comes, it is here, it goes
+  const wind = (out, at, dur, points, vol = 1, seed = 61) => noise(out, at, dur, along(points), vol, { q: 1.5, seed, shape: pass });
+  // one soft puff of air after another: wings, the cloth of a kite, a dog that pants
+  function puffs(out, at, dur, every, band, vol, seed = 71) {
+    for (let k = 0; k * every < dur; k++) {
+      noise(out, at + k * every, every * 0.85, band, vol * (0.35 + 0.65 * pass((k * every) / dur)) * (k % 2 ? 1 : 0.65), { to: band * 0.6, q: 0.9, seed: seed + k * 13, shape: t => Math.sin(Math.PI * t) });
+    }
+  }
+  // a soft paw on the floor, a hoof on a hard one
+  function paw(out, at, freq, vol = 1) {
+    struck(out, at, freq, vol, [[1, 0.8, 0.08], [1.9, 0.3, 0.04]], 0.004);
+    noise(out, at, 0.04, freq * 2.2, vol, { q: 0.9, seed: 17 });
+  }
+  const hoof = (out, at, freq, vol = 1) => struck(out, at, freq, vol, [[1, 1, 0.07], [2.6, 0.3, 0.03]], 0.0015);
+  const steps = (n, every, make) => { for (let k = 0; k < n; k++) make(k * every, k, 0.5 + 0.5 * pass((k + 0.5) / n)); };
+  // an animal's voice: the note slides and the mouth opens and closes, both along a list of points
+  function call(out, at, dur, notes, mouth, vol = 1, shape = t => Math.sin(Math.PI * t) ** 0.7) {
+    const from = Math.round(at * RATE), n = Math.min(out.length - from, Math.ceil(dur * RATE)), note = along(notes), open = along(mouth), loud = [];
+    for (let i = 0, turn = 0; i < n; i++) {
+      const t = i / n;
+      if (i % 64 === 0) for (let h = 1; h <= 10; h++) loud[h] = (0.1 + Math.exp(-(((h * note(t) - open(t)) / 520) ** 2))) / Math.sqrt(h);
+      turn += 2 * Math.PI * note(t) / RATE;
+      let y = 0;
+      for (let h = 1; h <= 10; h++) y += loud[h] * Math.sin(turn * h);
+      out[from + i] += vol * y * shape(t) * Math.min(1, i / 200, (n - i) / 200);
+    }
+  }
+  const mew = (out, at, vol = 1) => call(out, at, 0.55, [[0, 500], [0.25, 690], [0.6, 640], [1, 440]], [[0, 700], [0.35, 1700], [0.7, 1300], [1, 650]], vol);
+  const mrow = (out, at, vol = 1) => call(out, at, 0.34, [[0, 430], [0.5, 560], [1, 760]], [[0, 600], [0.6, 1400], [1, 1100]], vol);       // a cat that asks
+  function woof(out, at, vol = 1, high = 1) {
+    call(out, at, 0.15, [[0, 300 * high], [0.25, 410 * high], [1, 230 * high]], [[0, 500], [0.3, 950], [1, 480]], vol, t => Math.min(1, t * 9) * Math.exp(-2.6 * t));
+    noise(out, at, 0.07, 900, vol * 0.7, { q: 1, seed: 23 });
+  }
+  const squeak = (out, at, freq, vol = 1) => slide(out, at, 0.07, [[0, freq], [0.5, freq * 1.25], [1, freq * 1.05]], vol, { over: [1, 0.12] });
+  const sniff = (out, at, vol = 1) => [0, 0.13, 0.26].forEach((t, k) => noise(out, at + t, 0.09, 1900, vol, { to: 2700, q: 1.2, seed: 91 + k * 7, shape: x => Math.sin(Math.PI * x) }));
+  const spring = (out, at, low, vol = 1) => bubble(out, at, low, low * 1.8, vol, 0.15);         // one jump
+  const hum = (out, at, dur, note, vol = 1) => slide(out, at, dur, [[0, hz(note) * 0.97], [0.2, hz(note)], [1, hz(note) * 0.985]], vol, { shape: t => Math.sin(Math.PI * t) ** 0.6, over: [1, 0.22, 0.07] });
+  // one small bird: two songs
+  const SONGS = [
+    (o, at, high = 1, vol = 1) => [0, 0.32].forEach(t => { chirp(o, at + t, 0.09, [[0, 2500 * high], [0.5, 3300 * high], [1, 2900 * high]], vol); chirp(o, at + t + 0.12, 0.12, [[0, 3300 * high], [0.4, 3600 * high], [1, 2500 * high]], vol); }),
+    (o, at, high = 1, vol = 1) => [2700, 3100, 2700, 3100, 2700, 3400, 3000, 2500].forEach((f, i) => chirp(o, at + i * 0.095 + (i > 4 ? 0.06 : 0), 0.075, [[0, f * high * 0.94], [0.4, f * high], [1, f * high * 0.88]], vol * (0.7 + 0.3 * (i % 2)))),
+  ];
   const BUZZ = [0.5, 0.6, 0.5, 0.35, 0.22, 0.14, 0.08];
 
   // the same small room round every sound: this is what makes them one family
@@ -167,7 +219,9 @@
   // how loud each moment is (LUFS), the same in every set. The recorded voice is at about -15, so every sound stays well under it;
   // what comes most often is the softest
   const LOUD = { button: -34, step: -33, next: -32, open: -29, listen: -31, right: -26, again: -30, star: -28, roll: -39, student: -28,
-    count: -33, show: -28, second: -38, time: -29, end: -25, note: -33, bird: -35, bee: -37, frog: -34, ducks: -35, sleigh: -34, bubbles: -34 };
+count: -33, show: -28, second: -38, time: -29, end: -25, note: -33 };
+  // the visitors come seldom, so they may be heard: a little softer than a right answer, far under the voice. Wind and steps are softer than a song
+  const VISITOR_LOUD = { bird: -29, flock: -29, butterfly: -34, bee: -32, plane: -32, loop: -32, leaf: -32, kite: -32, cloud: -33, snow: -31, bunny: -31, snail: -31, reindeer: -31, rabbit: -32, DEFAULT: -30 };
   // name: [seconds, one or more versions that take turns]. A right answer comes up to a hundred times a lesson, so it has three:
   // always short, happy and going up. "Try again" is kind, and never the funniest sound.
   const SETS = {
@@ -226,29 +280,88 @@
       note: (o, freq) => bell(o, 0, 2 * freq, 1, 0.5),
     },
   };
-  // the small visitors, the same in every set
+  // the visitors of shared/surprises.js and shared/season.js, by the name of the surprise, the same in every set. Each has two sounds that
+  // take turns. The pets (cat … monkey) are the ones that peep up from the bottom edge. Three seconds and a half at most.
   const ALWAYS = {
-    bird: [1.3,
-      o => [0, 0.32].forEach(t => { chirp(o, t, 0.09, [[0, 2500], [0.5, 3300], [1, 2900]]); chirp(o, t + 0.12, 0.12, [[0, 3300], [0.4, 3600], [1, 2500]]); }),
-      o => [2700, 3100, 2700, 3100, 2700, 3400, 3000, 2500].forEach((f, i) => chirp(o, i * 0.095 + (i > 4 ? 0.06 : 0), 0.075, [[0, f * 0.94], [0.4, f], [1, f * 0.88]], 0.7 + 0.3 * (i % 2)))],
-    bee: [1.9,
-      o => slide(o, 0, 1.7, [[0, 205], [0.3, 232], [0.55, 215], [1, 188]], 1, { shape: t => Math.sin(Math.PI * t) ** 2 * (0.8 + 0.2 * Math.sin(t * 60)), over: BUZZ }),
-      o => [0, 0.27].forEach((t, i) => slide(o, t, 0.2 + i * 0.1, [[0, 200], [0.4, 228], [1, 210]], 1, { shape: x => Math.sin(Math.PI * x) ** 0.7, over: BUZZ }))],
+    bird: [3.2,
+      o => { puffs(o, 0, 3, 0.16, 900, 9); SONGS[0](o, 0.55); SONGS[0](o, 1.75, 1.05, 0.7); },
+      o => { puffs(o, 0, 3, 0.16, 900, 9); SONGS[1](o, 0.8); }],
+    flock: [3.6,
+      o => { puffs(o, 0, 3.4, 0.16, 900, 8); puffs(o, 0.3, 3, 0.15, 1100, 5, 171); SONGS[0](o, 0.4); SONGS[1](o, 1.1, 1.1, 0.6); SONGS[0](o, 2, 0.93, 0.8); },
+      o => { puffs(o, 0, 3.4, 0.16, 900, 8); puffs(o, 0.3, 3, 0.15, 1100, 5, 171); SONGS[1](o, 0.4, 0.95); SONGS[0](o, 1.3, 1.1, 0.7); SONGS[0](o, 2.1, 1, 0.6); }],
+    butterfly: [3,
+      o => [[0, 0.8], [1, 0.6], [1.75, 1.1]].forEach(([t, d], k) => puffs(o, t, d, 0.095, 1500, 1, 71 + k * 50)),
+      o => [[0, 1.2], [1.4, 0.5], [2.05, 0.8]].forEach(([t, d], k) => puffs(o, t, d, 0.095, 1650, 1, 91 + k * 50))],
+    bee: [3,
+      o => slide(o, 0, 2.9, [[0, 214], [0.25, 236], [0.4, 222], [0.55, 240], [0.7, 208], [1, 190]], 1, { shape: t => pass(t) * (0.8 + 0.2 * Math.sin(t * 100)), over: BUZZ }),
+      o => [[0, 0.9], [1, 0.5], [1.6, 1.2]].forEach(([t, d], i) => slide(o, t, d, [[0, 200 + i * 8], [0.4, 238 - i * 6], [1, 205 - i * 8]], i === 1 ? 0.7 : 1, { shape: x => Math.sin(Math.PI * x) ** 0.8, over: BUZZ }))],
+    plane: [2.8,
+      o => wind(o, 0, 2.7, [[0, 450], [0.5, 1500], [1, 550]]),
+      o => wind(o, 0, 2.7, [[0, 700], [0.35, 1300], [0.6, 900], [1, 420]], 1, 131)],
+    loop: [3.2,
+      o => wind(o, 0, 3.1, [[0, 500], [0.35, 1000], [0.5, 1900], [0.66, 700], [0.8, 1400], [1, 500]]),
+      o => wind(o, 0, 3.1, [[0, 420], [0.4, 800], [0.55, 1700], [0.72, 600], [1, 900]], 1, 131)],
+    leaf: [2.8,
+      o => { wind(o, 0, 2.7, [[0, 500], [0.4, 1100], [1, 450]], 0.8); [0.35, 1, 1.75].forEach((t, k) => paper(o, t, 0.4 - k * 0.05, 0.6)); },
+      o => { wind(o, 0, 2.7, [[0, 700], [0.3, 500], [0.6, 1200], [1, 500]], 0.8, 131); [0.2, 0.75, 1.5, 1.9].forEach((t, k) => paper(o, t, 0.28 + k * 0.03, 0.55)); }],
+    kite: [3.2,
+      o => { wind(o, 0, 3.1, [[0, 450], [0.3, 950], [0.5, 650], [0.75, 1150], [1, 500]]); puffs(o, 0.4, 2.3, 0.085, 1000, 0.8); },
+      o => { wind(o, 0, 3.1, [[0, 600], [0.4, 500], [0.65, 1200], [1, 600]], 1, 131); puffs(o, 0.9, 0.8, 0.085, 1100, 0.9); puffs(o, 2, 0.7, 0.075, 1100, 0.9, 171); }],
+    cloud: [3.2,                                                                                                  // it is asleep: in … and out
+      o => { wind(o, 0, 1.2, [[0, 420], [1, 800]], 0.8); wind(o, 1.35, 1.7, [[0, 720], [1, 340]]); },
+      o => { wind(o, 0, 1.3, [[0, 460], [1, 720]], 0.7, 131); hum(o, 1.45, 1.4, 'E4', 0.1); wind(o, 1.4, 1.6, [[0, 660], [1, 360]], 0.8, 131); }],
+    snow: [3.4, ...[211, 307].map(seed => o => {
+      const rnd = dice(seed), notes = ['C6', 'D6', 'E6', 'G6', 'A6', 'C7', 'E7'];
+      for (let k = 0; k < 17; k++) struck(o, k * 0.17 + rnd() * 0.1, notes[Math.floor(rnd() * 7)], 0.3 + 0.7 * pass((k + 1) / 18) * rnd(), [[1, 1, 0.4], [2.01, 0.12, 0.2]], 0.006);
+    })],
+    balloon: [2.6,
+      o => slide(o, 0, 2.4, [[0, 300], [0.2, 370], [0.3, 355], [0.5, 460], [0.6, 440], [0.8, 580], [1, 680]], 1, { over: [1, 0.1, 0.03] }),
+      o => slide(o, 0, 2.4, [[0, 340], [0.15, 330], [0.4, 480], [0.5, 465], [0.75, 620], [0.85, 600], [1, 780]], 1, { over: [1, 0.1, 0.03] })],
+    balloons: [3.2, ...[[1, 1.2, 1.5], [1.5, 1, 1.25]].map(list => o => list.forEach((high, k) => slide(o, k * 0.4, 2.1, [[0, 290 * high], [0.3, 380 * high], [0.4, 365 * high], [0.7, 500 * high], [1, 600 * high]], 0.8, { over: [1, 0.1, 0.03] })))],
+    bubbles: [2.8, ...[401, 503].map(seed => o => {
+      const rnd = dice(seed);
+      for (let k = 0; k < 13; k++) { const low = 300 + 260 * rnd(); bubble(o, k * 0.19 + rnd() * 0.12, low, low * (1.6 + 0.3 * rnd()), 0.5 + 0.5 * rnd()); }
+    })],
+    stroll: [3.1,
+      o => { steps(6, 0.45, (t, k, v) => paw(o, t, k % 2 ? 330 : 380, 2.2 * v)); mew(o, 1.15); },
+      o => { steps(6, 0.45, (t, k, v) => paw(o, t, k % 2 ? 330 : 380, 2.2 * v)); mrow(o, 0.75, 0.9); mrow(o, 1.65, 0.7); }],
+    hop: [2.9,
+      o => { steps(5, 0.5, (t, k, v) => { spring(o, t, 230, 0.5 * v); paw(o, t + 0.24, 280, 0.45 * v); }); woof(o, 1.02); woof(o, 1.27, 0.9); },
+      o => { steps(5, 0.5, (t, k, v) => { spring(o, t, 230, 0.6 * v); paw(o, t + 0.24, 280, 0.5 * v); }); puffs(o, 0.7, 1.4, 0.17, 1200, 1.4); }],
+    bunny: [2.6,
+      o => steps(6, 0.42, (t, k, v) => { spring(o, t, k % 2 ? 380 : 340, 0.7 * v); paw(o, t + 0.2, 420, 0.4 * v); }),
+      o => { steps(3, 0.42, (t, k, v) => { spring(o, t, 360, 0.7 * v); paw(o, t + 0.2, 420, 0.4 * v); }); sniff(o, 1.35, 1.6); steps(2, 0.42, t => spring(o, 1.85 + t, 380, 0.5)); }],
+    chase: [2.9,
+      o => { steps(20, 0.13, (t, k, v) => paw(o, t, k % 2 ? 400 : 460, 1.7 * v)); [0.6, 0.82, 1.7, 1.92].forEach((t, k) => woof(o, t, k < 2 ? 1 : 0.7)); },
+      o => { steps(20, 0.13, (t, k, v) => paw(o, t, k % 2 ? 400 : 460, 1.7 * v)); mrow(o, 0.15, 0.8); [0.9, 1.12, 1.34].forEach((t, k) => woof(o, t, 1 - k * 0.15, 1.06)); }],
     frog: [0.9,
       o => [[0, 0.13, 520, 560], [0.17, 0.17, 600, 760]].forEach(([t, d, a, b]) => slide(o, t, d, [[0, a], [1, b]], 1, { shape: x => Math.sin(Math.PI * x) ** 0.6 * Math.max(0, Math.sin(2 * Math.PI * x * d * 52)) ** 0.8, over: [1, 0.5, 0.25, 0.1] })),
       o => [0, 0.36].forEach((t, i) => slide(o, t, 0.3, [[0, 210], [0.22, 430], [0.45, 300], [0.68, 390], [1, 340]], 1 - i * 0.25, { shape: x => Math.min(1, x * 25) * Math.exp(-2.6 * x) * (1 - x) ** 0.8, over: [1, 0.3, 0.12] }))],
-    ducks: [1,
+    ducklings: [1,
       o => [0, 0.2, 0.44].forEach((t, i) => chirp(o, t, 0.1, [[0, 2300 + i * 90], [0.35, 2900 + i * 90], [1, 2100 + i * 90]])),
       o => [0, 0.2, 0.42].forEach((t, i) => slide(o, t, 0.13, [[0, 390 - i * 14], [0.3, 430 - i * 14], [1, 330 - i * 14]], 1, { shape: x => Math.sin(Math.PI * x) ** 0.9, over: [0.35, 0.55, 1, 0.75, 0.35, 0.4, 0.18, 0.1] }))],
-    sleigh: [2,
-      o => [0, 0.21, 0.42, 0.84, 1.05, 1.26].forEach((t, i) => jingle(o, t, i % 3 ? 0.75 : 1, 51 + i * 13)),
-      o => [0, 0.42, 0.84].forEach((t, i) => jingle(o, t, 1 - i * 0.22, 151 + i * 13))],
-    bubbles: [1.1,
-      o => [[0, 330, 560], [0.13, 420, 760], [0.24, 300, 520], [0.42, 480, 900], [0.56, 390, 720]].forEach(([t, a, b]) => bubble(o, t, a, b)),
-      o => { slide(o, 0, 0.06, [[0, 620], [1, 190]], 1, { shape: gone(4) }); noise(o, 0, 0.03, 1500, 0.5); }],
+    snail: [3.1,                                                                                                  // very, very slow
+      o => [0, 1, 2].forEach((t, k) => { noise(o, t, 0.55, 420, 1.3, { to: 700, q: 1.4, seed: 61 + k, shape: x => Math.sin(Math.PI * x) }); bubble(o, t + 0.55, 250 + k * 20, 390 + k * 30, 0.8, 0.2); }),
+      o => [0, 1.2].forEach((t, k) => { slide(o, t, 0.8, [[0, 230], [0.5, 290 + k * 30], [1, 250]], 0.5, { over: [1, 0.2] }); bubble(o, t + 0.85, 280, 430, 0.9, 0.18); })],
+    friend: [1.3, o => { hum(o, 0, 0.26, 'G5'); hum(o, 0.34, 0.5, 'E5'); }, o => { hum(o, 0, 0.2, 'E5', 0.8); hum(o, 0.24, 0.2, 'G5'); hum(o, 0.5, 0.42, 'E5', 0.9); }],      // yoo-hoo!
+    lean: [1.1, o => { hum(o, 0, 0.18, 'E5', 0.8); hum(o, 0.24, 0.42, 'A5'); }, o => { hum(o, 0, 0.18, 'G5', 0.8); hum(o, 0.24, 0.42, 'C6', 0.9); }],
+    cat: [0.9, o => mew(o, 0), o => mrow(o, 0)],
+    dog: [0.8, o => { woof(o, 0); woof(o, 0.26, 0.85); }, o => woof(o, 0, 1, 1.08)],
+    hamster: [0.7, o => [0, 0.11, 0.3].forEach((t, k) => squeak(o, t, 2000 + k * 150)), o => [0, 0.14].forEach((t, k) => squeak(o, t, 2350 - k * 250))],
+    rabbit: [0.9, o => sniff(o, 0), o => { sniff(o, 0, 0.8); sniff(o, 0.45, 0.6); }],
+    monkey: [1.1,
+      o => [0, 0.24, 0.48].forEach((t, k) => call(o, t, 0.18, [[0, 330 + k * 40], [0.5, 500 + k * 50], [1, 400 + k * 40]], [[0, 450], [0.5, 700], [1, 500]])),
+      o => [0, 0.3].forEach(t => call(o, t, 0.24, [[0, 420], [0.6, 640], [1, 460]], [[0, 500], [0.5, 800], [1, 500]]))],
+    sleigh: [2.8,
+      o => [0, 0.21, 0.42, 0.84, 1.05, 1.26, 1.68, 1.89, 2.1].forEach((t, i) => jingle(o, t, (i % 3 ? 0.75 : 1) * (0.5 + 0.5 * pass((i + 1) / 10)), 51 + i * 13)),
+      o => [0, 0.42, 0.84, 1.26, 1.68].forEach((t, i) => jingle(o, t, 0.5 + 0.5 * pass((i + 1) / 6), 151 + i * 13))],
+    reindeer: [3,
+      o => steps(6, 0.45, (t, k, v) => { hoof(o, t, k % 2 ? 560 : 660, 0.6 * v); hoof(o, t + 0.11, k % 2 ? 520 : 610, 0.4 * v); jingle(o, t, 0.4 * v, 51 + k * 13); }),
+      o => steps(6, 0.45, (t, k, v) => { hoof(o, t, k % 2 ? 520 : 610, 0.6 * v); if (k % 2) jingle(o, t, 0.6 * v, 151 + k * 13); })],
+    present: [1.4,
+      o => { paper(o, 0, 0.4, 0.8); [0.45, 0.6, 0.75].forEach((t, k) => jingle(o, t, 0.6 - k * 0.12, 51 + k * 13)); },
+      o => { [0, 0.16, 0.32].forEach(t => { paw(o, t, 360, 0.6); paper(o, t, 0.14, 0.5); }); jingle(o, 0.55, 0.6, 151); }],
   };
-  // the surprises that have a voice; the others (cat, dog, snail, kite …) stay silent
-  const VISITORS = { bird: 'bird', flock: 'bird', bee: 'bee', frog: 'frog', ducklings: 'ducks', sleigh: 'sleigh', bubbles: 'bubbles', balloon: 'bubbles', balloons: 'bubbles' };
 
   // drawn once, at its own loudness, without the silence at the end
   function drawSound(level, seconds, make) {
@@ -280,7 +393,7 @@
   const versions = name => (ALWAYS[name] || SETS[setNow()][name]).slice(1);
   function samples(name, k) {
     const set = ALWAYS[name] ? 'always' : setNow(), sound = ALWAYS[name] || SETS[set][name];
-    return drawn[`${set} ${name} ${k}`] ||= drawSound(LOUD[name], sound[0], sound[1 + k]);
+    return drawn[`${set} ${name} ${k}`] ||= drawSound(ALWAYS[name] ? VISITOR_LOUD[name] || VISITOR_LOUD.DEFAULT : LOUD[name], sound[0], sound[1 + k]);
   }
 
   // ── PLAYING ──────────────────────────────────────────────────
@@ -322,22 +435,22 @@
     visitorFade?.();
     visitorFade = null;
   }
-  // a visitor waits until it has been quiet for a moment, gives up after five seconds, and stops as soon as somebody speaks
-  function visitor(kind) {
-    const name = VISITORS[kind];
-    if (!name || silent()) return;
+  // a visitor waits until it has been quiet for a moment, gives up after five seconds, and stops as soon as somebody speaks.
+  // Without a name, or with one that has no sound, it only sends the last one away.
+  function visitor(name) {
     hushVisitor();
-    let calm = 0, checks = 0;
+    if (!Object.hasOwn(ALWAYS, name) || silent()) return;
+    let calm = 0, checks = 0, last = 50;
     visitorTimer = setInterval(() => {
       checks++;
       calm = speaking() ? 0 : calm + 1;
-      if (visitorFade) { if (!calm || checks > 70) hushVisitor(); return; }
+      if (visitorFade) { if (!calm || checks > last) hushVisitor(); return; }
       if (calm >= 7) {
-        const k = (turns[name] || 0) % 2;
+        const k = (turns[name] || 0) % 2, x = samples(name, k);
         turns[name] = k + 1;
-        visitorFade = start(samples(name, k));
-        checks = 45;                         // it is over in two seconds and a half
-      } else if (checks > 50) clearInterval(visitorTimer);
+        visitorFade = start(x);
+        last = checks + Math.ceil(x.length / RATE * 10) + 2;
+      } else if (checks > last) clearInterval(visitorTimer);
     }, 100);
   }
 

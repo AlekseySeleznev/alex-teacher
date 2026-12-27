@@ -17,7 +17,8 @@
 // Grade 1 (also any app opened with ?grade=1) shows only its own pictures, never a grade 2 one: SURPRISE_G1_PICS.
 // Pictures: bank/images/cast/ and bank/images/surprises/ (transparent PNGs; sheet "Surprises" in
 // docs/picture-prompts.html). New kinds: add a function to SURPRISE_KINDS that puts its element in the
-// layer and returns how long it runs (0 when it does not fit the screen).
+// layer and returns how long it runs (0 when it does not fit the screen), and a sound of the same name to ALWAYS in
+// shared/ui-sounds.js. Every surprise has its own soft sound; it waits until nobody speaks.
 
 const SURPRISE_KEY = 'surprises_on';
 const SURPRISE_GAP = 90 * 1000;       // at least this long between two surprises
@@ -35,7 +36,7 @@ if (!document.querySelector('link[href$="shared/surprises.css"]')) {
   document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SURPRISE_ROOT + 'shared/surprises.css' }));
 }
 
-let surpriseLast = Date.now() - SURPRISE_GAP / 2, surpriseKindLast = null;
+let surpriseLast = Date.now() - SURPRISE_GAP / 2, surpriseKindLast = null, surprisePet = null;
 // kinds that come first half of the time (shared/season.js: snow, a sleigh … in December)
 const SURPRISE_FAVOURITES = [];
 const surprisesOn = () => { try { return localStorage.getItem(SURPRISE_KEY) !== 'off'; } catch (e) { return true; } };
@@ -142,7 +143,8 @@ const SURPRISE_KINDS = {
   },
   // a sitting pet pops up from the bottom edge, looks around and sinks again
   peek() {
-    const [src, faces] = PEEKERS[pickSome(Object.keys(PEEKERS))];
+    surprisePet = pickSome(Object.keys(PEEKERS));       // a cat mews, a dog says woof
+    const [src, faces] = PEEKERS[surprisePet];
     const spots = [8, 22, 36, 50, 64, 78].filter(x => spotIsFree(x));
     if (!spots.length) return 0;
     surprisePic([src], faces, faces === 'front' ? 'front' : leftOrRight(), 'peek').style.left = pickSome(spots) + 'vw';
@@ -269,7 +271,7 @@ function showSurprise(kind) {
   for (kind of kinds) if ((ms = SURPRISE_KINDS[kind]())) break;
   if (!ms) return false;
   surpriseLast = Date.now(); surpriseKindLast = kind;
-  window.uiSound?.visitor(kind);        // very soft, and only while nobody speaks
+  window.uiSound?.visitor(kind === 'peek' && surprisePet ? surprisePet : kind);        // its own soft sound, only while nobody speaks
   const mine = [...surpriseLayer().children];
   setTimeout(() => mine.forEach(el => el.remove()), ms);
   return true;
@@ -312,6 +314,6 @@ document.addEventListener('keydown', e => {
   if (!e.shiftKey) { nextSurprise(); return; }
   const on = !surprisesOn();
   try { localStorage.setItem(SURPRISE_KEY, on ? 'on' : 'off'); } catch (err) {}
-  if (!on) surpriseLayer().replaceChildren();
+  if (!on) { surpriseLayer().replaceChildren(); window.uiSound?.visitor(); }
   surpriseNote(on ? 'Surprises on' : 'Surprises off');
 });
