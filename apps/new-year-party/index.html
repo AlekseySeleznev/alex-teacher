@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The New Year Party</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/grade-1-picture-book.css">
+<style>
+.small-btn { white-space: nowrap; font-weight: 800; }
+.next { white-space: nowrap; }
+
+/* ── the cover: the three places ── */
+.cover { margin-top: 5vh; }
+.cover-middle { gap: 2.6vh; }
+.chapters { margin-top: 0; }
+.chapter.place { position: relative; width: 17vw; padding: 1.2vh .8vw 1.6vh; gap: 1.2vh; }
+.chapter.place .party { width: 100%; }
+.chapter.place > span { font-size: min(3.6vh, 1.95vw); white-space: nowrap; }
+.chapter.place .mark { position: absolute; right: -1.4vh; top: -1.8vh; width: 6.4vh; height: 6.4vh; padding: .8vh; border-radius: 50%; }
+
+/* ── a place and what stands in it: always 16:9, everything in % of it, so it can be big or small ── */
+.party { position: relative; aspect-ratio: 16 / 9; overflow: hidden; border: var(--line-w) solid var(--ink); border-radius: 1.2vh; background: var(--card) center / 100% 100% no-repeat; isolation: isolate; }
+.party img { position: absolute; width: auto; height: auto; max-width: none; margin: 0; translate: -50% 0; pointer-events: none; }
+
+/* ── the words: six cards ── */
+.six { flex: 1; min-height: 0; display: grid; grid-template: repeat(2, minmax(0, 1fr)) / repeat(3, minmax(0, 1fr)); gap: 2vh 1.6vw; }
+.word-card { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: .6vh; padding: 1.4vh 1vw 1vh; background: var(--card); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+.word-card span { font-size: min(6.4vh, 4vw); font-weight: 900; line-height: 1.1; }
+.word-card.now { background: var(--pale); }
+
+/* ── make the word ── */
+.make { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 2.6vw; }
+.make .cards { min-height: 0; display: flex; }
+.make .card { flex: 1; min-width: 0; min-height: 0; display: flex; padding: 3vh 2vw; background: var(--card); }
+.make-side { min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; }
+/* the letters fit the longest word: --n letters in one row */
+.boxes.build { padding: 0; border: 0; background: none; box-shadow: none; min-height: 0; }      /* .build: the confetti of cheer.js comes from here */
+.boxes { display: flex; justify-content: center; gap: min(1.2vh, .6vw); --box: min(13vh, calc(50vw / var(--n) - .7vw)); }
+.boxes i { font-style: normal; display: grid; place-items: center; width: var(--box); height: calc(var(--box) * 1.15); border-bottom: .8vh solid var(--accent); font-size: calc(var(--box) * .82); font-weight: 900; line-height: 1; }
+.boxes i.in { animation: pop .3s ease-out; }
+.boxes.solved i { border-color: var(--ok); color: var(--ok); }
+.letters { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.8vh 1.2vw; max-width: 46vw; }
+.letter { width: min(13vh, 8vw); height: min(13vh, 8vw); display: grid; place-items: center; padding: 0; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .8vh 0 #cdb991; font-size: 8vh; font-weight: 900; line-height: 1; }
+.letter:nth-child(2n) { border-radius: var(--hand-2); }
+.letter.used { visibility: hidden; }
+@media (hover: hover) { .letter:hover { background: var(--pale); } }
+.shake { animation: party-shake .45s ease; }
+@keyframes party-shake { 20%, 60% { transform: translateX(-.8vw); } 40%, 80% { transform: translateX(.8vw); } }
+.hear { flex: none; display: inline-grid; place-items: center; width: 8vh; height: 8vh; padding: 0; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: 50%; box-shadow: .3vh .5vh 0 var(--ink-soft); }
+.hear .icon { height: 5vh; margin: 0; }
+.make-side .hear { width: 11vh; height: 11vh; }
+.make-side .hear .icon { height: 7vh; }
+
+/* ── build the picture: the place on the left, the things to choose on the right ── */
+.build-screen { --side: 17vw; flex: 1; min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) var(--side); gap: 1.4vh 1.6vw; }
+.line { min-height: 9vh; display: flex; align-items: center; justify-content: center; gap: 1vw; font-size: min(6.4vh, 3.1vw); font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.line b { color: var(--role-a); }
+.line.oh b { color: var(--no); }
+.line.yes b { color: var(--ok); }
+.line.pop span { animation: pop .3s ease-out; }
+/* as big as the space allows and always 16:9 */
+.fit { grid-column: 1; min-width: 0; min-height: 0; display: grid; place-items: center; container-type: size; }
+.fit .party { width: min(100cqw, 100cqh * 16 / 9); }
+.side { grid-column: 2; grid-row: 1 / 3; min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
+.tray { flex: 1; min-height: 0; display: grid; grid-template: repeat(3, minmax(0, 1fr)) / repeat(2, minmax(0, 1fr)); gap: 1.2vh .7vw; }
+.thing { min-width: 0; min-height: 0; padding: .8vh .3vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .6vh 0 #cdb991; cursor: grab; touch-action: none; }
+.thing:nth-child(2n) { border-radius: var(--hand-2); }
+.thing img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
+.thing.chosen { background: var(--pale); box-shadow: 0 0 0 .6vh var(--ink); }
+.thing.away { visibility: hidden; }
+.dragged { position: fixed; z-index: 30; pointer-events: none; translate: -50% -50%; filter: drop-shadow(.4vh .8vh .4vh rgba(59, 42, 30, .35)); }
+.spot { position: absolute; z-index: 20; width: 7.4cqh; height: 7.4cqh; min-width: 34px; min-height: 34px; translate: -50% -50%; display: grid; place-items: center; padding: 0; border: .4vh solid var(--ink); border-radius: 50%; background: #fffdf7; box-shadow: 0 .4vh 0 var(--ink-soft); font-size: max(5cqh, 22px); font-weight: 900; line-height: 1; }
+.spot.near { background: var(--accent); scale: 1.25; }
+.spot.tried { background: #f7d9d0; color: var(--no); border-color: var(--no); }
+@media (hover: hover) { .spot:hover { background: var(--accent); } }
+.tag { position: absolute; z-index: 20; translate: -50% -50%; padding: .1em .55em; border: .35vh solid var(--ink); border-radius: var(--hand); background: #fffdf7; font-size: max(5.6cqh, 20px); font-weight: 900; line-height: 1.2; white-space: nowrap; }
+.side .next { width: 100%; padding: 1.8vh .4vw; font-size: min(3.4vh, 2vw); }
+.side .gone { visibility: hidden; }          /* after a right answer; it keeps its room, so nothing jumps */
+.names-only .side { justify-content: flex-end; }
+
+/* the child who was called */
+.who-now { align-self: center; display: inline-grid; place-items: center; min-width: 6.4vh; height: 6.4vh; padding: 0 1vh; border: var(--line-w) solid var(--ink); border-radius: 99px; background: var(--c); font-size: 4vh; font-weight: 900; }
+
+/* ── a place is ready · the end ── */
+.ready-screen { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 2vh; }
+.ready-screen .fit { flex: 1; align-self: stretch; }
+.party-end { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+.party-end .three { display: flex; gap: 1.6vw; }
+.party-end .three .party { width: 28vw; }
+.party-end .hosts { gap: 2vw; }
+.party-end .hosts > img { height: 34vh; }
+@media (max-aspect-ratio: 3/2) { .build-screen { --side: 19vw; } .chapter.place { width: 18vw; } }
+@media (prefers-reduced-motion: reduce) { .shake, .boxes i.in, .line.pop span { animation: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../shared/grade-1-ui-sounds.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/recorded-voice.js"></script>
+<script src="../../shared/classes.js"></script>
+<script src="../../shared/grade-1-student-picker.js" data-hidden data-classes></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="../../shared/grade-1-menu-button.js"></script>
+</body>
+</html>

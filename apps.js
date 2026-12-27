@@ -39,6 +39,7 @@ const APPS = [
   { section: 'speaking', folder: 'who-am-i',        icon: '🕵️', name: 'Who Am I?',           tag: 'Daily routines' },
   { section: 'speaking', folder: 'class-log',       icon: '📓', name: 'Class Log',           tag: 'Daily routines', more: true },
 
+  { section: 'games', folder: 'new-year-party',  icon: '🎆', name: 'The New Year Party', tag: 'Spell the words · make the picture' },
   { section: 'games', folder: 'quiz',            icon: '🏆', name: 'Word Quiz',       tag: 'Class or teams · any unit' },
   { section: 'games', folder: 'spell-it',        icon: '✏️', name: 'Spell It!',       tag: 'Picture → board · any unit' },
   { section: 'games', folder: 'reveal',          icon: '🧩', name: 'Reveal!',         tag: 'Hidden picture · any unit' },
