@@ -231,7 +231,8 @@ const BOOK_THESE = [['scarf', '___ my {x}.'], ['gloves', '___ my {x}.'], ['dress
   ['boots', '___ your {x}.'], ['jeans', 'Look! ___ my new {x}.'], ['hoodie', 'Look! ___ my new {x}.'],
   ['skirt', '___ {a}.'], ['trousers', '___ {a}.']];
 const BOOK_YOURS = [['scarf', true], ['gloves', false], ['boots', true], ['shirt', false], ['trousers', true], ['dress', true]];
-const BOOK_WEARING = [['grandma', 'dress'], ['dad', 'jeans'], ['zoe', 'jumper'], ['brother', 'hoodie'], ['cousin', 'raincoat'], ['grandpa', 'trousers']];
+// each person really wears the thing in their picture (the cast was redrawn 2026-12-20)
+const BOOK_WEARING = [['grandma', 'skirt'], ['dad', 'boots'], ['zoe', 'jumper'], ['brother', 'hoodie'], ['cousin', 'dress'], ['grandpa', 'trousers']];
 const BOOK_ORDER = [
   ['What are you wearing ?', 'hoodie'], ['I’m wearing a skirt .', 'skirt'], ['This is my scarf .', 'scarf'],
   ['These are my boots .', 'boots'], ['Are these your gloves ?', 'gloves'], ['I’m wearing jeans and a shirt .', 'jeans'],
@@ -286,9 +287,8 @@ function solve() {
   const first = !state.tried.length && !state.missed;
   if (first) state.stars++;
   state.streak = first ? state.streak + 1 : 0;
-  pluck();
   speak(state.items[state.i].say);
-  cheer();             // after the render that shows the right answer
+  cheer({ star: state.streak > 0 && state.streak % 3 === 0 });   // after the render that shows the right answer
   surpriseMaybe();
   setTimeout(solvedMotion, 0);
 }
@@ -310,11 +310,11 @@ function choose(k) {
   const answer = item.kind === 'drill' ? item.gaps[state.gap].answer : item.answer;
   if (k === answer && item.kind === 'drill' && state.gap < item.gaps.length - 1) {
     Object.assign(state, { gap: state.gap + 1, tried: [], shake: null });
-    uiSound.pop();
+    uiSound.step();
     return render();
   }
   if (k === answer) solve();
-  else { state.missed = true; state.tried.push(k); state.shake = k; state.streak = 0; }
+  else { state.missed = true; state.tried.push(k); state.shake = k; state.streak = 0; uiSound.again(); }
   render();
   // a wrong answer: the one who answers wonders for a moment
   if (k !== answer && typeof motionWonder === 'function') motionWonder(document.querySelector('.speaker.right'));
@@ -329,8 +329,8 @@ function placeTile(t) {
   if (item.words[item.tiles[t]] === item.words[state.placed]) {
     state.used.push(t);
     state.placed++;
-    if (state.placed === item.words.length) solve();
-  } else { state.shake = t; state.missed = true; }
+    if (state.placed === item.words.length) solve(); else uiSound.step();
+  } else { state.shake = t; state.missed = true; uiSound.again(); }
   render();
   const placed = document.querySelectorAll('.built');
   if (from && placed.length === state.placed && typeof motionFly === 'function' && !state.shake) motionFly(placed[placed.length - 1], from);
@@ -357,6 +357,7 @@ function nextItem() {
   if (state.i < state.items.length - 1) {
     state.i++;
     freshItem();
+    uiSound.next();
     render();
   } else {
     showScreen('exdone', { ex: state.ex, level: state.level, stars: state.stars, of: state.items.length });

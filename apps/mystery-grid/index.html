@@ -112,6 +112,7 @@ h1 { font-size: clamp(22px, 3vw, 42px); color: var(--gold); }
   <div class="help">Pick a secret card → press <b>Space</b> to hide it → Student A guesses: <i>“Do you have dinner in the evening?”</i> → click the card they say. Click the green card again to open it.</div>
 </div>
 
+<script src="../../shared/ui-sounds.js"></script>
 <script>
 const TIMES = [
   { id: 'morning',   ic: '🌅', label: 'In the morning',   phrase: 'in the morning' },
@@ -133,6 +134,7 @@ let secret = -1;
 let guesses = 0;
 let soundOn = true;
 try { soundOn = localStorage.getItem('grid.sound') !== '0'; } catch {}
+uiSound.quiet(!soundOn);
 
 const grid = document.getElementById('grid');
 const statusEl = document.getElementById('status');
@@ -177,14 +179,14 @@ function onCell(n) {
   if (state === 'pick') {
     secret = n; state = 'shown';
     c.classList.add('selected');
-    tone(660, .15); tone(880, .2, .08);
+    uiSound.step();
     setStatus(`🤫 Secret card: ${n + 1}. Press Space to hide it, then Student A turns back.`, 'secret');
   } else if (state === 'shown') {
     if (n === secret) reveal();             // second click on the green card → open it
     else {                                   // change your mind
       cells[secret].classList.remove('selected');
       secret = n; c.classList.add('selected');
-      tone(660, .15);
+      uiSound.step();
       setStatus(`🤫 Secret card: ${n + 1}. Press Space to hide it, then Student A turns back.`, 'secret');
     }
   } else if (state === 'hidden') {
@@ -194,7 +196,7 @@ function onCell(n) {
     else {
       c.classList.add('miss', 'shake');
       setTimeout(() => c.classList.remove('shake'), 400);
-      tone(220, .25, 0, 'triangle');
+      uiSound.again();
       setStatus(`❌ No! Try again. (Guesses: ${guesses})`);
     }
   }
@@ -204,7 +206,7 @@ function hideToggle() {
   if (state === 'shown') {
     state = 'hidden';
     cells[secret].classList.remove('selected');
-    tone(440, .12);
+    uiSound.next();
     setStatus('❓ Student A: ask questions and guess the card!');
   } else if (state === 'hidden') {
     state = 'shown';
@@ -220,23 +222,12 @@ function reveal() {
   c.classList.add('open', 'found');
   const a = ACTIONS[Math.floor(secret / 4)], t = TIMES[secret % 4];
   setStatus(`🎉 “I ${a.label.toLowerCase()} ${t.phrase}.”` + (guesses ? `  Guesses: ${guesses}` : ''), 'win');
-  [523, 659, 784, 1047].forEach((f, k) => tone(f, .3, k * .09));
+  uiSound.end();
 }
 
 // ---------- sound ----------
-let ctx = null;
-function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
-  if (!soundOn) return;
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-  if (ctx.state === 'suspended') ctx.resume();
-  const t0 = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01);
-  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .05);
-}
 function renderSound() { document.getElementById('btn-sound').innerHTML = `${soundOn ? '🔊' : '🔇'} Sound <kbd>M</kbd>`; }
-function toggleSound() { soundOn = !soundOn; try { localStorage.setItem('grid.sound', soundOn ? '1' : '0'); } catch {} renderSound(); }
+function toggleSound() { soundOn = !soundOn; uiSound.quiet(!soundOn); try { localStorage.setItem('grid.sound', soundOn ? '1' : '0'); } catch {} renderSound(); }
 
 // ---------- events ----------
 document.getElementById('btn-hide').addEventListener('click', e => { e.currentTarget.blur(); hideToggle(); });

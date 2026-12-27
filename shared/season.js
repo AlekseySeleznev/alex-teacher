@@ -27,6 +27,8 @@ const SEASON = (() => {
   };
   return Object.keys(SEASONS).find(id => on(SEASONS[id])) || '';
 })();
+// change this (and the mark in season.css) when the garland or season.css changes, so browsers drop their saved copy
+const SEASON_VERSION = '?v=20261225a';
 const SEASON_DIR = SEASON_ROOT + `bank/images/season/${SEASON}/`;
 // grade 1 has its own sleigh, reindeer, present and garland (Leo and Mia's holiday clothes lie in SEASON_DIR)
 const SEASON_GRADE_1 = typeof SURPRISE_GRADE_1 !== 'undefined' && SURPRISE_GRADE_1;
@@ -71,8 +73,8 @@ const SEASON_SURPRISE_NAMES = { sleigh: 'Sleigh', reindeer: 'Reindeer', present:
 
 if (SEASON) {
   const season = SEASONS[SEASON];
-  if (!document.querySelector('link[href$="shared/season.css"]')) {
-    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SEASON_ROOT + 'shared/season.css' }));
+  if (!document.querySelector('link[href*="shared/season.css"]')) {
+    document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: SEASON_ROOT + 'shared/season.css' + SEASON_VERSION }));
   }
   document.documentElement.dataset.season = SEASON;
   document.documentElement.classList.toggle('season-grade-1', SEASON_GRADE_1);
@@ -89,7 +91,7 @@ if (SEASON) {
         if (typeof SURPRISE_FAVOURITES !== 'undefined') SURPRISE_FAVOURITES.push(name);
       }
     };
-    picture.src = seasonPic(name);
+    picture.src = seasonPic(name) + (name === 'garland' ? SEASON_VERSION : '');
   });
   // every new screen the app draws gets dressed too
   new MutationObserver(changes => changes.forEach(c => c.addedNodes.forEach(n => { if (n.nodeType === 1) seasonDress(n); })))

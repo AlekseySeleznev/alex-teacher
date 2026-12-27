@@ -1,5 +1,6 @@
 // js/sound.js
-// Quiet, short sound cues synthesized with the Web Audio API (no audio files needed).
+// Quiet, short sound cues. Most of them are the sounds of all apps (shared/ui-sounds.js); the pause, the spelling notes and
+// the tunes are made here.
 // Rules: every cue is under ~2 seconds, soft, melody-free, and the whole thing can be muted (M).
 
 const Sound = (() => {
@@ -17,6 +18,7 @@ const Sound = (() => {
     };
 
     let muted = store.get('muted', '0') === '1';
+    uiSound.quiet(muted);
     const volume = 1;   // fixed; the cues themselves are already quiet
 
     let ctx = null;
@@ -111,6 +113,7 @@ const Sound = (() => {
         setMuted(value) {
             muted = !!value;
             store.set('muted', muted ? '1' : '0');
+            uiSound.quiet(muted);
             applyMaster();
         },
 
@@ -122,25 +125,14 @@ const Sound = (() => {
             el.currentTime = 0;
             el.play().catch(() => {});
         },
-        word() {                                    // next word appears
-            tone(523.25, { dur: 0.45, gain: 0.26 });
-            tone(1046.5, { dur: 0.25, gain: 0.05 });
-        },
-        low() { tone(329.63, { dur: 0.7, gain: 0.2 }); },       // 5 seconds left
+        word() { uiSound.next(); },                 // next word appears
+        low() { uiSound.second(); },                // 5 seconds left
         pause() { tone(440, { to: 330, dur: 0.35, gain: 0.2 }); },
         resume() { tone(330, { to: 440, dur: 0.35, gain: 0.2 }); },
-        pencilsDown() {
-            [659.25, 523.25, 392.0].forEach((f, i) => tone(f, { at: i * 0.28, dur: 0.8, gain: 0.2 }));
-        },
-        tick() { tone(900, { dur: 0.05, gain: 0.1, type: 'triangle' }); },   // roller step
-        land() {                                                              // roller stops
-            tone(523.25, { dur: 1.0, gain: 0.22 });
-            tone(783.99, { at: 0.02, dur: 1.0, gain: 0.15 });
-        },
-        answer() {
-            tone(880, { dur: 0.5, gain: 0.13 });
-            tone(1318.5, { at: 0.08, dur: 0.6, gain: 0.08 });
-        },
+        pencilsDown() { uiSound.time(); },
+        tick() { uiSound.roll(); },                 // roller step
+        land() { uiSound.student(); },              // roller stops
+        answer() { uiSound.open(); },
         note(freq, steps = 1) {                     // one tune note per spelled letter
             const dur = steps > 1 ? 0.95 : 0.5;
             tone(freq, { dur, gain: 0.2 });
@@ -148,10 +140,6 @@ const Sound = (() => {
         },
         playTune,
         stopTune,
-        finish() {                                  // end of the checking
-            [261.63, 329.63, 392.0, 523.25].forEach((f, i) =>
-                tone(f, { at: i * 0.07, dur: 1.7, gain: 0.13 }));
-        },
-        preview() { tone(523.25, { dur: 0.35, gain: 0.22 }); }   // short beep when sound is switched back on
+        preview() { uiSound.button(); }             // when sound is switched back on
     };
 })();

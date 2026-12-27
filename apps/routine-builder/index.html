@@ -176,6 +176,7 @@ h1 { font-size: clamp(20px, 2.6vw, 38px); color: var(--gold); white-space: nowra
   <button id="btn-again">Play again</button>
 </div>
 
+<script src="../../shared/ui-sounds.js"></script>
 <script>
 // ---------- content ----------
 const TIMES = [
@@ -199,6 +200,7 @@ let timeLimit = 45;
 try { timeLimit = +localStorage.getItem('rb.time') || 45; } catch {}
 let soundOn = true;
 try { soundOn = localStorage.getItem('rb.sound') !== '0'; } catch {}
+uiSound.quiet(!soundOn);
 let scores, turn, team, phase, q, left, timerId, selectedCard;
 // phase: 'ready' | 'play' | 'done'
 
@@ -270,7 +272,7 @@ function start() {
     enableDrag(c);
     trayEl.appendChild(c);
   });
-  tone(523, .12); tone(784, .18, .1);
+  uiSound.next();
   startTimer();
 }
 
@@ -298,13 +300,13 @@ function dropOn(card, timeId) {
     const t = TIMES.find(t => t.id === timeId);
     qEl.className = 'question good';
     qEl.innerHTML = `✅ “I ${action.verb} ${t.phrase}.” <span class="sub">+1</span>`;
-    [523, 659, 784, 1047].forEach((f, k) => tone(f, .3, k * .08));
+    uiSound.right();
     trayEl.innerHTML = '';
     setTimeout(nextTurn, 2200);
   } else {
     z.classList.remove('bad'); void z.offsetWidth; z.classList.add('bad');
     card.classList.remove('wrong'); void card.offsetWidth; card.classList.add('wrong');
-    tone(196, .3, 0, 'triangle');
+    uiSound.again();
     setTimeout(() => { z.classList.remove('bad'); card.classList.remove('wrong'); }, 450);
   }
   card.classList.remove('selected'); selectedCard = null;
@@ -312,7 +314,7 @@ function dropOn(card, timeId) {
 
 function timeUp() {
   phase = 'result';
-  tone(147, .6, 0, 'sawtooth', .05);
+  uiSound.time();
   let ans;
   if (q.type === 'what') ans = `I ${q.answer.verb} ${q.time.phrase}.`;
   else ans = `I ${q.action.verb} ${TIMES.find(t => t.id === q.action.ok[0]).phrase}.`;
@@ -336,7 +338,7 @@ function endGame() {
   $('end-title').textContent = a === b ? '🤝 It’s a draw!' : `🏆 Team ${a > b ? 1 : 2} wins!`;
   $('end-score').textContent = `Team 1: ${a}   ·   Team 2: ${b}`;
   $('overlay').classList.remove('hidden');
-  [523, 659, 784, 1047, 1319].forEach((f, k) => tone(f, .4, k * .12));
+  uiSound.end();
 }
 
 function renderScores() {
@@ -365,7 +367,7 @@ function startTimer() {
     const s = Math.max(0, s0 - (performance.now() - t0) / 1000);
     setTimer(s);
     const sec = Math.ceil(s);
-    if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0) tone(880, .06, 0, 'triangle', .05); }
+    if (sec !== lastSec) { lastSec = sec; if (sec <= 5 && sec > 0) uiSound.second(); }
     if (s <= 0) { stopTimer(); timeUp(); }
   }, 100);
 }
@@ -418,19 +420,9 @@ function enableDrag(card) {
 }
 
 // ---------- sound ----------
-let ctx = null;
-function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
-  if (!soundOn) return;
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-  if (ctx.state === 'suspended') ctx.resume();
-  const t0 = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01);
-  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .05);
-}
 function toggleSound() {
   soundOn = !soundOn;
+  uiSound.quiet(!soundOn);
   try { localStorage.setItem('rb.sound', soundOn ? '1' : '0'); } catch {}
   $('btn-sound').textContent = soundOn ? '🔊' : '🔇';
 }

@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copy it</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+/* nothing on the screen but the thing to copy */
+* { margin: 0; padding: 0; box-sizing: border-box; }
+html, body { height: 100%; overflow: hidden; background: #fff; }
+img { display: block; width: 100vw; height: 100vh; height: 100dvh; object-fit: contain; }
+/* The notebook page: only what lies on it is to be copied, so it is the only paper on the screen, and there are no headings:
+   children copy those too */
+.desk { height: 100vh; height: 100dvh; display: grid; grid-template-columns: minmax(0, 1fr); padding: 2.4vh 1.6vw 7.4vh; background: #b5d3c7; color: #3b2a1e; font-family: Nunito, sans-serif; font-weight: 850; }
+.paper { --edge: 5.4vw; position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr; padding: 1.6vh 1.4vw 1.6vh calc(var(--edge) + 1.2vw); border-radius: .8vh 1.6vh 1.6vh .8vh; background: #fffef8; box-shadow: 0 .6vh 2vh #3b2a1e55; }
+.paper::before { content: ''; position: absolute; z-index: 1; left: var(--edge); top: 0; bottom: 0; width: .3vh; background: #e58d84; }   /* the margin */
+.paper::after { content: ''; position: absolute; left: 1.3vw; top: 0; bottom: 0; width: 3vh; background: radial-gradient(circle, #b5d3c7 1.25vh, #8fb0a3 1.3vh 1.45vh, transparent 1.5vh) center / 3vh 12.5%; }   /* the holes */
+.paper p::before { content: ''; position: absolute; left: calc(-1.2vw - var(--edge)); right: -1.4vw; top: calc(50% + .42em); height: .25vh; background: #a9cbe6; }   /* the line to write on */
+.paper p > span { position: relative; }
+.paper p { position: relative; min-height: 0; display: flex; align-items: center; gap: .28em; white-space: nowrap; line-height: 1.2; }
+/* sentences, one on a line, each with its picture beside it, in blocks with an empty space between them; the sizes of the text and of the pictures come from fit() */
+.notebook .paper { font-size: var(--text, 5vh); }
+.notebook .paper b { color: #c0412a; font-weight: 900; }
+.group { position: relative; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); grid-auto-rows: 1fr;}
+.pics { position: absolute; z-index: 1; right: 0; top: .5vh; bottom: .5vh; width: var(--pics); display: flex; align-items: center; justify-content: center; gap: 1vw; border-radius: 1vh; background: #fff; box-shadow: 0 .2vh .7vh #3b2a1e44; }
+.pic { flex: none; position: relative; overflow: hidden; }
+.pic > img { position: absolute; width: auto; height: auto; max-width: none; object-fit: fill; }
+.pic .sc { width: 100%; height: 100%; }
+.pics.no .pic { opacity: .5; }
+.pics.no::after { content: '✗'; color: #c0412a; font-size: 8vh; font-weight: 900; line-height: 1; }
+/* a letter to write. The side has no headings or instructions:
+   an arrow goes to the things to choose from, and the drawing is shown with pictures only */
+.letter { grid-template-columns: 1.3fr 1fr; gap: 3vw; }
+.letter .paper { font-size: min(6vh, 3.2vw); }
+.letter .paper p.gaps { align-items: baseline; align-content: center; flex-wrap: wrap; }
+.letter .paper p b, .letter .gap em { color: #2f6fb5; font-weight: 900; font-style: italic; }   /* blue italics: not to be copied */
+.letter .gap em { position: absolute; left: .5em; bottom: -.1em; font-size: .85em; line-height: 1.2; }
+.letter .paper p img { position: absolute; right: .6vw; top: .4vh; height: calc(100% - .8vh); width: auto; border-radius: 1vh; box-shadow: 0 .2vh .7vh #3b2a1e44; }
+.letter .paper p > .gap { top: .17em; }   /* on the line of the page */
+.letter .gap { flex: 1; max-width: 9.5em; border-bottom: .45vh solid #3b2a1e; }
+.letter .gap.pick { max-width: 6.2em; border-color: #c0412a; }
+.letter .gap + span { margin-left: -.2em; }
+.letter .arrow { position: absolute; left: calc(100% + .1vw); top: 50%; width: 4vw; height: 4vh; transform: translateY(-50%); overflow: visible; }
+.letter .side { min-height: 0; display: grid; grid-template-rows: 3fr 1fr; gap: 1.8vh; }
+.letter .choose { position: relative; min-height: 0; display: grid; grid-template: 1fr 1fr / repeat(6, 1fr); gap: 1vh .5vw; padding: 1.6vh 1vw 1vh; border: .6vh solid #c0412a; border-radius: 2.4vh; background: #eef6f2; }
+.letter figure:nth-of-type(-n+3) { grid-column: span 2; }   /* three things above, two below */
+.letter figure:nth-of-type(n+4) { grid-column: span 3; }
+.letter figure { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; }
+.letter figure img { flex: 1; min-height: 0; width: 100%; height: 0; object-fit: contain; }
+.letter figcaption { padding-top: .5vh; font-size: min(4.5vh, 2.4vw); line-height: 1.15; white-space: nowrap; }
+.letter .draw { min-height: 0; display: flex; align-items: center; justify-content: space-evenly; font-size: 11vh; line-height: 1; }
+.letter .draw img { width: auto; height: 100%; }
+.letter .draw span { position: relative; display: grid; place-items: center; width: 17vw; height: 88%; border: .5vh dashed #3b2a1e; border-radius: 1.6vh; background: #fff; }   /* an empty page with a present and a crayon */
+.letter .draw span::after { content: '🖍️'; position: absolute; right: -.35em; bottom: -.1em; font-size: .8em; }
+.turn { position: fixed; right: 1vw; bottom: 1vh; display: flex; align-items: center; gap: .7vw; color: #3b2a1e; font: 800 min(2.6vh, 2vw)/1 Nunito, sans-serif; }
+.turn a { display: grid; place-items: center; width: 5.2vh; height: 5.2vh; border-radius: 50%; background: #3b2a1e; color: #fff; font-size: 3vh; text-decoration: none; }
+.turn a.off { visibility: hidden; }
+</style>
+</head>
+<body>
+<img id="screen" alt="">
+<script src="../../shared/scene.js"></script>
+<script src="data.js"></script>
+<script>
+const id = new URLSearchParams(location.search).get('screen');
+const screenToCopy = SCREENS.find(s => s.id === id) || SCREENS[0];
+document.title = `Copy it · ${screenToCopy.title}`;
+if (screenToCopy.image) Object.assign(document.getElementById('screen'), { src: screenToCopy.image, alt: screenToCopy.alt });
+else if (screenToCopy.letter) {
+  const line = entry => {
+    const [text, pic] = [].concat(entry), arrow = '<svg class="arrow" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M0 20H94M78 5L96 20L78 35" fill="none" stroke="#c0412a" stroke-width="4" vector-effect="non-scaling-stroke" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    const parts = text.split(/(\{[^}]*\})/).map(part => /^\{/.test(part) ? `<span class="gap ${part === '{1}' ? 'pick' : ''}">${part === '{1}' ? '' : `<em>${part.slice(1, -1)}</em>`}</span>` : part.trim() && `<span>${part.trim().replace(/\*(.+?)\*/g, '<b>$1</b>')}</span>`);
+    return `<p class="${text.includes('{') ? 'gaps' : ''}">${parts.join('')}${pic ? `<img src="${pic}" alt="">` : ''}${text.includes('{1}') ? arrow : ''}</p>`;
+  };
+  document.getElementById('screen').outerHTML = `<main class="desk letter"><section class="paper">${screenToCopy.letter.map(line).join('')}</section>
+    <section class="side"><div class="choose">${screenToCopy.choose.map(([src, words]) => `<figure><img src="${src}" alt=""><figcaption>${words}</figcaption></figure>`).join('')}</div>
+    <div class="draw" role="img" aria-label="${screenToCopy.draw}"><img src="${screenToCopy.drawPic}" alt=""><span>🎁</span></div></section></main>`;
+}
+else {
+  const red = text => text.replace(/\*(.+?)\*/g, '<b>$1</b>');
+  const space = (r, k) => k > 0 && !r.join;      // an empty space before this row: a new block begins
+  const picHtml = p => `<span class="pic">${p.scene ? sceneHtml(p.scene) : `<img src="${p.src || p}" alt="">`}</span>`;
+  document.getElementById('screen').outerHTML = `<main class="desk notebook"><section class="paper" style="grid-template-rows: ${screenToCopy.rows.map((r, k) => `${space(r, k) ? 'minmax(0, .6fr) ' : ''}minmax(0, ${r.lines.length}fr)`).join(' ')}">${screenToCopy.rows.map((r, k) => `${space(r, k) ? '<i></i>' : ''}<div class="group">
+    ${r.lines.map(l => `<p><span>${red(l)}</span></p>`).join('')}<div class="pics ${r.no ? 'no' : ''}">${r.pics.map(picHtml).join('')}</div></div>`).join('')}</section></main>`;
+  fit();
+  document.querySelectorAll('.pic > img').forEach(img => img.addEventListener('load', fit));
+  document.fonts?.ready.then(fit);
+  addEventListener('resize', fit);
+}
+
+// two screens on one card: arrows on the screen and on the keyboard
+const set = TOGETHER.find(ids => ids.includes(screenToCopy.id));
+if (set) {
+  const at = set.indexOf(screenToCopy.id), link = (to, sign, name) => `<a class="${set[to] ? '' : 'off'}" href="?screen=${set[to] || screenToCopy.id}" aria-label="${name}">${sign}</a>`;
+  document.body.insertAdjacentHTML('beforeend', `<nav class="turn">${link(at - 1, '←', 'Back')}<span>${at + 1} of ${set.length}</span>${link(at + 1, '→', 'Next')}</nav>`);
+  addEventListener('keydown', e => { const to = set[at + ({ ArrowRight: 1, ArrowLeft: -1 }[e.key] || NaN)]; if (to) location.replace(`?screen=${to}`); });
+  document.querySelector('.turn').addEventListener('click', e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); location.replace(a.href); } });
+}
+
+// Makes the text (one size for the whole page) and the pictures (one column on the right) as big as the page allows.
+function fit() {
+  const page = document.querySelector('.notebook'), gap = innerWidth * .01, cross = innerHeight * .08;
+  page.style.setProperty('--text', '100px');
+  const groups = [...document.querySelectorAll('.group')].map((el, k) => {
+    const row = screenToCopy.rows[k];
+    const pics = row.pics.map((p, i) => {
+      const box = el.querySelectorAll('.pic')[i], img = box.querySelector(':scope > img'), name = (p.src || (p.scene ? '' : p)).split('?')[0];
+      const [left, top, right, bottom] = TRIM[Object.keys(TRIM).find(end => name.endsWith(end))] || [0, 0, 1, 1];
+      const whole = p.scene ? (p.scene.w || SCENE_W) / SCENE_H : (img.naturalWidth || 1) / (img.naturalHeight || 1);
+      return { box, img, left, top, right, bottom, ar: whole * (right - left) / (bottom - top), size: p.size || 1 };
+    });
+    return { pics, text: Math.max(...[...el.querySelectorAll('p > span')].map(line => line.offsetWidth)) / 100, h: el.clientHeight - innerHeight * .03,
+      wide: pics.reduce((sum, p) => sum + p.ar * p.size, 0), extra: gap * (pics.length + 1) + (row.no ? cross : 0) };
+  });
+  const width = document.querySelector('.group').clientWidth, line = document.querySelector('.paper p').clientHeight, longest = Math.max(...groups.map(g => g.text));
+  const tall = (g, text) => Math.min(g.h, (width - longest * text - 2 * gap - g.extra) / g.wide);      // how high the pictures can be beside a text of this size
+  let best = 0, size = 20;
+  for (let text = 20; text <= Math.min(innerHeight * .085, line * .76); text++) {      // the text is never huge, the pictures never tiny
+    if (groups.some(g => tall(g, text) < .55 * Math.min(g.h, line))) break;
+    const score = text ** 2 * groups.reduce((sum, g) => sum + tall(g, text), 0);      // the text counts more: it is what they copy
+    if (score > best) [best, size] = [score, text];
+  }
+  page.style.setProperty('--text', `${size}px`);
+  page.style.setProperty('--pics', `${Math.max(...groups.map(g => tall(g, size) * g.wide + g.extra))}px`);
+  for (const g of groups) for (const p of g.pics) {
+    const h = tall(g, size) * p.size, w = h * p.ar;
+    Object.assign(p.box.style, { width: `${w}px`, height: `${h}px` });
+    if (!p.img) continue;
+    const W = w / (p.right - p.left), H = h / (p.bottom - p.top);
+    Object.assign(p.img.style, { width: `${W}px`, height: `${H}px`, left: `${-p.left * W}px`, top: `${-p.top * H}px` });
+  }
+}
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

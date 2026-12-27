@@ -152,7 +152,35 @@
   body.split .actor .who { width: 12vh; height: 12vh; font-size: 5vh; }
   @media (prefers-reduced-motion: reduce) { .actor { transition: none; } }
 
+  /* Look outside! (look-outside.js): the picture fills the screen, the words sit in its sky */
+  #look { display: none; position: fixed; inset: 0; z-index: 0; overflow: hidden; background: var(--paper); }
+  body.look #look { display: block; }
+  #look img, #look canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #look img { object-fit: cover; object-position: 50% 60%; }
+  body.look #app { background: none; }
+  .look-words { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; gap: 1.4vh; margin-right: 6vw; pointer-events: none; }
+  .look-say, .look-wear { background: #fff; border: .45vh solid var(--ink); border-radius: 3vh; font-weight: 900; box-shadow: .4vh .7vh 0 rgba(59, 42, 30, .28); animation: look-in .45s ease-out both; }
+  .look-say { padding: .8vh 2vw 1vh; font-size: min(6vh, 3.3vw); line-height: 1.15; }
+  .look-say.answer { margin-top: 5vh; padding: 1.2vh 3vw 1.6vh; font-size: min(12vh, 6.4vw); }
+  .look-say b { color: var(--role-b); }
+  .look-say.later { animation-delay: 1.5s; }
+  .look-wear { display: flex; flex-direction: column; align-items: center; gap: .8vh; padding: 1.4vh 2vw 1.6vh; }
+  .look-pic { position: relative; height: 25vh; }
+  .look-pic img { height: 100%; width: auto; border-radius: 1.6vh; }
+  .look-pic .mark { right: -9vh; }
+  .look-line { font-size: min(7vh, 3.8vw); line-height: 1.15; white-space: nowrap; }
+  .look-line .gap { display: inline-block; min-width: 3.4em; }
+  .look-wear.yes b { color: var(--ok); } .look-wear.no b { color: var(--no); }
+  .look-count { font-size: 2.2vh; font-weight: 900; }
+  body.look .teacher { background: rgba(255, 253, 247, .85); border-radius: 2vh; padding: .6vh .8vw; opacity: .6; }
+  body.look .teacher:hover, body.look .teacher:focus-within, body.look.teacher-on .teacher { opacity: 1; }
+  @keyframes look-in { from { opacity: 0; transform: translateY(-2vh) scale(.94); } }
+  @media (prefers-reduced-motion: reduce) { .look-say, .look-wear { animation: none; } }
+
   .act .cue { height: 20vh; width: auto; margin: -12vh 0 -1.4vh; }
+  /* five cards: a little narrower, so Sam and Alice have room at the sides */
+  .cover .chapters { gap: 1vw; }
+  .cover .chapter { width: 11.8vw; padding-left: .5vw; padding-right: .5vw; }
 </style>
 <!-- the picture-book look: ink, paper, gouache (the layout is above, in <style>) -->
 <link rel="stylesheet" href="../../shared/picture-book.css">
@@ -178,12 +206,15 @@
 <script src="quiz.js"></script>
 <script src="../../shared/copy-panel.js"></script>
 <script src="copy.js"></script>
+<script src="look-outside.js"></script>
 <script src="../../shared/british-voice.js"></script>
 <script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/student-picker.js" data-hidden></script>
 <script>
 // ── HELPERS (the shared ones: ../../shared/lesson-kit.js) ──────
-const img = (group, id) => `images/${group}/${id}.jpg`;
+// the new pictures have a see-through background (webp); the other ones are still on white
+const CUT_OUT = ['coat', 'jumper', 'raincoat', 'shorts', 'sunglasses', 't-shirt', 'woolly-hat', 'sun-hat'];
+const img = (group, id) => `images/${group}/${id}.${CUT_OUT.includes(id) ? 'webp' : 'jpg'}`;
 
 // ── WHICH DIALOGUE ─────────────────────────────────────────────
 const TALK_KEY = 'unit10_talk';
@@ -236,8 +267,7 @@ const stepsNow = () => TALKS[talkId].steps(state.deals[state.turn]);
 function showStep(step) {
   Object.assign(state, { screen: 'talk', step });
   const now = stepsNow()[step];
-  if (now.surprise) pluck([659.25, 523.25], 0.06, 'sine');
-  else if (now.say.some(l => l.tone === 'good')) pluck();
+  uiSound[now.surprise ? 'open' : now.say.some(l => l.tone === 'good') ? 'right' : 'next']();
   render();
 }
 
@@ -249,6 +279,8 @@ function forward() {
   if (s === 'word') return stepWord(1);
   if (s === 'classes' || s === 'setup' || s === 'practice') return;
   if (s === 'exercise') return nextItem();
+  if (s === 'look') return lookForward();
+  if (s === 'lookdone') return startLook(2);
   if (s === 'exdone') return startExercise(state.ex, 'extra');
   if (s === 'pool') return revealTimer ? stopReveal() : callNext();
   if (s === 'alldone') return showScreen('pool');
@@ -257,7 +289,6 @@ function forward() {
   remember();
   if (state.step < stepsNow().length - 1) return showStep(state.step + 1);
   state.screen = 'finish';
-  pluck();
   render();
   cheer({ big: true });   // Sam and Alice hop, confetti rains
 }
@@ -281,7 +312,8 @@ function back() {
     return render();
   }
   const s = state.screen;
-  if (s === 'classes' || s === 'words' || s === 'practice') showScreen('start');
+  if (s === 'look') lookBack();
+  else if (s === 'classes' || s === 'words' || s === 'practice' || s === 'lookdone') showScreen('start');
   else if (s === 'exercise' || s === 'exdone') showScreen('practice');
   else if (s === 'word') stepWord(-1);
   else if (s === 'setup') showScreen(room.list.length ? 'pool' : 'classes');
@@ -337,6 +369,7 @@ const OTHER_SCREENS = {
   classes: renderClasses, setup: renderSetup, pool: renderPool, call: renderCall, alldone: renderAllDone,
   words: renderWords, word: renderWord, talk: renderTalk,
   practice: renderPractice, exercise: renderExercise, exdone: renderExDone, quiz: renderQuiz,
+  look: renderLook, lookdone: renderLookDone,
 };
 
 // the weather this screen is about: shared/weather-fx.js shows it around the cards as a hint
@@ -362,6 +395,7 @@ function weatherNow() {
 function render() {
   if (revealTimer) stopReveal();
   weatherFx(weatherNow());
+  if (state.screen !== 'look') hideLook();
   // a redraw of the same screen (a tap, a wrong answer) does not replay its entrance animations
   sameScreen([state.screen, state.ex, state.level, state.i, state.step, state.solved, state.pairId, state.tab, state.turn]);
   // the Menu button would cover the Back button, so it shows on the start screen only
@@ -382,6 +416,7 @@ function render() {
         <div class="cover-pics">${pics}</div>
         <nav class="chapters">
           <button class="chapter" data-act="words">${icon('words')}<span>Words</span></button>
+          <button class="chapter" data-act="look"><img class="icon" src="images/cues/look.png" alt=""><span>Look outside!</span><small>all together</small></button>
           <button class="chapter" data-act="practice">${icon('practice')}<span>Practice</span></button>
           <button class="chapter" data-act="next">${icon('dialogues')}<span>Dialogues</span><small>in pairs</small></button>
           <button class="chapter" data-act="quiz">${icon('trophy')}<span>Quiz</span><small>in teams</small></button>
@@ -408,9 +443,9 @@ function openQuiz() {
 // ── INPUT ──────────────────────────────────────────────────────
 
 // on these screens a click on empty space also moves on; on the lists it must not
-const CLICK_ANYWHERE = ['start', 'word', 'call', 'talk', 'finish'];
+const CLICK_ANYWHERE = ['start', 'word', 'call', 'talk', 'finish', 'look'];
 // on these the middle button means "go on" wherever the pointer is: at the end, straight to the next pair
-const MIDDLE_GOES_ON = ['word', 'call', 'talk', 'finish', 'exercise'];
+const MIDDLE_GOES_ON = ['word', 'call', 'talk', 'finish', 'exercise', 'look'];
 
 function onMouse(e) {
   const middle = e.button === 1;
@@ -432,6 +467,8 @@ function onMouse(e) {
   else if (act === 'words') showWords();
   else if (act === 'practice') showScreen('practice');
   else if (act === 'quiz') openQuiz();
+  else if (act === 'look') startLook(Number(el.dataset.round) || 1);
+  else if (act === 'look-exit') showScreen('start');
   else if (act === 'exercise') startExercise(el.dataset.id, el.dataset.level);
   else if (act === 'pclass') choosePracticeClass(el.dataset.c);
   else if (act === 'quit-done') showScreen('practice');

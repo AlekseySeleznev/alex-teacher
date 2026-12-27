@@ -93,5 +93,5 @@ p { color: var(--muted); font-size: 2.8vh; }
 .unit-btn.extra b { font-size: 2.4vh; }
 @media (hover: hover) { .unit-btn:hover { transform: translateY(-.4vh); } }
 .unit-btn:active { transform: translateY(.6vh); box-shadow: 0 .1vh 0 #cdb991; }
-.menu-page .cover .host { height: 56vh; }
+.menu-page .cover .host { --host: 56vh; }
 @media (prefers-reduced-motion: reduce) { .unit-btn { transition: none; } }

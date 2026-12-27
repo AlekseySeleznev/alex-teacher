@@ -71,7 +71,7 @@ function quizForward() {
   if (quiz.phase === 'setup') return quizBegin();
   if (quiz.phase === 'scores') return;
   if (!quiz.revealed[quiz.i]) return quizReveal(false);
-  if (quiz.i < quiz.questions.length - 1) { quiz.i++; return quizDraw(); }
+  if (quiz.i < quiz.questions.length - 1) { quiz.i++; window.uiSound?.next(); return quizDraw(); }
   quiz.phase = 'scores';
   quizDraw();
   if (typeof cheer === 'function') cheer({ big: true });
@@ -80,7 +80,7 @@ function quizForward() {
 function quizBack() {
   if (quiz.phase === 'setup') return quizLeave();
   if (quiz.phase === 'scores') { quiz.phase = 'question'; return quizDraw(); }
-  if (quiz.i > 0) { quiz.i--; return quizDraw(); }
+  if (quiz.i > 0) { quiz.i--; window.uiSound?.next(); return quizDraw(); }
   quiz.phase = 'setup';
   quizDraw();
 }
@@ -91,6 +91,7 @@ function quizChoose(k) {
   if (quiz.revealed[quiz.i] || k >= q.options.length || quiz.tried[quiz.i].includes(k)) return;
   if (k === q.answer) return quizReveal(true);
   quiz.tried[quiz.i].push(k);
+  window.uiSound?.again();
   quizDraw();
   const el = document.querySelector(`#app .qopt[data-k="${k}"]`);
   if (el && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
@@ -105,7 +106,8 @@ function quizReveal(found) {
   // the whole class: right on the first try is a point
   if (quiz.teams === 'class' && found && !quiz.tried[quiz.i].length) quiz.points[quiz.i] = [0];
   quizDraw();
-  if (found && typeof cheer === 'function') cheer();
+  if (!found) window.uiSound?.open();
+  else if (typeof cheer === 'function') cheer();
   if (typeof surpriseMaybe === 'function') surpriseMaybe();
 }
 
@@ -113,6 +115,7 @@ function quizPoint(t) {
   if (!quiz.revealed[quiz.i]) return;
   const p = quiz.points[quiz.i];
   quiz.points[quiz.i] = p.includes(t) ? p.filter(x => x !== t) : [...p, t];
+  if (!p.includes(t)) window.uiSound?.star();
   quizDraw();
 }
 
@@ -147,6 +150,8 @@ function renderQuiz() {
   else app.innerHTML = quizQuestionHtml();
 }
 
+// a picture: its address, or { scene } (shared/scene.js)
+const quizPicture = p => (p.scene ? sceneHtml(p.scene) : `<img src="${p}" alt="">`);
 const quizFaces = team => (team.faces || []).map(f => `<img src="${QUIZ_CAST}${f}.png" alt="">`).join('');
 const quizNext = text => `<button class="next ready" data-q="next">${text}</button>`;
 
@@ -176,10 +181,10 @@ function quizQuestionHtml() {
   const ask = q.ask.replace('___', shown && fill ? `<span class="filled">${fill}</span>` : '<span class="gap">&nbsp;</span>');
   const opts = q.options.map((o, k) => {
     const state = shown && k === q.answer ? 'right' : (tried.includes(k) || shown ? 'wrong' : '');
-    const inner = o.pic ? `<img src="${o.pic}" alt="">${shown && o.label ? `<span>${o.label}</span>` : ''}` : `<span>${o.text}</span>`;
+    const inner = o.pic ? `${quizPicture(o.pic)}${shown && o.label ? `<span>${o.label}</span>` : ''}` : `<span>${o.text}</span>`;
     return `<button class="qopt ${o.pic ? 'pic' : ''} ${state}" data-q="opt" data-k="${k}"><b class="qn">${k + 1}</b>${inner}</button>`;
   }).join('');
-  const pics = (q.pics || []).map(src => `<div class="card"><img src="${src}" alt=""></div>`).join('');
+  const pics = (q.pics || []).map(p => `<div class="card">${quizPicture(p)}</div>`).join('');
   const last = quiz.i === quiz.questions.length - 1;
   const totals = quizTotals();
   const chips = quizTeams().map((t, k) => `<button class="team-chip team-${t.colour} ${quiz.points[quiz.i].includes(k) ? 'got' : ''} ${shown ? '' : 'wait'}"

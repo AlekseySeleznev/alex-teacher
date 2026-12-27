@@ -14,16 +14,25 @@
 
   /* the cover: the scenes of the set to choose from */
   .cover { margin-top: 5vh; }
-  .cover .host { height: 52vh; }
+  .cover .host { --host: 52vh; }
   .cover-middle { margin-top: 9vh; gap: 1.8vh; }   /* clear of the New Year garland */
-  .sets { display: flex; gap: .8vw; flex-wrap: wrap; justify-content: center; }
-  .set { padding: .7vh 1.4vw; font-size: 2.6vh; font-weight: 900; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .sets { display: flex; gap: .6vw; flex-wrap: wrap; justify-content: center; }
+  .set { padding: .7vh 1vw; font-size: 2.6vh; font-weight: 900; background: var(--card); color: var(--muted); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
   .set.on { background: var(--ink); border-color: var(--ink); color: var(--card); }
   .scenes { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vh .8vw; max-width: 60vw; }
   .thumb { position: relative; width: min(17vh, calc((60vw - 6vw) / var(--n, 5)));   /* up to 8 scenes in one row */ aspect-ratio: 4 / 3; padding: 0; overflow: hidden; background: var(--card);
     border: .4vh solid var(--ink-soft); border-radius: var(--hand); }
   .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
   .thumb.on { border-color: var(--ink); outline: .6vh solid var(--accent); }
+  /* the cover: the chosen picture big on the screen */
+  .zoom { position: fixed; inset: 0; z-index: 9000; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; background: rgba(40, 26, 18, .92); cursor: zoom-out; animation: zoom-back .2s ease-out; }
+  .zoom figure { grid-column: 2; margin: 0; display: grid; gap: 1.2vh; justify-items: center; animation: zoom-in .25s ease-out; }
+  .zoom img { width: min(80vw, 116vh); aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .zoom figcaption { font-size: 3.4vh; font-weight: 900; color: var(--card); }
+  .zoom button { width: 7vw; height: 7vw; padding: 0; font-size: 3.4vw; line-height: 1; font-weight: 900; color: var(--ink); background: var(--card); border: .4vh solid var(--ink); border-radius: 50%; cursor: pointer; }
+  @keyframes zoom-back { from { opacity: 0; } }
+  @keyframes zoom-in { from { transform: scale(.6); } }
+  @media (prefers-reduced-motion: reduce) { .zoom, .zoom figure { animation: none; } }
   .cover-note { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
 
   /* the stage: who talks (Blitz) or the groups (Memory) | the picture | the help */
@@ -95,8 +104,8 @@
   .groups { justify-self: end; display: flex; flex-direction: column; gap: 1.2vh; width: 100%; max-width: 30vh; }
   .group { display: flex; align-items: center; justify-content: space-between; gap: 1vw; padding: 1vh 1.2vw; color: #fff;
     border: var(--line-w) solid var(--ink); border-radius: var(--hand); font-size: 3.2vh; font-weight: 900; }
-  .group span { white-space: nowrap; font-size: min(3.2vh, 1.9vw); }
-  .group b { font-size: 5vh; min-width: 1.4em; text-align: right; }
+  .group span { white-space: nowrap; font-size: min(3.2vh, 1.5vw); }
+  .group b { font-size: min(5vh, 2.7vw); min-width: 1.2em; text-align: right; }
   .group.bump b { animation: bump .35s ease-out; }
   @keyframes bump { 50% { transform: scale(1.35); } }
   .g1 { background: #23746f; } .g2 { background: #c9452a; } .g3 { background: #2f6fb5; }
@@ -133,7 +142,8 @@
   .step-say { padding: 1.6vh 1.4vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
   .step-say.new { background: var(--accent); }
   .step-say p { margin: 0; font-size: min(6vh, 3.3vw); line-height: 1.25; font-weight: 900; white-space: nowrap; }
-  .step-say.two p { font-size: min(4.4vh, 2.4vw); }
+  .step-say.long p { font-size: min(5vh, 2.7vw); }
+  .step-say.two p { font-size: min(4.1vh, 2.25vw); }
   .step-say.two .step-gap { min-width: 2.6em; }
   .step-gap { display: inline-block; min-width: 3.2em; border-bottom: .6vh solid var(--ink); }
   .step-words { display: flex; flex-direction: column; gap: 1.4vh; margin-left: 1.6vw; }
@@ -160,7 +170,7 @@
   .tally { font-size: 3vh; font-weight: 900; color: var(--muted); }
   .tally b { color: var(--ink); font-size: 4vh; }
 </style>
-<link rel="stylesheet" href="../../shared/picture-book.css">
+<link rel="stylesheet" href="../../shared/picture-book.css?v=2">
 </head>
 <body>
 <div id="app"></div>
@@ -182,7 +192,7 @@
 <script src="../../bank/units/unit-13.js"></script>
 <script src="../../bank/units/unit-14.js"></script>
 <script src="../../bank/units/unit-15.js"></script>
-<script src="data.js"></script>
+<script src="data.js?v=2"></script>
 <!-- real names, when the (unpublished) roster has them; without it the game shows numbers -->
 <script src="../../shared/roster.js"></script>
 <script src="../../shared/picture-book.js"></script>
@@ -225,25 +235,6 @@ function save(key, value) { try { localStorage.setItem(key, JSON.stringify(value
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const pick = (list, value, fallback) => (list.includes(value) ? value : fallback);
 
-let audio;
-function pluck(notes = [523.25, 783.99], peak = 0.1, wave = 'triangle') {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    notes.forEach((freq, i) => {
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      const t = audio.currentTime + i * 0.11;
-      osc.type = wave;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t);
-      osc.stop(t + 0.55);
-    });
-  } catch (e) { /* no sound is fine */ }
-}
 
 // ── THE CLASS (sizes and today's absent students come from Pair Maker) ──
 const storeKey = (name, c) => 'pairs_' + name + '_' + c.replace('/', '_');
@@ -281,7 +272,7 @@ function keyWord(entry) {
   const m = ref.match(/^(u?)(\d+):(.+)$/);
   if (!m) return { en: chunk || ref, src: '' };
   const [, app, unit, en] = m;
-  if (app) return { en: chunk || en, src: U10_PICS[en] ? `${ROOT}apps/unit-10-talk/images/${U10_PICS[en]}.jpg` : '' };
+  if (app) return { en: chunk || en, src: U10_PICS[en] ? `${ROOT}apps/unit-10-talk/images/${U10_PICS[en]}` : '' };
   const u = BANK.units.find(x => x.grade === 2 && x.number === Number(unit));
   const w = u && u.groups.flatMap(g => g.words).find(x => x.en === en);
   return { en: chunk || en.replace(/^an? /, ''), src: w && w.image ? ROOT + w.image : '' };
@@ -319,6 +310,27 @@ function chooseScene(id) {
   sceneId = id;
   save(KEYS.scene, id);
 }
+// the cover: a click on a small picture chooses it and shows it big; ‹ › go to the other pictures, any other click closes it
+let zoomed = null;
+function zoom(step = 0) {
+  const list = ready();
+  if (step) {
+    chooseScene(list[(list.indexOf(currentScene()) + step + list.length) % list.length].id);
+    render();
+  }
+  const s = currentScene();
+  if (!zoomed) {
+    zoomed = document.createElement('div');
+    zoomed.className = 'zoom';
+    zoomed.setAttribute('role', 'dialog');
+    zoomed.innerHTML = `${list.length > 1 ? '<button data-zoom="-1" aria-label="Previous picture">‹</button>' : ''}<figure><img><figcaption></figcaption></figure>${list.length > 1 ? '<button data-zoom="1" aria-label="Next picture">›</button>' : ''}`;
+    document.body.append(zoomed);
+  }
+  zoomed.setAttribute('aria-label', s.title);
+  Object.assign(zoomed.querySelector('img'), { src: ROOT + s.image, alt: s.title });
+  zoomed.querySelector('figcaption').textContent = s.title;
+}
+function zoomClose() { zoomed?.remove(); zoomed = null; }
 function nextScene() {
   const list = ready();
   if (!list.length) return;
@@ -350,7 +362,7 @@ function startTimer(total, onEnd) {
   state.left = total; state.total = total;
   timer = setInterval(() => {
     const left = Math.max(0, Math.ceil((end - performance.now()) / 1000));
-    if (left !== state.left) { state.left = left; drawTimer(); if (left > 0 && left <= 3) pluck([392], 0.04, 'sine'); }
+    if (left !== state.left) { state.left = left; drawTimer(); if (left > 0 && left <= 3) uiSound.second(); }
     if (left === 0) { stopTimer(); onEnd(); }
   }, 100);
 }
@@ -403,20 +415,30 @@ const STEP = {
   there: [{ lines: ['There is ____.'], take: 'one' }, { lines: ['There are ____.'], take: 'many' }],
   this: [{ lines: ['This is ____.'], take: 'one' }, { lines: ['These are ____.'], take: 'many' }],
   got: [{ lines: ['He has got ____.', 'She has got ____.'], take: 'got' }],
+  was: [{ lines: ['It was ____.'], take: 'place' }], order: [{ lines: ['It was ____.'], take: 'place' }],
+  were: [{ lines: ['There were', 'some ____.'], take: 'many' }],
+  bigger: [{ lines: ['The ____ is bigger', 'than the ____.'], take: 'animal' }], faster: [{ lines: ['The ____ is faster', 'than the ____.'], take: 'animal' }],
+  doing: [{ lines: ["It's ____.", "They're ____."], take: 'doing' }],
   wearing: [{ lines: ["He's wearing ____.", "She's wearing ____."], take: 'worn' }],
+  itsWearing: [{ lines: ["It's wearing ____."], take: 'worn' }], itGot: [{ lines: ['It has got ____.'], take: 'got' }],
   put: [{ lines: ['Put on your ____!', "Don't put on your ____!"], take: 'put' }],
   close: [{ lines: ['Close the ____!', "Don't close the ____!"], take: 'close' }],
   time: [{ ...ITS, take: 'time' }], quarter: [{ ...ITS, take: 'time' }], oclock: [{ ...ITS, take: 'time' }],
   weather: [{ ...ITS, take: 'weather' }], windy: [{ ...ITS, take: 'weather' }], rainy: [{ ...ITS, take: 'weather' }],
   anyWeather: [{ ...ITS, take: 'weather' }], skyWeather: [{ ...ITS, take: 'weather' }],
 };
+// what somebody is doing: "it playing=playing the guitar", "they dancing=dancing" (data.js)
+const itsDoing = w => (/^they /.test(w.ref) ? "They're" : "It's");
 const FEELINGS = /^(happy|sad|tired|hungry|thirsty|scared|angry|hot|cold)$/;
+const ANIMAL = /(goose|horse|donkey|sheep|tortoise|cow|goat)$/;
 const PUT_ON = /(hat|scarf|gloves|jeans|boots|coat|sunglasses|shorts|hoodie|dress|shirt|jumper|skirt|trousers|socks|shoes|sun cream)$/;
 function lookSteps(scene) {
   const words = scene.words.map((e, i) => ({ ...keyWord(e), i }));
   const off = scene.notWorn || [];
   const fits = {
     time: w => warmKind(w.en) === 'time',
+    doing: w => warmKind(w.en) === 'doing',
+    place: w => warmKind(w.en) === 'place',
     worn: w => isWorn(w) && !off.includes('*') && !off.includes(w.ref),
     put: w => PUT_ON.test(w.en) && !/ in |^(two|three) /.test(w.en),
     close: w => /(window|door)$/.test(w.en),
@@ -424,23 +446,26 @@ function lookSteps(scene) {
     many: w => warmKind(w.en) === 'many',
     thing: w => ['one', 'many', 'other'].includes(warmKind(w.en)) && !FEELINGS.test(w.en),
   };
+  // "bigger than": the animals again, one word each; the other starts can still use them
+  const beasts = () => words.filter(w => ANIMAL.test(w.en)).slice(0, 4).map(w => ({ ...w, say: w.en.match(ANIMAL)[0] }));
   const say = (w, take) => (take === 'put' ? w.en.replace(/^(an?|the) /, '') : take === 'close' ? w.en.replace(/^the /, '') : w.en);
   const steps = (scene.frames || set.frames).flatMap(f => (STEP[f.key] || [{ lines: [f.text.replace('…', '____')], take: 'thing' }])
     .map(s => ({ ...s, new: f.new, frame: f, words: [] })));
+  for (const s of steps.filter(x => x.take === 'animal')) s.words = beasts();
   const taken = new Set();
   const withPicture = list => [...list.filter(w => w.cut || w.src), ...list.filter(w => !w.cut && !w.src)];
   // "has got": only what the scene's ideas say somebody has got ("Sam has got a red ball."), with the word's picture when there is one
   for (const s of steps.filter(x => x.take === 'got')) {
     const held = (scene.ideas || []).map(t => (t.match(/ has got (.+?)[.!]/) || [])[1]).filter(Boolean);
     s.words = [...new Set(held)].slice(0, 4).map(t => {
-      const w = words.find(x => x.en === t || t.endsWith(x.en.replace(/^(an?|the) /, '')));
+      const w = words.find(x => x.en === t || t.endsWith(x.en.replace(/^(an?|the) /, ''))) || (scene.held || []).map(keyWord).find(x => x.en === t);
       return w ? { ...w, say: t } : { en: t, say: t };
     });
     s.words.forEach(w => w.i !== undefined && taken.add(w.i));
   }
   // the places that take any thing share the rest in turn, so one start does not take all the words
   const shared = ['many', 'one', 'thing'].flatMap(t => steps.filter(x => x.take === t));   // the narrow ones choose first
-  for (const take of ['weather', 'time', 'worn', 'put', 'close']) {
+  for (const take of ['weather', 'time', 'doing', 'place', 'worn', 'put', 'close']) {
     for (const s of steps.filter(x => x.take === take)) {
       if (take === 'weather') {
         // the weather the scene shows (pieces of the picture), or the words of the frame with the Unit 10 pictures
@@ -473,7 +498,7 @@ function lookSteps(scene) {
 // the colour words painted in their colour
 const PAINT = { red: '#e0543d', blue: '#5580b8', green: '#509a90', yellow: '#f5b93f', pink: '#f08bb0', white: '#fff', black: '#2b2622',
   brown: '#b06a3c', orange: '#f08a3c', grey: '#9a9a9a', gold: '#e0b23c', purple: '#9a6bc0' };
-const paint = text => esc(text).split(' ').map(w => (PAINT[w] ? `<em class="cp-colour" style="color:${PAINT[w]}">${w}</em>` : w)).join(' ').replace(/-/g, '&#8209;');
+const paint = text => esc(text).replace(/-/g, '&#8209;').split(' ').map(w => (PAINT[w] ? `<em class="cp-colour" style="color:${PAINT[w]}">${w}</em>` : w)).join(' ');
 
 // Warm-up
 const WARM_CARDS = 8;
@@ -491,6 +516,8 @@ function warmKind(en) {
   if (/^an? /.test(en)) return 'one';
   if (/o’clock|^half past|^quarter /.test(en)) return 'time';
   if (/^(hot|cold|sunny|windy|raining|snowing)\b/.test(en)) return 'weather';
+  if (/^[a-z]+ing( |$)/.test(en)) return 'doing';
+  if (/^(in|on|under) the |^(first|second|third|fourth)$/.test(en)) return 'place';
   if (/^the /.test(en) || !/s$/.test(en)) return 'other';
   return 'many';
 }
@@ -516,10 +543,29 @@ function warmDeck(scene) {
     its.push(card("It's", scene.weather, other, { src: `${ROOT}apps/unit-10-talk/images/weather/${scene.weather}.jpg` }));
   }
 
+  // It's … / They're …: what they are doing; the other answer is an action from another place in the picture
+  const doing = words.filter(w => w.kind === 'doing');
+  for (const line of shuffle(scene.compare || [])) {
+    const [text, cut] = line.split('@'), [start, pair, end] = text.split(' | '), [right, wrong] = pair.split(' / ');
+    its.push(card(start, right, wrong, { cut: warmCut(cut.split(',').map(Number)) }, ' ' + end));
+  }
+  for (const w of doing.slice(0, scene.compare ? 1 : 3)) {
+    const other = shuffle(doing.filter(x => x !== w && !overlap(x.cut, w.big)))[0];
+    if (other) its.push(card(itsDoing(w), w.en, other.en, { cut: w.big }));
+  }
+
+  // The cat was … (Unit 14)
+  const placed = words.filter(w => w.kind === 'place');
+  for (const w of placed) {
+    const other = shuffle(placed.filter(x => x !== w && !overlap(x.cut, w.big)))[0];
+    if (other) its.push(card(w.ref[0].toUpperCase() + w.ref.slice(1), w.en, other.en, { cut: w.big }));
+  }
+
   // There is / There are: as many "are" cards as the scene has, up to two
   const many = words.filter(w => w.kind === 'many').slice(0, 2), one = words.filter(w => w.kind === 'one').slice(0, 4 - many.length);
-  const there = shuffle([...many, ...one]).map(w => ({ say: '', after: w.en, answer: w.kind === 'one' ? 'There is' : 'There are',
-    options: ['There is', 'There are'], pic: { cut: w.big }, end: '.' }));
+  const thereIs = /There were/.test(starts) ? ['There was', 'There were'] : ['There is', 'There are'];   // Unit 15: the race was yesterday
+  const there = shuffle([...many, ...one]).map(w => ({ say: '', after: w.en, answer: thereIs[w.kind === 'one' ? 0 : 1],
+    options: thereIs, pic: { cut: w.big }, end: '.' }));
 
   // the words: the other answer is something that is not in this piece of the picture
   const rest = words.filter(w => ['one', 'many', 'other'].includes(w.kind) && !many.includes(w) && !one.includes(w));
@@ -568,14 +614,15 @@ function startWarm() {
 }
 function warmAnswer(text) {
   if (state.screen !== 'warm' || state.solved || !text) return;
-  if (text === state.deck[state.i].answer) { state.solved = true; pluck(); surpriseMaybe(); }
-  else { state.missed = true; pluck([330, 262], 0.05, 'sine'); }
+  if (text === state.deck[state.i].answer) { state.solved = true; uiSound.right(); surpriseMaybe(); }
+  else { state.missed = true; uiSound.again(); }
   render();
 }
 function warmStep() {
   if (!state.solved) return warmAnswer(state.deck[state.i].answer);
   if (state.i + 1 >= state.deck.length) return startLook();
   Object.assign(state, { i: state.i + 1, solved: false, missed: false, fresh: true });
+  uiSound.next();
   render();
 }
 
@@ -594,9 +641,9 @@ function startAsk() {
   render();
 }
 function askStep() {
-  if (!state.asked) state.asked = true;
-  else if (!state.replied) { state.replied = true; pluck([523.25, 783.99], 0.06); surpriseMaybe(); }
-  else if (state.i + 1 < asking(currentScene()).length) Object.assign(state, { i: state.i + 1, asked: askHelp < 2, replied: false });
+  if (!state.asked) { state.asked = true; uiSound.step(); }
+  else if (!state.replied) { state.replied = true; uiSound.right(); surpriseMaybe(); }
+  else if (state.i + 1 < asking(currentScene()).length) { Object.assign(state, { i: state.i + 1, asked: askHelp < 2, replied: false }); uiSound.next(); }
   else { nextScene(); return startAsk(); }
   render();
 }
@@ -626,7 +673,7 @@ function newTurn() {
 function startTalk() {
   state.phase = 'talk';
   render();
-  startTimer(seconds, () => { state.timeUp = true; state.phase = 'done'; pluck([330, 262], 0.06, 'sine'); render(); });
+  startTimer(seconds, () => { state.timeUp = true; state.phase = 'done'; uiSound.time(); render(); });
 }
 function goodSentence() {
   if (state.screen !== 'blitz' || state.phase === 'pick') return;
@@ -634,7 +681,6 @@ function goodSentence() {
   sentences++;
   state.phase = 'done';
   state.timeUp = false;
-  pluck();
   render();
   cheer();
   surpriseMaybe();
@@ -659,11 +705,12 @@ function look() {
 function recall() {
   stopTimer();
   state.phase = 'recall';
-  pluck([659.25, 523.25], 0.05, 'sine');
+  uiSound.next();
   render();
 }
 function check() {
   state.phase = 'check';
+  uiSound.open();
   state.fresh = true;
   render();
   surpriseMaybe();
@@ -671,7 +718,7 @@ function check() {
 function score(g, step = 1) {
   if (state.screen !== 'memory' || state.phase === 'look' || g >= scores.length) return;
   scores[g] = Math.max(0, scores[g] + step);
-  if (step > 0) pluck([523.25 + g * 40, 783.99], 0.08);
+  if (step > 0) uiSound.star();
   render();
   const el = app.querySelector(`.group[data-g="${g}"]`);
   if (el) el.classList.add('bump');
@@ -802,7 +849,7 @@ function renderLook() {
   const bare = !s && !ideas;
   const gap = '<span class="step-gap">&nbsp;</span>';
   const panel = ideas ? `<div class="help">${helpHtml(scene)}</div>` : s ? `<div class="step">
-      <div class="step-say ${s.new ? 'new' : ''} ${s.lines.length > 1 ? 'two' : ''}">${s.lines.map(l => `<p>${esc(l).replace('____', gap)}</p>`).join('')}</div>
+      <div class="step-say ${s.new ? 'new' : ''} ${s.lines.length > 1 ? 'two' : s.lines[0].length > 14 ? 'long' : ''}">${s.lines.map(l => `<p>${esc(l).replace('____', gap)}</p>`).join('')}</div>
       <div class="step-words">${s.words.map(w => `<button class="kw ${w.i === state.lit ? 'lit' : ''}" data-act="spot" data-i="${w.i ?? ''}" ${w.cut ? '' : 'disabled'}>
         ${w.cut ? pieceHtml(w.cut, ROOT + scene.image) : w.src ? `<img src="${w.src}" alt="">` : ''}<span>${paint(w.say)}</span></button>`).join('')}</div>
     </div>` : '';
@@ -897,6 +944,12 @@ function otherPicture() {
 }
 
 function onClick(e) {
+  if (zoomed) {
+    const arrow = e.target.closest('[data-zoom]');
+    if (!arrow) return zoomClose();
+    arrow.blur();
+    return zoom(Number(arrow.dataset.zoom));
+  }
   const el = e.target.closest('[data-act]');
   // in a game a click on the picture goes on; on the cover it must not
   if (!el) return state.screen !== 'cover' && e.target.closest('.scene') && !tooSoon() ? forward() : null;
@@ -915,7 +968,7 @@ function onClick(e) {
   if (act === 'step-back') return lookStep(state.step - 1);
   if (act === 'group') return score(Number(el.dataset.g), e.shiftKey ? -1 : 1);
   if (act === 'answer') return warmAnswer(state.deck[state.i].options[Number(el.dataset.k)]);
-  if (act === 'scene') { chooseScene(el.dataset.id); return render(); }
+  if (act === 'scene') { chooseScene(el.dataset.id); render(); return zoom(); }
   if (act === 'set') return chooseSet(el.dataset.k);
   if (act === 'class') { useClass(el.dataset.c); return render(); }
   if (act === 'ask-help') return askLess();
@@ -945,6 +998,11 @@ document.addEventListener('click', onClick);
 
 document.addEventListener('keydown', e => {
   if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (zoomed) {   // ← → the other pictures; Space, Enter, Escape close
+    if (['ArrowLeft', 'PageUp', 'ArrowRight', 'PageDown'].includes(e.key)) { e.preventDefault(); return zoom(['ArrowLeft', 'PageUp'].includes(e.key) ? -1 : 1); }
+    if ([' ', 'Enter', 'Escape', 'Backspace'].includes(e.key)) { e.preventDefault(); if (!e.repeat) zoomClose(); }
+    return;
+  }
   if (state.screen !== 'cover') {
     if (e.code === 'KeyW') return goodSentence();
     if (e.code === 'KeyN') return tooSoon() ? null : otherPicture();

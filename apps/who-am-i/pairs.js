@@ -38,6 +38,7 @@ const character = () => CHARACTERS[state.deals[state.turn].who];
 function startRound(turn) {
   Object.assign(state, { screen: 'talk', turn, step: 0 });
   state.deals[turn] = deal();
+  uiSound.next();
   render();
 }
 
@@ -51,9 +52,9 @@ function forward() {
   if (s === 'call') return startRound(0);
   if (state.step < SHOWN) {
     state.step++;
+    uiSound[state.step === SHOWN ? 'right' : 'next']();
     render();
     if (state.step === SHOWN) {
-      if (soundOn) pluck();
       showSpot(character());
     }
     return;

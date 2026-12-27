@@ -5,3 +5,6 @@ temp/
 
 # reference pictures to attach in the picture AI (copies of _sources)
 prompts/
+
+# Picture Dictation: the old pictures with cartoon characters that belong to others. Teacher computer only, never on the website.
+apps/dictation/images/

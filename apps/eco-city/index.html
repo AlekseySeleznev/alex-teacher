@@ -1007,6 +1007,7 @@ html, body {
 <!-- Students are identified by number only. To show names or avatars locally, add a
      <script src="../../shared/roster.js"> here (roster.js is kept out of the public repo). -->
 
+<script src="../../shared/ui-sounds.js"></script>
 <script>
 // ═══════════════════════ QUESTION BANK (Family and Friends 2, Units 1-6) ═══════════════════════
 // hint: array of tokens (static model sentence) OR a function(resolvedValue) -> tokens,
@@ -1395,7 +1396,7 @@ document.getElementById("btn-call").addEventListener("click", () => {
 
   function tick(i) {
     display.textContent = Math.floor(Math.random() * 33) + 1;
-    playTick(i);
+    uiSound.roll();
     if (i < ROLL_DELAYS.length - 1) {
       setTimeout(() => tick(i + 1), ROLL_DELAYS[i]);
     } else {
@@ -1412,7 +1413,7 @@ document.getElementById("btn-call").addEventListener("click", () => {
     display.classList.add("landed");
     setTimeout(() => display.classList.remove("landed"), 600);
     renderStudentId(chosen);
-    playReveal();
+    uiSound.student();
     spawnSparklesAround(display);
     saveState();
     updateCalledCounter();
@@ -1438,7 +1439,7 @@ document.getElementById("btn-reroll").addEventListener("click", () => {
   display.classList.add("landed");
   setTimeout(() => display.classList.remove("landed"), 600);
   renderStudentId(chosen);
-  playReveal();
+  uiSound.student();
   spawnSparklesAround(display);
   saveState();
 });
@@ -1530,7 +1531,7 @@ document.getElementById("btn-correct").addEventListener("click", () => {
   saveState();
   spawnFloatingStars(pts);
   updateJarUI();
-  playDing();
+  uiSound.star();
   setTimeout(resetToCallStage, 500);
 });
 
@@ -1712,7 +1713,7 @@ function celebrateCityUpgrade(n) {
 
   setTimeout(() => {
     applyCityLayers(level);
-    playFanfare();
+    uiSound.end();
     const startingOver = level === 1 && citiesBuilt() > 0;
     banner.innerHTML = startingOver
       ? '<span class="city-banner-emoji">' + upgrade.emoji + '</span> A new city needs your help!<small>' + upgrade.label + '</small>'
@@ -1724,22 +1725,6 @@ function celebrateCityUpgrade(n) {
       setTimeout(burstConfetti, 1400);
     }
   }, 500);
-}
-
-function playFanfare() {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  [523, 659, 784, 1047, 784, 1047, 1319].forEach((f, i) => {
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = "triangle";
-    const t = ctx.currentTime + i * 0.12;
-    o.frequency.setValueAtTime(f, t);
-    g.gain.setValueAtTime(0.22, t);
-    g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(t); o.stop(t + 0.2);
-  });
 }
 
 document.getElementById("btn-city").addEventListener("click", openCity);
@@ -1780,7 +1765,7 @@ function renderDemo(announce) {
     const u = CITY_UPGRADES[demoLevel - 1];
     banner.innerHTML = `<span class="city-banner-emoji">${u.emoji}</span> ${u.label}`;
     banner.classList.remove("hidden");
-    playFanfare();
+    uiSound.end();
     if (demoLevel === UPGRADES_PER_CITY) burstConfetti();
   } else {
     banner.classList.add("hidden");
@@ -1904,62 +1889,6 @@ function showToast(msg) {
   t.textContent = msg;
   document.getElementById("toast-container").appendChild(t);
   setTimeout(() => t.remove(), 2600);
-}
-
-// tiny WebAudio sounds, no external files — one shared context, reused everywhere
-let audioCtx = null;
-function getAudioCtx() {
-  if (!audioCtx) {
-    try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return null; }
-  }
-  if (audioCtx.state === "suspended") audioCtx.resume();
-  return audioCtx;
-}
-
-function playDing() {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = "sine";
-  o.frequency.setValueAtTime(880, ctx.currentTime);
-  o.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime + 0.15);
-  g.gain.setValueAtTime(0.2, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.3);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(); o.stop(ctx.currentTime + 0.3);
-}
-
-// short rising blip played on every roll tick — pitch climbs a little each time to build anticipation
-function playTick(i) {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  const o = ctx.createOscillator();
-  const g = ctx.createGain();
-  o.type = "square";
-  o.frequency.setValueAtTime(500 + i * 18, ctx.currentTime);
-  g.gain.setValueAtTime(0.1, ctx.currentTime);
-  g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.06);
-  o.connect(g); g.connect(ctx.destination);
-  o.start(); o.stop(ctx.currentTime + 0.06);
-}
-
-// cheerful 3-note chime played when the randomizer lands on a student
-function playReveal() {
-  const ctx = getAudioCtx();
-  if (!ctx) return;
-  [523.25, 659.25, 783.99].forEach((freq, i) => {
-    const t0 = ctx.currentTime + i * 0.09;
-    const o = ctx.createOscillator();
-    const g = ctx.createGain();
-    o.type = "triangle";
-    o.frequency.setValueAtTime(freq, t0);
-    g.gain.setValueAtTime(0.001, t0);
-    g.gain.linearRampToValueAtTime(0.22, t0 + 0.02);
-    g.gain.exponentialRampToValueAtTime(0.001, t0 + 0.28);
-    o.connect(g); g.connect(ctx.destination);
-    o.start(t0); o.stop(t0 + 0.3);
-  });
 }
 
 // little sparkle burst around any element (used when a student is called)

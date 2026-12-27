@@ -12,7 +12,7 @@ const CUES = {
 const cueHtml = ([emoji, text]) => (CUES[text] ? `<img class="cue" src="images/cues/${CUES[text]}.png" alt="">` : `<i>${emoji}</i>`);
 
 // ── CLOTHES ────────────────────────────────────────────────────
-// id: the picture, images/clothes/<id>.jpg. word: what we say. many: true for "these are" words
+// id: the picture, images/clothes/<id>.webp. word: what we say. many: true for "these are" words
 // (gloves, jeans) and for pictures of two or more of a thing (two caps: "caps").
 // A picture that is not there yet is left out of every game, so a new picture joins by itself once its
 // file is in images/clothes/ (the prompts are in docs/picture-prompts.html, "Unit 11 · This is / These are").
@@ -51,7 +51,7 @@ const CLOTHES = {
   'sock':       { word: 'sock' },
   'shoe':       { word: 'shoe' },
   'trainer':    { word: 'shoe' },
-  'glove':      { word: 'glove', manyOf: 'gloves', todo: true },
+  'glove':      { word: 'glove', manyOf: 'gloves' },
   'boot':       { word: 'boot', manyOf: 'boots' },
   't-shirts':   { word: 'T-shirts', many: true, one: 't-shirt' },
   'caps':       { word: 'caps', many: true, one: 'cap' },
@@ -70,22 +70,22 @@ const withA = id => (isMany(id) ? '' : 'a ') + wordOf(id);
 // "This is" / "These are", "it" / "they"
 const thisIs = id => (isMany(id) ? 'These are' : 'This is');
 const clothesCard = (id, extra = {}) => ({ group: 'clothes', id, label: wordOf(id), ...extra });
-const img = (group, id) => `images/${group}/${id}.jpg`;
+const img = (group, id) => `images/${group}/${id}.${group === 'clothes' ? 'webp' : 'jpg'}`;   // the clothes have a see-through background
 
 // ── PEOPLE: what the cast wear in their pictures (bank/images/cast/) ─────────────────
 // Only clothes that are clearly in the picture and have a word here. Sam and Alice are not in the list:
 // in December they wear their New Year clothes (shared/season.js), so their clothes change.
 const CAST = '../../bank/images/cast/';
 const PEOPLE = {
-  dad:     { name: 'Dad',        he: true,  wears: ['shirt', 'jeans', 'boots'] },
-  mum:     { name: 'Mum',        he: false, wears: ['skirt'] },
-  grandma: { name: 'Grandma',    he: false, wears: ['dress'] },
-  grandpa: { name: 'Grandpa',    he: true,  wears: ['shirt', 'trousers', 'cap'] },
+  dad:     { name: 'Dad',        he: true,  wears: ['t-shirt', 'boots'] },
+  mum:     { name: 'Mum',        he: false, wears: ['shirt', 'trousers', 'trainers'] },
+  grandma: { name: 'Grandma',    he: false, wears: ['shirt', 'skirt'] },
+  grandpa: { name: 'Grandpa',    he: true,  wears: ['shirt', 'trousers', 'boots'] },
   brother: { name: 'Jake',       he: true,  wears: ['hoodie', 'trousers', 'trainers'] },
-  sister:  { name: 'Lily',       he: false, wears: ['jacket', 't-shirt', 'skirt'] },
-  aunt:    { name: 'Aunt Rosa',  he: false, wears: ['dress'] },
-  uncle:   { name: 'Uncle Paul', he: true,  wears: ['t-shirt', 'boots'] },
-  cousin:  { name: 'Ella',       he: false, wears: ['raincoat', 'boots'] },
+  sister:  { name: 'Lily',       he: false, wears: ['t-shirt', 'shorts', 'socks', 'trainers'] },   // new pictures 2026-12-20
+  aunt:    { name: 'Aunt Rosa',  he: false, wears: ['jeans', 'trainers'] },
+  uncle:   { name: 'Uncle Paul', he: true,  wears: ['t-shirt', 'jeans', 'boots'] },
+  cousin:  { name: 'Ella',       he: false, wears: ['dress', 'sandals'] },
   ben:     { name: 'Ben',        he: true,  wears: ['hoodie', 'jeans', 'trainers'] },
   ruby:    { name: 'Ruby',       he: false, wears: ['t-shirt', 'skirt', 'shoes'] },
   zoe:     { name: 'Zoe',        he: false, wears: ['jumper', 'trousers'] },

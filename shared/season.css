@@ -1,30 +1,29 @@
 /* Seasons (shared/season.js loads this file): html[data-season] while one is on.
    New Year: a garland of lights hangs over the unit's cover, a sleigh flies a little bigger than the robin */
 html.season-garland .cover { position: relative; }
-/* the garland keeps the picture's own proportions (2063 × 222), so the bulbs stay round; on a very wide
-   screen it stops at 150vh wide (16vh high) and stays above the unit's title */
-html.season-garland .cover::before { content: ""; position: absolute; left: 50%; translate: -50% 0; top: -1.2vh;
-  width: min(94%, 150vh); aspect-ratio: 2063 / 222; z-index: 0;
-  pointer-events: none; background: url("../bank/images/season/new-year/garland.png") center top / 100% 100% no-repeat; }
+/* garland.png is one swag of 8 bulbs (1116 × 336) that repeats from edge to edge: "round" fits a whole number of
+   swags, about 62vh wide each, and keeps the bulbs round. The box is as tall as the widest swag can be.
+   ::after is its light (garland-light.png, the same size): a glow that runs slowly along the bulbs */
+html.season-garland .cover::before, html.season-garland .cover::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 28vh; z-index: 0;
+  pointer-events: none; background: url("../bank/images/season/new-year/garland.png?v=20261225a") 0 0 / 62vh auto round no-repeat; }
+html.season-garland .cover::after, html.season-garland .season-garland-here::after {
+  background-image: url("../bank/images/season/new-year/garland-light.png?v=20261225a");
+  -webkit-mask: linear-gradient(90deg, #0008 0 38%, #000 50%, #0008 62% 100%) 0 0 / 300% 100%;
+  mask: linear-gradient(90deg, #0008 0 38%, #000 50%, #0008 62% 100%) 0 0 / 300% 100%;
+  animation: garland-light 10s linear infinite; }
+@keyframes garland-light { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
+@media (prefers-reduced-motion: reduce) {
+  html.season-garland .cover::after, html.season-garland .season-garland-here::after { animation: none; -webkit-mask: none; mask: none; opacity: .6; } }
 html.season-garland .cover > * { position: relative; z-index: 1; }
 .surprise-pic.fly.sleigh { height: 13vh; }
 
 /* any other place that wants the garland on top (the grade 1 apps' "Well done!" screen): class="season-garland-here" */
 html.season-garland .season-garland-here { isolation: isolate; }
-html.season-garland .season-garland-here::before { content: ""; position: absolute; left: 50%; translate: -50% 0; top: 0;
-  width: min(94%, 150vh); aspect-ratio: 2063 / 222; z-index: -1;
-  pointer-events: none; background: url("../bank/images/season/new-year/garland.png") center top / 100% 100% no-repeat; }
+html.season-garland .season-garland-here::before, html.season-garland .season-garland-here::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 28vh; z-index: -1;
+  pointer-events: none; background: url("../bank/images/season/new-year/garland.png?v=20261225a") 0 0 / 62vh auto round no-repeat; }
+/* (after the shorthand above) the "Well done!" garland gets its light too */
+html.season-garland .season-garland-here::after { background-image: url("../bank/images/season/new-year/garland-light.png?v=20261225a"); }
 
-/* grade 1 has its own garland, painted like its other pictures: one swag of 8 bulbs (1116 × 336) that repeats from edge
-   to edge; ::after is its light, a glow that runs slowly along the bulbs */
-html.season-garland.season-grade-1 .cover::before, html.season-garland.season-grade-1 .season-garland-here::before,
-html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { content: ""; position: absolute; left: 0; right: 0; top: 0;
-  width: auto; height: 28vh; aspect-ratio: auto; translate: none; pointer-events: none; background: url("../bank/grade-1/images/season/new-year/garland.webp") 0 0 / 62vh auto round no-repeat; }
-html.season-garland.season-grade-1 .cover::after { z-index: 0; }
-html.season-garland.season-grade-1 .season-garland-here::after { z-index: -1; }
-html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { background-image: url("../bank/grade-1/images/season/new-year/garland-light.webp");
-  -webkit-mask: linear-gradient(90deg, #0008 0 38%, #000 50%, #0008 62% 100%) 0 0 / 300% 100%;
-  mask: linear-gradient(90deg, #0008 0 38%, #000 50%, #0008 62% 100%) 0 0 / 300% 100%; animation: garland-light 10s linear infinite; }
-@keyframes garland-light { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } to { -webkit-mask-position: 0 0; mask-position: 0 0; } }
-@media (prefers-reduced-motion: reduce) {
-  html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { animation: none; -webkit-mask: none; mask: none; opacity: .6; } }
+/* grade 1 has its own garland, painted like its other pictures; the same size, the bulbs in the same places */
+html.season-garland.season-grade-1 .cover::before, html.season-garland.season-grade-1 .season-garland-here::before { background-image: url("../bank/grade-1/images/season/new-year/garland.webp?v=20261225a"); }
+html.season-garland.season-grade-1 .cover::after, html.season-garland.season-grade-1 .season-garland-here::after { background-image: url("../bank/grade-1/images/season/new-year/garland-light.webp?v=20261225a"); }

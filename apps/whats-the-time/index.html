@@ -27,7 +27,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: c
 .center h1 { font-size: min(8vh, 7vw); }
 .center h2 { font-size: 3.2vh; color: #6d6753; }
 .row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.5vh 1.2vw; }
-.mode { width: min(22vw, 40vh); min-width: 200px; padding: 3.5vh 1.5vw; border: .5vh solid #17150f; border-radius: 3vh; background: #fff; font-size: min(3.8vh, 2.6vw); font-weight: 900; }
+.mode { width: min(17.5vw, 40vh); min-width: 180px; padding: 3.5vh 1.5vw; border: .5vh solid #17150f; border-radius: 3vh; background: #fff; font-size: min(3.8vh, 2.1vw); font-weight: 900; }
 .mode:hover, .mode:focus-visible { background: #fbecb5; outline: none; }
 .mode b { display: block; font-size: 7vh; }
 .mode span { display: block; margin-top: 1vh; font-size: .65em; font-weight: 600; color: #6d6753; }
@@ -62,6 +62,26 @@ footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: c
 .hand button { width: 12vh; height: 9vh; border: .4vh solid currentColor; border-radius: 2vh; background: #fff; font-size: 5vh; font-weight: 900; }
 .hand button:hover { background: #fbecb5; }
 
+/* copy it: clocks for the notebook */
+.copy-page { height: 100%; max-width: 100%; object-fit: contain; }
+.four { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: repeat(4, 1fr); gap: 2vw; }
+.four > div { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.5vh; min-width: 0; min-height: 0; }
+.four svg { width: 100%; min-height: 0; flex: 0 1 auto; max-height: 50vh; }
+.four .number { display: grid; place-items: center; width: 7vh; height: 7vh; border: .5vh solid #17150f; border-radius: 50%; background: #fbecb5; font-size: 4.4vh; font-weight: 900; line-height: 1; }
+.four .sentence { font-size: min(5.4vh, 2.9vw); line-height: 1.3; height: 2.6em; text-wrap: balance; }
+.four .line { width: 90%; height: 2.6em; font-size: min(5.4vh, 2.9vw); border-bottom: .5vh dashed #b9ad8c; }
+.hidden-hand { visibility: hidden; }
+.people { display: flex; justify-content: center; align-items: flex-end; min-width: 0; min-height: 0; }
+.people img { min-width: 0; object-fit: contain; object-position: bottom; }
+.people .turned { transform: scaleX(-1); }
+.story { gap: 5vw; }
+.story .people { height: 100%; width: 44vw; gap: 1vw; }
+.story .people img { height: 100%; max-width: 48%; }
+.strip svg { max-height: 27vh; }
+.strip .people { width: 100%; height: 22vh; gap: .4vw; }
+.strip .people img { height: 100%; max-width: 50%; }
+.strip .sentence { font-size: min(3.8vh, 2vw); height: auto; min-height: 5.2em; }
+
 /* learn: one clock tells the story, Space moves it on */
 .sentence b { padding: 0 .2em; border-radius: .3em; background: #fde7a6; color: #8a5a00; }
 .sentence b.past { background: #fbe7a1; color: #8a5a00; }
@@ -83,6 +103,7 @@ footer { display: flex; flex-wrap: wrap; justify-content: center; align-items: c
   .stage { flex-direction: column; }
   .stage > svg, .cover { height: auto; width: 80%; min-height: 0; flex: 0 1 auto; max-height: 100%; }
   .choice { width: 70%; height: 30%; }
+  .four { grid-template-columns: 1fr 1fr; }
   .hands { flex-direction: row; }
   footer { padding: 0 0 6vh; }
   .btn { font-size: 2.2vh; padding: 1.2vh 4vw; }
@@ -132,6 +153,7 @@ const LEVELS = [
 ];
 const MODES = [
   { id: 'learn', icon: '📖', name: 'Learn', about: 'Half past, quarter past, quarter to' },
+  { id: 'copy', icon: '✏️', name: 'Copy it', about: 'Draw clocks in your notebook' },
   { id: 'say', icon: '🕒', name: 'Look and say', about: 'Everyone says the time', count: 10 },
   { id: 'find', icon: '🎯', name: 'Find the clock', about: 'Choose the right clock', count: 8 },
   { id: 'set', icon: '🙋', name: 'Set the clock', about: 'Pairs: one reads, one makes', count: 6 },
@@ -235,7 +257,7 @@ function showStart() {
 }
 
 function start(mode) {
-  round = { mode, times: mode.id === 'learn' ? makeLearn() : makeTimes(mode.count), i: 0, quick: false, halves: false };
+  round = { mode, times: mode.id === 'learn' ? makeLearn() : mode.id === 'copy' ? COPY : makeTimes(mode.count), i: 0, quick: false, halves: false };
   showItem();
 }
 
@@ -243,6 +265,7 @@ function move(delta) {
   const i = round.i + delta;
   if (i < 0) return;
   if (i >= round.times.length) return showFinish();
+  uiSound.next();
   round.i = i;
   showItem();
 }
@@ -251,6 +274,7 @@ function showFinish() {
   clearTimeout(timer);
   letterKey = null;
   const { mode } = round;
+  uiSound.end();
   round = null;
   const screen = el('div', 'center');
   const again = button('btn main', '🔁 Play again', () => start(mode));
@@ -280,6 +304,7 @@ function layout() {
 
 function showItem() {
   if (round.mode.id === 'learn') return ({ slide: showSlide, pastto: showPastOrTo, paint: showPaint })[round.times[round.i].kind]();
+  if (round.mode.id === 'copy') return ({ page: showCopyPage, how: showHow, story: showStory, strip: showStrip, four: showFour })[round.times[round.i].kind]();
   ({ say: showSay, find: showFind, set: showSet })[round.mode.id]();
 }
 
@@ -402,6 +427,7 @@ function showPastOrTo() {
   let open = false;
   const picks = ['to', 'past'].map(word => button('pick ' + word, word === 'to' ? '◀ to' : 'past ▶', () => {
     if (open) return;
+    uiSound[word === right ? 'right' : 'again']();
     if (word === right) reveal(); else picks[word === 'to' ? 0 : 1].classList.add('wrong');
   }));
   const draw = halves => { const c = clock(time, halves); stage.replaceChildren(picks[0], c, picks[1]); };
@@ -416,7 +442,7 @@ function showPastOrTo() {
     say.innerHTML = sentence(time).replace(/past|to/, w => `<b class="${w}">${w}</b>`);
     main.textContent = 'Next ▶';
   }
-  forward = () => (open ? move(1) : reveal());
+  forward = () => { if (open) return move(1); uiSound.open(); reveal(); };
 }
 
 // check 2 ── paint the clock: a child paints how much of the hour has gone; Check shows the hands
@@ -430,13 +456,13 @@ function showPaint() {
     face.slices.forEach((s, q) => s.classList.toggle('on', q < painted));
     message.textContent = '';
   };
-  face.slices.forEach((s, q) => s.addEventListener('click', () => { if (!done) paint(painted === q + 1 ? q : q + 1); }));
+  face.slices.forEach((s, q) => s.addEventListener('click', () => { if (!done) { uiSound.step(); paint(painted === q + 1 ? q : q + 1); } }));
   face.set(0);
   const stage = el('div', 'stage');
   stage.appendChild(face.root);
   const message = el('p', 'sentence');
   board.append(el('p', 'note', 'How much of the hour has gone? Paint it!'), el('p', 'sentence', sentence(time)), stage, message);
-  const answer = button('btn', 'Show answer', () => { paint(time.m / 15); finish(); });
+  const answer = button('btn', 'Show answer', () => { uiSound.open(); paint(time.m / 15); finish(); });
   const main = button('btn main', '✔ Check', () => forward());
   footer.append(answer, main);
   function finish() {
@@ -450,9 +476,138 @@ function showPaint() {
   }
   forward = () => {
     if (done) return move(1);
+    uiSound[painted * 15 === time.m ? 'right' : 'again']();
     if (painted * 15 === time.m) return finish();
     message.className = 'sentence bad';
     message.textContent = painted ? 'Try again!' : 'Tap the pieces of the clock.';
+  };
+}
+
+// ✏️ ── copy it: the clock with its words, one example step by step, then fixed times for the notebook.
+// The times are chosen so the two hands never lie on top of each other.
+// The story uses only words the class knows (feelings, go to school). who: pictures in bank/images/cast-new; '<' turns it round.
+const STORY = [
+  { h: 7, m: 0, who: ['sam/tired'], text: 'Sam is tired.' },
+  { h: 7, m: 30, who: ['sam/hungry'], text: 'Sam is hungry.' },
+  { h: 7, m: 45, who: ['<alice/running', 'sam/running'], text: 'They go to school. Run!' },
+  { h: 8, m: 15, who: ['sam/happy', 'alice/happy'], text: 'No school today! They’re happy!' },
+];
+const COPY = [
+  { kind: 'page', title: '✏️ Copy the clock' },
+  { kind: 'how', title: '✏️ How to draw the time', h: 4, m: 15 },
+  { kind: 'how', title: '✏️ How to draw the time', h: 5, m: 45 },
+  ...STORY.map((s, i) => ({ kind: 'story', title: `📖 A funny morning · ${i + 1}`, ...s })),
+  { kind: 'strip', title: '📖 A funny morning' },
+  { kind: 'four', title: '✏️ Look and write the time', list: [{ h: 7, m: 0 }, { h: 2, m: 30 }, { h: 11, m: 15 }, { h: 6, m: 45 }] },
+];
+const coloured = time => sentence(time).replace(/ (past|to) /, (all, w) => ` <b class="${w}">${w}</b> `);
+const hideHands = (face, ...names) => { names.forEach(n => face.querySelector('line.' + n).classList.add('hidden-hand')); return face; };
+const showHand = (face, name) => face.querySelector('line.' + name).classList.remove('hidden-hand');
+
+function showCopyPage() {
+  const { board, footer } = layout();
+  const stage = el('div', 'stage');
+  const picture = el('img', 'copy-page');
+  picture.src = '../../bank/images/unit-11/clock-to-copy.jpg';
+  picture.alt = 'A clock: the right half is past, the left half is to. 12 o’clock, 3 quarter past, 6 half past, 9 quarter to.';
+  stage.appendChild(picture);
+  board.appendChild(stage);
+  footer.appendChild(button('btn main', 'Next ▶', () => forward()));
+  forward = () => move(1);
+}
+
+// first the long hand, then the short hand
+function showHow() {
+  const { board, footer, time } = layout();
+  const face = hideHands(clock(time, true), 'minute', 'hour');
+  // the words go up, away from the short hand (4:15 and 5:45 both point down)
+  face.querySelectorAll('text[y="196"]').forEach(word => { word.setAttribute('y', 104); word.setAttribute('font-size', 30); });
+  const stage = el('div', 'stage');
+  stage.appendChild(face);
+  const say = el('p', 'sentence');
+  say.innerHTML = coloured(time);
+  const note = el('p', 'note', 'Read the time. Where is the long hand?');
+  const main = button('btn main', 'Long hand', () => forward());
+  board.append(say, stage, note);
+  footer.appendChild(main);
+  const after = time.m === 45 ? `a little before ${nextHour(time.h)}` : `a little after ${time.h}`;
+  let step = 0;
+  forward = () => {
+    step++;
+    if (step < 3) uiSound.step();
+    if (step === 1) { showHand(face, 'minute'); note.textContent = `1. The long hand is on ${time.m / 5}.`; main.textContent = 'Short hand'; }
+    else if (step === 2) { showHand(face, 'hour'); note.textContent = `2. The short hand is ${after}.`; main.textContent = 'Next ▶'; }
+    else move(1);
+  };
+}
+
+// the story: read the time, draw the clock in the notebook, then Space shows the hands
+const people = who => {
+  const box = el('div', 'people');
+  for (const name of who) {
+    const img = el('img', name[0] === '<' ? 'turned' : '');
+    img.src = `../../bank/images/cast-new/${name.replace('<', '')}.png`;
+    img.alt = '';
+    box.appendChild(img);
+  }
+  return box;
+};
+
+function showStory() {
+  const { board, footer, time } = layout();
+  const face = hideHands(clock(time), 'minute', 'hour');
+  const stage = el('div', 'stage story');
+  stage.append(people(time.who), face);
+  const say = el('p', 'sentence');
+  say.innerHTML = `${coloured(time)}<br>${time.text}`;
+  const main = button('btn main', 'Show the clock', () => forward());
+  board.append(el('p', 'note', 'Read the story. Draw the clock.'), stage, say);
+  footer.appendChild(main);
+  let open = false;
+  forward = () => {
+    if (open) return move(1);
+    open = true;
+    uiSound.open();
+    showHand(face, 'minute'); showHand(face, 'hour');
+    main.textContent = 'Next ▶';
+  };
+}
+
+// the whole story at once: to check the notebook and to read it aloud
+function showStrip() {
+  const { board, footer } = layout();
+  const grid = el('div', 'four strip');
+  for (const moment of STORY) {
+    const box = el('div'), text = el('p', 'sentence');
+    text.innerHTML = `${coloured(moment)}<br>${moment.text}`;
+    box.append(people(moment.who), clock(moment), text);
+    grid.appendChild(box);
+  }
+  board.append(el('p', 'note', 'Check your clocks. Read the story together!'), grid);
+  footer.appendChild(button('btn main', 'Next ▶', () => forward()));
+  forward = () => move(1);
+}
+
+// four fixed times: the children write the sentences; Space opens the answers one by one
+function showFour() {
+  const { board, footer, time } = layout();
+  const grid = el('div', 'four');
+  const open = time.list.map((t, i) => {
+    const text = el('p', 'line');
+    const box = el('div');
+    box.append(el('span', 'number', String(i + 1)), clock(t), text);
+    grid.appendChild(box);
+    return () => { text.className = 'sentence'; text.innerHTML = coloured(t); };
+  });
+  board.append(el('p', 'note', 'Look at the clocks. Write the time.'), grid);
+  let shown = 0;
+  const main = button('btn main', 'Show answer 1', () => forward());
+  footer.appendChild(main);
+  forward = () => {
+    if (shown === open.length) return move(1);
+    uiSound.step();
+    open[shown++]();
+    main.textContent = shown === open.length ? 'Next ▶' : `Show answer ${shown + 1}`;
   };
 }
 
@@ -491,6 +646,7 @@ function showSay() {
   forward = () => {
     if (open) return move(1);
     open = true;
+    uiSound.open();
     clearTimeout(timer);
     drawClock();
     answer.textContent = sentence(time);
@@ -540,6 +696,7 @@ function showFind() {
 
   function pick(k) {
     if (solved) return;
+    uiSound[same(cards[k].choice, time) ? 'right' : 'again']();
     if (same(cards[k].choice, time)) solve();
     else cards[k].card.classList.add('wrong');
   }
@@ -550,7 +707,7 @@ function showFind() {
     text.classList.add('good');
     main.textContent = 'Next ▶';
   }
-  forward = () => (solved ? move(1) : solve());
+  forward = () => { if (solved) return move(1); uiSound.open(); solve(); };
 }
 
 // 3 ── set the clock: one child reads, the other moves the hands
@@ -576,6 +733,7 @@ function showSet() {
     if (step !== 'make') return;
     if (key === 'h') made.h = delta > 0 ? nextHour(made.h) : prevHour(made.h);
     else made.m = (made.m + delta * 15 + 60) % 60;
+    uiSound.step();
     message.textContent = '';
     draw();
   };
@@ -603,6 +761,7 @@ function showSet() {
   };
   const answer = button('btn', 'Show answer', () => {
     Object.assign(made, time);
+    uiSound.open();
     draw();
     finish(sentence(time));
   });
@@ -613,12 +772,14 @@ function showSet() {
     if (step === 'done') return move(1);
     if (step === 'read') {
       step = 'make';
+      uiSound.next();
       stage.append(turnHands(clock(made)), controls);
       board.replaceChildren(el('p', 'note', '🕒 Clock maker: move the hands.'), stage, message);
       main.textContent = '✔ Check';
       answer.hidden = false;
       return;
     }
+    uiSound[same(made, time) ? 'right' : 'again']();
     if (same(made, time)) return finish(`Yes! ${sentence(time)} Now change places.`);
     message.className = 'sentence bad';
     message.textContent = made.m !== time.m ? 'Try again. Look at the long hand.' : 'Try again. Look at the short hand.';
@@ -646,6 +807,7 @@ document.addEventListener('mousedown', e => { if (e.button === 1 && forward) { e
 
 showStart();
 </script>
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/menu-button.js"></script>
 </body>

@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sounds</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+  .teacher .small-btn:has(.icon) { background: var(--card); }
+  .talk-chip { padding: 1.2vh 1.8vw; }
+  .snd { color: var(--sound); }
+  .dash { display: inline-block; width: .42em; height: .09em; margin: 0 .07em; background: currentColor; border-radius: 99px; opacity: .45; }
+  :root { --sound: #b5400f; }
+
+  /* the cover */
+  .cover { margin-top: 3vh; }
+  .cover .host { --host: 50vh; }
+  .cover-middle { margin-top: 6vh; gap: 2vh; }   /* clear of the New Year garland */
+  .units { display: flex; gap: .5vw; }
+  .unit { width: 3.3vw; padding: .7vh 0; font-size: min(3.2vh, 1.9vw); font-weight: 900; color: var(--muted); background: var(--card); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .unit.on { color: var(--card); background: var(--ink); border-color: var(--ink); }
+  .cover-sounds { display: flex; align-items: center; justify-content: center; gap: 1.2vw; min-height: 15vh; font-weight: 900; line-height: 1; }
+  .cover-sounds span { padding: 1.4vh 1.5vw 2vh; font-size: min(9vh, 5vw); color: var(--sound); background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .cover-sounds span:nth-child(2n) { border-radius: var(--hand-2); }
+  .cover-sounds.many { gap: .7vw; }
+  .cover-sounds.many span { padding: 1.2vh .9vw 1.6vh; font-size: min(6vh, 3vw); }
+  .cover .chapters { gap: 1.1vw; }
+  .cover .chapter { width: 14.4vw; justify-content: space-between; }
+  .cover .chapter span { font-size: min(3.3vh, 1.75vw); line-height: 1.1; }
+  .cover .chapter small { font-size: min(2.2vh, 1.2vw); }
+  .cover .chapter .icon { height: 10vh; }
+
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 5vh; }
+  .hint { font-size: 3vh; font-weight: 800; color: var(--muted); }
+  footer .hint { min-width: 24vw; }
+  footer .splash-buttons { align-items: center; }
+
+  /* Listen and say: a column for every sound */
+  .columns { flex: 1; min-height: 0; width: 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 24vw); justify-content: center; gap: 2vw; padding: 1vh 2vw; }
+  .column { display: flex; flex-direction: column; gap: 1.4vh; min-width: 0; min-height: 0; }
+  .column h3 { padding: 1vh 0 1.8vh; text-align: center; font-size: min(10vh, 6vw); line-height: 1; font-weight: 900; color: var(--sound); }
+  .word { flex: 0 1 11vh; min-height: 0; width: 100%; font-size: min(6vh, 3.2vw); line-height: 1; font-weight: 900; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .5vh 0 var(--ink-soft); }
+  .word:nth-child(2n) { border-radius: var(--hand-2); }
+  .word.lit { background: var(--pale); outline: .8vh solid var(--accent); outline-offset: .1vh; }
+
+  /* Same or different?: two things to hear, then two thumbs */
+  .ears { display: flex; align-items: center; justify-content: center; gap: 3vw; }
+  .ear { width: 32vw; height: 25vh; display: flex; align-items: center; justify-content: center; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); font-size: min(12vh, 6.6vw); font-weight: 900; line-height: 1; }
+  .ear:nth-child(n + 2) { border-radius: var(--hand-2); }
+  .ear .icon { height: 15vh; margin: 0; }
+  .ear.now, .ear-one.now { background: var(--pale); outline: .8vh solid var(--accent); outline-offset: .1vh; }
+  .equals { width: 6vw; text-align: center; font-size: 12vh; font-weight: 900; line-height: 1; color: var(--muted); }
+  .choices { display: flex; justify-content: center; gap: 2vw; }
+  .choice { background: var(--card); box-shadow: .3vh .6vh 0 var(--ink-soft); font-weight: 900; }
+  .choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
+  .choice.wrong, .solved .choice:not(.right) { opacity: .35; }
+  .thumbs { gap: 5vw; }
+  .thumbs .choice { display: flex; align-items: center; gap: 1.6vw; padding: 1.4vh 2.6vw 1.4vh 2vw; font-size: min(6vh, 3.4vw); }
+  .thumb { width: 11vh; height: 11vh; }
+  .thumb path { fill: #f6c457; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .thumb.down { transform: scaleY(-1); }
+
+  /* Which sound?: one word to hear, a numbered card for every sound */
+  .answer { height: 27vh; display: flex; align-items: center; justify-content: center; gap: 2.4vw; }
+  .answer img { height: 100%; max-width: 26vw; padding: 1vh; object-fit: contain; background: #fff; border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .answer b.big { font-size: min(15vh, 8.4vw); line-height: 1; font-weight: 900; }
+  .ear-one { display: grid; place-items: center; width: 24vh; height: 24vh; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: 50%; box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .ear-one .icon { height: 14vh; margin: 0; }
+  .sounds .choice { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; width: 21vw; padding: 3vh 1vw 2.4vh; font-size: min(14vh, 7.4vw); line-height: 1; }
+  .sounds .choice small { font-size: min(4.4vh, 2.5vw); font-weight: 900; color: var(--muted); }
+  .sounds.many { gap: 1.8vw; }
+  .sounds.many .choice { width: 16vw; }
+
+  /* Build the word: the empty places, then the tiles */
+  .places { height: 27vh; display: flex; align-items: center; justify-content: center; gap: 1.4vw; }
+  .place { min-width: 12vw; height: 19vh; display: grid; place-items: center; padding: 0 1.4vw 1vh; font-size: min(13vh, 7vw); font-weight: 900; line-height: 1; background: rgba(255, 255, 255, .5); border: .5vh dashed var(--ink-soft); border-radius: var(--hand); }
+  .place.full { background: var(--card); border: var(--line-w) solid var(--ink); }
+  .place.next { border-color: var(--ink); }
+  .letter-row { display: flex; justify-content: center; gap: 1.8vw; min-height: 17vh; }
+  .letters { min-width: 9.6vw; height: 16vh; padding: 0 1.4vw 1vh; font-size: min(9.6vh, 5.4vw); font-weight: 900; line-height: 1; background: var(--pale); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .8vh 0 var(--deep); }
+  .letters:nth-child(2n) { border-radius: var(--hand-2); }
+  .letters.used { visibility: hidden; }
+  .letters.no { animation: letters-no .4s ease-in-out; }
+  @keyframes letters-no { 20%, 60% { transform: translateX(-1vw); } 40%, 80% { transform: translateX(1vw); } }
+
+  /* the end of a game: its words once more */
+  .again-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh 1.2vw; max-width: 84vw; }
+  .again-words .word { flex: none; width: auto; min-width: 11vw; padding: 1.4vh 1.6vw 2vh; font-size: min(6.4vh, 3.6vw); }
+  .splash .say-them { font-size: 4vh; font-weight: 900; color: var(--muted); }
+
+  @media (prefers-reduced-motion: reduce) { .letters.no { animation: none; } }
+</style>
+<link rel="stylesheet" href="../../shared/picture-book.css">
+<link rel="stylesheet" href="../../shared/unit-tasks.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="data.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/recorded-voice.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
+<script>const TASK_ACTS = {};   // shared/unit-fingers.js adds its ✋ button here</script>
+<script src="../../shared/unit-fingers.js"></script>
+<script>
+// Sounds: a five-minute warm-up for the ears, for every unit of the book. The words are in data.js.
+//  · Listen and say: a column of words for every sound. Space says the next word, the class repeats; a click says any word.
+//  · Same or different?: two words, only heard. "3, 2, 1, Show!" and everybody shows a thumb: up = same, down = different.
+//  · Which sound?: one word, only heard. Everybody shows the number of its sound with their fingers.
+//  · Build the word: one word, only heard. The children write it, then the tiles make it: a click on a tile,
+//    or Space for the next part.
+// The words are written only after the answer. Space goes on, L says it again, 1–5 choose an answer, Backspace = the cover.
+// The class counts with shared/unit-fingers.js (the ✋ Fingers button switches the count off: Space shows the answer at once).
+// index.html?unit=4 opens Unit 4; without it the last unit comes back.
+
+const ROOT = '../../';
+const UNIT_KEY = 'sounds_unit';
+const ROUND = 8, BUILD_ROUND = 6;     // questions in a round
+const WORD_GAP = 450;                 // ms between the two words of a pair
+const GAMES = {
+  say:   { name: 'Listen and say',     small: 'all together',     icon: 'words' },
+  same:  { name: 'Same or different?', small: 'thumbs up, down',  icon: 'pairs' },
+  which: { name: 'Which sound?',       small: 'show fingers',     icon: 'listen' },
+  build: { name: 'Build the word',     small: 'listen and write', icon: 'practice' },
+};
+const nextGame = game => Object.keys(GAMES)[Object.keys(GAMES).indexOf(game) + 1];
+
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const words = text => text.trim().split(/\s+/);
+
+// ── THE UNIT ───────────────────────────────────────────────────
+const UNITS = Object.keys(SOUND_UNITS).map(Number);
+function firstUnit() {
+  const asked = Number(new URLSearchParams(location.search).get('unit'));
+  if (UNITS.includes(asked)) return asked;
+  try { const last = Number(localStorage.getItem(UNIT_KEY)); if (UNITS.includes(last)) return last; } catch (e) { /* private window */ }
+  return UNITS[0];
+}
+let unit = firstUnit();
+const lesson = () => SOUND_UNITS[unit];
+function useUnit(n) {
+  if (!UNITS.includes(n)) return;
+  unit = n;
+  try { localStorage.setItem(UNIT_KEY, n); } catch (e) { /* lasts until reload */ }
+  render();
+}
+
+// ── WORDS ON THE SCREEN ────────────────────────────────────────
+// '[gr]ass': the letters of the sound are coloured
+const plain = w => w.replace(/[[\]]/g, '');
+const wordHtml = w => esc(w).replace(/\[([^\]]*)\]/g, '<span class="snd">$1</span>');
+const soundHtml = s => (s.includes('_') ? s.split('_').map(esc).join('<i class="dash"></i>') : esc(s));
+const picHtml = w => (SOUND_PICS[plain(w)] ? `<img src="${ROOT}${SOUND_PICS[plain(w)]}" alt="" onerror="this.remove()">` : '');
+
+// two words with one sound between them: marks the letters that differ, whole letter pairs (sh, ng) at a time
+const lettersOf = w => w.match(/sh|ch|th|ng|nk|ck|wh|ph|ee|ss|ll|./g);
+function markPair(a, b) {
+  if (a === b || (a + b).includes('[')) return [a, b];
+  const x = lettersOf(a), y = lettersOf(b), shorter = Math.min(x.length, y.length);
+  let start = 0, end = 0;
+  while (start < shorter && x[start] === y[start]) start++;
+  while (end < shorter - start && x[x.length - 1 - end] === y[y.length - 1 - end]) end++;
+  const marked = l => `${l.slice(0, start).join('')}[${l.slice(start, l.length - end).join('')}]${l.slice(l.length - end).join('')}`.replace('[]', '');
+  return [marked(x), marked(y)];
+}
+
+// ── THE VOICE ──────────────────────────────────────────────────
+// sayWords, hush, loadEarly: shared/recorded-voice.js
+const light = (selector, k) => app.querySelectorAll(selector).forEach((el, i) => el.classList.toggle('now', i === k));
+// the item's words, as often as the class likes
+function hear(wait = 0) {
+  const item = now();
+  if (item) sayWords(item.say, k => light('.ear, .ear-one', k), wait, WORD_GAP);
+}
+// a new question: a soft note first ("ears ready"; it also wakes up speakers that sleep), then the words
+function ask() {
+  uiSound.listen();
+  hear(550);
+}
+
+// ── THE ROUNDS ─────────────────────────────────────────────────
+const columnsOf = set => Object.entries(set).map(([sound, text]) => ({ sound, words: words(text) }));
+
+function makeSame() {
+  const same = shuffle([true, true, true, true, false, false, false, false].map((s, k) => (k === 3 ? Math.random() < .5 : s)));   // 3 or 4 the same
+  return shuffle(words(lesson().pairs)).slice(0, ROUND).map((pair, k) => {
+    const [a, b] = shuffle(markPair(...pair.split('-')));
+    const two = same[k] ? [plain(a), plain(a)] : [a, b];
+    return { choices: ['Same', 'Different'], answer: same[k] ? 0 : 1, two, say: two.map(plain), words: same[k] ? [two[0]] : two };
+  });
+}
+
+// every sound of the set comes at least once when there is room; the example word is never asked
+function makeWhich() {
+  const sets = shuffle(lesson().sets).slice(0, 2), each = ROUND / sets.length;
+  return sets.flatMap(set => {
+    const columns = columnsOf(set);
+    const askable = columns.map((c, answer) => shuffle(c.words.slice(1)).map(word => ({ word, answer })));
+    const sure = shuffle(askable.map(list => list[0])).slice(0, each);
+    const more = shuffle(askable.flatMap(list => list.slice(1))).slice(0, each - sure.length);
+    return shuffle([...sure, ...more]).map(({ word, answer }) => ({ choices: columns.map(c => c.sound), examples: columns.map(c => c.words[0]),
+      answer, word, say: [plain(word)], words: [word] }));
+  });
+}
+
+// the tiles: the parts, and two parts that are easy to mix up with them (the unit's own sound first)
+const soundsLike = p => ({ ck: 'k', c: 'k', ss: 's', ll: 'l', ph: 'f', J: 'j' }[p] || p);
+function makeBuild() {
+  const ofUnit = lesson().sets.flatMap(Object.keys).flatMap(s => s.split('_')[0]);
+  return shuffle(words(lesson().build)).slice(0, BUILD_ROUND).map(text => {
+    const parts = text.split('-'), used = parts.map(soundsLike);
+    const magic = parts.length === 4 && parts[3] === 'e';
+    const spots = parts.slice(0, magic ? 3 : parts.length);
+    const main = Math.max(0, spots.findIndex(p => ofUnit.includes(p)));
+    const extra = [];
+    for (const spot of [main, ...shuffle(spots.map((_, k) => k).filter(k => k !== main))]) {
+      if (extra.length === 2) break;
+      const wrong = shuffle(words(MIX_UPS[spots[spot]])).find(p => !used.includes(soundsLike(p)) && !extra.includes(p));
+      if (wrong) extra.push(wrong);
+    }
+    const coloured = magic ? [1, 3] : [main];
+    const word = parts.map((p, k) => (coloured.includes(k) ? `[${p}]` : p)).join('');
+    return { parts, tiles: shuffle([...parts, ...extra]), word, say: [plain(word)], words: [word] };
+  });
+}
+
+// ── STATE ──────────────────────────────────────────────────────
+// fingers, tried, asked: what shared/unit-fingers.js looks at
+let state = { screen: 'cover' };
+const now = () => state.items?.[state.i];
+const freshItem = () => Object.assign(state, { fingers: '', tried: [], asked: false, solved: false, placed: 0 });
+
+// every word the games of this unit can say
+const unitWords = () => [...lesson().sets.flatMap(columnsOf).flatMap(c => c.words), ...words(lesson().pairs).flatMap(p => p.split('-')),
+  ...words(lesson().build).map(w => w.replace(/-/g, ''))].map(plain);
+
+function start(game) {
+  loadEarly(unitWords());
+  if (game === 'say') state = { screen: 'say', page: 0, lit: -1 };
+  else {
+    state = { screen: game, i: 0, items: { same: makeSame, which: makeWhich, build: makeBuild }[game]() };
+    freshItem();
+  }
+  render();
+  if (game !== 'say') ask();
+}
+function toCover() { hush(); state = { screen: 'cover' }; render(); }
+
+function goOn() {
+  surpriseMaybe();
+  if (state.i + 1 < state.items.length) {
+    state.i++;
+    freshItem();
+    render();
+    return ask();
+  }
+  const seen = new Set();
+  const list = state.items.flatMap(item => item.words).filter(w => !seen.has(plain(w)) && seen.add(plain(w)));
+  hush();
+  state = { screen: 'end', game: state.screen, words: list, lit: -1 };
+  render();
+  cheer({ big: true });
+}
+function solve() {
+  state.solved = true;
+  state.fingers = state.fingers && 'show';
+  render();
+  cheer({ praiseBeside: state.screen === 'build' ? '.places-done' : state.screen === 'same' ? '.ears' : '.answer' });
+  hear(500);
+}
+function choose(k) {
+  const item = now();
+  if (!item?.choices || state.solved || k >= item.choices.length || state.tried.includes(k)) return;
+  if (k === item.answer) return solve();
+  state.tried.push(k);       // a wrong answer: a soft knock, and the word once more
+  uiSound.again();
+  render();
+  hear(600);
+}
+// a tile goes to the next place; from: where it was on the screen
+function place(k) {
+  const item = now();
+  if (state.solved || usedTiles().includes(k)) return;
+  const tile = app.querySelector(`.letters[data-k="${k}"]`);
+  if (item.tiles[k] !== item.parts[state.placed]) { uiSound.again(); return motionPlay(tile, 'no'); }
+  const from = tile.getBoundingClientRect();
+  usedTiles().push(k);
+  state.placed++;
+  if (state.placed === item.parts.length) return solve();
+  render();
+  uiSound.step();
+  motionFly(app.querySelectorAll('.place')[state.placed - 1], from);
+}
+const usedTiles = () => ((state.usedTiles ||= {})[state.i] ||= []);
+const nextTile = () => now().tiles.findIndex((t, k) => t === now().parts[state.placed] && !usedTiles().includes(k));
+
+// Listen and say
+const pages = () => lesson().sets.map(columnsOf);
+const pageWords = () => pages()[state.page].flatMap(c => c.words);
+function sayOne(k) {
+  state.lit = k;
+  render();
+  sayWords([plain((state.screen === 'end' ? state.words : pageWords())[k])]);
+}
+function sayNext() {
+  if (state.lit + 1 < pageWords().length) return sayOne(state.lit + 1);
+  if (state.page + 1 < pages().length) { Object.assign(state, { page: state.page + 1, lit: -1 }); return render(); }
+  start(nextGame('say'));
+}
+function sayBack() {
+  if (state.lit > 0) return sayOne(state.lit - 1);
+  if (state.page > 0) { state.page--; state.lit = -1; render(); }
+}
+
+// Space, Enter, →
+function forward() {
+  const { screen } = state;
+  if (screen === 'cover') return start('say');
+  if (screen === 'say') return sayNext();
+  if (screen === 'end') return nextGame(state.game) ? start(nextGame(state.game)) : toCover();
+  if (state.solved) return goOn();
+  if (screen === 'build') return place(nextTile());
+  if (stepFingers(now())) return;
+  solve();
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+const coverButton = '<button class="back" data-act="cover">◀ Back</button>';
+const listenButton = `<button class="small-btn" data-act="listen" title="L: listen again">${icon('listen')} Listen</button>`;
+const THUMB = 'M8 29h12v28H8z M24 30 L33 8 C38 8 41.5 12 40.5 17 L38.5 26 H51.5 C55.5 26 57.8 29 57 32.5 L53 50.5 C52.2 54.1 49.8 56 46.2 56 H24 z';
+const thumb = way => `<svg class="thumb ${way}" viewBox="0 0 64 64" aria-hidden="true"><path d="${THUMB}"/></svg>`;
+const head = (extra = '') => `<header>${where(GAMES[state.screen].name, extra)}</header>`;
+const gameHead = () => `${head(bookmark(state.i + 1, state.items.length))}
+  ${teacherBar(`${now().choices ? fingerSwitch(now()) : ''}${listenButton}${coverButton}`)}`;
+const goText = () => (state.solved ? (state.i + 1 < state.items.length ? 'Next ▶' : 'Finish ▶')
+  : state.screen === 'build' ? 'Next part ▶' : hasFingers(now()) && !state.fingers ? '3, 2, 1 ▶' : 'Answer ▶');
+const gameFoot = hint => `<footer><span class="hint">${state.solved ? '' : hint}</span>${fingerBanner()}${nextButton(goText())}</footer>`;
+const choiceClass = (item, k) => (state.solved && k === item.answer ? 'right' : state.tried.includes(k) ? 'wrong' : '');
+
+function renderCover() {
+  const sounds = lesson().sets.flatMap(Object.keys);
+  const chapters = Object.entries(GAMES).map(([id, g]) => `<button class="chapter ${id === 'say' ? 'main' : ''}" data-act="start" data-game="${id}">${icon(g.icon)}<span>${g.name}</span><small>${g.small}</small></button>`);
+  app.innerHTML = `
+    <div class="cover">
+      <img class="host" src="${ROOT}bank/images/cast/sam.png" alt="Sam">
+      <div class="cover-middle">
+        <h1 class="cover-title">Sounds</h1>
+        <nav class="units" aria-label="Unit">${UNITS.map(n => `<button class="unit ${n === unit ? 'on' : ''}" data-act="unit" data-n="${n}" aria-pressed="${n === unit}" title="Unit ${n}: ${SOUND_UNITS[n].name}">${n}</button>`).join('')}</nav>
+        <div class="cover-sounds ${sounds.length > 5 ? 'many' : ''}">${sounds.map(s => `<span>${soundHtml(s)}</span>`).join('')}</div>
+        <nav class="chapters">${chapters.join('')}</nav>
+      </div>
+      <img class="host" src="${ROOT}bank/images/cast/alice.png" alt="Alice">
+    </div>`;
+}
+
+function renderSay() {
+  let k = 0;
+  const all = pages(), last = state.lit + 1 >= pageWords().length;
+  const columns = all[state.page].map(c => `<div class="column"><h3>${soundHtml(c.sound)}</h3>${c.words.map(w => {
+    const n = k++;
+    return `<button class="word ${n === state.lit ? 'lit' : ''}" data-act="word" data-k="${n}">${wordHtml(w)}</button>`;
+  }).join('')}</div>`).join('');
+  const go = !last ? 'Next word ▶' : state.page + 1 < all.length ? 'More sounds ▶' : `${GAMES.same.name} ▶`;
+  app.innerHTML = `${head(all.length > 1 ? bookmark(state.page + 1, all.length) : '')}${teacherBar(`${listenButton}${coverButton}`)}
+    <section class="columns">${columns}</section>
+    <footer><span class="hint">Listen. Say it together.</span>${nextButton(go)}</footer>`;
+}
+
+function renderSame() {
+  const item = now();
+  const ear = k => `<button class="ear" data-act="listen">${state.solved ? `<span>${wordHtml(item.two[k])}</span>` : icon('listen')}</button>`;
+  app.innerHTML = `${gameHead()}
+    <section class="stage ${state.solved ? 'solved' : ''}">
+      <div class="ears">${ear(0)}<span class="equals">${state.solved ? (item.answer === 0 ? '=' : '≠') : ''}</span>${ear(1)}</div>
+      <div class="choices thumbs">${item.choices.map((c, k) => `<button class="choice ${choiceClass(item, k)}" data-act="choose" data-k="${k}">${thumb(k ? 'down' : 'up')}${c}</button>`).join('')}</div>
+    </section>${gameFoot('Listen to the two words.')}`;
+}
+
+function renderWhich() {
+  const item = now();
+  app.innerHTML = `${gameHead()}
+    <section class="stage ${state.solved ? 'solved' : ''}">
+      <div class="answer">${state.solved ? `${picHtml(item.word)}<b class="big">${wordHtml(item.word)}</b>` : `<button class="ear-one" data-act="listen" aria-label="Listen again">${icon('listen')}</button>`}</div>
+      <div class="choices sounds ${item.choices.length > 4 ? 'many' : ''}">${item.choices.map((c, k) => `<button class="choice ${choiceClass(item, k)}" data-act="choose" data-k="${k}">${fingerHtml(item, k)}<span>${soundHtml(c)}</span><small>${wordHtml(item.examples[k])}</small></button>`).join('')}</div>
+    </section>${gameFoot('Listen. Which sound is in the word?')}`;
+}
+
+function renderBuild() {
+  const item = now(), used = usedTiles();
+  const places = item.parts.map((p, k) => `<span class="place ${k < state.placed ? 'full' : k === state.placed ? 'next' : ''}">${k < state.placed ? esc(p) : ''}</span>`).join('');
+  app.innerHTML = `${gameHead()}
+    <section class="stage ${state.solved ? 'solved' : ''}">
+      ${state.solved ? `<div class="answer places-done">${picHtml(item.word)}<b class="big">${wordHtml(item.word)}</b></div>` : `<div class="places">${places}</div>`}
+      <div class="letter-row">${state.solved ? '' : item.tiles.map((t, k) => `<button class="letters ${used.includes(k) ? 'used' : ''}" data-act="place" data-k="${k}">${esc(t)}</button>`).join('')}</div>
+    </section>${gameFoot('Listen and write. Then build it.')}`;
+}
+
+function renderEnd() {
+  const next = nextGame(state.game);
+  app.innerHTML = `${teacherBar(coverButton)}
+    <div class="splash"><h1 class="season-garland-here">Well done!</h1>
+      <p class="say-them">Say them all!</p>
+      <div class="again-words">${state.words.map((w, k) => `<button class="word ${k === state.lit ? 'lit' : ''}" data-act="word" data-k="${k}">${wordHtml(w)}</button>`).join('')}</div>
+    </div>
+    <footer><button class="back" data-act="start" data-game="${state.game}">↺ Again</button>${nextButton(next ? `${GAMES[next].name} ▶` : 'Finish ▶')}</footer>`;
+}
+
+const SCREENS = { cover: renderCover, say: renderSay, same: renderSame, which: renderWhich, build: renderBuild, end: renderEnd };
+function render() {
+  sameScreen([state.screen, state.i, state.page, state.solved, state.screen === 'cover' && unit]);
+  document.body.classList.toggle('in-game', state.screen !== 'cover');
+  drawFingers();
+  SCREENS[state.screen]();
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+function listen() {
+  if (['say', 'end'].includes(state.screen)) return state.lit >= 0 ? sayOne(state.lit) : null;
+  hear();
+}
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const { act, k, n, game } = el.dataset;
+  el.blur();
+  if (act === 'unit') return useUnit(Number(n));
+  if (act === 'word') return sayOne(Number(k));
+  if (act === 'listen') return listen();
+  if (act === 'place') return place(Number(k));
+  if (TASK_ACTS[act]) return TASK_ACTS[act]();
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'start') start(game);
+  else if (act === 'choose') choose(Number(k));
+  else if (act === 'cover') toCover();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const cover = state.screen === 'cover';
+  if (e.code === 'KeyL' && !cover) return listen();
+  if (/^[1-9]$/.test(e.key) && now()) return tooSoon() ? null : choose(Number(e.key) - 1);
+  if (cover && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); return useUnit(unit + (e.key === 'ArrowRight' ? 1 : -1)); }
+  if (state.screen === 'say' && e.key === 'ArrowLeft') { e.preventDefault(); return tooSoon() ? null : sayBack(); }
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat || tooSoon()) return;
+  if (ahead) forward(); else if (!cover) toCover();
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+cheerPictures(() => Object.values(SOUND_PICS).map(src => ROOT + src));
+render();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

@@ -10,6 +10,8 @@
 // circle says "Auto" (saved in localStorage 'studentPicker_auto'); turned off, the circle still picks on a click or R.
 // An app that shows the student itself listens for 'studentpicker:picked' (detail: the number, when it lands) and
 // 'studentpicker:closed' (the big number has gone); studentPicker.count() gives { picked, total }, reset() starts again.
+// data-classes (with shared/classes.js before it): the class that is here now and its absent children. Beside the circle
+// stands one button with the class; it opens the window with everything else (absent, start again, Auto).
 (() => {
   const script = document.currentScript;
   let FIRST = Number(script.dataset.first) || 15;
@@ -52,6 +54,9 @@
     font: 800 12px system-ui, sans-serif; cursor: pointer; }
   .sp-auto.off { background: #fff; color: #7a6a58; border-color: #ead9bd; text-decoration: line-through; }
   .sp-left { font: 700 12px system-ui, sans-serif; color: #7a6a58; }
+  .sp-class { display: grid; justify-items: start; min-height: 44px; padding: .2em .9em; border: 3px solid #2b2118; border-radius: 1em; background: #fff; color: #2b2118; cursor: pointer;
+    font: 900 clamp(15px, 2.4vh, 26px)/1.15 "Nunito", "Arial Rounded MT Bold", system-ui, sans-serif; }
+  .sp-class:hover { background: #fdf0cf; } .sp-class .sp-left { font: inherit; font-weight: 700; color: #64533f; }
   .sp-overlay { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; background: rgba(43, 33, 24, .35); }
   .sp-overlay.show { display: grid; }
   .sp-big { display: grid; place-items: center; width: min(56vh, 70vw); aspect-ratio: 1; border-radius: 50%;
@@ -64,7 +69,9 @@
 
   const corner = document.createElement('div');
   corner.className = 'sp-corner';
-  corner.innerHTML = '<span class="sp-left"></span><button type="button" class="sp-reset" title="Start again (new class)">↺</button><button type="button" class="sp-circle" title="Pick a student (R)">🎲</button><button type="button" class="sp-auto" title="Pick a student by itself on each new question"></button>';
+  const withClasses = 'classes' in script.dataset && window.Classes;
+  corner.innerHTML = withClasses ? '<button type="button" class="sp-circle" title="Choose a student (R)">🎲</button><button type="button" class="sp-class" title="The class, and who is absent"><b></b><span class="sp-left"></span></button>'
+    : '<span class="sp-left"></span><button type="button" class="sp-reset" title="Start again (new class)">↺</button><button type="button" class="sp-circle" title="Pick a student (R)">🎲</button><button type="button" class="sp-auto" title="Pick a student by itself on each new question"></button>';
   const overlay = document.createElement('div');
   overlay.className = 'sp-overlay';
   overlay.innerHTML = '<div class="sp-big"></div>';
@@ -79,7 +86,8 @@
     circle.textContent = last || '🎲';
     circle.style.color = last ? colour(last) : '';
     circle.style.borderColor = last ? colour(last) : '';
-    leftText.textContent = picked.length ? `${Math.max(0, TOTAL - away.length - picked.length)} left` : '';
+    const left = Math.max(0, TOTAL - away.length - picked.length);
+    leftText.textContent = withClasses ? (picked.length ? `${left} left` : `${TOTAL - away.length} here`) : picked.length ? `${left} left` : '';
   }
   showCorner();
 
@@ -107,7 +115,7 @@
       big.style.setProperty('--sp-c', colour(result));
       void big.offsetWidth;
       big.classList.add('land');
-      sound('ding');
+      sound('student');
       showCorner();
       rolling = false;
       document.dispatchEvent(new CustomEvent('studentpicker:picked', { detail: result }));
@@ -132,36 +140,43 @@
   const count = () => ({ picked: picked.length, total: Math.max(0, TOTAL - away.length) });
 
   circle.addEventListener('click', e => { e.stopPropagation(); circle.blur(); pick(); });
-  corner.querySelector('.sp-reset').addEventListener('click', e => {
-    e.stopPropagation();
-    e.currentTarget.blur();
-    reset();
-    sound('click');
-  });
-  // the switch: does a new question pick a student by itself?
-  const autoBtn = corner.querySelector('.sp-auto');
   let auto = true;
   try { auto = localStorage.getItem('studentPicker_auto') !== 'off'; } catch (e) { /* private window */ }
-  const showAuto = () => {
+  // the switch: does a new question pick a student by itself?
+  function setAuto(on) {
+    auto = on;
+    try { localStorage.setItem('studentPicker_auto', auto ? 'on' : 'off'); } catch (err) { /* ignore */ }
+    showAuto();
+    document.dispatchEvent(new CustomEvent('studentpicker:auto'));
+  }
+  const autoBtn = corner.querySelector('.sp-auto');
+  function showAuto() {
+    if (!autoBtn) return;
     autoBtn.textContent = 'Auto';
     autoBtn.classList.toggle('off', !auto);
     autoBtn.setAttribute('aria-pressed', String(auto));
     autoBtn.title = auto ? 'Auto pick is ON: a new question picks a student. Click to turn off.' : 'Auto pick is OFF: click the circle or press R to pick. Click to turn on.';
-  };
+  }
   showAuto();
-  autoBtn.addEventListener('click', e => {
+  autoBtn?.addEventListener('click', e => { e.stopPropagation(); autoBtn.blur(); setAuto(!auto); sound('button'); });
+  corner.querySelector('.sp-reset')?.addEventListener('click', e => {
     e.stopPropagation();
-    autoBtn.blur();
-    auto = !auto;
-    try { localStorage.setItem('studentPicker_auto', auto ? 'on' : 'off'); } catch (err) { /* ignore */ }
-    showAuto();
-    sound('click');
+    e.currentTarget.blur();
+    reset();
+    sound('button');
+  });
+  corner.querySelector('.sp-class')?.addEventListener('click', e => {
+    e.stopPropagation();
+    e.currentTarget.blur();
+    sound('button');
+    Classes.open({ again: reset, auto: () => auto, setAuto });
   });
   // picks only while the switch is on; tells the app whether it did
   const autoPick = () => { if (!auto || corner.style.display === 'none') return false; pick(); return true; };
   overlay.addEventListener('click', e => { e.stopPropagation(); close(); });
   // while the big number is open, keys only close it and never reach the app
   document.addEventListener('keydown', e => {
+    if (document.querySelector('dialog[open]')) return;   // a window of the app is open: the keys belong to it
     if (isOpen()) { e.preventDefault(); e.stopImmediatePropagation(); if (e.key !== 'r' && e.key !== 'R') close(); return; }
     if (corner.style.display === 'none') return;
     if ((e.key === 'r' || e.key === 'R') && !e.metaKey && !e.ctrlKey && !e.altKey) { e.preventDefault(); e.stopImmediatePropagation(); pick(); }
@@ -180,5 +195,16 @@
     showCorner();
   }
 
-  window.studentPicker = { pick, autoPick, isOpen, show, setClass, count, reset };
+  if (withClasses) {
+    const fromList = () => {
+      const c = Classes.current();
+      corner.querySelector('.sp-class b').textContent = c.name;
+      setClass({ name: c.id, boys: c.boys, total: c.total, absent: [...Classes.absent()] });
+    };
+    fromList();
+    document.addEventListener('classes:changed', fromList);
+  }
+  const isAuto = () => auto && corner.style.display !== 'none';
+
+  window.studentPicker = { pick, autoPick, isAuto, isOpen, show, setClass, count, reset };
 })();

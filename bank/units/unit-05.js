@@ -14,11 +14,11 @@ addUnit({
       { en: "music", image: "bank/images/unit-05/music.jpg" },
     ] },
     { name: "School rooms", from: "Dictation", words: [
-      { en: "playground", image: "bank/images/unit-05/playground.jpg" },
-      { en: "sports field", image: "bank/images/unit-05/sports-field.jpg" },
-      { en: "art room", image: "bank/images/unit-05/art-room.jpg" },
-      { en: "computer room", image: "bank/images/unit-05/computer-room.jpg" },
-      { en: "gym", image: "bank/images/unit-05/gym.jpg" },
+      { en: "playground", image: "bank/images/unit-05/playground.webp" },
+      { en: "sports field", image: "bank/images/unit-05/sports-field.webp" },
+      { en: "art room", image: "bank/images/unit-05/art-room.webp" },
+      { en: "computer room", image: "bank/images/unit-05/computer-room.webp" },
+      { en: "gym", image: "bank/images/unit-05/gym.webp" },
     ] },
   ],
   // speaking questions with model answers

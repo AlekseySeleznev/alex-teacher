@@ -1,0 +1,83 @@
+/* The tasks of shared/unit-scenes.js. Link after unit-tasks.css. */
+.exercise.onstage .choices .choice:not(.pic) { min-width: 15vw; padding: 1.4vh 2vw; font-size: min(5.6vh, 3.4vw); }
+.exercise > .sc { flex: 1; }
+.exercise.onstage .lines .say { padding-block: .8vh; }
+
+/* numbered places on the stage */
+.sc-spot { position: absolute; z-index: 12; translate: -50% 0; padding: 0; background: transparent; border: max(2px, .5vh) dashed transparent; border-radius: 2.4vh; }
+.sc-spot b, .sc-look { font-weight: 900; line-height: 1; color: #fffdf7; background: #3b2a1e; border-radius: 50%; }
+.sc-spot b { position: absolute; left: 50%; top: 0; translate: -50% -60%; width: 7vh; height: 7vh; display: grid; place-items: center; font-size: 4.8vh; border: .4vh solid #fffdf7; }
+.sc-spot.empty { border-color: #3b2a1e; background: rgba(255, 253, 247, .55); }
+.sc-spot.empty b { top: 50%; translate: -50% -50%; }
+.sc-spot.back { z-index: 2; background: rgba(255, 253, 247, .8); }
+.sc-spot.empty.back b { top: 4%; translate: -50% 0; }
+.sc-spot:hover { border-color: #3b2a1e; }
+.sc-spot.wrong { opacity: .3; }
+.sc-spot.right { border: .7vh solid var(--ok); background: rgba(47, 125, 50, .1); }
+.sc-spot.right b { background: var(--ok); }
+.solved .sc-spot.empty.right { background: none; border-color: transparent; }
+.solved .sc-spot.empty.right b { top: 0; translate: -50% -115%; }
+.solved .sc-spot:not(.right) { visibility: hidden; }
+.exercise.spot .hear { width: 11vh; height: 10vh; } .exercise.spot .hear .icon { height: 6vh; }
+.exercise.spot .hear-row { padding: 0 8vw 0 0; }
+
+/* the secret */
+.secret-who { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3vh; }
+.secret-who img { height: 34vh; } .secret-who .say { flex: 0 0 auto; text-align: center; font-size: min(6.4vh, 3.8vw); }
+.secret-ask { display: flex; align-items: center; justify-content: center; gap: 2vw; }
+.secret-ask .say { flex: 0 1 auto; text-align: center; }
+.secret-answers { display: grid; grid-template-columns: auto auto; align-items: center; gap: .6vh .8vw; font-size: min(4.4vh, 2.5vw); }
+.secret-answers .mark { position: static; display: block; width: 4.6vh; height: 4.6vh; padding: .5vh; border: .4vh solid currentColor; animation: none; }
+.secret-answers .yes, .can-grid .yes { color: var(--ok); } .secret-answers .no, .can-grid .no { color: var(--no); }
+.secret-hints { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 2.4vh 1.6vw; max-width: 74vw; }
+.secret-hints span { padding: 1.4vh 2vw; font-size: min(6vh, 3.6vw); font-weight: 900; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+.secret-row { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 1vw; }
+.secret-row span { padding: .3vh 1.4vw; font-size: min(4.4vh, 2.6vw); font-weight: 900; background: var(--card); border: .3vh solid var(--edge); border-radius: 99px; }
+.sc-look { position: absolute; z-index: 12; translate: -50% 0; width: 9vh; height: 9vh; font-size: 6vh; background: var(--accent); color: var(--ink); border: .5vh solid var(--ink); }
+.sc-look.back { z-index: 2; }       /* it looks out from behind the furniture */
+.sc-look.wrong { opacity: .25; }
+
+/* the class survey and its chart */
+.survey-top { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: .8fr 1fr; gap: 2.4vw; }
+.survey-top .card { min-height: 0; } .survey-top .card img { height: 100%; }
+.survey-side { min-height: 0; display: flex; flex-direction: column; justify-content: center; gap: 2vh; }
+.survey-side .say, .chart-title, .chart-say { flex: 0 0 auto; text-align: center; }
+.survey-say.wait, .chart-say.wait { opacity: .55; }
+.survey-count { display: flex; align-items: center; justify-content: center; gap: 1.4vw; font-size: min(4.4vh, 2.3vw); font-weight: 800; }
+.survey-count b { min-width: 21vh; padding: 0 2vh; font-size: 16vh; line-height: 1.2; text-align: center; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+.survey-numbers { width: 100%; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: .6vh .4vw; }
+.survey-numbers button { padding: .5vh 0; font-size: 3vh; font-weight: 800; background: var(--card); border: .3vh solid var(--edge); border-radius: 1.2vh; }
+.survey-numbers button.on { background: var(--ink); color: var(--card); }
+.chart-rows { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto auto 1fr; grid-auto-rows: minmax(0, 1fr); gap: 1vh 1.4vw; align-items: center; }
+.chart-rows img { height: 100%; max-height: 13vh; width: 8vw; min-height: 0; object-fit: contain; }
+.chart-rows span { font-size: min(4.4vh, 2.5vw); font-weight: 900; white-space: nowrap; }
+.chart-bar { display: flex; align-items: center; gap: 1vw; font-size: 5vh; font-weight: 900; padding-right: 8vw; }
+.chart-bar i { height: 6.4vh; min-width: .6vw; background: var(--role-a); border: var(--line-w) solid var(--ink); border-radius: 1vh; }
+.chart-bar.top i { background: var(--ok); }
+
+/* who can do what */
+.can-grid { flex: 1; min-height: 0; border-collapse: collapse; table-layout: fixed; width: 92%; background: var(--card); }
+.can-grid th, .can-grid td { border: .35vh solid var(--ink); text-align: center; vertical-align: middle; padding: .4vh .4vw; }
+.can-grid thead img { display: block; height: 11vh; max-width: 100%; margin: 0 auto; object-fit: contain; }
+.can-grid span { font-size: min(4.4vh, 2.2vw); font-weight: 900; line-height: 1.05; }
+.can-grid tbody th { padding: .2vh .6vw; } .can-grid tbody th img { height: 8.2vh; margin-right: .6vw; vertical-align: middle; }
+.can-grid .mark { position: static; display: inline-block; vertical-align: middle; width: 6.4vh; height: 6.4vh; padding: .7vh; border: .45vh solid currentColor; animation: none; }
+.can-grid tr.now th, .can-grid td.now { background: rgba(242, 181, 58, .45); }
+.exercise.grid { gap: 1.4vh; } .exercise.grid .lines .say { padding-block: .7vh; font-size: min(5vh, 3vw); }
+.exercise.grid .choice { min-width: 12vw; padding: .7vh 1.8vw; font-size: min(4.8vh, 3vw); }
+
+/* everybody does it */
+.do-cue { padding: .8vh 2.4vw; font-size: min(5vh, 3vw); font-weight: 900; color: var(--card); background: var(--role-a); border-radius: 99px; }
+.exercise.do .do-line { flex: 0 0 auto; text-align: center; font-size: min(8vh, 4.6vw); }
+/* a picture among the answers with a tick or a cross (can / can't) */
+.choice.pic .mark { position: absolute; right: .6vh; top: .6vh; width: 9vh; height: 9vh; background: var(--card); }
+.choice.pic:has(.mark.no) img { opacity: .5; }
+/* a person beside three answers: they stay on one line */
+.person-side .choices:has(.choice:nth-child(3)) .choice { padding-inline: 1vw; font-size: min(5vh, 2.7vw); white-space: nowrap; }
+/* one letter is missing, not a word */
+.in-word { white-space: nowrap; } .in-word .gap { width: 1.7em; margin-inline: .08em; }
+/* four Practice tabs fit beside the class buttons on a narrow screen */
+.ptabs:has(.tab:nth-child(4)) { gap: .5vw; }
+.ptabs:has(.tab:nth-child(4)) .tab { padding-inline: 1vw; font-size: min(3.2vh, 1.62vw); }
+/* a stage in a pair dialogue is a little wider than the bubbles */
+.stage .cards:has(.sc) { margin-inline: -3vw; }

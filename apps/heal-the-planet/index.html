@@ -127,6 +127,7 @@
   </footer>
 </div>
 
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
 <script src="../../shared/motion.js"></script>
@@ -155,8 +156,8 @@ const STAGES = [
 /* Things that move. h: height in % of the room; ar: width / height of the picture. */
 const OBJECTS = [
   { name: 'cat',    src: '../../bank/images/cast/cat.png', h: 29, ar: 295 / 378 },
-  { name: 'dog',    src: '../../bank/images/cast/dog.png', h: 31, ar: 325 / 401 },
-  { name: 'rabbit', src: '../../bank/images/pets/rabbit.png', h: 23, ar: 345 / 349 },
+  { name: 'dog',    src: '../../bank/images/cast/dog.png?v=2', h: 31, ar: 325 / 401 },
+  { name: 'rabbit', src: '../../bank/images/pets/rabbit.png', h: 23, ar: 700 / 597 },
   { name: 'ball',   src: 'images/ball.png',  h: 19, ar: 508 / 506 },
   { name: 'teddy',  src: 'images/teddy.png', h: 25, ar: 523 / 596 },
   { name: 'bird',   src: 'images/bird.png',  h: 18, ar: 602 / 560 },
@@ -201,6 +202,7 @@ const stored = k => { try { return localStorage.getItem(k); } catch (e) { return
 let score = Math.min(MAX_SCORE, Math.max(0, parseInt(stored('heal.score'), 10) || 0));
 let mode = MODES[stored('heal.mode')] ? stored('heal.mode') : 'look';
 let soundOn = stored('heal.sound') !== '0';
+uiSound.quiet(!soundOn);
 let scene = null;      // { obj, ref, prep, side }
 let step = 'ask';      // ask → shown (teacher marks) → marked
 let lastKey = '';
@@ -342,20 +344,18 @@ function drawPlanet(grew = -1) {
 }
 
 function addPoint() {
-  if (score >= MAX_SCORE) return;
+  if (score >= MAX_SCORE) return false;
   const before = stageIndex();
   score++;
   store('heal.score', score);
   const after = stageIndex();
   drawPlanet(after > before ? after : -1);
   playOnce($('points'), 'pop');
-  if (soundOn) pluck();
   if (score >= MAX_SCORE) setTimeout(planetSaved, 900);
-  else if (after > before) { if (soundOn) pluck([523.25, 659.25, 783.99, 1046.5], .1); }
+  return after > before;       // the planet looks better now: a star (cheer)
 }
 
 function planetSaved() {
-  if (soundOn) pluck([523.25, 659.25, 783.99, 1046.5, 1318.5], .12);
   const box = document.createElement('div');
   box.className = 'saved';
   box.innerHTML = `<div class="box"><img src="images/planet-healthy.png" alt="">
@@ -372,6 +372,7 @@ function planetSaved() {
 function newRound() {
   scene = makeScene();
   step = 'ask';
+  uiSound[mode === 'listen' ? 'listen' : 'next']();
   const choices = $('choices');
   choices.hidden = mode !== 'guess';
   choices.innerHTML = mode === 'guess'
@@ -382,7 +383,7 @@ function newRound() {
   if (mode === 'listen') {
     $('line').innerHTML = `<button class="say-again" id="say-again" title="Say it again (L)">${icon('listen')}</button>
       <span>${withPrep(commandText(scene), scene.prep)}</span>`;
-    setTimeout(() => speak(commandText(scene)), 300);
+    setTimeout(() => speak(commandText(scene)), 550);
   }
   renderFooter();
 }
@@ -397,6 +398,7 @@ function reveal() {
   }
   if (mode === 'listen') placeObject();
   if (mode === 'guess') { guess(null); return; }
+  uiSound.open();
   renderFooter();
 }
 
@@ -412,7 +414,8 @@ function guess(prep) {
   });
   $('line').className = 'line answer';
   $('line').innerHTML = withPrep(answerText(scene), scene.prep);
-  if (prep === scene.prep) { addPoint(); cheer(); surpriseMaybe(); }
+  if (prep === scene.prep) { cheer({ star: addPoint() }); surpriseMaybe(); }
+  else uiSound[prep ? 'again' : 'open']();
   renderFooter();
 }
 
@@ -420,13 +423,14 @@ function guess(prep) {
 function markRight() {
   if (step !== 'shown') return;
   step = 'marked';
-  addPoint();
+  const star = addPoint();
   renderFooter();
-  cheer();
+  cheer({ star });
   surpriseMaybe();
 }
 function markWrong() {
   if (step !== 'shown') return;
+  uiSound.again();
   step = 'marked';
   renderFooter();
 }
@@ -482,7 +486,7 @@ $('bar').addEventListener('click', e => {
   if (!b) return;
   b.blur();
   if (b.dataset.mode) setMode(b.dataset.mode);
-  else if (b.id === 'btn-sound') { soundOn = !soundOn; store('heal.sound', soundOn ? '1' : '0'); if (!soundOn && window.speechSynthesis) speechSynthesis.cancel(); renderHead(); }
+  else if (b.id === 'btn-sound') { soundOn = !soundOn; uiSound.quiet(!soundOn); store('heal.sound', soundOn ? '1' : '0'); if (!soundOn && window.speechSynthesis) speechSynthesis.cancel(); renderHead(); }
   else if (b.id === 'btn-reset' && confirmed(b, 'Sure? Tap again')) {
     score = 0; store('heal.score', 0); drawPlanet(); renderHead();
     document.querySelector('.saved')?.remove();

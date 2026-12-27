@@ -136,6 +136,7 @@
 <script src="../../bank/units/unit-13.js"></script>
 <script src="../../bank/units/unit-14.js"></script>
 <script src="../../bank/units/unit-15.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
 <script src="../../shared/motion.js"></script>
@@ -196,11 +197,13 @@ let ownOn = saved.ownOn ?? saved.wordSetIndex === -1;
 let ownText = saved.customWords || '';
 if (!groups.length && !lists.length && !ownOn) groups = ['11|Clothes'].filter(k => GROUPS[k]);
 let soundOn = saved.sound !== false;
+uiSound.quiet(!soundOn);
 
 function save() {
+  // opened for one unit (?unit=4): the words and the grid chosen before stay as they were
+  const words = ASKED >= 0 ? { mode: saved.mode, groups: saved.groups, lists: saved.lists, ownOn: saved.ownOn } : { mode: size, groups, lists, ownOn };
   try {
-    localStorage.setItem(KEY, JSON.stringify({ mode: size, timerSecs: secs, groups, lists, ownOn, customWords: ownText, sound: soundOn,
-      wordSetIndex: saved.wordSetIndex }));
+    localStorage.setItem(KEY, JSON.stringify({ ...words, timerSecs: secs, customWords: ownText, sound: soundOn, wordSetIndex: saved.wordSetIndex }));
   } catch (e) {}
 }
 
@@ -222,6 +225,17 @@ function chosenWords() {
 }
 const need = () => SIZES[size].words;
 
+// ?unit=4 (from the menu): the words of that unit, and of the units before it (after it for Unit 1) until a 4×4 grid is full.
+// The words chosen here before stay saved for next time
+const ASKED = UNITS.findIndex(u => u.number === Number(new URLSearchParams(location.search).get('unit')));
+if (ASKED >= 0) {
+  size = '4x4'; groups = []; lists = []; ownOn = false;
+  for (const u of [...UNITS.slice(0, ASKED + 1).reverse(), ...UNITS.slice(ASKED + 1)]) {
+    if (chosenWords().length >= SIZES[size].words) break;
+    groups.push(...u.groups.map(g => g.key));
+  }
+}
+
 // ═══════════════════════════════════════════════════════════════
 // SOUND AND VOICE
 // ═══════════════════════════════════════════════════════════════
@@ -237,7 +251,6 @@ function speak(text) {
     speechSynthesis.speak(u);
   } catch (e) {}
 }
-const note = (...a) => { if (soundOn) pluck(...a); };
 
 // ═══════════════════════════════════════════════════════════════
 // THE GAME
@@ -294,14 +307,15 @@ function drawTimer() {
   t.classList.toggle('paused', state.paused);
 }
 function nextWrite() {
-  if (game.i + 1 >= game.words.length) { stopTimer(); note([523.25, 659.25, 783.99]); state = { screen: 'ready' }; return render(); }
+  if (game.i + 1 >= game.words.length) { stopTimer(); uiSound.star(); state = { screen: 'ready' }; return render(); }
   game.i++;
-  note([659.25, 523.25], 0.05, 'sine');
+  uiSound.next();
   writeWord();
 }
 function prevWrite() {
   if (game.i <= 0) return;
   game.i--;
+  uiSound.next();
   writeWord();
 }
 function pause() {
@@ -321,14 +335,13 @@ function callNext() {
   if (game.step + 1 >= game.order.length) return;
   game.step++;
   state.fresh = true;
-  note([659.25, 523.25], 0.06, 'sine');
+  uiSound.next();
   render();
   speak(current().en);
 }
-const current = () => (game.step >= 0 ? game.words[game.order[game.step]] : null);
+const current = () => (game && game.step >= 0 ? game.words[game.order[game.step]] : null);
 function bingo() {
   if (state.screen !== 'play' || document.querySelector('.bingo-stamp')) return;
-  note([523.25, 659.25, 783.99, 1046.5], .12);
   const el = document.createElement('div');
   el.className = 'bingo-stamp';
   el.innerHTML = '<div><b>BINGO!</b><small>Check the card with the words on the right.</small></div>';
@@ -511,7 +524,7 @@ document.addEventListener('click', e => {
   if (act === 'size') { size = el.dataset.m; save(); return render(); }
   if (act === 'secs') { secs = Math.max(5, Math.min(120, secs + Number(el.dataset.d))); save(); return render(); }
   if (act === 'listen') { const w = state.screen === 'write' ? game.words[game.i] : current(); return w && speak(w.en); }
-  if (act === 'sound') { soundOn = !soundOn; save(); if (!soundOn) speechSynthesis.cancel(); return render(); }
+  if (act === 'sound') { soundOn = !soundOn; uiSound.quiet(!soundOn); save(); if (!soundOn) speechSynthesis.cancel(); return render(); }
   if (act === 'print') return printGrid();
   if (act === 'quit') { if (confirmed(el, 'Sure? Tap again')) { speechSynthesis.cancel(); showScreen('cover'); } return; }
   if (tooSoon()) return;

@@ -195,6 +195,7 @@
 <div id="app"></div>
 <div id="copy-panel"></div>
 
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
@@ -343,12 +344,12 @@ function go(screen, step = 0) {
   // the Sam / Alice warm-up and "Who is he / she?" show their answers straight away
   const shown = screen === 'meet' || (screen === 'play' && STEPS[step] === 'who');
   Object.assign(state, { screen, step, solved: shown, tried: [] });
+  if (screen !== 'finish') uiSound.next();
   render();
 }
 
 function reveal() {
   state.solved = true;
-  pluck();
   render();
   cheer({ praiseBeside: '.answers' });   // the pictures reach the badges here: the praise goes after the answers
   surpriseMaybe();
@@ -412,7 +413,9 @@ function choose(index, isRight) {
   if (state.tried.includes(index)) return;
   remember();
   state.tried.push(index);
-  if (isRight) reveal(); else render();
+  if (isRight) return reveal();
+  uiSound.again();
+  render();
 }
 
 // ── SCREENS ────────────────────────────────────────────────────

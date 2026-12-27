@@ -69,6 +69,35 @@ button.card.wrong { opacity: .3; }
 .helpers { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.2vw; }
 .helpers span { padding: .6vh 1.6vw; border: .35vh dashed var(--ink); border-radius: var(--hand-2); background: var(--card); font-size: 3.6vh; font-weight: 900; }
 
+/* Unit 11 "odd": what the three have in common, above the pictures */
+.line.hint { font-size: min(4.6vh, 3vw); }
+.letter.dash { border-bottom-color: transparent; width: auto; }
+/* "choose": who says it, above the sentence */
+.said { display: flex; flex-direction: column; align-items: center; }
+.said .lead { font-size: min(4vh, 2.6vw); font-weight: 800; color: var(--muted); }
+.card .clock { width: 100%; height: 100%; }
+.verbs { flex-wrap: wrap; justify-content: center; max-width: 100%; }
+.verbs.many { gap: 1.2vw; font-size: min(5vh, 3vw); }
+.said.alone { padding: 4vh 4vw; }
+.said.alone .lead { font-size: min(5.6vh, 3.4vw); }
+.said.alone .line { font-size: min(8vh, 5vw); }
+.card img { transform-origin: 50% 90%; }
+.card.none { position: relative; }
+.card.none img { opacity: .55; }
+.card.none::after { content: ''; position: absolute; inset: 12%; background:
+  linear-gradient(45deg, transparent 46%, #c8402a 46%, #c8402a 54%, transparent 54%),
+  linear-gradient(-45deg, transparent 46%, #c8402a 46%, #c8402a 54%, transparent 54%); }
+
+/* a card with a number or a day in place of a picture */
+.card.big { align-items: center; justify-content: center; font-size: min(18vh, 11vw); font-weight: 900; line-height: 1; }
+.card.big.word { font-size: min(6.6vh, 4vw); }
+/* ✓ or ✗ in the corner: can / can't, likes / doesn't like */
+.card.yes-no { position: relative; }
+.card.yes-no::after { content: '✓'; position: absolute; right: -1.2vh; bottom: -1.2vh; width: 10vh; height: 10vh; display: grid; place-items: center; font-size: 7.4vh; font-weight: 900; line-height: 1; color: #fff; background: var(--ok); border: .6vh solid var(--card); border-radius: 50%; }
+.card.yes-no.no::after { content: '✗'; background: #c8402a; }
+/* task "letters": the rest of the phrase after the word ("visit" my grandma) */
+.letters .rest { align-self: flex-end; font-size: min(7vh, 4.4vw); font-weight: 900; line-height: 1.3; }
+
 /* the end of a task */
 .hosts .middle .line { font-size: 4vh; font-weight: 800; color: var(--muted); }
 </style>
@@ -78,15 +107,31 @@ button.card.wrong { opacity: .3; }
 <body>
 <div id="app"></div>
 
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/surprises.js"></script>
 <script src="../../shared/cheer.js"></script>
 <script src="../../shared/season.js"></script>
+<script src="../../shared/scene.js"></script>
 <script>const TESTS = [];</script>
 <!-- one file per test; a new test needs a line here too -->
+<script src="tests/starter.js?v=1"></script>
+<script src="tests/unit-01.js?v=2"></script>
+<script src="tests/unit-02.js?v=1"></script>
+<script src="tests/unit-03.js?v=1"></script>
+<script src="tests/unit-04.js?v=1"></script>
+<script src="tests/unit-05.js?v=1"></script>
+<script src="tests/unit-06.js?v=1"></script>
+<script src="tests/unit-07.js?v=1"></script>
+<script src="tests/unit-08.js?v=1"></script>
 <script src="tests/unit-09.js?v=2"></script>
-<script src="tests/unit-10.js?v=5"></script>
+<script src="tests/unit-10.js?v=9"></script>
+<script src="tests/unit-11.js?v=9"></script>
+<script src="tests/unit-12.js?v=9"></script>
+<script src="tests/unit-13.js?v=9"></script>
+<script src="tests/unit-14.js?v=9"></script>
+<script src="tests/unit-15.js?v=9"></script>
 <script>
 const app = document.getElementById('app');
 const el = (tag, cls, text) => {
@@ -158,6 +203,33 @@ const MAKE = {
     });
   },
 
+  // Unit 9
+  circle(test, task) {
+    // the airport takes "at", so it does not fit the "in a ... / ..." sentence
+    const places = test.places.filter(p => p.phrase.startsWith('in '));
+    const right = dealer(places);
+    return peopleFor(test, task.count).map(person => {
+      const answer = right();
+      const other = differentPlace(test, answer, places);
+      return { person, place: answer, options: shuffle([answer, other]) };
+    });
+  },
+
+  who(test, task) {
+    const places = dealer(test.places);
+    return peopleFor(test, task.count).map(person => ({ person, place: places() }));
+  },
+
+  dialog(test, task) {
+    const places = dealer(test.places);
+    const kinds = ['where', 'no', 'yes'];
+    return peopleFor(test, task.count).map((person, i) => {
+      const place = places(), kind = kinds[i % kinds.length];
+      // "shown" is where the person really works: for a "No" answer it is not the place asked about
+      return { person, place, kind, shown: kind === 'no' ? differentPlace(test, place) : place };
+    });
+  },
+
   finish(test, task) {
     const groups = dealer(test.halves);
     return Array.from({ length: task.count }, () => {
@@ -171,14 +243,48 @@ const MAKE = {
   },
 };
 // ── drawing one item ────────────────────────────────────────────
+// a clock as in What's the time? (apps/whats-the-time/): short black hour hand, long yellow minute hand
+function clockFace({ h, m }) {
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = (tag, attrs, parent) => {
+    const node = document.createElementNS(NS, tag);
+    for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+    parent && parent.appendChild(node);
+    return node;
+  };
+  const point = (degrees, r) => { const a = degrees * Math.PI / 180; return [150 + r * Math.sin(a), 150 - r * Math.cos(a)]; };
+  const root = svg('svg', { viewBox: '0 0 300 300', role: 'img', 'aria-label': 'clock', class: 'clock' });
+  svg('circle', { cx: 150, cy: 150, r: 142, fill: '#fffaf0', stroke: '#17150f', 'stroke-width': 10 }, root);
+  for (let i = 0; i < 60; i += 5) {
+    const [x, y] = point(i * 6, 118);
+    svg('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-family': 'Arial, sans-serif', 'font-size': 27, 'font-weight': 'bold', fill: '#17150f' }, root).textContent = i / 5 || 12;
+  }
+  for (const [degrees, length, width, colour] of [[m * 6, 99, 9, '#d28a00'], [(h % 12) * 30 + m / 2, 58, 17, '#17150f']]) {
+    const [x, y] = point(degrees, length);
+    svg('line', { x1: 150, y1: 150, x2: x, y2: y, stroke: colour, 'stroke-width': width, 'stroke-linecap': 'round' }, root);
+  }
+  svg('circle', { cx: 150, cy: 150, r: 11, fill: '#17150f' }, root);
+  return root;
+}
+
 // Each drawer fills the stage and returns what "Show answer" does, step by step.
 function pictures(stage, ...items) {
   const row = el('div', 'cards');
   for (const item of items) {
-    const card = el('div', 'card');
+    // none: crossed out ("There weren't any …"); scale: drawn smaller ("bigger than")
+    // big: a number or a day written on the card; mark: ✓ (true) or ✗ (false) in the corner
+    const card = el('div', `card${item.none ? ' none' : ''}${item.mark === undefined ? '' : item.mark ? ' yes-no' : ' yes-no no'}`);
+    if (item.big) {
+      card.classList.add('big');
+      if (/[a-z]/i.test(item.big)) card.classList.add('word');
+      card.textContent = item.big;
+      row.appendChild(card);
+      continue;
+    }
     const img = el('img');
     img.src = item.picture;
     img.alt = '';
+    if (item.scale) img.style.transform = `scale(${item.scale})`;
     card.appendChild(img);
     row.appendChild(card);
   }
@@ -210,6 +316,7 @@ function rightChoice() {
   if (typeof surpriseMaybe === 'function') surpriseMaybe();
 }
 function wrongChoice(node) {
+  uiSound.again();
   node.classList.add('wrong');
   node.classList.remove('shake'); void node.offsetWidth; node.classList.add('shake');
 }
@@ -260,13 +367,15 @@ const DRAW = {
     item.word.split(' ').forEach((word, w) => {
       const part = el('span', 'part');
       [...word].forEach((ch, i) => {
-        const first = w === 0 && i === 0;
-        const box = el('span', 'letter', first ? ch : '');
+        // the first letter is given, and so is a hyphen (T-shirt)
+        const first = (w === 0 && i === 0) || ch === '-';
+        const box = el('span', `letter${ch === '-' ? ' dash' : ''}`, first ? ch : '');
         if (!first) hidden.push(() => { write(box, ch); box.classList.add('new'); });
         part.appendChild(box);
       });
       row.appendChild(part);
     });
+    if (item.rest) row.appendChild(el('span', 'rest', item.rest));
     stage.appendChild(row);
     // one step per letter: → opens the next letter, Space (or the main button) all of them
     return {
@@ -362,6 +471,51 @@ const DRAW = {
     return { steps: [solve] };
   },
 
+  // three of a kind and one that is not: the odd one is clicked, then its word is written
+  odd(stage, item) {
+    stage.appendChild(el('p', 'line hint', item.hint));
+    const gaps = [];
+    const word = gapLine('line say', `[${item.answer.word}]`, gaps);
+    const solve = pictureChoices(stage, item.options, item.answer, () => gaps[0]());
+    stage.appendChild(word);
+    return { steps: [solve] };
+  },
+
+  // a picture (or a clock), a sentence with a gap, and the words for the gap in a box
+  choose(stage, item) {
+    if (item.clock) {
+      const row = el('div', 'cards'), card = el('div', 'card');
+      card.appendChild(clockFace(item.clock));
+      row.appendChild(card);
+      stage.appendChild(row);
+    } else if (item.scene) {
+      const row = el('div', 'cards'), card = el('div', 'card');
+      card.innerHTML = sceneHtml(item.scene);
+      row.appendChild(card);
+      stage.appendChild(row);
+    } else if (item.pictures && item.pictures.length) {
+      pictures(stage, ...item.pictures.map(p => (typeof p === 'string' ? { picture: p } : p)));
+    }
+    const gaps = [];
+    // no picture: the sentence alone, bigger
+    const say = el('div', `say said${item.clock || item.scene || (item.pictures && item.pictures.length) ? '' : ' alone'}`);
+    if (item.lead) say.appendChild(el('p', 'lead', item.lead));
+    say.appendChild(gapLine('line', item.text, gaps));
+    const box = el('div', `verbs${item.choices.length > 4 || item.choices.join('').length > 40 ? ' many' : ''}`);
+    let right;
+    const solve = () => { gaps.forEach(open => open()); right.classList.add('right'); };
+    for (const word of item.choices) {
+      const answer = item.text.includes(`[${word}]`);
+      const choice = button('pick', word, () => {
+        if (answer) { solve(); rightChoice(); finishItem(); } else wrongChoice(choice);
+      });
+      if (answer) right = choice;
+      box.appendChild(choice);
+    }
+    stage.append(say, box);
+    return { steps: [solve] };
+  },
+
   finish(stage, item) {
     const gaps = [];
     stage.appendChild(gapLine('line say', `${item.start} [${item.answer.text}]`, gaps));
@@ -372,8 +526,8 @@ const DRAW = {
 
 // ── screens ─────────────────────────────────────────────────────
 let round = null; // { test, task, items, i, steps, mainButton, helpButton }
-// the test on the cover: the one chosen last time, else the newest
-let current = TESTS.find(t => t.id === localStorage.getItem('testprep_test')) || TESTS[TESTS.length - 1];
+// the test on the cover: the one the menu asks for (?unit=12), the one chosen last time, else the newest
+let current = TESTS.find(t => t.id === 'unit-' + new URLSearchParams(location.search).get('unit')) || TESTS.find(t => t.id === localStorage.getItem('testprep_test')) || TESTS[TESTS.length - 1];
 
 const castPicture = name => `../../bank/images/cast/${name}.png`;
 // the teacher's quiet bar, top right (shared/picture-book.css)
@@ -387,7 +541,7 @@ function showStart() {
   if (TESTS.length > 1) {
     const bar = teacherNav();
     for (const t of TESTS) {
-      bar.appendChild(button(`pclass${t === current ? ' on' : ''}`, t.title.replace(' Test', ''), () => {
+      bar.appendChild(button(`pclass${t === current ? ' on' : ''}`, t.title.replace(' Test', '').replace(/^Unit (?!1$)/, ''), () => {
         current = t;
         localStorage.setItem('testprep_test', t.id);
         showStart();
@@ -415,7 +569,8 @@ function showStart() {
 }
 
 function startRound(test, task) {
-  round = { test, task, items: MAKE[task.type](test, task), i: 0 };
+  // a task may make its own items (tests/unit-11.js), else the maker of its type does
+  round = { test, task, items: task.make ? task.make(task, test) : MAKE[task.type](test, task), i: 0 };
   showItem();
 }
 
@@ -456,10 +611,12 @@ function finishItem() {
 
 function forward() {
   if (round.steps.length) {
+    uiSound.step();
     round.steps.shift()();
     if (!round.steps.length) finishItem();
   } else if (round.i < round.items.length - 1) {
     round.i++;
+    uiSound.next();
     showItem();
   } else showFinish();
 }
@@ -467,12 +624,13 @@ function forward() {
 // the whole answer at once (Space, the main button); when it is already shown, on to the next one
 function showAll() {
   if (!round.steps.length) return forward();
+  uiSound.open();
   while (round.steps.length) round.steps.shift()();
   finishItem();
 }
 
 function previous() {
-  if (round.i > 0) { round.i--; showItem(); }
+  if (round.i > 0) { round.i--; uiSound.next(); showItem(); }
 }
 
 function showFinish() {

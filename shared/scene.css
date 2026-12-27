@@ -1,0 +1,27 @@
+/* The little stage of shared/scene.js (which loads this file). It keeps its shape (16:9) and fills the box it is put in. */
+.sc { flex: 1; align-self: stretch; width: 100%; min-width: 0; min-height: 0; height: 100%; display: grid; place-items: center; container-type: size; }
+.sc-stage { position: relative; width: min(100cqw, 100cqh * var(--sw, 160) / 90); aspect-ratio: var(--sw, 160) / 90; overflow: hidden; isolation: isolate;
+  background: linear-gradient(#f8ecd0 0 53%, #3b2a1e 53% 53.7%, #e3c79b 53.7%); border: max(2px, .35vh) solid var(--ink, #3b2a1e); border-radius: 1.6vh; }
+.sc-stage.home { background: linear-gradient(#dcebe4 0 53%, #3b2a1e 53% 53.7%, #d9b98c 53.7%); }
+.sc-stage.park { background: linear-gradient(#dcecf3 0 53%, #6f8f4e 53% 53.7%, #bcd48e 53.7%); }
+.sc .sc-stage img.sc-i { position: absolute; flex: none; width: auto; max-width: none; min-height: 0; padding: 0; border: 0; background: none; object-fit: contain; translate: -50% 0; }
+.sc .sc-stage img.sc-i.flip { scale: -1 1; }
+.sc .sc-stage img.sc-i.dim { opacity: .35; }
+.sc-rug { position: absolute; bottom: 1.5%; height: 36%; translate: -50% 0; border-radius: 50%; background: #e9a08a; border: max(2px, .35vh) solid #3b2a1e; box-shadow: inset 0 0 0 .9cqw #f6e3cf, inset 0 0 0 1.5cqw #c9694f; }
+.sc-link { position: absolute; inset: 0; z-index: 8; width: 100%; height: 100%; pointer-events: none; }
+.sc-link path { fill: none; stroke: #c9452a; stroke-width: 1; stroke-dasharray: .1 2.6; stroke-linecap: round; }
+.sc .sc-bubble { position: absolute; z-index: 20; width: max-content; max-width: 76%; padding: .12em .6em; font-size: max(4.4vh, 9.4cqh); font-weight: 900; line-height: 1.25; text-align: center;
+  color: var(--ink, #3b2a1e); background: #fffdf7; border: max(2px, .4vh) solid var(--ink, #3b2a1e); border-radius: 1em; }
+.sc-tail { position: absolute; z-index: 21; height: 6.5%; width: auto; translate: -50% calc(100% - max(2px, .4vh) - 1px); overflow: visible; }
+.sc-tail path { fill: #fffdf7; stroke: var(--ink, #3b2a1e); stroke-width: max(2px, .4vh); vector-effect: non-scaling-stroke; stroke-linejoin: round; }
+.sc .gap { width: 3.4em; }
+
+/* a scene on a card, among the answers, in the quiz: it needs the width */
+.exercise .card:has(> .sc) { flex: 1 1 100%; max-width: 100%; padding: 0; background: none; border: 0; box-shadow: none; }
+.exercise .cards:has(.sc) .card:nth-child(2) { flex-basis: 50%; }
+.choice.pic:has(.sc) { flex: 1 1 32%; align-self: center; height: auto; max-height: 100%; padding: .8vh .5vw; }
+.choice.pic .sc { height: auto; aspect-ratio: var(--sw, 160) / 90; }
+.stage .card:has(> .sc), .stage .card:has(> .sc):only-child { flex: 1 1 100%; padding: 0; border: 0; background: none; box-shadow: none; }
+.quiz .card:has(> .sc) { flex: 1 1 100%; padding: 0; background: none; border: 0; box-shadow: none; }
+.qopt.pic .sc { min-height: 0; }
+.quiz .sc .sc-bubble { font-size: min(9.4cqh, 5.3cqw); }       /* a small stage: the words to read are beside it */

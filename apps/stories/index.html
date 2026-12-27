@@ -1,0 +1,561 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Stories</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<style>
+  .small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+  .teacher .small-btn:has(.icon) { background: var(--card); }
+  .small-btn.on { background: var(--ink); color: var(--card); }
+  .talk-chip { padding: 1.2vh 1.8vw; }
+  :root { --together: #b5400f; }
+
+  /* the cover: the story on the left, three days on the right */
+  .cover.story-cover { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2.4vh; margin-top: 3vh; padding: 5vh 2vw 2.4vh; }
+  .units { display: flex; gap: .5vw; }
+  .unit { width: 3.9vw; padding: .7vh 0; font-size: min(3.2vh, 1.9vw); font-weight: 900; color: var(--muted); background: var(--card); border: .35vh solid var(--ink-soft); border-radius: var(--hand-2); }
+  .unit.on { color: var(--card); background: var(--ink); border-color: var(--ink); }
+  .cover-row { display: flex; align-items: center; justify-content: center; gap: 2.6vw; width: 100%; }
+  .cover-story { width: min(40vw, 66vh); text-align: center; }
+  .cover-story h1 { margin-bottom: 1.6vh; font-size: min(6.4vh, 3.4vw); line-height: 1.05; }
+  .picture { overflow: hidden; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .days { display: grid; grid-template-columns: auto minmax(0, 20vw) minmax(0, 20vw); align-items: center; gap: 1.8vh 1.2vw; }
+  .days b.day { font-size: min(3.2vh, 1.9vw); font-weight: 900; color: var(--muted); white-space: nowrap; }
+  .days .chapter { width: 100%; padding: 1.2vh .8vw 1.4vh; }
+  .days .chapter .icon { height: 7.4vh; }
+  .days .chapter span { font-size: min(3.3vh, 1.8vw); line-height: 1.1; }
+  .days .chapter small { font-size: min(2.2vh, 1.25vw); }
+
+  .hint { font-size: 3vh; font-weight: 800; color: var(--muted); }
+  footer .hint { max-width: 62vw; }
+  footer .hint b { color: var(--ink); }
+  footer .hint i { font-style: normal; }
+
+  /* a page of the book: the picture, and who says what */
+  .spread { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; gap: 2vw; padding: 1vh 1vw; }
+  .spread > .picture { flex: none; width: min(57vw, 104vh); }
+  .lines { flex: 1; min-width: 0; max-width: 40vw; display: flex; flex-direction: column; justify-content: center; gap: 2.4vh; }
+  .speech { display: flex; align-items: center; gap: 1vw; width: 100%; padding: 1.2vh 1.2vw 1.4vh 1vw; text-align: left; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .speech:nth-child(2n) { border-radius: var(--hand-2); }
+  .speech p { font-size: min(4.6vh, 2.5vw); line-height: 1.22; font-weight: 800; }
+  .speech.n { background: transparent; border-color: transparent; }
+  .speech.lit { background: var(--pale); outline: .6vh solid var(--accent); outline-offset: .1vh; }
+  .speech.together p { color: var(--together); }
+  .speech .tag { display: inline-block; margin-top: .4vh; padding: .1vh .8vw; font-size: min(2.4vh, 1.4vw); font-weight: 900; color: #fff; background: var(--together); border-radius: 99px; }
+  .speech.later { visibility: hidden; }
+  .speech u { display: inline-block; min-width: 2.2em; height: 1.05em; vertical-align: -.16em; text-decoration: none; border-bottom: .5vh solid var(--ink); }
+  .speech em { font-style: normal; color: var(--together); }
+  .speech .part-no { flex: none; min-width: 5.4vh; font-size: min(4vh, 2.3vw); font-weight: 900; text-align: center; }
+
+  /* before the story */
+  .before { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.4vh; }
+  .before h1 { font-size: min(8vh, 4.6vw); }
+  .story-words { display: flex; justify-content: center; gap: 1.6vw; }
+  .story-words button { width: 18vw; padding: 1.6vh 1vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  .story-words button:nth-child(2n) { border-radius: var(--hand-2); }
+  .story-words button.lit { background: var(--pale); outline: .6vh solid var(--accent); }
+  .story-words img { display: block; height: 22vh; width: 100%; object-fit: contain; mix-blend-mode: multiply; }
+  .story-words span { display: block; margin-top: 1vh; font-size: min(4.4vh, 2.3vw); font-weight: 900; line-height: 1.1; }
+  .refrain { display: flex; align-items: center; gap: 1.6vw; padding: 1.6vh 2.4vw; background: var(--card); border: var(--line-w) solid var(--together); border-radius: var(--hand); }
+  .refrain b { font-size: min(5.6vh, 3.2vw); font-weight: 900; color: var(--together); }
+  .refrain small { font-size: min(3.2vh, 1.9vw); font-weight: 800; color: var(--muted); }
+
+  .stage { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3.6vh; }
+  .stage h2.ask { font-size: min(7vh, 4.2vw); font-weight: 900; text-align: center; line-height: 1.15; }
+  .stage .picture { width: min(52vw, 66vh); }
+  .choices { display: flex; justify-content: center; gap: 2vw; }
+  .choice { position: relative; background: var(--card); box-shadow: .3vh .6vh 0 var(--ink-soft); font-weight: 900; }
+  .choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
+  .choice.wrong, .solved .choice:not(.right) { opacity: .35; }
+  .thumbs { gap: 4vw; }
+  .thumbs .choice { display: flex; align-items: center; gap: 1.4vw; padding: 1vh 2.4vw 1vh 1.8vw; font-size: min(5.4vh, 3.2vw); }
+  .thumb { width: 9vh; height: 9vh; }
+  .thumb path { fill: #f6c457; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+  .thumb.down { transform: scaleY(-1); }
+  .guesses { gap: 2.6vw; }
+  .guesses .choice { padding: 3vh 2vw; max-width: 28vw; font-size: min(5.4vh, 3vw); line-height: 1.15; }
+  .guesses .choice.right { color: var(--ink); background: var(--pale); border-color: var(--ink); }
+  .guesses .choice:not(.right) { opacity: 1; }
+  .right-line { min-height: 6.4vh; font-size: min(5.2vh, 3vw); font-weight: 900; color: var(--ok); }
+  .people .choice { width: 15vw; padding: 2vh .6vw 1.6vh; font-size: min(3.6vh, 1.9vw); --face-size: min(17vh, 11vw); }
+  .people .choice .face { display: block; margin: 0 auto 1.2vh; }
+  .people .choice .face.book { display: grid; }
+
+  /* Put it in order */
+  .order { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(3, min(29vw, 49vh)); justify-content: center; align-content: center; gap: 1.8vh 1.4vw; }
+  .order button { position: relative; padding: 0; overflow: visible; text-align: left; }
+  .order .st { border-radius: inherit; }
+  .order .letter, .order .number { position: absolute; z-index: 9; left: -1vh; top: -1vh; display: grid; place-items: center; width: 6.6vh; height: 6.6vh; font-size: 4.6vh; font-weight: 900; line-height: 1; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: 1.6vh; }
+  .order .number { border-radius: 50%; background: var(--accent); }
+  .order .placed .st { opacity: .45; }
+  .order.done .placed .st { opacity: 1; }
+  .order button.lit { outline: .8vh solid var(--accent); }
+  .order button.no { animation: order-no .4s ease-in-out; }
+  @keyframes order-no { 20%, 60% { transform: translateX(-.8vw); } 40%, 80% { transform: translateX(.8vw); } }
+
+  /* Act it out: who plays whom */
+  .roles { flex: 1; min-height: 0; display: flex; flex-wrap: wrap; align-items: center; align-content: center; justify-content: center; gap: 3vh 2vw; --face-size: min(19vh, 12vw); }
+  .role { width: 17vw; padding: 2vh 1vw; text-align: center; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+  .role:nth-child(2n) { border-radius: var(--hand-2); }
+  .role b { display: block; margin-top: 1vh; font-size: min(3.6vh, 2vw); font-weight: 900; }
+  .role strong { display: block; min-height: 1.1em; font-size: min(8vh, 4.6vw); line-height: 1.1; font-weight: 900; color: var(--together); }
+  .roles.many { --face-size: min(13vh, 9vw); gap: 2vh 1.6vw; }
+  .roles.many .role { width: 15vw; padding: 1.4vh .6vw; }
+  .roles.many .role strong { font-size: min(6.4vh, 4vw); }
+  .roles .role strong.class { font-size: min(3.6vh, 2vw); line-height: 2; }
+
+  .splash .talk-line { font-size: min(6vh, 3.6vw); font-weight: 900; }
+  .splash .picture { width: min(46vw, 62vh); }
+
+  @media (prefers-reduced-motion: reduce) { .order button.no { animation: none; } }
+</style>
+<link rel="stylesheet" href="../../shared/picture-book.css">
+<link rel="stylesheet" href="../../shared/unit-tasks.css">
+<link rel="stylesheet" href="stage.css">
+</head>
+<body>
+<div id="app"></div>
+
+<script src="data.js"></script>
+<script src="stage.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/recorded-voice.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
+<script>const TASK_ACTS = {};   // shared/unit-fingers.js adds its ✋ button here</script>
+<script src="../../shared/unit-fingers.js"></script>
+<script>
+// Stories: a short story in six pictures for every unit. The stories are in data.js, their pictures in stage.js.
+// The same story comes back on three days, each time with more for the children to do (why: docs/unit-stories.md):
+//  Day 1 · Listen: a few words first, then the pictures one by one. Space says the next line. Before the surprise: guess!
+//        · Right or wrong?: a sentence about the story, everybody shows a thumb.
+//  Day 2 · Put it in order: the six pictures are mixed. Which comes next?
+//        · Read it: some words are gone, the class reads and says them. "First letters" hides much more.
+//  Day 3 · Who says it?: a line, only heard. Who says it in the story?
+//        · Act it out: students get the parts and say the lines; the class says what the storyteller and Everybody say.
+// Space goes on, ← goes back a picture, L says it again, 1–6 choose an answer, Backspace = the cover.
+// index.html?unit=4 opens Unit 4; without it the last unit comes back.
+
+const ROOT = '../../';
+const UNIT_KEY = 'stories_unit';
+const LETTERS = 'ABCDEF';
+const CHAPTERS = {
+  story: { name: 'Listen',          small: 'watch, guess, join in', icon: 'listen',    day: 1 },
+  check: { name: 'Right or wrong?', small: 'thumbs up, down',       icon: 'practice',  day: 1 },
+  order: { name: 'Put it in order', small: 'what comes next?',      icon: 'pairs',     day: 2 },
+  read:  { name: 'Read it',         small: 'say the missing words', icon: 'words',     day: 2 },
+  who:   { name: 'Who says it?',    small: 'show fingers',          icon: 'star',      day: 3 },
+  act:   { name: 'Act it out',      small: 'you are the actors',    icon: 'dialogues', day: 3 },
+};
+const nextChapter = c => Object.keys(CHAPTERS)[Object.keys(CHAPTERS).indexOf(c) + 1];
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ── THE UNIT ───────────────────────────────────────────────────
+const UNITS = Object.keys(STORIES).map(Number);
+const asked = Number(new URLSearchParams(location.search).get('unit'));
+function firstUnit() {
+  if (UNITS.includes(asked)) return asked;
+  try { const last = Number(localStorage.getItem(UNIT_KEY)); if (UNITS.includes(last)) return last; } catch (e) { /* private window */ }
+  return UNITS[0];
+}
+let unit = firstUnit();
+const story = () => STORIES[unit];
+function useUnit(n) {
+  if (!UNITS.includes(n)) return;
+  unit = n;
+  try { localStorage.setItem(UNIT_KEY, n); } catch (e) { /* lasts until reload */ }
+  render();
+}
+
+// ── THE LINES ──────────────────────────────────────────────────
+const plain = text => text.replace(/[[\]]/g, '');
+const letters = text => plain(text).toLowerCase().replace(/[^a-z ]/g, '');
+const isRefrain = text => letters(text).includes(letters(story().say));     // the line the whole class says
+const linesOf = k => story().frames[k].lines;
+const allLines = () => story().frames.flatMap(f => f.lines.map(l => plain(l[1])));
+const speakers = () => [...new Set(story().frames.flatMap(f => f.lines.map(l => l[0])))];
+
+// how: '' = the whole text, 'gaps' = without the [words], 'first' = only the first letters, 'answer' = the [words] in colour
+function lineText(text, how) {
+  if (how === 'gaps') return esc(text).replace(/\[([^\]]*)\]/g, '<u></u>');
+  if (how === 'answer') return esc(text).replace(/\[([^\]]*)\]/g, '<em>$1</em>');
+  if (how === 'first') return plain(text).split(' ').map(w => esc(w).replace(/([A-Za-z])[A-Za-z’]*/, (m, first) => `${first}<i>${m.length > 1 ? '…' : ''}</i>`)).join(' ');
+  return esc(plain(text));
+}
+function lineHtml([who, text], { cls = '', how = '', k, num = '' } = {}) {
+  const together = who === 'all' || isRefrain(text);
+  return `<button class="speech ${who} ${together ? 'together' : ''} ${cls}" data-act="line" data-k="${k}">${portrait(who)}
+    <span><p>${lineText(text, how)}</p>${together ? '<span class="tag">Everybody!</span>' : ''}</span>${num}</button>`;
+}
+
+// ── THE VOICE ──────────────────────────────────────────────────
+// sayWords, hush, loadEarly: shared/recorded-voice.js
+const sayLine = (text, wait = 0) => sayWords([plain(text)], () => {}, wait);
+const sayFrame = (k, wait = 0) => sayWords(linesOf(k).map(l => plain(l[1])), n => app.querySelectorAll('.lines .speech').forEach((el, i) => el.classList.toggle('lit', i === n)), wait, 500);
+function ask() {              // a soft note first, then the sentence
+  uiSound.listen();
+  hear(550);
+}
+const hear = (wait = 0) => { const item = now(); if (item?.say) sayLine(item.say, wait); };
+
+// ── STATE ──────────────────────────────────────────────────────
+// Listen, Read it, Act it out: k = the picture, n = how many lines are there; items / i = the questions of the other chapters
+// fingers, tried, asked: what shared/unit-fingers.js looks at
+let state = { screen: 'cover' };
+const now = () => state.items?.[state.i];
+const freshItem = () => Object.assign(state, { fingers: '', tried: [], asked: false, solved: false });
+
+const makeChecks = () => shuffle(story().checks).map(([text, right, pic, fix]) => ({ say: text, text, choices: ['Right', 'Wrong'], answer: right ? 0 : 1, pic: pic - 1, fix: fix || text }));
+// lines that only one of them says, about the same number for everybody
+function makeWho() {
+  const said = story().frames.flatMap((f, pic) => f.lines.map(([who, text]) => ({ who, text: plain(text), pic }))).filter(l => l.who !== 'n');
+  const alone = said.filter(l => l.text.split(' ').length > 1 && said.filter(o => letters(o.text) === letters(l.text)).every(o => o.who === l.who));
+  const can = speakers().filter(who => alone.some(l => l.who === who));
+  const five = shuffle(can).slice(0, 5), people = can.filter(who => five.includes(who));      // one hand, five faces
+  const piles = people.map(who => shuffle(alone.filter((l, i) => l.who === who && alone.findIndex(o => o.text === l.text) === i)));
+  const list = [];
+  while (list.length < 7 && piles.some(p => p.length)) for (const p of shuffle(piles)) if (p.length && list.length < 7) list.push(p.pop());
+  return shuffle(list).map(l => ({ say: l.text, text: l.text, choices: people, answer: people.indexOf(l.who), pic: l.pic }));
+}
+
+function start(chapter) {
+  hush();
+  loadEarly([...allLines(), ...story().words, story().say, ...story().checks.map(c => c[0])]);
+  if (chapter === 'story') state = { screen: 'before', lit: -1 };
+  if (chapter === 'read') state = { screen: 'read', k: 0, open: false, first: state.first || false };
+  if (chapter === 'order') state = { screen: 'order', cards: shuffle([0, 1, 2, 3, 4, 5]), placed: 0 };
+  if (chapter === 'act') { state = { screen: 'roles', parts: {} }; castAll(); }
+  if (chapter === 'check' || chapter === 'who') {
+    state = { screen: chapter, i: 0, items: chapter === 'check' ? makeChecks() : makeWho() };
+    freshItem();
+  }
+  render();
+  if (state.items) ask();
+}
+function toCover() { hush(); state = { screen: 'cover' }; render(); }
+function finish(chapter) {
+  hush();
+  state = { screen: 'end', chapter };
+  render();
+  cheer({ big: true });
+}
+
+// Listen
+function storyNext() {
+  const { k, n } = state;
+  if (n < linesOf(k).length) {
+    state.n++;
+    render();
+    return sayLine(linesOf(k)[n][1]);
+  }
+  if (story().guess.after === k + 1 && !state.guessed) {
+    hush();
+    state = { screen: 'guess', k, i: 0, items: [{ choices: story().guess.options, answer: -1 }] };
+    freshItem();
+    return render();
+  }
+  toPicture(k + 1);
+}
+function toPicture(k) {
+  if (k >= 6) return finish('story');
+  hush();
+  uiSound.next();
+  state = { screen: 'story', k, n: 0 };
+  render();
+}
+function wordNext() {
+  const { words } = story();
+  if (state.lit + 1 < words.length) { state.lit++; render(); return sayLine(words[state.lit]); }
+  if (state.lit < words.length) { state.lit = words.length; render(); return sayLine(story().say); }
+  toPicture(0);
+}
+
+// Read it
+function readNext() {
+  if (!state.open) { state.open = true; render(); return sayFrame(state.k, 200); }
+  if (state.k === 5) return finish('read');
+  hush();
+  uiSound.next();
+  Object.assign(state, { k: state.k + 1, open: false });
+  render();
+}
+
+// Put it in order
+function placeCard(k) {
+  if (state.placed >= 6 || k < state.placed) return;
+  if (k !== state.placed) { uiSound.again(); return motionPlay(app.querySelector(`.order [data-k="${k}"]`), 'no'); }
+  state.placed++;
+  if (state.placed === 6) {
+    state.cards = [0, 1, 2, 3, 4, 5];
+    render();
+    cheer({ big: true });
+    return tellAll(1700);      // after the sound of the end
+  }
+  render();
+  uiSound.step();
+}
+// the whole story once more, picture by picture
+function tellAll(wait = 900) {
+  const list = story().frames.flatMap((f, k) => f.lines.map(l => ({ k, text: plain(l[1]) })));
+  sayWords(list.map(l => l.text), n => app.querySelectorAll('.order button').forEach((el, i) => el.classList.toggle('lit', n >= 0 && list[n].k === i)), wait, 350);
+}
+
+// Act it out: a number for every part. Students marked absent today in Random Number or Pair Maker get none (the class is
+// the one chosen in Random Number), and nobody gets a second part before everybody had one
+const played = new Set();
+function classToday() {
+  const read = key => { try { return JSON.parse(localStorage.getItem(key)); } catch (e) { return null; } };
+  const cls = (read('random_class') || '2/1').replace('/', '_'), d = new Date();
+  const size = read(`pairs_cfg_${cls}`)?.total, marks = read(`pairs_absent_${cls}`);
+  const away = marks?.date === `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` ? marks.list || [] : [];
+  return Array.from({ length: size >= 2 && size <= 40 ? size : 33 }, (_, k) => k + 1).filter(n => !away.includes(n));
+}
+const actors = () => speakers().filter(w => w !== 'n' && w !== 'all');
+function castOne(who) {
+  const here = classToday(), used = Object.values(state.parts);
+  let free = here.filter(n => !played.has(n) && !used.includes(n));
+  if (!free.length) { played.clear(); free = here.filter(n => !used.includes(n)); }
+  const n = free[Math.floor(Math.random() * free.length)];
+  state.parts[who] = n;
+  played.add(n);
+}
+const castAll = () => actors().forEach(castOne);
+function actNext() {
+  if (state.n + 1 < linesOf(state.k).length) state.n++;
+  else if (state.k < 5) { state.k++; state.n = 0; uiSound.next(); }
+  else return finish('act');
+  hush();
+  render();
+}
+
+// questions
+function solve() {
+  state.solved = true;
+  state.fingers = state.fingers && 'show';
+  render();
+  cheer({ praiseBeside: '.stage' });
+  const item = now();
+  if (state.screen === 'check') sayLine(item.fix, 500);
+}
+function choose(k) {
+  const item = now();
+  if (!item?.choices || state.solved || k >= item.choices.length || state.tried.includes(k)) return;
+  if (state.screen === 'guess') { state.guessed = k; return showGuess(); }
+  if (k === item.answer) return solve();
+  state.tried.push(k);       // a wrong answer: a soft knock, and the sentence once more
+  uiSound.again();
+  render();
+  hear(600);
+}
+function showGuess() { hush(); toPicture(state.k + 1); }
+function goOn() {
+  surpriseMaybe();
+  if (state.i + 1 >= state.items.length) return finish(state.screen);
+  state.i++;
+  freshItem();
+  render();
+  ask();
+}
+
+// Space, Enter, →
+function forward() {
+  const { screen } = state;
+  if (screen === 'cover') return start('story');
+  if (screen === 'before') return wordNext();
+  if (screen === 'story') return storyNext();
+  if (screen === 'read') return readNext();
+  if (screen === 'order') return state.placed < 6 ? placeCard(state.placed) : finish('order');
+  if (screen === 'roles') { state = { screen: 'act', k: 0, n: 0, parts: state.parts }; return render(); }
+  if (screen === 'act') return actNext();
+  if (screen === 'end') return nextChapter(state.chapter) ? start(nextChapter(state.chapter)) : toCover();
+  if (state.solved) return goOn();
+  if (stepFingers(now())) return;
+  if (screen === 'guess') return showGuess();
+  solve();
+}
+function back() {
+  if (state.screen === 'story' && state.k > 0) return toPicture(state.k - 1);
+  if (state.screen === 'guess') return toPicture(state.k);
+  if (['read', 'act'].includes(state.screen) && state.k > 0) { hush(); Object.assign(state, { k: state.k - 1, n: 0, open: false }); render(); }
+}
+
+// ── SCREENS ────────────────────────────────────────────────────
+const coverButton = '<button class="back" data-act="cover">◀ Back</button>';
+const listenButton = `<button class="small-btn" data-act="listen" title="L: listen again">${icon('listen')} Listen</button>`;
+const THUMB = 'M8 29h12v28H8z M24 30 L33 8 C38 8 41.5 12 40.5 17 L38.5 26 H51.5 C55.5 26 57.8 29 57 32.5 L53 50.5 C52.2 54.1 49.8 56 46.2 56 H24 z';
+const thumb = way => `<svg class="thumb ${way}" viewBox="0 0 64 64" aria-hidden="true"><path d="${THUMB}"/></svg>`;
+const picture = k => `<div class="picture">${storyPic(unit, k)}</div>`;
+const head = (name, i, n) => `<header>${where(name, n ? bookmark(i, n) : '')}</header>`;
+const foot = (hint, go) => `<footer><span class="hint">${hint}</span>${fingerBanner()}${nextButton(go)}</footer>`;
+const askHint = k => { const [q, a] = story().frames[k].ask; return `<b>Ask:</b> ${esc(q)} <i>→ ${esc(a)}</i>`; };
+const choiceClass = (item, k) => (state.solved && k === item.answer ? 'right' : state.tried.includes(k) ? 'wrong' : '');
+const goText = () => (state.solved ? (state.i + 1 < state.items.length ? 'Next ▶' : 'Finish ▶') : hasFingers(now()) && !state.fingers ? '3, 2, 1 ▶' : 'Answer ▶');
+
+function renderCover() {
+  const button = id => { const c = CHAPTERS[id]; return `<button class="chapter ${id === 'story' ? 'main' : ''}" data-act="start" data-chapter="${id}">${icon(c.icon)}<span>${c.name}</span><small>${c.small}</small></button>`; };
+  const days = [1, 2, 3].map(d => `<b class="day">Day ${d}</b>${Object.keys(CHAPTERS).filter(id => CHAPTERS[id].day === d).map(button).join('')}`).join('');
+  app.innerHTML = `
+    <div class="cover story-cover">
+      <nav class="units" aria-label="Unit">${UNITS.map(n => `<button class="unit ${n === unit ? 'on' : ''}" data-act="unit" data-n="${n}" aria-pressed="${n === unit}" title="Unit ${n}: ${esc(STORIES[n].title)}">${n}</button>`).join('')}</nav>
+      <div class="cover-row">
+        <div class="cover-story"><h1>${esc(story().title)}</h1>${picture(0)}</div>
+        <nav class="days" aria-label="Three days with the story">${days}</nav>
+      </div>
+    </div>`;
+}
+
+function renderBefore() {
+  const { words, say, move, title } = story(), done = state.lit >= words.length;
+  app.innerHTML = `${head(CHAPTERS.story.name)}${teacherBar(coverButton)}
+    <section class="before"><h1>${esc(title)}</h1>
+      <div class="story-words">${words.map((w, k) => `<button class="${k === state.lit ? 'lit' : ''}" data-act="word" data-k="${k}"><img src="${picSrc(w)}" alt=""><span>${esc(w)}</span></button>`).join('')}</div>
+      <button class="refrain" data-act="refrain" style="visibility: ${done ? 'visible' : 'hidden'}"><b>${esc(say)}</b><small>${esc(move)}</small></button>
+    </section>${foot(done ? 'Say it together and do the action.' : 'Listen and say the words.', done ? 'The story ▶' : 'Next ▶')}`;
+}
+
+function renderStory() {
+  const { k, n } = state, lines = linesOf(k);
+  app.innerHTML = `${head(CHAPTERS.story.name, k + 1, 6)}${teacherBar(`${listenButton}${coverButton}`)}
+    <section class="spread">${picture(k)}<div class="lines">${lines.map((l, i) => lineHtml(l, { k: i, cls: i >= n ? 'later' : i === n - 1 ? 'lit' : '' })).join('')}</div></section>
+    ${foot(askHint(k), n < lines.length ? 'Listen ▶' : k < 5 ? 'Next ▶' : 'The end ▶')}`;
+}
+
+function renderGuess() {
+  const item = now();
+  app.innerHTML = `${head(CHAPTERS.story.name)}${teacherBar(`${fingerSwitch(item)}${coverButton}`)}
+    <section class="stage">${picture(state.k)}<h2 class="ask">${esc(story().guess.ask)}</h2>
+      <div class="choices guesses">${item.choices.map((c, k) => `<button class="choice" data-act="choose" data-k="${k}">${fingerHtml(item, k)}${esc(c)}</button>`).join('')}</div>
+    </section>${foot('What do you think? Every answer is good.', state.fingers || !hasFingers(item) ? 'Let’s see ▶' : '3, 2, 1 ▶')}`;
+}
+
+function renderCheck() {
+  const item = now();
+  app.innerHTML = `${head(CHAPTERS.check.name, state.i + 1, state.items.length)}${teacherBar(`${fingerSwitch(item)}${listenButton}${coverButton}`)}
+    <section class="stage ${state.solved ? 'solved' : ''}">
+      ${state.solved ? picture(item.pic) : ''}
+      <h2 class="ask">${esc(item.text)}</h2>
+      <p class="right-line">${state.solved && item.answer ? esc(item.fix) : ''}</p>
+      <div class="choices thumbs">${item.choices.map((c, k) => `<button class="choice ${choiceClass(item, k)}" data-act="choose" data-k="${k}">${thumb(k ? 'down' : 'up')}${c}</button>`).join('')}</div>
+    </section>${foot(state.solved ? '' : 'Think about the story. Thumb up or thumb down?', goText())}`;
+}
+
+function renderWho() {
+  const item = now();
+  app.innerHTML = `${head(CHAPTERS.who.name, state.i + 1, state.items.length)}${teacherBar(`${fingerSwitch(item)}${listenButton}${coverButton}`)}
+    <section class="stage ${state.solved ? 'solved' : ''}">
+      ${state.solved ? picture(item.pic) : ''}
+      <h2 class="ask">“${esc(item.text)}”</h2>
+      <div class="choices people">${item.choices.map((who, k) => `<button class="choice ${choiceClass(item, k)}" data-act="choose" data-k="${k}">${fingerHtml(item, k)}${portrait(who)}${CAST[who].name}</button>`).join('')}</div>
+    </section>${foot(state.solved ? 'Say it like in the story!' : 'Who says it?', goText())}`;
+}
+
+function renderOrder() {
+  const done = state.placed === 6;
+  const card = (k, at) => `<button class="picture ${k < state.placed ? 'placed' : ''}" data-act="place" data-k="${k}">${storyPic(unit, k)}${k < state.placed ? `<b class="number">${k + 1}</b>` : `<b class="letter">${LETTERS[at]}</b>`}</button>`;
+  app.innerHTML = `${head(CHAPTERS.order.name)}${teacherBar(`${done ? listenButton : ''}${coverButton}`)}
+    <section class="order ${done ? 'done' : ''}">${state.cards.map(card).join('')}</section>
+    ${foot(done ? 'Tell the story together.' : state.placed ? 'What comes next? Say the letter.' : 'Which picture is first? Say the letter.', done ? 'Finish ▶' : 'Show me ▶')}`;
+}
+
+function renderRead() {
+  const { k, open, first } = state;
+  app.innerHTML = `${head(CHAPTERS.read.name, k + 1, 6)}
+    ${teacherBar(`<button class="small-btn ${first ? 'on' : ''}" data-act="first" aria-pressed="${first}" title="Hide more: only the first letters">First letters</button>${listenButton}${coverButton}`)}
+    <section class="spread">${picture(k)}<div class="lines">${linesOf(k).map((l, i) => lineHtml(l, { k: i, how: open ? 'answer' : first ? 'first' : 'gaps' })).join('')}</div></section>
+    ${foot(open ? 'Listen. Say it again.' : first ? 'Say the lines from memory.' : 'Read it together. Say the missing words.', open ? (k < 5 ? 'Next ▶' : 'Finish ▶') : 'Check ▶')}`;
+}
+
+function renderRoles() {
+  const people = actors();
+  app.innerHTML = `${head(CHAPTERS.act.name)}${teacherBar(`<button class="small-btn" data-act="recast" title="Other students">↺ New actors</button>${coverButton}`)}
+    <section class="roles ${people.length > 4 ? 'many' : ''}">${people.map(who => `<button class="role" data-act="recast-one" data-who="${who}" title="Click: another student">${portrait(who)}<b>${CAST[who].name}</b><strong>${state.parts[who]}</strong></button>`).join('')}
+      <div class="role">${portrait('n')}<b>Storyteller</b><strong class="class">the class</strong></div></section>
+    ${foot('Actors, come to the board!', 'Action! ▶')}`;
+}
+function renderAct() {
+  const { k, n, parts } = state, last = k === 5 && n === linesOf(k).length - 1;
+  const num = who => `<b class="part-no">${parts[who] || 'All'}</b>`;
+  app.innerHTML = `${head(CHAPTERS.act.name, k + 1, 6)}${teacherBar(`${listenButton}${coverButton}`)}
+    <section class="spread">${picture(k)}<div class="lines">${linesOf(k).map((l, i) => lineHtml(l, { k: i, cls: i > n ? 'later' : i === n ? 'lit' : '', num: num(l[0]) })).join('')}</div></section>
+    ${foot('Say it and act it.', last ? 'The end ▶' : 'Next ▶')}`;
+}
+
+function renderEnd() {
+  const next = nextChapter(state.chapter), talk = state.chapter === 'story';
+  const newDay = next && CHAPTERS[next].day !== CHAPTERS[state.chapter].day;
+  app.innerHTML = `${teacherBar(coverButton)}
+    <div class="splash"><h1>${talk ? 'The end' : 'Well done!'}</h1>${picture(5)}
+      ${talk ? `<p class="hint">And you?</p>${story().talk.map(q => `<p class="talk-line">${esc(q)}</p>`).join('')}` : ''}${newDay ? '<p class="hint">See you next time!</p>' : ''}</div>
+    <footer><button class="back" data-act="start" data-chapter="${state.chapter}">↺ Again</button>${nextButton(next ? `${CHAPTERS[next].name} ▶` : 'Finish ▶')}</footer>`;
+}
+
+const SCREENS = { cover: renderCover, before: renderBefore, story: renderStory, guess: renderGuess, check: renderCheck, order: renderOrder, read: renderRead, who: renderWho, roles: renderRoles, act: renderAct, end: renderEnd };
+function render() {
+  sameScreen([state.screen, state.i, state.k, state.screen === 'cover' && unit]);
+  document.body.classList.toggle('in-game', state.screen !== 'cover');
+  drawFingers();
+  SCREENS[state.screen]();
+}
+
+// ── INPUT ──────────────────────────────────────────────────────
+function listen() {
+  const { screen, k, n } = state;
+  if (screen === 'story') return n ? sayLine(linesOf(k)[n - 1][1]) : null;
+  if (screen === 'act') return sayLine(linesOf(k)[n][1]);
+  if (screen === 'read') return state.open ? sayFrame(k) : null;
+  if (screen === 'order') return state.placed === 6 ? tellAll(0) : null;
+  hear();
+}
+const ACTS = {
+  unit: d => useUnit(Number(d.n)),
+  word: d => { state.lit = Number(d.k); render(); sayLine(story().words[state.lit]); },
+  refrain: () => sayLine(story().say),
+  line: d => { if (state.screen !== 'read' || state.open) sayLine(linesOf(state.k)[Number(d.k)][1]); },
+  listen,
+  place: d => placeCard(Number(d.k)),
+  first: () => { state.first = !state.first; state.open = false; render(); },
+  recast: () => { state.parts = {}; castAll(); render(); },
+  'recast-one': d => { castOne(d.who); render(); },
+};
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const { act } = el.dataset;
+  el.blur();
+  if (ACTS[act]) return ACTS[act](el.dataset);
+  if (TASK_ACTS[act]) return TASK_ACTS[act]();
+  if (tooSoon()) return;
+  if (act === 'next') forward();
+  else if (act === 'start') start(el.dataset.chapter);
+  else if (act === 'choose') choose(Number(el.dataset.k));
+  else if (act === 'cover') toCover();
+});
+
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  const cover = state.screen === 'cover';
+  if (e.code === 'KeyL' && !cover) return listen();
+  if (/^[1-9]$/.test(e.key) && now()) return tooSoon() ? null : choose(Number(e.key) - 1);
+  if (cover && ['ArrowLeft', 'ArrowRight'].includes(e.key)) { e.preventDefault(); return useUnit(unit + (e.key === 'ArrowRight' ? 1 : -1)); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); return tooSoon() ? null : back(); }
+  const ahead = [' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key);
+  const behind = ['Backspace', 'PageUp'].includes(e.key);
+  if (!ahead && !behind) return;
+  e.preventDefault();
+  if (e.repeat || tooSoon()) return;
+  if (ahead) forward(); else if (!cover) toCover();
+});
+document.addEventListener('keyup', e => { if (e.key === ' ') e.preventDefault(); });
+
+render();
+</script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

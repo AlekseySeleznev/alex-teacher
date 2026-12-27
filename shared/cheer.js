@@ -20,7 +20,7 @@ const CHEER_ROOT = (document.currentScript?.src || '').replace(/shared\/cheer\.j
 document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: CHEER_ROOT + 'shared/cheer.css' }));
 
 function cheer({ big = false, praiseBeside = '', star = false } = {}) {
-  window.uiSound?.[big ? 'end' : star ? 'star' : 'right']?.();
+  window.uiSound?.[big ? 'end' : star ? 'star' : 'right']();
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   // just after the render that drew the right answer (a timer, not a frame: it also runs in a hidden tab)
   setTimeout(() => {

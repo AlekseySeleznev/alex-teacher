@@ -289,8 +289,7 @@ const stepsNow = () => TALKS[talkId].steps(state.deals[state.turn]);
 function showStep(step) {
   Object.assign(state, { screen: 'talk', step });
   const now = stepsNow()[step];
-  if (now.surprise) pluck([659.25, 523.25], 0.06, 'sine');
-  else if (now.say.some(l => l.tone === 'good')) pluck();
+  uiSound[now.surprise ? 'open' : now.say.some(l => l.tone === 'good') ? 'right' : 'next']();
   render();
 }
 
@@ -311,7 +310,6 @@ function forward() {
   if (state.step < stepsNow().length - 1) return showStep(state.step + 1);
   if (state.turn === 0) return secondRound();
   state.screen = 'finish';
-  pluck();
   render();
   cheer({ big: true });   // Sam and Alice hop, confetti rains
 }

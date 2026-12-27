@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pick a Card!</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/picture-book.css">
+<link rel="stylesheet" href="../../shared/unit-tasks.css">
+<style>
+body { --team: var(--role-a); }
+/* a bar that fills: the class's goal, and on the cover how many children have chosen */
+.goal { position: relative; width: 18vw; height: 4vh; border: var(--line-w) solid var(--ink); border-radius: 99px; background: var(--card); overflow: hidden; }
+.goal i { display: block; height: 100%; background: var(--ok); }
+.together { display: flex; align-items: center; justify-content: center; gap: 1vw; font-size: min(4.4vh, 2.6vw); font-weight: 900; white-space: nowrap; }
+
+/* ── start ── */
+.cover-middle { gap: 2vh; }
+.chapter { width: 16.5vw; padding: 2.2vh .7vw; gap: 1.2vh; }
+.chapter .class-name { font-size: min(6.4vh, 4vw); line-height: 1; }
+.chapter .goal { width: 100%; height: 2.6vh; }
+.chapter .goal i { background: var(--role-a); }
+.chapter small { font-size: min(2.4vh, 1.5vw); white-space: nowrap; }
+.cover .small-btn { padding: .8vh 1.4vw; background: var(--card); font-size: 2.4vh; font-weight: 800; }
+
+/* ── the board ── */
+.board { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: auto repeat(4, minmax(0, 1fr)); gap: 1.4vh 1.4vw; }
+.col-name { display: flex; align-items: center; justify-content: center; gap: .6vw; height: 10vh; font-size: min(4.8vh, 2.9vw); font-weight: 900; border-bottom: .6vh solid var(--ink); border-radius: 0 0 40% 60% / 0 0 .8vh .6vh; }
+.col-name img { height: 9vh; width: auto; min-width: 0; margin: 0; }
+.col-name.on { background: var(--pale); }
+.pick { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .3vh; min-height: 0; background: var(--card); color: var(--ink);
+  border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .8vh 0 #cdb991; font-weight: 900; transition: transform .15s ease, box-shadow .15s ease; }
+.pick:nth-child(2n) { border-radius: var(--hand-2); }
+.pick b { font-size: min(7.4vh, 5vw); line-height: 1; }
+.pick .stars { display: flex; height: 3.4vh; }
+.pick .stars img { height: 100%; width: 3.6vh; margin: 0; object-fit: cover; }
+@media (hover: hover) { .board:not(.wait) .pick:not(:disabled):hover { transform: translateY(-.4vh); box-shadow: 0 1.2vh 0 #cdb991; background: var(--pale); } }
+.pick:disabled { cursor: default; box-shadow: none; }
+.board.wait .pick { cursor: default; }
+/* a card that was played: the child's number in a circle and the points */
+.pick.won { flex-direction: row; gap: 1vw; background: var(--team); color: #fff; }
+.pick.won b { display: grid; place-items: center; width: 9.4vh; height: 9.4vh; border-radius: 50%; background: #fff; color: var(--team); font-size: min(6vh, 4.4vw); }
+.pick.won small { font-size: min(5vh, 3.2vw); font-weight: 900; }
+.pick.gone { background: transparent; border-style: dashed; border-color: var(--edge); color: var(--muted); }
+.pick.gone b { opacity: .5; }
+.ask-for { font-size: min(4.4vh, 2.35vw); font-weight: 900; white-space: nowrap; padding: .6vh 1.4vw; background: var(--card); border: var(--line-w) solid var(--role-a); border-radius: var(--hand); }
+
+/* the child who chooses */
+.talk-chip { padding: 1vh 1.4vw; font-weight: 900; }
+.who-now { display: inline-flex; align-items: center; gap: .6vw; padding: .5vh 1.2vw .5vh .6vw; border-radius: 99px; background: var(--team); color: #fff; font-size: 3vh; font-weight: 900; white-space: nowrap; }
+.who-now b { display: grid; place-items: center; min-width: 6vh; height: 6vh; border-radius: 99px; background: #fff; color: var(--team); font-size: 4.2vh; }
+.where .info { font-size: 2.7vh; }
+
+/* ── a card is open ── */
+.chip-pts { margin-left: .4em; padding: 0 .5em; border-radius: 99px; background: var(--ink); color: var(--card); }
+.quiz .say { border-color: var(--ink); }
+.quiz .say.heard { min-width: 30vw; }
+.quiz .say small { display: block; font-size: .62em; font-weight: 800; color: var(--muted); }
+.quiz .gap.wide { display: inline-block; min-width: 2.6em; }
+.hear { width: 12vh; height: 12vh; }
+.hear .icon { height: 8vh; }
+.side-hear { display: flex; align-items: center; justify-content: center; gap: 1.4vw; }
+.side-hear .say { flex: 1 1 auto; min-width: 0; }
+.quiz-side { align-items: stretch; }
+.quiz-side > .recall-word { text-align: center; }
+.recall-word span { display: inline-block; white-space: nowrap; }
+.recall-word.long { font-size: min(8vh, 4.6vw); }
+.letters-only i { width: .62em; margin-inline: .06em; }
+.order-line { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 1.6vh 1vw; min-height: 11vh; font-size: min(7vh, 3.9vw); font-weight: 900; }
+.order-line .slot { display: inline-block; width: 7vw; height: 7vh; }
+.fix-line { gap: 3vh 1.4vw; }
+.fix-word { position: relative; padding-left: 4.6vh; font-size: min(6.6vh, 3.4vw); }
+.fix-word.fixed { padding-left: 1.4vw; }
+.fix-word:disabled { cursor: default; }
+.fix-word .n { position: absolute; left: -1.4vh; top: -2vh; font-style: normal; display: grid; place-items: center; width: 5vh; height: 5vh; border-radius: 50%; background: var(--ink); color: var(--card); font-size: 3.4vh; }
+.qopt.fix-ok { font-size: min(4.6vh, 2.5vw); align-self: center; justify-content: center; }
+.start-with { text-align: center; font-size: min(5.4vh, 3vw); font-weight: 900; color: var(--muted); }
+.model { text-align: center; padding: 1.4vh 1.6vw; border: var(--line-w) solid var(--ok); border-radius: var(--hand); background: #e8f5e9; font-size: min(6vh, 3.3vw); font-weight: 900; line-height: 1.2; }
+.model small { display: block; font-size: .5em; font-weight: 800; color: var(--ok); }
+.quiz.answers-pics .model { padding-block: .6vh; }
+.memory-time { width: auto; align-self: stretch; }
+.judge { display: flex; justify-content: center; gap: 1.4vw; }
+.judge button { padding: 1.4vh 2vw; font-size: min(4.4vh, 2.5vw); font-weight: 900; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .8vh 0 #cdb991; }
+.judge .good { color: var(--ok); border-color: var(--ok); }
+footer { gap: 1vw; }
+.foot-left, .foot-right { display: flex; align-items: center; gap: 1.4vw; }
+.foot-left .small-btn, .foot-right .small-btn { padding: 1vh 1.2vw; font-size: 2.6vh; font-weight: 800; white-space: nowrap; }
+.next { white-space: nowrap; }
+.team-chip { padding: .5vh .8vw .5vh 1vw; }
+.team-chip.bump b { animation: bump .6s ease-out; }
+@keyframes bump { 40% { scale: 1.5; } }
+
+/* ── the scores: every number in its own place ── */
+.end { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.4vh; }
+.end-top { display: flex; align-items: center; justify-content: center; gap: 3vw; }
+.end-top > img { height: 21vh; }
+.end .stamp-title { font-size: min(8vh, 5.4vw); }
+.everybody { width: 100%; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 1.2vh .7vw; }
+.one { display: flex; flex-direction: column; align-items: center; justify-content: center; height: calc(44vh / var(--rows) - 1.2vh); max-height: 13.4vh; border: .4vh dashed var(--edge); border-radius: var(--hand); color: var(--muted); font-weight: 900; }
+.one b { font-size: min(5vh, 3.6vw); line-height: 1.05; }
+.one span { display: flex; align-items: center; gap: .2vw; font-size: min(4vh, 2.6vw); line-height: 1; }
+.one span img { width: 3.2vh; height: 3.2vh; margin: 0; object-fit: cover; }
+.one.had { background: var(--card); border: .4vh solid var(--ink); color: var(--ink); }
+.one.now { background: var(--team); border: .4vh solid var(--ink); color: #fff; }
+@media (prefers-reduced-motion: reduce) { .team-chip.bump b { animation: none; } .pick { transition: none; } }
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../shared/ui-sounds.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../bank/bank.js"></script>
+<script src="../../bank/units/unit-12.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<!-- the unit kit and Unit 12's own words, sentences and tasks; the unit's screens are not started here (no startUnit) -->
+<script src="../../shared/pair-pool.js"></script>
+<script src="../../shared/unit-kit.js"></script>
+<script src="../../shared/unit-practice.js"></script>
+<script src="../../shared/unit-tasks.js"></script>
+<script src="../unit-12-doing/data.js"></script>
+<!-- the sixteen kinds of cards, then the game -->
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>

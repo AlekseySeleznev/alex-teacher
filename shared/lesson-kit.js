@@ -20,27 +20,6 @@ function draw(key, items) {
   return bags[key].pop();
 }
 
-// soft notes only: one pluck for a right answer, wrong answers stay silent
-let audio;
-function pluck(notes = [523.25, 783.99], peak = 0.12, wave = 'triangle') {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    notes.forEach((freq, i) => {
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      const t = audio.currentTime + i * 0.11;
-      osc.type = wave;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t);
-      osc.stop(t + 0.55);
-    });
-  } catch (e) { /* no sound is fine */ }
-}
-
 // a tick and a cross, drawn in ink (styles in picture-book.css)
 const mark = path => `<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`;
 const MARKS = { yes: mark('M5 12.5l4.5 4.5L19 7.5'), no: mark('M6.5 6.5l11 11M17.5 6.5l-11 11') };

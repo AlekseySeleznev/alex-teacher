@@ -9,6 +9,7 @@
 #app { position: relative; }
 header { justify-content: flex-start; min-height: 7vh; padding-right: 14vw; }
 .where { display: flex; align-items: flex-start; gap: 1.4vw; min-width: 0; }
+:where(.where .talk-chip) { padding: 1.2vh 1.8vw; font-weight: 900; }   /* an app's own .talk-chip padding still wins */
 .where h2.talk-chip { font-size: 3.2vh; line-height: 1.2; white-space: nowrap; }
 .where .info { align-self: center; min-width: 0; text-align: left; font-size: 2.6vh; }
 .bookmark { margin-top: -1.6vh; width: 7.4vh; padding: 1.2vh 0 2.6vh; text-align: center; line-height: 1;
@@ -16,7 +17,7 @@ header { justify-content: flex-start; min-height: 7vh; padding-right: 14vw; }
 .bookmark b { display: block; font-size: 3.8vh; font-weight: 900; }
 .bookmark small { display: block; font-size: 1.7vh; font-weight: 800; }
 .teacher { position: absolute; top: 1.4vh; right: 1.6vw; z-index: 5; display: flex; align-items: center; gap: .6vw;
-  opacity: .4; transition: opacity .2s; }
+  opacity: .92; transition: opacity .2s; }
 .teacher:hover, .teacher:focus-within, body.teacher-on .teacher { opacity: 1; }
 .teacher .back, .teacher .small-btn, .teacher .pclass { font-size: 2.2vh; padding: .8vh 1.1vw; }
 footer { justify-content: space-between; }
@@ -24,7 +25,9 @@ footer .splash-buttons { margin-left: auto; }
 
 /* the unit's cover */
 .cover { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr auto 1fr; align-items: end; gap: 1vw; padding: 2vh 2vw 0; }
-.cover .host { height: 60vh; width: auto; max-width: 100%; object-fit: contain; }
+/* both children in a box of the same shape (as wide as Sam with his arm up), so in a narrow column they shrink together
+   and stay equally tall. An app changes the height with --host. */
+.cover .host { --host: 60vh; width: min(100%, calc(var(--host) * .455)); height: auto; aspect-ratio: 364 / 800; object-fit: contain; object-position: bottom; }
 .cover .host:first-child { justify-self: end; }
 .cover .host:last-child { justify-self: start; }
 .cover-middle { align-self: center; display: flex; flex-direction: column; align-items: center; gap: 2.4vh; text-align: center; }
@@ -77,7 +80,7 @@ body.split .where .info { flex-basis: 100%; }
 .cp-sheet.write { display: grid; grid-template: minmax(0, 1fr) auto / auto minmax(0, 1fr); gap: 1.6vh 1.6vw; word-spacing: .1em; }
 .cp-sheet.write .cp-pics { height: auto; min-height: 0; }
 .cp-sheet.write .cp-pic { width: 12vw; aspect-ratio: auto; }
-.cp-sheet.write .cp-pic:has(img[src$=".jpg"]) { width: 14vw; }      /* two people */
+.cp-sheet.write .cp-pic:has(img[src$="/sam-alice-trousers.webp"]) { width: 14vw; }      /* two people */
 .cp-sheet.write .cp-pic img { max-width: none; }
 .cp-sheet.write .cp-line { font-size: calc(min(5vh, 2.6vw) * var(--fit, 1)); font-weight: 750; white-space: nowrap; }
 .cp-sheet.write .gap { width: 5.5em; }
@@ -328,6 +331,7 @@ body.same-screen #app :is(.say, .card, .mark, .talk-card, .word-card, .tile, .ch
 .quiz-ask { display: flex; align-items: center; justify-content: center; gap: 2vw; }
 .quiz .say { flex: 0 0 auto; background: var(--card); border-color: var(--accent); text-align: center; padding: 1.4vh 2.4vw;
   font-size: min(6.4vh, 3.6vw); font-weight: 900; line-height: 1.15; }
+.quiz-ask .say { flex: 0 1 auto; min-width: 0; }   /* a long question goes on two lines, never past the screen */
 .qopts { display: grid; gap: 1.6vh 1.4vw; min-height: 0; }
 .quiz-side .qopts { grid-auto-rows: minmax(9vh, auto); }
 .quiz.answers-pics .qopts { grid-template-columns: repeat(4, minmax(0, 1fr)); }
@@ -450,3 +454,18 @@ body.same-screen #app :is(.say, .card, .mark, .talk-card, .word-card, .tile, .ch
 .score-col .team-name { display: flex; align-items: center; gap: .4vw; font-size: 3.2vh; }
 .score-col .team-name img { height: 5vh; width: auto; }
 .score-col.best .tube { box-shadow: 0 0 0 .6vh var(--accent); }
+
+/* most clothes pictures are cut out (webp). The ones that are still JPGs on white paper: multiply lets the white take
+   the colour of whatever is behind it, so no white square shows */
+img[src*="images/clothes/"][src$=".jpg"] { mix-blend-mode: multiply; }
+/* #app is its own layer (z-index), so the blend cannot see the page behind it: the cover row gets the cover's own
+   colour (45% white over the paper, which also softens the grain from .05 to .0275) to blend with */
+.cover-pics { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .23 0 0 0 0 .16 0 0 0 0 .1 0 0 0 .0275 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 220px 220px fixed, color-mix(in srgb, #fff 45%, var(--paper)); }
+
+/* a grade 1 activity (html.g1, set by menu-button.js): Menu and Help stand top left, above the cover, as in the units */
+.g1 .cover { margin-top: 7.5vh; }
+.g1 .cover .host { --host: 50vh; }
+.g1 header .mb { position: relative; z-index: 6; }
+.g1 #app > .teacher { top: 1.8vh; right: 2vw; }
+.g1 .teacher .small-btn, .g1 .teacher .pclass { min-height: 44px; background: #fff; border: 2px solid var(--ink); border-radius: 99px; color: var(--ink); font-size: clamp(15px, 2.4vh, 28px); font-weight: 900; }
+.g1 .teacher .pclass.on { background: var(--ink); color: #fff; }

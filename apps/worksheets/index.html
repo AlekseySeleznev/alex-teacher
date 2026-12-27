@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printed sheets</title>
+<link rel="stylesheet" href="../stories/stage.css">
+<style>
+@font-face { font-family: 'School hand'; src: url('fonts/edu-nsw-act-foundation.ttf'); font-weight: 400 700; }
+@page { size: A4 portrait; margin: 0; }
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root { --ink: #111; --line: .3mm; --hand: 'School hand', Chalkboard, cursive; --big: Superclarendon, Rockwell, serif; }
+body { background: #d8d5cd; color: var(--ink); font-family: Futura, 'Century Gothic', 'Trebuchet MS', sans-serif; font-weight: 500; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+
+.bar { position: sticky; top: 0; z-index: 5; display: flex; flex-wrap: wrap; gap: 8px 20px; align-items: center; justify-content: center; padding: 10px 14px; background: #fff; border-bottom: 1px solid #111; font-size: 16px; }
+.bar nav { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+.bar nav b { font-weight: 500; margin-right: 6px; }
+.bar nav button { min-width: 38px; height: 38px; border: 1px solid #b9b5aa; background: #fff; color: inherit; font: inherit; cursor: pointer; }
+.bar nav button[aria-current] { background: #111; border-color: #111; color: #fff; }
+.bar .print { height: 38px; padding: 0 22px; border: 1px solid #111; background: #111; color: #fff; font: inherit; cursor: pointer; }
+.bar label { display: flex; gap: 6px; align-items: center; min-height: 38px; cursor: pointer; }
+.bar input { width: 18px; height: 18px; }
+.bar a { color: inherit; }
+.bar :focus-visible { outline: 3px solid #2f6fb5; outline-offset: 2px; }
+
+.sheet { position: relative; width: 210mm; height: 297mm; margin: 8mm auto; padding: 8mm 12mm 14mm; background: #fff; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; }
+
+/* boxes drawn with a pen: see pen() */
+.pen { position: relative; }
+.pen > svg.ink { position: absolute; left: 0; top: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 2; }
+svg.ink path { fill: none; stroke: var(--ink); stroke-width: 1.35; stroke-linecap: round; stroke-linejoin: round; }
+
+.me { display: flex; gap: 3mm; align-items: flex-end; font-size: 12pt; height: 7.5mm; }
+.me i { border-bottom: var(--line) solid; height: 5mm; flex: 0 0 20mm; margin-right: 4mm; }
+.me i:first-of-type { flex: 1; }
+.me i:last-of-type { margin-right: 0; }
+.teacher { display: none; font: 600 12.5pt/1.15 var(--hand); height: 7.5mm; }
+.answers .teacher { display: block; }
+.answers .me { display: none; }
+
+/* the big letters are empty inside, to colour in */
+.title { display: block; height: 19mm; max-width: 176mm; margin: 0 auto; overflow: visible; }
+.title text { font: 900 100px var(--big); fill: #fff; stroke: var(--ink); stroke-width: 5.8px; stroke-linejoin: round; paint-order: stroke; }
+
+h2 { display: flex; align-items: baseline; gap: 3mm; font-size: 15pt; font-weight: 500; line-height: 1; margin-bottom: 2.6mm; }
+h2 .n { font: 900 19pt/1 var(--big); min-width: 6mm; }
+h2 .min { display: none; margin-left: auto; font: 500 13pt/1 var(--hand); }
+.answers h2 .min { display: block; }
+
+.bank { display: flex; justify-content: space-evenly; padding: 1.2mm 5mm 1.4mm; font-size: 13.5pt; line-height: 1.2; }
+.used { position: relative; }
+.used svg { position: absolute; left: -1.5mm; top: 0; width: calc(100% + 3mm); height: 100%; overflow: visible; }
+.used path { fill: none; stroke: var(--ink); stroke-width: 1.8; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+
+.pic { position: relative; }
+.pic > img, .pic > .own { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+.pic > .own svg { width: 100%; height: 100%; }
+.own text, .st-i text { font-family: Futura, 'Century Gothic', sans-serif; font-style: normal; }
+
+/* what a child writes: the examples are there from the start, the answers only for the teacher */
+.line { display: inline-block; position: relative; height: 8.4mm; border-bottom: var(--line) solid; }
+.hand { font-family: var(--hand); font-weight: 600; }
+.line .hand { position: absolute; left: 1.5mm; bottom: -.75mm; font-size: 17pt; line-height: 1; white-space: nowrap; }
+.answer { visibility: hidden; }
+.answers .answer { visibility: visible; }
+
+/* 1: letter boxes */
+.words { display: flex; justify-content: space-around; margin-top: 2.6mm; padding: 0 2mm; }
+.word { display: flex; flex-direction: column; align-items: center; gap: 1.4mm; }
+.word .pic { height: 25mm; width: 42mm; }
+.spell { display: flex; align-items: center; }
+.spell b { font-size: 12.5pt; font-weight: 500; margin-right: 1.6mm; }
+.cells { display: flex; border: var(--line) solid; }
+.cells span { width: 6.1mm; height: 8.2mm; display: grid; place-items: center; font-size: 17pt; line-height: 1; }
+.cells span + span { border-left: .2mm solid; }
+.cells em { font-style: normal; }
+
+/* 2: sounds */
+.sounds { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; margin-top: 2.4mm; }
+.sound { display: flex; flex-direction: column; align-items: center; gap: 1.2mm; font-size: 16pt; line-height: 1; }
+.sound .pic { width: 28mm; height: 19mm; }
+.sound p { display: flex; align-items: flex-end; height: 8.4mm; }
+.sound p > span { padding-bottom: .5mm; }
+.sound .line { width: 8mm; margin: 0 .6mm; }
+.sound .line.two { width: 11mm; }
+.sound .line .hand { left: 0; right: 0; text-align: center; font-size: 18pt; }
+.sound .choice { gap: 4.4mm; font-size: 14pt; }
+.choice span { position: relative; }
+.ring { position: absolute; left: -1.6mm; top: -1.4mm; width: calc(100% + 3.2mm); height: calc(100% + 2.4mm); overflow: visible; }
+.ring path { fill: none; stroke: var(--ink); stroke-width: 1.8; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+
+/* 3: tick */
+.ticks { display: grid; grid-template-columns: 1fr 1fr; gap: 3.4mm 6mm; }
+.one { display: flex; gap: 3mm; align-items: center; font-size: 12.5pt; line-height: 1.15; }
+.one .pic { width: 40.5mm; height: 27mm; flex: none; }
+.one .pic > img { object-position: 50% 50%; }
+.one p { display: flex; gap: 2.4mm; align-items: flex-start; }
+.one p + p { margin-top: 2.6mm; }
+.box { width: 5mm; height: 5mm; flex: none; }
+.box .mark { position: absolute; left: .4mm; top: -1.8mm; width: 6.4mm; height: 6.6mm; overflow: visible; }
+.mark path { fill: none; stroke: var(--ink); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+
+/* a paler place behind the figures: they stay clear on a black-and-white copier, and it takes less ink */
+.sheet .st::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.6); }
+
+/* 4: remember */
+.odd { display: grid; grid-template-columns: repeat(3, 59mm); justify-content: space-between; }
+.odd p { display: grid; grid-template-columns: auto auto; gap: 1.6mm 4mm; padding: 2mm 2.4mm; font-size: 13pt; line-height: 1.15; justify-content: space-evenly; }
+.odd span { position: relative; white-space: nowrap; justify-self: center; }
+
+/* 5: the story */
+.tale { display: grid; gap: 1.1mm; font-size: 13pt; line-height: 1.2; margin-bottom: 3mm; }
+.tale p { display: flex; gap: 3mm; }
+.tale b { min-width: 4mm; font: 900 13pt/1.2 var(--big); }
+.frames { display: grid; grid-template-columns: repeat(3, 60mm); justify-content: space-between; gap: 3mm 0; }
+.frames > div { display: flex; gap: 1.4mm; }
+.shot { width: 51mm; height: 34mm; }
+.no { width: 7.6mm; height: 9mm; flex: none; display: grid; place-items: center; }
+.no .hand { font-size: 18pt; line-height: 1; }
+
+/* 6: read and write */
+.fill { display: grid; margin-top: .4mm; font-size: 13.5pt; }
+.fill p { display: flex; align-items: flex-end; height: 9.4mm; line-height: 1; }
+.fill .hand { bottom: -.75mm; }
+.fill p > span { white-space: pre; padding-bottom: .4mm; }
+.fill .line { width: 28mm; margin: 0 1mm; padding: 0; }
+
+/* 7: write and draw */
+.mine { display: grid; grid-template-columns: 1fr 88mm; gap: 6mm; }
+.mine .text { font-size: 13.5pt; display: flex; flex-direction: column; justify-content: space-evenly; }
+.mine .text p { display: flex; align-items: flex-end; line-height: 1; height: 12mm; }
+.mine .text p > span:first-child { padding-bottom: .4mm; white-space: nowrap; }
+.mine .line { flex: 1; margin-left: 2mm; }
+.mine .self { height: 60mm; padding: 1.8mm 3mm; font-size: 11pt; }
+.self .hand { font-size: 13pt; line-height: 1.2; margin-top: 3mm; }
+
+.foot { position: absolute; left: 12mm; right: 12mm; bottom: 5mm; display: flex; justify-content: space-between; align-items: center; font-size: 10pt; line-height: 1; }
+.faces { display: flex; gap: 3mm; align-items: center; }
+.faces svg { width: 6.6mm; height: 6.6mm; }
+
+@media print {
+  body { background: #fff; }
+  .bar { display: none; }
+  .sheet { margin: 0; break-after: page; }
+  .sheet:last-of-type { break-after: auto; }
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <nav id="units" aria-label="Unit"><b>Unit</b></nav>
+  <button class="print" onclick="window.print()">Print</button>
+  <label><input type="checkbox" id="answers"> Answers for the teacher</label>
+  <span>PDF: <a id="pdf">sheet</a>, <a id="pdf-answers">answers</a></span>
+  <a href="../../menu.html">Menu</a>
+</div>
+<main id="sheets"></main>
+
+<script>const STAGE_ROOT = '../../';</script>
+<script src="../stories/data.js"></script>
+<script src="../stories/stage.js"></script>
+<script src="data.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const stored = key => { try { return localStorage.getItem(key); } catch (e) { return null; } };
+let unit = [Number(params.get('unit')), Number(stored('worksheets_unit')), 1].find(n => SHEETS[n]);
+
+// ---- small pieces ----
+const answer = first => (first ? '' : 'answer');
+const CROSS = '<svg viewBox="0 0 100 20" preserveAspectRatio="none"><path d="M1 13.5 C 22 10.5, 40 12.5, 58 10.2 S 88 9.6, 99 7.4"/></svg>';
+const TICK = '<svg class="mark" viewBox="0 0 24 25"><path d="M3 14C6 16 8 19 9.4 22C12 14 16 7 22 2.4"/></svg>';
+const RING = '<svg class="ring" viewBox="0 0 100 40" preserveAspectRatio="none"><path d="M58 2C20 0 1 9 2 21C3 35 30 39 55 38C84 37 99 30 98 18C97 7 72 1 44 4"/></svg>';
+const bank = text => `<div class="bank pen">${text.split(', ').map(w => (w[0] === '*' ? `<span class="used">${w.slice(1)}${CROSS}</span>` : `<span>${w}</span>`)).join('')}</div>`;
+const heading = (n, text, minutes) => `<h2><span class="n">${n}</span>${text}<span class="min">${minutes} minutes</span></h2>`;
+const slug = word => word.toLowerCase().replace(/[^a-z]+/g, '-');
+
+// a picture: the line drawing when it is ready, else the colour one
+function pic(name, line, extra = '') {
+  line = SAME[line] || line;
+  if (LINE.includes(line)) return `<div class="pic ${extra}"><img src="images/${line}.webp" alt=""></div>`;
+  if (typeof name !== 'string') return `<div class="pic pen ${extra}">${stageHtml(name)}</div>`;
+  const own = drawThing(name);
+  return `<div class="pic ${extra}">${own ? `<i class="own">${own.html}</i>` : `<img src="${picSrc(name)}" alt="">`}</div>`;
+}
+
+// ---- the seven tasks ----
+const BANK_ORDER = [3, 0, 5, 2, 4, 1];
+function words({ words: list }) {
+  const one = ([word, name, before], i) => `<div class="word">${pic(name, `${twoDigits(unit)}-${slug(word)}`)}
+    <div class="spell">${before ? `<b>${before}</b>` : ''}<div class="cells">${[...word].map((letter, k) => `<span class="hand"><em class="${answer(!i || !k)}">${letter}</em></span>`).join('')}</div></div></div>`;
+  return `<div>${heading(1, 'Look and write the words.', 8)}${bank(BANK_ORDER.map(i => (i ? '' : '*') + list[i][0]).join(', '))}
+    <div class="words">${list.slice(0, 3).map(one).join('')}</div><div class="words">${list.slice(3).map((w, i) => one(w, i + 3)).join('')}</div></div>`;
+}
+function sounds({ sounds: { ask, bank: letters, gap, circle } }) {
+  if (circle) {
+    return `<div>${heading(2, ask, 5)}<div class="sounds">${circle.map(([name, a, b, right], i) => `<div class="sound">${pic(name, `s-${slug([a, b][right])}`)}
+      <p class="choice">${[a, b].map((w, k) => `<span>${w}${k === right ? `<i class="${answer(!i)}">${RING}</i>` : ''}</span>`).join('')}</p></div>`).join('')}</div></div>`;
+  }
+  const all = letters.split(', ').map(l => l.replace('*', ''));
+  return `<div>${heading(2, ask, 5)}${bank(letters)}<div class="sounds">${gap.map(([word, name], i) => {
+    const parts = word.split('|'), hidden = parts.length === 3 ? 1 : all.includes(parts[0]) ? 0 : 1;
+    return `<div class="sound">${pic(name, `s-${slug(parts.join(''))}`)}<p>${parts.map((part, k) => (k === hidden ? `<span class="line ${part.length > 1 ? 'two' : ''}"><span class="hand ${answer(!i)}">${part}</span></span>` : `<span>${part}</span>`)).join('')}</p></div>`;
+  }).join('')}</div></div>`;
+}
+const ticks = ({ tick }) => `<div>${heading(3, 'Look, read and tick.', 6)}<div class="ticks">${tick.map(([name, a, b, right], i) => `<div class="one">${pic(name)}<div>${[a, b].map((text, k) =>
+  `<p><span class="box pen">${k === right ? `<i class="${answer(!i)}">${TICK}</i>` : ''}</span><span>${text}</span></p>`).join('')}</div></div>`).join('')}</div></div>`;
+const remember = ({ remember: rows }) => `<div>${heading(4, 'Do you remember? Cross out one word in every box.', 4)}<div class="odd">${rows.map(([four, odd], i) =>
+  `<p class="pen">${four.map((w, k) => `<span ${k === odd ? 'class="used"' : ''}>${w}${k === odd ? `<i class="${answer(!i)}">${CROSS}</i>` : ''}</span>`).join('')}</p>`).join('')}</div></div>`;
+const story = ({ story: lines, mix }) => `<div>${heading(5, `${STORIES[unit].title.replace(/[^!?]$/, '$&.')} Read and number the pictures.`, 8)}
+  <div class="tale">${lines.map((text, i) => `<p><b>${i + 1}</b>${text}</p>`).join('')}</div>
+  <div class="frames">${mix.map(k => `<div><span class="no pen"><span class="hand ${answer(k === 1)}">${k}</span></span><div class="pic pen shot">${storyPic(unit, k - 1)}</div></div>`).join('')}</div></div>`;
+const fill = ({ fill: { bank: list, ask, text } }) => `<div>${heading(6, ask, 7)}${bank(list)}<div class="fill">${text.map((t, i) => { const [a, gap, b] = t.split('|');
+  return `<p>${a ? `<span>${a}</span>` : ''}<span class="line"><span class="hand ${answer(!i)}">${gap}</span></span><span>${b}</span></p>`; }).join('')}</div></div>`;
+const write = ({ write: { lines, draw } }) => `<div>${heading(7, 'Write about you. Then draw.', 10)}<div class="mine"><div class="text">${lines.map(([start, could]) =>
+  `<p><span>${start}</span><span class="line"><span class="hand answer">${could}</span></span><span>.</span></p>`).join('')}</div><div class="self pen">${draw}<div class="hand answer">Every child writes and draws something different.</div></div></div></div>`;
+
+const face = mouth => `<svg viewBox="0 0 40 40" fill="none" stroke="#111" stroke-width="2" stroke-linecap="round"><circle cx="20" cy="20" r="18"/><path d="M14 13V17M26 13V17" stroke-width="3"/><path d="${mouth}"/></svg>`;
+const FACES = `<span class="faces">How was it? ${face('M11 24C15 32 25 32 29 24')}${face('M12 27H28')}${face('M12 30C16 23 24 23 28 30')}</span>`;
+const foot = (n, inner = '') => `<div class="foot"><span>Unit ${unit}</span>${inner}<span>${n}</span></div>`;
+
+function draw() {
+  const sheet = SHEETS[unit];
+  $('sheets').innerHTML = `<section class="sheet">
+      <div class="me">Name <i></i> Class 2 / <i></i> Number <i></i></div>
+      <div class="teacher">About 50 minutes. Read every example together first. The children need a pencil and crayons.</div>
+      <svg class="title" data-title="${sheet.title}"></svg>${words(sheet)}${sounds(sheet)}${ticks(sheet)}${remember(sheet)}${foot(1)}</section>
+    <section class="sheet">${story(sheet)}${fill(sheet)}${write(sheet)}${foot(2, FACES)}</section>`;
+  title(); ink();
+  document.title = `Unit ${unit} sheet`;
+  document.querySelectorAll('#units button').forEach(b => (Number(b.textContent) === unit ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  $('pdf').href = `pdf/unit-${twoDigits(unit)}.pdf`; $('pdf-answers').href = `pdf/unit-${twoDigits(unit)}-answers.pdf`;
+}
+
+// Titles: every letter sits a little differently, as if set by hand
+function title() {
+  const TILT = [-3, 2, -1.5, 2.5, -2, 0, 2, -2.5, 1.5, -1, 3, -2, 1.5, -2.5, 2, 4], DROP = [0, 3, -2, 2, -1, 0, 2, -3, 2, -1, -2, 3, -1, 2, -2, 0];
+  document.querySelectorAll('[data-title]').forEach(svg => {
+    const letters = [...svg.dataset.title], at = (list, i) => list[i % list.length];
+    svg.innerHTML = `<text x="4" y="80" letter-spacing="5" rotate="${letters.map((_, i) => at(TILT, i)).join(' ')}" dy="${letters.map((_, i) => at(DROP, i) - (i ? at(DROP, i - 1) : 0)).join(' ')}">${svg.dataset.title}</text>`;
+    const b = svg.firstChild.getBBox();
+    svg.setAttribute('viewBox', `${b.x - 3} 2 ${b.width + 6} 106`);
+  });
+}
+
+// The pen: four strokes that bend a little and do not quite meet at the corners. The same every time (no chance in it).
+function ink() {
+  let seed = 7;
+  const rnd = by => { seed = (seed * 16807) % 2147483647; return (seed / 2147483647 - .5) * 2 * by; };
+  const stroke = (x1, y1, x2, y2) => {
+    const long = Math.hypot(x2 - x1, y2 - y1), bend = Math.min(1.5, long / 90), over = Math.min(1.6, long / 25);
+    const [ux, uy] = [Math.sign(Math.round(x2 - x1)), Math.sign(Math.round(y2 - y1))];
+    return `M${x1 - ux * (over / 2 + rnd(over / 2))} ${y1 - uy * (over / 2 + rnd(over / 2))} C${x1 + (x2 - x1) * .3 + rnd(bend)} ${y1 + (y2 - y1) * .3 + rnd(bend)}, ${x1 + (x2 - x1) * .7 + rnd(bend)} ${y1 + (y2 - y1) * .7 + rnd(bend)}, ${x2 + ux * (over / 2 + rnd(over / 2))} ${y2 + uy * (over / 2 + rnd(over / 2))}`;
+  };
+  document.querySelectorAll('.pen').forEach(box => {
+    const w = box.offsetWidth, h = box.offsetHeight;
+    box.insertAdjacentHTML('beforeend', `<svg class="ink" viewBox="0 0 ${w} ${h}"><path d="${[stroke(0, 0, w, 0), stroke(w, 0, w, h), stroke(w, h, 0, h), stroke(0, h, 0, 0)].join(' ')}"/></svg>`);
+  });
+}
+
+$('units').insertAdjacentHTML('beforeend', Object.keys(SHEETS).map(n => `<button>${n}</button>`).join(''));
+$('units').onclick = e => {
+  if (e.target.tagName !== 'BUTTON') return;
+  unit = Number(e.target.textContent);
+  try { localStorage.setItem('worksheets_unit', unit); } catch (err) { /* private window */ }
+  draw(); scrollTo(0, 0);
+};
+const show = on => document.body.classList.toggle('answers', on);
+$('answers').checked = params.has('answers');
+show($('answers').checked);
+$('answers').onchange = e => show(e.target.checked);
+document.fonts.load("600 17pt 'School hand'").finally(draw);
+</script>
+</body>
+</html>

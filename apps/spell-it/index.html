@@ -130,26 +130,6 @@ function shuffle(list) {
   return a;
 }
 
-// soft notes only
-let audio;
-function pluck(notes = [523.25, 783.99], peak = 0.1, wave = 'triangle') {
-  try {
-    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
-    if (audio.state === 'suspended') audio.resume();
-    notes.forEach((freq, i) => {
-      const osc = audio.createOscillator(), gain = audio.createGain();
-      const t = audio.currentTime + i * 0.11;
-      osc.type = wave;
-      osc.frequency.value = freq;
-      gain.gain.setValueAtTime(0.0001, t);
-      gain.gain.exponentialRampToValueAtTime(peak, t + 0.02);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
-      osc.connect(gain).connect(audio.destination);
-      osc.start(t);
-      osc.stop(t + 0.55);
-    });
-  } catch (e) { /* no sound is fine */ }
-}
 
 function speak(text) {
   try {
@@ -214,7 +194,9 @@ const UNITS = BANK.units.filter(u => u.grade === 2).map(u => ({
 })).filter(u => u.groups.length);
 const GROUPS = Object.fromEntries(UNITS.flatMap(u => u.groups.map(g => [g.key, { ...g, unit: u.number }])));
 
-let chosen = (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
+// ?unit=4 (from the menu) plays with all the words of that unit; the words chosen here before stay saved for next time
+const ASKED = UNITS.find(u => u.number === Number(new URLSearchParams(location.search).get('unit')));
+let chosen = ASKED ? ASKED.groups.map(g => g.key) : (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
 // One picture, one word: in Unit 9 "hospital" and "in a hospital" share a picture, so only the plainer
 // (shorter) word comes; on a tie the first in the book stays (Unit 9 "dad", not Unit 15 "man").
 // A word with two pictures (hot, cold, cake) comes once too.
@@ -233,7 +215,7 @@ let coverPics = [];
 let bag = [], lastWord = null;
 function wordsChanged() {
   chosen = UNITS.flatMap(u => u.groups.map(g => g.key)).filter(k => chosen.includes(k));   // in the book's order
-  save(KEYS.groups, chosen);
+  if (!ASKED) save(KEYS.groups, chosen);
   bag = [];
   coverPics = shuffle([...new Set(chosenWords().map(w => w.src))]).slice(0, 4);
 }
@@ -292,7 +274,7 @@ function newTurn() {
 // the picker's big number has gone: the picture turns over
 function showPicture() {
   Object.assign(state, { phase: 'look', fresh: true });
-  pluck([659.25, 523.25], 0.05, 'sine');
+  uiSound.open();
   render();
 }
 
@@ -315,7 +297,7 @@ function openLetter() {
   Object.assign(state, { byLetter: true, opened: n + 1 });
   if (n + 1 >= total) return showAnswer(n);
   Object.assign(state, { popFrom: n });
-  if (window.uiSound) uiSound.tick();
+  uiSound.step();
   render();
 }
 
@@ -348,7 +330,6 @@ document.addEventListener('studentpicker:closed', () => {
 
 function wellDone() {
   if (state.screen !== 'turn' || state.phase !== 'answer') return;
-  pluck();
   cheer();
 }
 

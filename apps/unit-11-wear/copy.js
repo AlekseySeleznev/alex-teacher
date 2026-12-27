@@ -14,12 +14,12 @@ const copySheet = (name, src, lines, words, colours) => ({
   head: 'Look and write', name, fixed: true, cards: [{ src }], lines: lines.map(text => ({ text })), words, colours,
 });
 const COPY_SHEETS = [
-  copySheet('Dad', CAST + 'dad.png', ['What’s he wearing?', 'He’s wearing', '{a red shirt},', '{blue jeans}', 'and {brown boots}.'],
-    [['brown boots', 'a red shirt'], ['blue jeans']], { red: '#e0543d', blue: '#6b93b0', brown: '#b06a3c' }),
-  copySheet('Lily', CAST + 'sister.png', ['What’s she wearing?', 'She’s wearing', '{a blue jacket},', '{a yellow T-shirt},', '{a green skirt}', 'and {white shoes}.'],
-    [['a green skirt', 'white shoes'], ['a blue jacket', 'a yellow T-shirt']], { blue: '#5580b8', yellow: '#f5b93f', green: '#509a90', white: '#fff' }),
+  copySheet('Grandpa', CAST + 'grandpa.png', ['What’s he wearing?', 'He’s wearing', '{a grey shirt},', '{brown trousers}', 'and {green boots}.'],
+    [['green boots', 'a grey shirt'], ['brown trousers']], { grey: '#8a96a3', brown: '#9c7b4f', green: '#5f8a4a' }),
+  copySheet('Lily', CAST + 'sister.png', ['What’s she wearing?', 'She’s wearing', '{a yellow T-shirt},', '{grey shorts}', 'and {white shoes}.'],
+    [['grey shorts', 'white shoes'], ['a yellow T-shirt']], { yellow: '#d4a843', grey: '#62716a', white: '#fff' }),
   // his T-shirt is white, hers is blue, so no colour
-  copySheet('Sam and Alice', 'images/people/sam-alice-trousers.jpg', ['What are they wearing?', 'They’re wearing', '{red trousers},', '{white shoes}', 'and {T-shirts}.'],
+  copySheet('Sam and Alice', 'images/people/sam-alice-trousers.webp', ['What are they wearing?', 'They’re wearing', '{red trousers},', '{white shoes}', 'and {T-shirts}.'],
     [['white shoes', 'T-shirts'], ['red trousers']], { red: '#e0543d', white: '#fff' }),
 ];
 const makeCopySet = () => COPY_SHEETS;

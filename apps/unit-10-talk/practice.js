@@ -1,7 +1,7 @@
 // Practice on the board: four short exercises for the whole class, six items each, mixed ways of asking.
 // A wrong answer only shakes and fades; the right one fills the gap and is read aloud.
 // Uses data.js and helpers from index.html (state, render, showScreen, app, img, shuffle, draw,
-// pluck, cardHtml, backButton, nextButton, splash).
+// cardHtml, backButton, nextButton, splash).
 
 const ROUND = 6;
 
@@ -234,9 +234,8 @@ function solve() {
   const first = !state.tried.length && !state.missed;
   if (first) state.stars++;
   state.streak = first ? state.streak + 1 : 0;
-  pluck();
   speak(state.items[state.i].say);
-  cheer();             // after the render that shows the right answer
+  cheer({ star: state.streak > 0 && state.streak % 3 === 0 });   // after the render that shows the right answer
   surpriseMaybe();
   setTimeout(solvedMotion, 0);
 }
@@ -255,7 +254,7 @@ function choose(k) {
   const item = state.items[state.i];
   if (state.solved || state.tried.includes(k)) return;
   if (k === item.answer) solve();
-  else { state.tried.push(k); state.shake = k; state.streak = 0; }
+  else { state.tried.push(k); state.shake = k; state.streak = 0; uiSound.again(); }
   render();
   // a wrong answer: the one who answers wonders for a moment
   if (k !== item.answer && typeof motionWonder === 'function') motionWonder(document.querySelector('.speaker.right'));
@@ -270,8 +269,8 @@ function placeTile(t) {
   if (item.words[item.tiles[t]] === item.words[state.placed]) {
     state.used.push(t);
     state.placed++;
-    if (state.placed === item.words.length) solve();
-  } else { state.shake = t; state.missed = true; }
+    if (state.placed === item.words.length) solve(); else uiSound.step();
+  } else { state.shake = t; state.missed = true; uiSound.again(); }
   render();
   const placed = document.querySelectorAll('.built');
   if (from && placed.length === state.placed && typeof motionFly === 'function' && !state.shake) motionFly(placed[placed.length - 1], from);
@@ -297,6 +296,7 @@ function nextItem() {
   if (state.i < state.items.length - 1) {
     state.i++;
     freshItem();
+    uiSound.next();
     render();
   } else {
     showScreen('exdone', { ex: state.ex, level: state.level, stars: state.stars, of: state.items.length });

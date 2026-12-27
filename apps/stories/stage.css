@@ -1,0 +1,21 @@
+/* The story pictures of stage.js: 3 : 2, as wide as the box they are put in. */
+.st { position: relative; width: 100%; aspect-ratio: 3 / 2; overflow: hidden; isolation: isolate; container-type: size; background-repeat: no-repeat; background-color: #f8ecd0; }
+.st.class { background: linear-gradient(#f8ecd0 0 62%, #3b2a1e 62% 62.7%, #e3c79b 62.7%); }
+.st.home { background: linear-gradient(#dcebe4 0 62%, #3b2a1e 62% 62.7%, #d9b98c 62.7%); }
+.st.night { background: linear-gradient(#8a94b8 0 62%, #3b2a1e 62% 62.7%, #a08a86 62.7%); }
+.st.park { background: linear-gradient(#dcecf3 0 58%, #6f8f4e 58% 58.8%, #bcd48e 58.8%); }
+.st.farm { background: linear-gradient(#cfe6f0 0 52%, #6f8f4e 52% 52.8%, #b9cf82 52.8%); }
+.st-i { position: absolute; display: block; width: auto; max-width: none; translate: -50% 0; transform-origin: 50% 100%; }
+.st-i svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.st-full { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.st.old { filter: sepia(.85) contrast(.95); }
+.st.old::after, .st.photo::after { content: ''; position: absolute; inset: 0; z-index: 5; border: max(4px, 4.4cqh) solid #fffaf0; }
+
+.face { display: inline-block; flex: none; width: var(--face-size, 9vh); height: var(--face-size, 9vh); border-radius: 50%; border: max(2px, .35vh) solid #3b2a1e; background-color: #fffdf6; background-repeat: no-repeat; }
+.face.book { display: inline-grid; place-items: center; }
+.face.book img { width: 72%; height: 72%; object-fit: contain; }
+.face.three { position: relative; overflow: hidden; }
+.face.three b { position: absolute; width: 56%; height: 56%; border-radius: 50%; border: max(1px, .2vh) solid #3b2a1e; background-color: #fffdf6; background-repeat: no-repeat; }
+.face.three b:nth-child(1) { left: 0; top: 6%; }
+.face.three b:nth-child(2) { right: 0; top: 6%; }
+.face.three b:nth-child(3) { left: 22%; bottom: 0; }

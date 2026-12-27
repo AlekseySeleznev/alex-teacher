@@ -121,6 +121,7 @@
   </footer>
 </div>
 
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
@@ -136,6 +137,7 @@ const TICK = '<svg class="mark" viewBox="0 0 24 24" aria-hidden="true"><path d="
 // ---------- state ----------
 let idx = -1, revealed = false, soundOn = true, suspects = [];
 try { soundOn = localStorage.getItem('who.sound') !== '0'; } catch {}
+uiSound.quiet(!soundOn);
 
 const $ = id => document.getElementById(id);
 const article = name => /^[aeiou]/i.test(name) ? 'an' : 'a';
@@ -173,6 +175,7 @@ function next() {
   let n;
   do { n = Math.floor(Math.random() * CHARACTERS.length); } while (n === idx && CHARACTERS.length > 1);
   idx = n; revealed = false;
+  uiSound.next();
   suspects = suspectsFor(idx);
   const ch = CHARACTERS[idx];
   $('clues').innerHTML = '';
@@ -189,7 +192,7 @@ function next() {
       </span>`;
     b.addEventListener('click', () => {
       b.blur();
-      if (!b.classList.contains('open')) { b.classList.add('open'); tone(660, .12); tone(990, .16, .07); }
+      if (!b.classList.contains('open')) { b.classList.add('open'); uiSound.open(); }
     });
     $('clues').appendChild(b);
   });
@@ -222,7 +225,6 @@ function reveal() {
   document.querySelectorAll('.clue').forEach(c => c.classList.add('open'));
   renderSuspects();
   renderGo();
-  [523, 659, 784, 1047].forEach((f, k) => tone(f, .35, k * .1));
   if (typeof cheer === 'function') cheer({ big: true });
   showSpot(CHARACTERS[idx]);
 }
@@ -277,18 +279,7 @@ function closeSpot(instant = false) {
 }
 
 // ---------- sound ----------
-let ctx = null;
-function tone(freq, dur, when = 0, type = 'sine', vol = .09) {
-  if (!soundOn) return;
-  try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); } catch { return; }
-  if (ctx.state === 'suspended') ctx.resume();
-  const t0 = ctx.currentTime + when, o = ctx.createOscillator(), g = ctx.createGain();
-  o.type = type; o.frequency.value = freq;
-  g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + .01);
-  g.gain.exponentialRampToValueAtTime(.0001, t0 + dur);
-  o.connect(g).connect(ctx.destination); o.start(t0); o.stop(t0 + dur + .05);
-}
-function toggleSound() { soundOn = !soundOn; try { localStorage.setItem('who.sound', soundOn ? '1' : '0'); } catch {} renderBar(); }
+function toggleSound() { soundOn = !soundOn; uiSound.quiet(!soundOn); try { localStorage.setItem('who.sound', soundOn ? '1' : '0'); } catch {} renderBar(); }
 
 // ---------- events ----------
 $('btn-go').addEventListener('click', e => { e.currentTarget.blur(); if (revealed) next(); else reveal(); });

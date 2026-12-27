@@ -1,0 +1,158 @@
+/* The unit kit's layout (shared/unit-kit.js, shared/unit-practice.js): the same screens as Unit 11, for Unit 12 on.
+   Link it after theme.css and before picture-book.css (the picture-book look goes on top).
+   A unit that needs something of its own adds a small <style> in its index.html. */
+
+.small-btn { border: .3vh solid var(--edge); background: var(--card); border-radius: 99px; padding: 1vh 1.6vw; font-size: 2.4vh; font-weight: 700; }
+
+/* chapters and dialogue cards */
+.talks { display: flex; gap: 2vw; }
+.talk-card { display: flex; flex-direction: column; align-items: center; gap: 1.4vh; width: 27vw; height: 40vh; padding: 2vh 1vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 4vh; }
+.talk-card img { flex: 1; width: 100%; min-height: 0; object-fit: contain; }
+.talk-card span { font-size: min(4.4vh, 2.5vw); font-weight: 900; line-height: 1.15; }
+
+/* word review */
+.tab { background: var(--card); border: .4vh solid var(--line-2); border-radius: 99px; padding: 1vh 2.4vw; font-size: 3.4vh; font-weight: 900; }
+.word-grid { flex: 1; min-height: 0; display: grid; gap: 1.6vh 1.2vw; }
+.word-card { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; min-height: 0; padding: 1.2vh .5vw; background: var(--card); border: .4vh solid var(--line-2); border-radius: 2.4vh; }
+.word-card img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+.word-card span { font-size: min(4.4vh, 2.4vw); font-weight: 900; line-height: 1.1; }
+.word-big { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1.6vh; padding: 2vh 2vw; background: var(--card); border-radius: 3vh; border: .5vh solid var(--line); }
+
+/* the dialogue */
+.talk-chip { background: var(--card); border: .5vh solid var(--accent); border-radius: 99px; padding: 1.2vh 1.8vw; font-size: 3.2vh; font-weight: 900; }
+.say { flex: 1; background: var(--card); border: .5vh solid transparent; border-radius: 3vh; padding: 1.3vh 2vw; font-size: clamp(24px, 5.4vh, 3.6vw); font-weight: 900; box-shadow: 0 .6vh 0 var(--shadow); }
+.gap { display: inline-block; width: 4.6em; border-bottom: .12em solid var(--kid); line-height: .9; }
+.cards { flex: 1; min-height: 0; display: flex; justify-content: center; gap: 3vw; padding: .6vh 0; }
+.card { position: relative; flex: 0 1 30%; min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6vh; padding: 1.2vh 1vw; background: var(--card); border: .6vh solid var(--line-2); border-radius: 3vh; container-type: inline-size; }
+.card span { font-size: min(4.4vh, 2.6vw, 97cqw / var(--wide, 1)); font-weight: 900; line-height: 1.15; text-align: center; }
+.card img { flex: 1; min-height: 0; width: 100%; object-fit: contain; }
+/* a person from the cast stands on the card (a cut-out picture) */
+.card.person { background: var(--pale); }
+.stage .cards { width: 100%; }
+.next { white-space: nowrap; }
+.mark { position: absolute; right: 1vh; top: 1vh; width: 10vh; height: 10vh; border-radius: 50%; padding: 1.1vh; border: .7vh solid #fff; }
+.act { align-self: center; display: flex; align-items: center; gap: 1.2vw; background: var(--pale); border-radius: 99px; padding: .8vh 2.4vw; font-size: 3.8vh; font-weight: 900; }
+.act i { font-style: normal; font-size: 6vh; line-height: 1; }
+.act .cue { height: 20vh; width: auto; margin: -12vh 0 -1.4vh; }
+.surprise .card { animation: arrive .7s ease both; }
+@keyframes arrive { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) { .surprise .card { animation: none; } }
+
+/* the called pair chooses a dialogue */
+.called.small .who { width: 17vh; height: 17vh; font-size: 7vh; }
+.talks.choose .talk-card { height: 30vh; width: 25vw; }
+.splash h1.choose-title { font-size: 5.6vh; }
+body.split .talks.choose .talk-card { width: 15vw; height: 28vh; }
+body.split .talks.choose .talk-card span { font-size: min(3.4vh, 1.7vw); }
+
+/* the dialogue as a stage: the student who starts on the left, the partner on the right */
+.stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.4vw; }
+.actor { display: flex; flex-direction: column; align-items: center; gap: .8vh; padding-top: 1vh; transition: opacity .25s, transform .25s; }
+.actor .who { width: 15vh; height: 15vh; font-size: 6vh; }
+.actor span { font-size: 2.4vh; font-weight: 800; color: var(--muted); }
+.actor.off { opacity: .3; transform: scale(.8); }
+.scene { min-width: 0; min-height: 0; display: flex; flex-direction: column; gap: 1.8vh; }
+.stage .lines { gap: 1.6vh; }
+.stage .row { display: flex; }
+.stage .row.s0 { justify-content: flex-start; padding-right: 6%; }
+.stage .row.s1 { justify-content: flex-end; padding-left: 6%; }
+.stage .row.both { justify-content: center; }
+.stage .say { flex: 0 1 auto; line-height: 1.15; }
+.stage .cards { flex: 1; }
+.stage .card { flex: 0 1 46%; }
+.stage .card:only-child { flex-basis: 72%; }
+/* a person and what they do: cards of one width, close together */
+.stage .cards:has(.person) { gap: .9vw; }
+body.split .stage .card span { font-size: min(4vh, 2.2vw, 97cqw / var(--wide)); }
+body.split .stage .say { font-size: min(5.2vh, 3vw); padding: 1.2vh 1.6vw; }
+body.split .actor .who { width: 12vh; height: 12vh; font-size: 5vh; }
+@media (prefers-reduced-motion: reduce) { .actor { transition: none; } }
+
+/* practice */
+.talks.practice { display: grid; grid-template-columns: repeat(3, auto); gap: 2vh 3vw; margin-bottom: 5vh; }
+.talks.practice .talk-card { width: 25vw; height: 25vh; gap: .8vh; padding: 1.4vh 1vw; }
+.talks.practice .level-btn { white-space: nowrap; padding: .7vh .9vw; font-size: min(2.7vh, 1.5vw); }
+.talks.practice .level-btn img { height: 3.4vh; width: auto; }
+.talks.practice .practice-item { gap: 1vh; }
+.talks.practice .talk-card span { font-size: min(3.8vh, 2.2vw); }
+.practice-item { display: flex; flex-direction: column; align-items: center; gap: 1.6vh; }
+.pclasses { display: flex; justify-content: flex-end; gap: .8vw; }
+.pclass { padding: .6vh 1.2vw; font-size: 2.6vh; font-weight: 800; background: var(--card); color: var(--muted); border: .4vh solid var(--line-2); border-radius: 99px; }
+.pclass.on { background: var(--ink); color: var(--card); border-color: var(--ink); }
+body .sp-corner { left: 2vw; right: auto; bottom: 2.4vh; }
+.level-row { display: flex; gap: .8vw; }
+.level-btn { background: var(--card); border: .4vh solid var(--accent); border-radius: 99px; padding: 1vh 1.4vw; font-size: min(3vh, 1.7vw); font-weight: 900; }
+.exercise { flex: 1; min-height: 0; width: 100%; max-width: 170vh; margin: 0 auto; display: flex; flex-direction: column; align-items: center; gap: 2vh; }
+.exercise .cards { width: 100%; }
+.lines { display: flex; flex-direction: column; gap: 1.2vh; width: 100%; }
+.lines .say { text-align: center; }
+.filled { color: var(--kid); }
+
+/* talk exercises: a child | pictures, bubbles, answers | someone from the cast */
+.talk-stage { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1.6vw; align-items: end; }
+.speaker { height: calc(min(66vh, 46vw) * var(--size, 1)); max-width: 15vw; object-fit: contain; object-position: bottom; align-self: end; }
+.speaker.mirror { transform: scaleX(-1); }
+.talk-mid { height: 100%; min-height: 0; display: flex; flex-direction: column; gap: 1.4vh; }
+.talk-mid .cards { flex: 1; min-height: 0; }
+.talk-mid .card { flex-basis: 46%; }
+.talk-mid .card:only-child { flex-basis: 60%; }
+.talk-mid .card:nth-child(1) { border-color: #b5560f; }
+.talk-mid .card:nth-child(2) { border-color: #2f6fb5; }
+.talk-mid .card:nth-child(1) > span { color: #b5560f; }
+.talk-mid .card:nth-child(2) > span { color: #2f6fb5; }
+.talk-mid .row { display: flex; }
+.talk-mid .row.s0 { justify-content: flex-start; padding-left: 1.6vw; }
+.talk-mid .row.s1 { justify-content: flex-end; padding-right: 1.6vw; }
+.talk-mid .say { flex: 0 1 auto; text-align: left; line-height: 1.15; font-size: min(5vh, 2.8vw); padding: 1vh 1.8vw; }
+.talk-mid .row.s0 .say { font-size: min(4.8vh, 2.7vw); }
+.talk-mid .row.s1 .say { font-size: min(6vh, 3.4vw); padding: 1.2vh 2vw; }
+.say b.k0 { color: #b5560f; }
+.say b.k1 { color: #2f6fb5; }
+
+/* answers */
+.choices { display: flex; justify-content: center; gap: 2vw; }
+.choice { min-width: 22vw; padding: 2vh 2.6vw; font-size: min(6vh, 4vw); font-weight: 900; background: var(--card); border: .6vh solid var(--edge); border-radius: 3vh; box-shadow: 0 .8vh 0 var(--shadow); }
+.choice.right { background: #e8f5e9; border-color: var(--ok); color: var(--ok); }
+.choice.wrong { opacity: .3; }
+.solved .choice:not(.right) { opacity: .3; }
+.choices.pictures { flex: 1; min-height: 0; width: 100%; }
+.choice.pic { flex: 0 1 28%; min-width: 0; min-height: 0; display: flex; padding: 1.2vh 1vw; }
+.choice.pic img { width: 100%; height: 100%; object-fit: contain; }
+.choice.pic.right { box-shadow: 0 0 0 .6vh var(--ok); }
+.choices.answers { justify-content: flex-end; padding-right: 1.6vw; gap: 1.4vw; }
+.choices.answers .choice:not(.pic) { min-width: 9vw; justify-content: center; display: flex; align-items: center; gap: 1vw; padding: .8vh 1.6vw; font-size: min(4.4vh, 2.5vw); }
+.choices.answers.pictures { flex: 0 0 24vh; width: auto; }
+.choices.answers .choice.pic { flex: 0 0 24vh; }
+.choice .mark { position: static; flex: 0 0 auto; width: 6vh; height: 6vh; padding: .7vh; border: .45vh solid currentColor; animation: none; }
+.choice .yes { color: var(--ok); } .choice .no { color: var(--no); }
+/* four short answers (I'm / He's / She's / They're) in one row, a size smaller */
+.choices.four .choice:not(.pic) { min-width: 0; flex: 0 1 auto; padding: 1.4vh 2vw; font-size: min(5.4vh, 3.2vw); }
+.choices.answers.four { display: grid; grid-template-columns: repeat(2, auto); justify-content: end; gap: 1.2vh 1.2vw; }
+.choices.answers.four .choice:not(.pic) { padding: .6vh 1.4vw; font-size: min(3.8vh, 2.2vw); white-space: nowrap; justify-content: flex-start; }
+
+/* order the words */
+.build { display: flex; flex-wrap: wrap; justify-content: center; align-items: flex-end; gap: 1.4vh 1.4vw; min-height: 11vh; width: 100%; padding: 1.4vh 2vw; background: var(--card); border-radius: 3vh; box-shadow: 0 .6vh 0 var(--shadow); }
+.built { font-size: min(7.4vh, 4.6vw); font-weight: 900; line-height: 1.2; }
+.built.mark-word { margin-left: -1.2vw; }
+.solved .build { background: #e8f5e9; box-shadow: 0 0 0 .6vh var(--ok); }
+.slot { width: 7vw; height: 7vh; border-bottom: .7vh solid var(--kid); opacity: .5; }
+.word-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.6vh 1.4vw; }
+.tile-word { min-width: 9vh; padding: 1.6vh 2vw; font-size: min(7vh, 4.4vw); font-weight: 900; background: var(--pale); border: none; border-radius: 2.4vh; box-shadow: 0 .8vh 0 var(--deep); }
+.tile-word.used { visibility: hidden; }
+.exercise.order .card { flex-basis: 40%; }
+.shake { animation: shake .45s ease; }
+@keyframes shake { 20%, 60% { transform: translateX(-1.2vw); } 40%, 80% { transform: translateX(1.2vw); } }
+@media (prefers-reduced-motion: reduce) { .shake { animation: none; } }
+
+/* a person from the cast tall on the left, the words and the answers on the right */
+.with-person { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3vw; }
+.person-big { height: 100%; max-height: 74vh; max-width: 24vw; object-fit: contain; object-position: bottom; align-self: end; }
+.person-side { min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
+.person-name { align-self: flex-start; background: var(--card); border: .5vh solid var(--line-2); border-radius: 99px; padding: .6vh 2vw; font-size: 4vh; font-weight: 900; }
+.person-side .cards { flex: 1 1 0; min-height: 22vh; justify-content: flex-start; }
+.person-side .cards .card { flex-basis: 46%; }
+.person-side .choices.pictures { flex: 1; }
+.person-side .choices:not(.pictures) .choice { min-width: 14vw; }
+.quiz-ask .card:has(img[src*="/cast/"]) { height: 28vh; }
+/* the full stop stays with its gap */
+.gap-end { white-space: nowrap; }

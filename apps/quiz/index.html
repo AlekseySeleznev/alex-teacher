@@ -48,6 +48,7 @@
 <script src="../../bank/units/unit-13.js"></script>
 <script src="../../bank/units/unit-14.js"></script>
 <script src="../../bank/units/unit-15.js"></script>
+<script src="../../shared/ui-sounds.js"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/surprises.js"></script>
@@ -93,7 +94,9 @@ const UNITS = BANK.units.filter(u => u.grade === 2).map(u => ({
 })).filter(u => u.groups.length);
 const GROUPS = Object.fromEntries(UNITS.flatMap(u => u.groups.map(g => [g.key, { ...g, unit: u.number }])));
 
-let chosen = (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
+// ?unit=4 (from the menu) plays with all the words of that unit; the words chosen here before stay saved for next time
+const ASKED = UNITS.find(u => u.number === Number(new URLSearchParams(location.search).get('unit')));
+let chosen = ASKED ? ASKED.groups.map(g => g.key) : (load(KEYS.groups) || DEFAULT_GROUPS).filter(k => GROUPS[k]);
 // One picture, one word, and one word, one picture (as in Spell It!): the plainer (shorter) word stays,
 // so no two answers can both be right.
 const pictureOf = src => src.split('?')[0];
@@ -110,7 +113,7 @@ function chosenWords() {
 let coverPics = [];
 function wordsChanged() {
   chosen = UNITS.flatMap(u => u.groups.map(g => g.key)).filter(k => chosen.includes(k));   // in the book's order
-  save(KEYS.groups, chosen);
+  if (!ASKED) save(KEYS.groups, chosen);
   coverPics = shuffle(chosenWords().map(w => w.src)).slice(0, 4);
 }
 wordsChanged();

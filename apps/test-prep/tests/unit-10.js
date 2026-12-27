@@ -3,7 +3,8 @@
 (() => {
   const PICTURES = '../unit-10-talk/images/';
   const weather = word => ({ word, pictures: [`${PICTURES}weather/${word}.jpg`, `${PICTURES}weather/${word}-2.jpg`] });
-  const pic = path => `${PICTURES}${path}.jpg`;
+  const CUT_OUT = ['coat', 'jumper', 'raincoat', 'shorts', 'sunglasses', 't-shirt', 'woolly-hat', 'sun-hat'];   // see-through pictures
+  const pic = path => `${PICTURES}${path}.${CUT_OUT.includes(path.split('/').pop()) ? 'webp' : 'jpg'}`;
 
   // task 1: the six weather words of the puzzle
   const words = ['snowing', 'cold', 'hot', 'sunny', 'windy', 'raining'].map(weather);

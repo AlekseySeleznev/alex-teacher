@@ -33,11 +33,11 @@ const LENS = {
 const LENS_WIDE = 34;
 // words of the earlier units, so This is / These are is not only about clothes
 const OTHER_THINGS = [
-  { src: 'unit-01/computer', word: 'computer', at: ['42,50', '42,28'] },
-  { src: 'unit-01/cupboard', word: 'cupboard', at: ['50,38', '50,66'] },
-  { src: 'unit-01/drawers', word: 'drawers', many: true, at: ['40,52', '42,68'] },
-  { src: 'unit-01/pencil-case', word: 'pencil case', at: ['34,60', '50,36'] },
-  { src: 'unit-01/table', word: 'table', at: ['28,52', '70,36'] },
+  { src: 'unit-01/computer', word: 'computer', at: ['60,48', '50,73'] },
+  { src: 'unit-01/cupboard', word: 'cupboard', at: ['54,42', '52,70'] },
+  { src: 'unit-01/drawers', word: 'drawers', many: true, at: ['36,47', '40,65'] },
+  { src: 'unit-01/pencil-case', word: 'pencil case', at: ['50,30', '26,50'] },
+  { src: 'unit-01/table', word: 'table', at: ['50,34', '38,58'] },
   { src: 'unit-04/fries', word: 'fries', many: true, at: ['40,22', '70,82'] },
   { src: 'unit-04/milkshake', word: 'milkshake', at: ['50,20', '50,52'] },
   { src: 'unit-04/pizza', word: 'pizza', at: ['36,50', '60,62'] },
@@ -55,7 +55,8 @@ const lensAlike = (a, b) => a.word === b.word || LENS_ALIKE.some(g => g.includes
   || Boolean(a.id && b.id && alike(a.id, b.id));
 
 const clothesThing = id => ({ id, key: id, src: img('clothes', id), word: wordOf(id), many: isMany(id), at: LENS[id] || ['50,50'] });
-const otherThings = () => OTHER_THINGS.map(t => ({ ...t, key: t.word, src: `${FROM_UNITS}${t.src}.jpg` })).filter(t => loaded.has(t.src));
+const otherSrc = t => `${FROM_UNITS}${t.src}.${t.src.startsWith('unit-01/') ? 'webp' : 'jpg'}`;   // the Unit 1 things are cut out
+const otherThings = () => OTHER_THINGS.map(t => ({ ...t, key: t.word, src: otherSrc(t) })).filter(t => loaded.has(t.src));
 
 function lensItem(thing, { level = 'extra', at = pickOne(thing.at), from = [] } = {}) {
   const start = thing.many ? 'These are' : 'This is a';
@@ -85,63 +86,63 @@ function bookLens() {
 
 // ── ASK AND ANSWER ─────────────────────────────────────────────
 // worn: 'colour id' for each thing (id: a line of CLOTHES). who: he, she, it or they.
-// cast: cut-out pictures from bank/images/cast/. scene + crop [x, y, w]: a square piece of a Describe it! picture.
-// Sam and Alice only come in scene pictures: their cast pictures change clothes in December.
+// cast: cut-out pictures from bank/images/cast/. scene + crop [x, y, w]: a square piece of a Describe it! picture (animals since 2026-12-24).
 const DRESSED = [
-  { cast: ['dad'], who: 'he', worn: ['red shirt', 'blue jeans', 'brown boots'] },
-  { cast: ['mum'], who: 'she', worn: ['green skirt'], also: ['t-shirt', 'shoes', 'jumper'] },
-  { cast: ['grandma'], who: 'she', worn: ['pink dress'], also: ['shoes', 'jumper'] },
-  { cast: ['grandpa'], who: 'he', worn: ['blue cap', 'grey trousers'], also: ['shirt', 'shoes'] },
+  // the family in the new look (2026-12-20); 'also': what they wear that must not come up as a wrong answer
+  { cast: ['dad'], who: 'he', worn: ['white t-shirt', 'black boots'], also: ['trousers', 'jeans', 'shirt'] },
+  { cast: ['mum'], who: 'she', worn: ['blue shirt', 'white trainers'], also: ['trousers', 'jeans', 'shoes', 't-shirt'] },
+  { cast: ['grandma'], who: 'she', worn: ['white shirt', 'black skirt'], also: ['dress', 'sandals', 'slippers', 'shoes', 't-shirt'] },
+  { cast: ['grandpa'], who: 'he', worn: ['grey shirt', 'brown trousers', 'green boots'], also: ['jeans'] },
+  { cast: ['sam'], name: 'Sam', who: 'he', worn: ['yellow t-shirt', 'blue shorts', 'red trainers'], also: ['socks', 'shoes'] },
+  { cast: ['alice'], name: 'Alice', who: 'she', worn: ['white t-shirt', 'yellow trainers'], also: ['socks', 'shoes', 'dress', 'skirt', 'shorts'] },
   { cast: ['brother'], who: 'he', worn: ['orange hoodie', 'grey trousers', 'white trainers'] },
-  { cast: ['sister'], who: 'she', worn: ['blue jacket', 'green skirt'], also: ['t-shirt', 'trainers'] },
-  { cast: ['aunt'], who: 'she', worn: ['red dress'], also: ['sandals'] },
-  { cast: ['uncle'], who: 'he', worn: ['brown boots'], also: ['t-shirt', 'trousers'] },
-  { cast: ['cousin'], who: 'she', worn: ['pink raincoat', 'red boots'], also: ['trousers'] },
+  { cast: ['sister'], who: 'she', worn: ['yellow t-shirt', 'grey shorts', 'white trainers'], also: ['socks', 'shoes'] },
+  { cast: ['aunt'], who: 'she', worn: ['blue jeans', 'grey trainers'], also: ['t-shirt', 'trousers', 'shoes'] },
+  { cast: ['uncle'], who: 'he', worn: ['white t-shirt', 'blue jeans', 'brown boots'], also: ['trousers', 'shoes'] },
+  { cast: ['cousin'], who: 'she', worn: ['grey dress', 'pink sandals'], also: ['shoes'] },
   { cast: ['ben'], who: 'he', worn: ['green hoodie', 'blue jeans'], also: ['trainers'] },
   { cast: ['ruby'], who: 'she', worn: ['orange t-shirt', 'blue skirt', 'red shoes'], also: ['socks'] },
   { cast: ['zoe'], who: 'she', worn: ['green trousers'], also: ['jumper', 'trainers'] },
   { cast: ['omar'], who: 'he', worn: ['yellow t-shirt', 'blue shorts', 'red cap', 'blue trainers'] },
   // two people in the same thing
-  { cast: ['dad', 'ben'], who: 'they', worn: ['blue jeans'], also: ['shirt', 'hoodie', 'boots'] },
-  { cast: ['brother', 'grandpa'], who: 'they', worn: ['grey trousers'], also: ['hoodie', 'shirt', 'cap', 'shoes'] },
-  { cast: ['dad', 'uncle'], who: 'they', worn: ['brown boots'], also: ['shirt', 'jeans'] },
-  { cast: ['mum', 'sister'], who: 'they', worn: ['green skirts'], also: ['t-shirt', 'shoes', 'jacket'] },
+  { cast: ['sam', 'omar'], name: 'Sam and Omar', who: 'they', worn: ['blue shorts'], also: ['t-shirt', 'trainers', 'cap'] },
+  { cast: ['sam', 'alice'], name: 'Sam and Alice', who: 'they', worn: ['white socks'], also: ['t-shirt', 'trainers', 'shorts'] },
   // pieces of the Describe it! scenes
-  { scene: 'mountain', crop: [84.5, 66, 27], name: 'Sam', who: 'he', worn: ['yellow jumper'], also: ['woolly-hat', 'scarf', 'jeans'] },
-  { scene: 'rainy-bus-stop', crop: [38, 62, 20], name: 'Sam', who: 'he', worn: ['yellow raincoat', 'green boots'], also: ['shorts'] },
-  { scene: 'dressing-up', crop: [21, 62, 33], name: 'Sam', who: 'he', worn: ['big white shirt', 'brown trousers'], also: ['boots'] },
-  { scene: 'cool-morning', crop: [25, 58, 37], name: 'Sam', who: 'he', worn: ['orange jacket', 'red gloves'], also: ['scarf', 'woolly-hat', 'jeans', 'coat'] },
-  { scene: 'cool-morning', crop: [76, 58, 33], name: 'Alice', who: 'she', worn: ['blue coat'] },
-  { scene: 'rainy-bus-stop', crop: [51, 62, 22], name: 'Alice', who: 'she', worn: ['pink raincoat', 'green boots'] },
-  { scene: 'dressing-up', crop: [47.5, 64, 33], name: 'Alice', who: 'she', worn: ['pink dress', 'big sun-hat'], also: ['sunglasses'] },
-  { scene: 'rainy-bus-stop', crop: [14, 56, 25], name: 'the man', who: 'he', worn: ['white shirt', 'grey trousers'], also: ['tie'] },
-  { scene: 'cool-morning', crop: [44.5, 50, 24], name: 'the man', who: 'he', worn: ['brown shorts', 'black sunglasses'], also: ['t-shirt'] },
-  { scene: 'mountain', crop: [57, 55, 27], name: 'Grandpa', who: 'he', worn: ['green coat', 'brown trousers'], also: ['shirt', 'boots'] },
-  { scene: 'rainy-bus-stop', crop: [44, 62, 28], name: 'Sam and Alice', who: 'they', worn: ['green boots'], also: ['raincoat', 'shorts'] },
-  { scene: 'pet-show', crop: [13.5, 60, 21], name: 'the cat', who: 'it', worn: ['orange hoodie'] },
-  { scene: 'pet-show', crop: [34, 58, 25], name: 'the dog', who: 'it', worn: ['green skirt', 'yellow boots'] },
-  { scene: 'pet-show', crop: [56, 57, 31], name: 'the goat', who: 'it', worn: ['blue jeans', 'black sunglasses'] },
-  { scene: 'night-market', crop: [38.5, 70, 24], name: 'the elephant', who: 'it', worn: ['pink hoodie'] },
-  { scene: 'mountain', crop: [71, 80, 25], name: 'the penguin', who: 'it', worn: ['red scarf'] },
-  { scene: 'washing-day', crop: [63, 18.5, 24], name: 'the monkey', who: 'it', worn: ['orange t-shirt'], also: ['trousers'] },
-  { scene: 'rainy-bus-stop', crop: [26.5, 61, 16], name: 'the frog', who: 'it', worn: ['red raincoat'], also: ['coat'] },
-  { scene: 'cool-morning', crop: [60.8, 72, 18], name: 'the dog', who: 'it', worn: ['red scarf', 'red boots'] },
-  // sheets "Unit 11 · Funny clothes 1 and 2" (docs/picture-prompts.html): images/people/<file>.jpg;
+  { scene: 'cool-morning', crop: [43.3, 76.5, 20], name: 'the monkey', who: 'it', worn: ['blue shirt', 'red gloves'], also: ['coat'] },
+  { scene: 'cool-morning', crop: [69.5, 81, 20], name: 'the dog', who: 'it', worn: ['red boots'] },
+  { scene: 'cool-morning', crop: [85.5, 72, 28], name: 'the goat', who: 'it', worn: ['yellow shorts', 'black sunglasses'] },
+  { scene: 'mountain', crop: [27, 63, 52], name: 'the bear', who: 'it', worn: ['green trousers', 'black boots'], also: ['jeans'] },
+  { scene: 'mountain', crop: [50.7, 58, 42], name: 'the buffalo', who: 'it', worn: ['blue coat'], also: ['trousers', 'gloves', 'jumper', 'shirt', 'jacket'] },
+  { scene: 'mountain', crop: [72.5, 68, 37], name: 'the penguin', who: 'it', worn: ['red scarf'], also: ['woolly-hat'] },
+  { scene: 'mountain', crop: [87, 78.5, 21], name: 'the duck', who: 'it', worn: ['red woolly-hat'] },
+  { scene: 'night-market', crop: [25, 58, 48], name: 'the elephant', who: 'it', worn: ['pink skirt'], also: ['dress'] },
+  { scene: 'night-market', crop: [47, 77, 23], name: 'the monkey', who: 'it', worn: ['white shirt'] },
+  { scene: 'night-market', crop: [83.5, 65, 32], name: 'the crocodile', who: 'it', worn: ['yellow scarf'] },
+  { scene: 'dressing-up', crop: [30, 49, 60], name: 'the lion', who: 'it', worn: ['red dress', 'big sun-hat'], also: ['skirt', 'coat'] },
+  { scene: 'dressing-up', crop: [45, 72, 30], name: 'the monkey', who: 'it', worn: ['big white shirt', 'black trousers'], also: ['jeans'] },
+  { scene: 'dressing-up', crop: [82, 61, 36], name: 'the goat', who: 'it', worn: ['yellow scarf'] },
+  { scene: 'pet-show', crop: [23, 50, 45], name: 'the goat', who: 'it', worn: ['blue jeans', 'black sunglasses'], also: ['trousers'] },
+  { scene: 'pet-show', crop: [41, 62, 36], name: 'the dog', who: 'it', worn: ['green skirt', 'yellow boots'] },
+  { scene: 'pet-show', crop: [63, 71, 22], name: 'the cat', who: 'it', worn: ['white shirt'], also: ['t-shirt'] },
+  { scene: 'rainy-bus-stop', crop: [20, 60, 40], name: 'the giraffe', who: 'it', worn: ['white shirt', 'grey trousers'], also: ['jeans'] },
+  { scene: 'rainy-bus-stop', crop: [38, 67, 36], name: 'the tiger', who: 'it', worn: ['yellow raincoat', 'green boots'], also: ['coat'] },
+  { scene: 'rainy-bus-stop', crop: [63.5, 67, 28], name: 'the crocodile', who: 'it', worn: ['pink raincoat'], also: ['coat'] },
+  // sheets "Unit 11 · Funny clothes 1 and 2" (docs/picture-prompts.html): images/people/<file>.webp;
   // todo: true on a line whose picture is not there yet
   { file: 'sam-tie', name: 'Sam', who: 'he', worn: ['green tie', 'yellow shorts', 'white shirt'], also: ['trainers'] },
   { file: 'alice-jumper', name: 'Alice', who: 'she', worn: ['purple jumper', 'orange skirt', 'brown boots'] },
   { file: 'dad-shorts', name: 'Dad', who: 'he', worn: ['pink t-shirt', 'green shorts'], also: ['slippers'] },
-  { file: 'mum-raincoat', name: 'Mum', who: 'she', worn: ['green raincoat', 'yellow boots'] },
+  { file: 'mum-raincoat', name: 'Mum', who: 'she', worn: ['green raincoat', 'yellow boots'], also: ['trousers'] },
   { file: 'grandma-hoodie', name: 'Grandma', who: 'she', worn: ['black hoodie', 'red trousers'], also: ['trainers', 'cap'] },
   { file: 'grandpa-scarf', name: 'Grandpa', who: 'he', worn: ['pink scarf', 'blue trousers'], also: ['shirt', 'slippers'] },
-  { file: 'tiger-dress', name: 'the tiger', who: 'it', worn: ['pink dress', 'white gloves'] },
-  { file: 'crocodile-jeans', name: 'the crocodile', who: 'it', worn: ['blue jeans', 'yellow tie'] },
+  { file: 'tiger-dress', name: 'the tiger', who: 'it', worn: ['red dress', 'white gloves'] },
+  { file: 'crocodile-jeans', name: 'the crocodile', who: 'it', worn: ['blue jeans', 'orange tie'], also: ['shirt', 'trousers'] },
   { file: 'sam-alice-trousers', name: 'Sam and Alice', who: 'they', worn: ['red trousers'], also: ['t-shirt', 'trainers'] },
-  { file: 'grandparents-raincoats', name: 'Grandma and Grandpa', who: 'they', worn: ['yellow raincoats'], also: ['boots'] },
+  { file: 'grandparents-raincoats', name: 'Grandma and Grandpa', who: 'they', worn: ['yellow raincoats'], also: ['boots', 'trousers'] },
   { file: 'monkeys-gloves', name: 'the monkeys', who: 'they', worn: ['green gloves'] },
-  { file: 'ducks-boots', name: 'the ducks', who: 'they', worn: ['red boots'] },
+  { file: 'ducks-boots', name: 'the ducks', who: 'they', worn: ['orange boots'] },
 ];
-const dressedSrcs = d => (d.cast ? d.cast.map(c => `${CAST}${c}.png`) : [d.scene ? `${FROM_SCENES}${d.scene}.jpg` : `images/people/${d.file}.jpg`]);
+const dressedSrcs = d => (d.cast ? d.cast.map(c => `${CAST}${c}.png`) : [d.scene ? `${FROM_SCENES}${d.scene}.jpg?v=2` : `images/people/${d.file}.webp`]);
 const dressedReady = () => DRESSED.filter(d => !d.todo && dressedSrcs(d).every(s => loaded.has(s)));
 const dressedName = d => d.name || d.cast.map(c => PEOPLE[c].name).join(' and ');
 
@@ -218,8 +219,8 @@ function makeAsk(level = 'extra') {
     .map(([d, me], k) => askItemFor(d, { level, way: ways[k], self: me }));
 }
 // [who (cast), what, the person speaks for themselves?]
-const BOOK_ASK = [['ruby', 'blue skirt', true], ['omar', 'yellow t-shirt'], ['zoe', 'green trousers'], ['dad', 'red shirt', true], ['grandma', 'pink dress'],
-  ['ben', 'green hoodie'], ['sister', 'blue jacket', true], ['brother', 'orange hoodie'], ['cousin', 'red boots'], ['grandpa', 'grey trousers', true]];
+const BOOK_ASK = [['ruby', 'blue skirt', true], ['omar', 'yellow t-shirt'], ['zoe', 'green trousers'], ['dad', 'white t-shirt', true], ['grandma', 'black skirt'],
+  ['ben', 'green hoodie'], ['sister', 'grey shorts', true], ['brother', 'orange hoodie'], ['cousin', 'pink sandals'], ['grandpa', 'brown trousers', true]];
 function bookAsk() {
   return BOOK_ASK.map(([who, what, self]) => [dressedReady().find(d => d.cast && d.cast.length === 1 && d.cast[0] === who), what, self])
     .filter(([d]) => d).map(([d, what, self]) => askItemFor(d, { self: Boolean(self), worn: [what] }));
@@ -227,7 +228,7 @@ function bookAsk() {
 
 // ── ON THE SCREEN ──────────────────────────────────────────────
 // the pictures only the drills use (loadPictures in data.js has the clothes and the cast)
-[...new Set([...OTHER_THINGS.map(t => `${FROM_UNITS}${t.src}.jpg`), ...DRESSED.filter(d => !d.todo).flatMap(dressedSrcs)])].forEach(src => {
+[...new Set([...OTHER_THINGS.map(otherSrc), ...DRESSED.filter(d => !d.todo).flatMap(dressedSrcs)])].forEach(src => {
   const picture = new Image();
   picture.onload = () => loaded.add(src);
   picture.src = src;

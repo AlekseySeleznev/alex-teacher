@@ -1,6 +1,6 @@
 // The two Unit 9 dialogues, and the second one: "Are you free after school today?"
 // (Family and Friends 2, Fluency Time 3, with student numbers instead of names).
-// Uses data and helpers from index.html (state, render, draw, shuffle, badge, img, MARKS, pluck).
+// Uses data and helpers from index.html (state, render, draw, shuffle, badge, img, MARKS).
 
 const TALK_KEY = 'whoworks_talk';
 const TALKS = {
@@ -71,6 +71,7 @@ function startFreeRound() {
 
 function freePhase(phase) {
   Object.assign(state, { phase, picked: null, flipped: false });
+  uiSound.next();
   render();
 }
 
@@ -93,6 +94,7 @@ function pickFree(value) {
   if (state.flipped || !freeOptions().includes(value) || state.picked === value) return;
   remember();
   state.picked = value;
+  uiSound.step();
   render();
 }
 
@@ -104,12 +106,13 @@ function freeForward() {
   if (freeChoosing()) {
     const options = freeOptions();
     state.picked = options[Math.floor(Math.random() * options.length)];
+    uiSound.step();
     return render();
   }
   if (state.phase === 'day') {
     if (!state.flipped) {                    // the friend's answer: yes or no
       state.flipped = true;
-      if (!answerIsNo()) pluck();
+      uiSound[answerIsNo() ? 'next' : 'right']();
       return render();
     }
     if (answerIsNo()) {
@@ -126,7 +129,6 @@ function freeForward() {
   }
   state.plan.relative = state.picked;
   state.screen = 'finish';
-  pluck();
   render();
   cheer({ big: true });
 }

@@ -94,7 +94,7 @@ const CHARACTERS = [
       morning: 'go to the hospital', afternoon: 'help sick people', evening: 'go home', night: 'go to bed' } },
   { name: 'Farmer', pic: 'farmer', clues: {
       morning: 'feed the chickens', afternoon: 'pick corn', evening: 'milk the cow', night: 'go to bed' } },
-  { name: 'Dog', pic: BANK + 'cast/dog.png', clues: {
+  { name: 'Dog', pic: BANK + 'cast/dog.png?v=2', clues: {
       morning: 'go for a walk', afternoon: 'eat a bone', evening: 'play with a ball', night: 'watch the house' } },
   { name: 'Superhero', pic: 'superhero', clues: {
       morning: 'have breakfast', afternoon: 'fly over the city', evening: 'help people', night: 'catch bad guys' } },

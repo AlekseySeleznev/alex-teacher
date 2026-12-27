@@ -10,6 +10,7 @@ const showWord = (tab, i) => showScreen('word', { tab, i });
 // one big card at a time; going past either end returns to the whole list
 function stepWord(delta) {
   const i = state.i + delta;
+  uiSound.next();
   if (i < 0 || i >= wordList(state.tab).length) showWords(state.tab); else showWord(state.tab, i);
 }
 

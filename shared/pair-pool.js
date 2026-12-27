@@ -3,7 +3,7 @@
 // The unit gives: poolKey(c) (its own localStorage key for the queue and the "Done" marks), poolFor() (the line
 // above "Choose a class"), poolInfo() (a few words before "n of m done"), renderCall() (the called pair's screen),
 // startPair(students, pairId), and state, render, showScreen, badge.
-// Uses shared/lesson-kit.js (shuffle, pluck, splash, backButton, app) and shared/picture-book.js.
+// Uses shared/lesson-kit.js (shuffle, splash, backButton, app), shared/ui-sounds.js and shared/picture-book.js.
 
 const CLASSES = ['2/1', '2/2', '2/3'];
 const DEFAULT_CFG = { total: 33, boys: 15 };   // numbers 1..boys are boys, the rest girls
@@ -106,6 +106,7 @@ const findPair = id => room.list.find(p => p.id === id);
 
 function callPair(id) {
   const s = findPair(id).s;
+  uiSound.student();
   startPair(s.length === 2 ? s : [s[0], '?'], id);
   surpriseMaybe();     // a calm moment: the class waits for the pair
 }
@@ -140,7 +141,7 @@ function startReveal() {
   revealTimer = setInterval(() => {
     if (i >= tiles.length) return stopReveal();
     tiles[i].classList.remove('pending');
-    pluck([NOTES[(i * 2) % NOTES.length]], 0.05, 'sine');
+    uiSound.note(NOTES[(i * 2) % NOTES.length]);
     i++;
   }, REVEAL_MS);
 }

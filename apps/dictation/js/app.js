@@ -41,24 +41,29 @@ let answerShown = false;
 let spellTimer = null;
 let finaleTimer = null;
 
-// Helper function to build the correct image path: a unit may name its own
-// folder (imageFolder), otherwise images/unit<N>/ (or images/final/)
-// A unit with "bank" takes its pictures from the word bank instead: bank/images/<bank>/<word>.jpg
-// ("pencil case" -> pencil-case.jpg, "CD player" -> cd-player.jpg).
-function getImagePath(index) {
-    if (currentUnit.bank) {
-        const file = wordsList[index].toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-        return `../../bank/images/${currentUnit.bank}/${file}.jpg`;
-    }
+// The pictures to try for a word, in order:
+// 1. our own picture (OUR_PICTURES in data.js: the word bank or another app; a unit with "bank" looks in
+//    bank/images/<bank>/<word>.jpg, "pencil case" -> pencil-case.jpg);
+// 2. the old pictures in images/<unit folder>/<n>.jpg: only on the teacher's computer, never committed
+//    (they have cartoon characters that belong to others), so on the website they are simply not there;
+// then the unit's emoji, if it has one (see showPicture).
+function getImagePaths(index) {
+    const word = wordsList[index];
+    const file = word.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+    const paths = [];
+    const ours = (UNIT_PICTURES[unitId] || {})[word] || OUR_PICTURES[word];
+    if (ours) paths.push('../../' + ours);
+    else if (currentUnit.bank) paths.push(`../../bank/images/${currentUnit.bank}/${file}.jpg`);
     const folder = currentUnit.imageFolder || ((unitId === 'final') ? 'final' : `unit${unitId}`);
-    return `images/${folder}/${index + 1}.jpg`;
+    paths.push(`images/${folder}/${index + 1}.jpg`);
+    return paths;
 }
 
 // Load every picture of the unit up front so words never flash blank
 function preloadImages() {
     for (let i = 0; i < TOTAL_WORDS; i++) {
         const img = new Image();
-        img.src = getImagePath(i);
+        img.src = getImagePaths(i)[0];
     }
 }
 
@@ -74,14 +79,18 @@ function restartAnimation(el, cls) {
 function showPicture(imgId, fallbackId, index) {
     const img = document.getElementById(imgId);
     const fallback = document.getElementById(fallbackId);
-    const emoji = currentUnit.emoji && currentUnit.emoji[index];
+    const emoji = (currentUnit.emoji && currentUnit.emoji[index]) || STILL_TO_DRAW[wordsList[index]];
 
     fallback.classList.add('hidden');
     img.classList.remove('hidden');
     img.dataset.index = index;
+    const paths = getImagePaths(index);
+    let tried = 0;
 
     img.onerror = () => {
-        if (emoji && Number(img.dataset.index) === index) {
+        if (Number(img.dataset.index) !== index) return;
+        if (++tried < paths.length) { img.src = paths[tried]; return; }
+        if (emoji) {
             img.classList.add('hidden');
             fallback.textContent = emoji;
             fallback.classList.remove('hidden');
@@ -89,7 +98,7 @@ function showPicture(imgId, fallbackId, index) {
         }
     };
     restartAnimation(img, 'swap');
-    img.src = getImagePath(index);
+    img.src = paths[0];
 }
 
 // Row of dots: finished words, the current word, words still to come
@@ -712,7 +721,6 @@ function nextCheckWord() {
     } else {
         cancelSpell();
         showScreen('screen-finish');
-        Sound.finish();
         if (typeof cheer === 'function') cheer({ big: true });
     }
 }

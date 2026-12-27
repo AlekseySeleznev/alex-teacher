@@ -223,9 +223,9 @@ const yes = { mark: 'yes' }, no = { mark: 'no' };
 const WEAR_THINGS = {
   'coat':       { card: thing('clothes', 'coat', 'coat'),             put: ['cold', 'snowing'], dont: ['hot', 'sunny'] },
   'sun hat':    { card: thingCard('sun-hat', { label: 'sun hat' }), put: ['hot', 'sunny'], dont: ['cold', 'snowing'] },
-  'scarf':      { card: { src: BANK + 'unit-11/scarf.jpg', label: 'scarf' },  put: ['cold', 'snowing', 'windy'], dont: ['hot', 'sunny'] },
-  'gloves':     { card: { src: BANK + 'unit-11/gloves.jpg', label: 'gloves' }, put: ['cold', 'snowing'], dont: ['hot', 'sunny'] },
-  'boots':      { card: { src: BANK + 'unit-11/boots.jpg', label: 'boots' },  put: ['snowing', 'raining'], dont: ['hot', 'sunny'] },
+  'scarf':      { card: { src: BANK + 'unit-11/scarf.webp', label: 'scarf' },  put: ['cold', 'snowing', 'windy'], dont: ['hot', 'sunny'] },
+  'gloves':     { card: { src: BANK + 'unit-11/gloves.webp', label: 'gloves' }, put: ['cold', 'snowing'], dont: ['hot', 'sunny'] },
+  'boots':      { card: { src: BANK + 'unit-11/boots.webp', label: 'boots' },  put: ['snowing', 'raining'], dont: ['hot', 'sunny'] },
   'raincoat':   { card: thing('clothes', 'raincoat', 'raincoat'),     put: ['raining'], dont: ['hot', 'sunny'] },
   'shorts':     { card: thing('clothes', 'shorts', 'shorts'),         put: ['hot', 'sunny'], dont: ['cold', 'snowing'] },
   'sun cream':  { card: thing('clothes', 'sun-cream', 'sun cream'),   put: ['hot', 'sunny'], dont: ['cold', 'snowing', 'raining'] },

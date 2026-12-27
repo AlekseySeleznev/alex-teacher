@@ -1,0 +1,106 @@
+/* The task kinds of shared/unit-tasks.js. Link after picture-book.css. */
+.ptabs { display: flex; gap: .8vw; }
+.ptabs .tab { padding: 1vh 1.3vw; font-size: min(3.4vh, 1.75vw); white-space: nowrap; }
+.ptabs .tab.on { background: var(--ink); color: var(--card); }
+
+/* a picture n times on one card; a card with a smaller animal or person */
+.card .many { flex: 1; min-height: 0; width: 100%; display: grid; gap: .6vh .4vw; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.card .many img { width: 100%; height: 100%; min-height: 0; }
+/* answers with a picture n times */
+.choice.pic .many { width: 100%; height: 100%; display: grid; gap: .6vh .4vw; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); }
+.choice.pic .many img { min-height: 0; }
+.say .sound { color: var(--role-a); }
+.card img[style*="scale"] { transform-origin: 50% 100%; }
+.card.no .many, .card.no > img { opacity: .45; }
+
+/* an old photo (was / were): taped in, a little crooked */
+.card.photo { rotate: -1.2deg; overflow: visible; }
+.card.photo:nth-child(2n) { rotate: 1deg; }
+.card.photo::before { content: ''; position: absolute; top: -1.6vh; left: 50%; width: 7vw; height: 3.4vh; margin-left: -3.5vw; rotate: -3deg; background: rgba(242, 181, 58, .6); }
+
+/* listen */
+.hear-row { width: 100%; display: flex; align-items: center; justify-content: center; gap: 1.6vw; }
+.hear-row .say { flex: 0 1 auto; text-align: center; min-width: 34vw; }
+.hear { flex: none; width: 13vh; height: 13vh; display: grid; place-items: center; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: 50%; box-shadow: .3vh .6vh 0 var(--ink-soft); }
+.hear .icon { height: 9vh; margin: 0; }
+
+/* look and remember */
+.memory-say { flex: 0 0 auto; text-align: center; }
+.memory-time { width: 60vw; height: 2.4vh; border: .4vh solid var(--ink); border-radius: 99px; overflow: hidden; background: var(--card); }
+.memory-time i { display: block; height: 100%; background: var(--accent); transform-origin: left; animation: memory-time var(--s) linear forwards; }
+@keyframes memory-time { to { transform: scaleX(0); } }
+.card.gone { align-items: center; justify-content: center; background: var(--pale); }
+.card.gone b { font-size: 20vh; line-height: 1; }
+
+/* find the mistake */
+.fix-line { display: flex; flex-wrap: wrap; justify-content: center; gap: 1.4vh 1vw; }
+.fix-word { padding: 1vh 1.4vw; font-size: min(7vh, 4.2vw); font-weight: 900; line-height: 1.15; color: var(--ink); background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+.fix-word.wrong { opacity: .4; }
+.fix-word.fixed { display: flex; gap: .8vw; border-color: var(--ok); background: #e8f5e9; }
+.fix-word.fixed s { color: var(--no); } .fix-word.fixed b { color: var(--ok); }
+.solved .fix-word { box-shadow: none; }
+.fix-ok { display: flex; align-items: center; justify-content: center; gap: 1vw; font-size: min(4.4vh, 2.6vw); padding: 1vh 2vw; }
+.exercise.fix .choices { min-height: 9vh; }
+.exercise.fix .card { flex-basis: 40%; }
+
+/* read: the text on the left, the question on the right */
+.exercise.read { max-width: none; }
+.read-page { flex: 1; min-height: 0; width: 100%; display: grid; grid-template-columns: 1.1fr 1fr; gap: 2.4vw; }
+.read-sheet { min-height: 0; padding: 2.4vh 2vw; background: #fffdf7; border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .4vh .8vh 0 var(--ink-soft); }
+.read-sheet h3 { margin: 0 0 1.4vh; font-size: 4.6vh; font-weight: 900; }
+.read-sheet p { margin: 0; font-size: min(4.5vh, 2.5vw); font-weight: 750; line-height: 1.42; }
+.read-sheet .read-by { text-align: right; margin-top: .6vh; font-weight: 900; }
+.read-sheet .proof { background: rgba(242, 181, 58, .55); }
+.read-side { min-height: 0; display: flex; flex-direction: column; gap: 2vh; }
+.read-pic { flex: 1; min-height: 0; display: flex; justify-content: center; }
+.read-pic img { max-width: 100%; height: 100%; object-fit: contain; padding: 1vh 1vw; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); }
+.read-side .say { flex: 0 0 auto; text-align: center; font-size: min(5vh, 2.8vw); }
+.read-side .choices { flex-wrap: wrap; gap: 1.6vh 1.2vw; }
+.read-side .choice { min-width: 12vw; padding: 1.2vh 1.6vw; font-size: min(4.8vh, 2.7vw); }
+
+/* remember */
+.exercise.recall .card { flex-basis: 46%; }
+.recall-word { font-size: min(10vh, 6vw); font-weight: 900; line-height: 1.1; }
+.recall-word i { display: inline-block; width: .5em; margin-left: .12em; border-bottom: .09em solid var(--ink); }
+.recall-row { height: 7vh; }
+
+/* write */
+.write-sheet { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; justify-content: center; gap: 1.4vh; padding: 2vh 4vw; background: #fffdf7; border: var(--line-w) solid var(--ink); border-radius: var(--hand-2); }
+.write-sheet h3 { margin: 0; font-size: 4.4vh; font-weight: 900; color: var(--role-a); }
+.write-sheet p { margin: 0; padding-bottom: .6vh; font-size: min(5.6vh, 3.2vw); font-weight: 800; border-bottom: .3vh solid rgba(47, 111, 181, .35); }
+.write-words { display: flex; flex-wrap: wrap; justify-content: center; gap: 1vh 1vw; }
+.write-words span { padding: .6vh 1.2vw; font-size: min(4.4vh, 2.4vw); font-weight: 800; background: var(--pale); border-radius: 1.4vh; }
+
+/* four dialogues to choose from (Units 12 and 15) */
+body.split .talks.choose:has(.talk-card:nth-child(4)) { gap: .8vw; }
+body.split .talks.choose:has(.talk-card:nth-child(4)) .talk-card { width: 11.4vw; }
+body.split .talks.choose:has(.talk-card:nth-child(4)) .talk-card span { font-size: min(3vh, 1.45vw); }
+@media (prefers-reduced-motion: reduce) { .memory-time i { width: 100%; } }
+
+/* words only (sounds, spelling): in the middle of the screen, and bigger */
+.exercise:is(.choose, .listen):not(:has(.card, .person-big, .speaker, .choice.pic)) { justify-content: center; gap: 7vh; padding-bottom: 6vh; }
+.exercise:is(.choose, .listen):not(:has(.card, .person-big, .speaker, .choice.pic)) .choice { padding-block: 3.4vh; font-size: min(8.4vh, 4.6vw); }
+/* three sentences: a long word (skateboarding) must fit its button at 1024 too */
+.exercise.listen .choices:not(.pictures):has(.choice:nth-child(3)) .choice.choice { padding-inline: 1.4vw; font-size: min(6vh, 3.2vw); }
+
+/* three or four cards beside the copy panel: across the whole half page, not three thin strips */
+body.split .stage .cards:has(> .card:nth-child(3)) { width: calc(100% + 13vw); max-width: none; margin: 3vh -6.5vw 0; gap: .8vw; align-items: flex-start; }
+body.split .stage .cards:has(> .card:nth-child(3)) .card { flex: 1 1 0; height: 31vh; max-height: calc(100% - 5vh); padding-inline: .4vw; }
+
+/* show fingers (shared/unit-fingers.js): the number of each answer, the count, the reminder that hands are up */
+.choice { position: relative; }
+.choice .finger { position: absolute; z-index: 1; left: -1.6vh; top: -1.6vh; width: 5.4vh; height: 5.4vh; display: grid; place-items: center;
+  font-size: 3.7vh; font-style: normal; font-weight: 900; line-height: 1; color: var(--card); background: var(--ink); border-radius: 50%; }
+/* small answers: the number stays clear of the first letter */
+:is(.read-side, .answers) .choice:not(.pic) .finger { left: -2.6vh; top: -2vh; width: 4.6vh; height: 4.6vh; font-size: 3.2vh; }
+.choices.answers.four:has(.finger) { column-gap: 2.6vw; }
+.choices.answers.four .choice:not(.pic):has(.finger) { padding-left: 2.2vw; }
+.choice.right .finger { background: var(--ok); }
+.finger-count { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; pointer-events: none; }
+.finger-count b { display: grid; place-items: center; width: 40vh; height: 40vh; font-size: 27vh; font-weight: 900; line-height: 1; color: var(--ink);
+  background: var(--card); border: 1.4vh solid var(--ink); border-radius: 50%; animation: finger-count .3s ease-out; }
+.finger-count b.show { width: auto; height: auto; padding: 3vh 4vw; font-size: 15vh; border-radius: 6vh; }
+@keyframes finger-count { from { scale: .6; opacity: 0; } }
+.fingers-up { align-self: center; padding: .8vh 1.4vw; font-size: 3.6vh; font-weight: 900; color: var(--ink); }
+.fingers-btn.off { text-decoration: line-through; opacity: .6; }
+@media (prefers-reduced-motion: reduce) { .finger-count b { animation: none; } }
