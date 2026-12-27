@@ -209,6 +209,7 @@ pictures are in `bank/images/rhymes/`; a word without a picture shows an emoji o
 Rhymes and Sounds speak with George: 628 recordings in `bank/audio/` (`cat.m4a`, `the-cat-is-on-the.m4a`, `the-cat-is-on-the-mat.m4a`), made with Kokoro,
 a free computer voice (licence Apache 2.0, so it may be on the website). The apps play them with `shared/recorded-voice.js`. A new word in a `data.js` has no
 recording yet and is said by the computer's own voice until `_sources/voice/record.py` has run (how to: at the top of that file).
+`shared/voice-switch.js` gives Rhymes (key V) and Stories (key M) the "Voice on / Voice off" button; Mystery Box has its own.
 `docs/voice-check.html` plays them all, to mark the ones that sound wrong.
 
 ## Test practice

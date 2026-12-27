@@ -122,6 +122,7 @@
 <script src="stage.js"></script>
 <script src="../../shared/british-voice.js"></script>
 <script src="../../shared/recorded-voice.js"></script>
+<script src="../../shared/voice-switch.js" data-save="stories_voice"></script>
 <script src="../../shared/picture-book.js"></script>
 <script src="../../shared/motion.js"></script>
 <script src="../../shared/lesson-kit.js"></script>
@@ -140,7 +141,7 @@
 //        · Read it: some words are gone, the class reads and says them. "First letters" hides much more.
 //  Day 3 · Who says it?: a line, only heard. Who says it in the story?
 //        · Act it out: students get the parts and say the lines; the class says what the storyteller and Everybody say.
-// Space goes on, ← goes back a picture, L says it again, 1–6 choose an answer, Backspace = the cover.
+// Space goes on, ← goes back a picture, L says it again, M voice on or off, 1–6 choose an answer, Backspace = the cover.
 // index.html?unit=4 opens Unit 4; without it the last unit comes back.
 
 const ROOT = '../../';
@@ -335,6 +336,9 @@ function actNext() {
   render();
 }
 
+// "Voice on / Voice off" (key M, shared/voice-switch.js)
+onVoiceSwitch = () => render();
+
 // questions
 function solve() {
   state.solved = true;
@@ -424,7 +428,7 @@ function renderStory() {
   const { k, n } = state, lines = linesOf(k);
   app.innerHTML = `${head(CHAPTERS.story.name, k + 1, 6)}${teacherBar(`${listenButton}`)}
     <section class="spread">${picture(k)}<div class="lines">${lines.map((l, i) => lineHtml(l, { k: i, cls: i >= n ? 'later' : i === n - 1 ? 'lit' : '' })).join('')}</div></section>
-    ${foot(askHint(k), n < lines.length ? 'Listen ▶' : k < 5 ? 'Next ▶' : 'The end ▶')}`;
+    ${foot(askHint(k), n < lines.length ? (voiceIsOn() ? 'Listen ▶' : 'Next line ▶') : k < 5 ? 'Next ▶' : 'The end ▶')}`;
 }
 
 function renderGuess() {

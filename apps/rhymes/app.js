@@ -10,7 +10,7 @@
 //  · Silly rhymes: "The cat is on the ___." The word that rhymes finishes the sentence and the picture.
 // One colour = one rhyme, on every screen. The words are written only after the answer (W shows them all the time).
 // A family can have more than four words: a round deals its key word and three others, the next round (or "More words", M) the rest.
-// Space goes on, L says it again, 1–8 choose, W words on / off, M more words, Backspace = the cover.
+// Space goes on, L says it again, 1–8 choose, W words on / off, M more words, V voice on / off, Backspace = the cover.
 // index.html?set=4 opens set 4; without it the last set comes back.
 
 const ROOT = '../../';
@@ -87,6 +87,7 @@ const nudged = ([right, up] = [0, 0]) => `--nx: ${right}vh; --ny: ${up}vh`;
 // sayWords, hush, loadEarly: shared/recorded-voice.js
 // the elements with data-said="0", "1" … light up one after another
 const light = k => app.querySelectorAll('[data-said]').forEach(el => el.classList.toggle('now', Number(el.dataset.said) === k));
+onVoiceSwitch = () => app.querySelectorAll('.now').forEach(el => el.classList.remove('now'));      // key V, shared/voice-switch.js
 function hear(wait = 0) {
   if (now()) sayWords(state.solved ? now().after || now().say : now().say, light, wait);
 }

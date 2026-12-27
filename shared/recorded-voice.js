@@ -19,6 +19,7 @@ function loadEarly(list) {
 }
 // says the words one after another; whenSaid(k) at the start of each, whenSaid(-1) at the end
 let sayTurn = 0, sayTimer = null, utterance = null;
+let voiceMuted = false;       // "Voice off" in shared/voice-switch.js: nothing is said, and whenSaid is not called
 function hush() {
   sayTurn++;
   clearTimeout(sayTimer);
@@ -39,6 +40,7 @@ function computerVoice(text, done) {
 }
 function sayWords(list, whenSaid = () => {}, wait = 0, gap = 380) {
   hush();
+  if (voiceMuted) return;
   const turn = sayTurn;
   let k = 0;
   loadEarly(list);
