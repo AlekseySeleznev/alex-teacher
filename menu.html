@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Classroom Menu</title>
 <!-- The lesson menu, for any teacher: 1 the book, 2 the unit, 3 the big yellow button or one activity of that unit.
-     A column has two big cards, the others are small names under them: few things on the screen, big enough for the back of the class.
+     A column has two big cards, the others are small cards under them: few things on the screen, big enough for the back of the class.
      The units and the activities are in apps.js. It remembers the last book and unit. Grade 1: it also shows which class is here,
      what that class has played (the units save it, grade1_played) and where it stopped.
      menu.html?grade=1 opens the grade 1 book, menu.html?grade=2&unit=12 a unit, menu.html?all games and tools. -->
@@ -69,8 +69,8 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
    Nothing moves from unit to unit: the title always keeps room for two lines, the small links one row, and the pictures take the rest */
 .lesson { display: flex; flex-direction: column; min-height: 0; padding: 1.3rem 1.6rem 1rem; background: var(--teal); color: #fff; }
 .lesson h2 { min-height: 2.1em; font-size: var(--t-title); font-weight: 900; line-height: 1.05; white-space: nowrap; }
-.pics { flex: 1 1 8rem; min-height: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: minmax(0, 1fr); gap: .5rem .8rem; margin: 1.1rem 0; padding: .6rem .8rem; border-radius: 14px; background: #fff; }
-.pics span { min-height: 0; display: grid; place-items: center; font-size: 3rem; line-height: 1; }
+.pics { flex: 1 1 8rem; min-height: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: .8rem; margin: 1.1rem 0; padding: .6rem .8rem; border-radius: 14px; background: #fff; }
+.pics span { min-height: 0; display: grid; place-items: center; font-size: 8rem; line-height: 1; }
 .pics img { width: 100%; height: 100%; min-height: 0; object-fit: contain; }
 .go { display: flex; align-items: center; justify-content: center; gap: .6rem; min-height: 4.3rem; padding: .2rem .8rem 7px; border: 2px solid var(--ink); border-radius: var(--hand); background: var(--mustard);
   box-shadow: inset 0 -6px 0 var(--mustard-edge); color: var(--ink); font-size: var(--t-name); font-weight: 900; line-height: 1.1; text-align: center; transition: transform .12s; }
@@ -82,11 +82,10 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 .links a { display: grid; place-items: center; padding: 0 .6rem; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .3em; }
 .links a:hover { text-decoration-thickness: 3px; }
 
-/* or one activity of the unit: in each column two big cards, the others are small names under them.
-   What the children do and who works is in the card's tooltip and on "Games and tools" */
+/* or one activity of the unit: in each column two big cards, the others are small cards under them */
 .cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem; min-width: 0; min-height: 0; padding: 1.1rem 1.5rem .8rem; }
-.col { display: grid; grid-template-rows: auto repeat(var(--rows, 2), minmax(0, 1fr)); gap: .8rem; min-width: 0; min-height: 0; }
-.col:has(.less) { grid-template-rows: auto repeat(2, minmax(0, 1fr)) 44px; }
+.col { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: auto repeat(var(--rows, 2), minmax(0, 1fr)); gap: .8rem; min-width: 0; min-height: 0; }
+.col:has(.less) { grid-template-rows: auto repeat(2, minmax(0, 1fr)) 4.4rem; }
 .col.wide { grid-column: span 2; }
 .col h3 { font-size: var(--t-part); font-weight: 900; line-height: 1.2; color: color-mix(in srgb, var(--c) 82%, #000); }
 .big { min-width: 0; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem; padding: .6rem; border: 2px solid transparent; border-radius: var(--hand);
@@ -96,9 +95,25 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 .big img[src*="shared/icons"], .card > img[src*="shared/icons"] { transform: scale(1.2); }   /* these have wide margins */
 .big:hover, .big:focus-visible, .card:hover, .card:focus-visible { border-color: var(--c); box-shadow: 0 4px 0 color-mix(in srgb, var(--c) 35%, #fff); transform: translateY(-2px); }
 .big:active, .card:active { transform: translateY(2px); box-shadow: none; }
-.less { display: flex; justify-content: space-around; }
-.less a { display: grid; place-items: center; padding: 0 1rem; border-radius: 99px; color: var(--muted); font-size: var(--t-small); font-weight: 800; white-space: nowrap; }
-.less a:hover { background: color-mix(in srgb, var(--c) 12%, #fff); color: var(--ink); }
+/* what the children do and who works (three rows of cards: only what they do): it comes up inside the card under the mouse, so it never covers another card */
+.big { position: relative; }
+.tells { position: absolute; inset: auto .4rem .5rem; opacity: 0; font-size: var(--t-small); font-weight: 800; line-height: 1.15; color: color-mix(in srgb, var(--c) 82%, #000); transition: opacity .12s; }
+.tells span { display: var(--who, block); color: var(--muted); }
+.big > img, .big > em, .big > .name { transition: translate .12s; }
+.big:focus-visible > .tells { opacity: 1; }
+.big:focus-visible:has(.tells) > :not(.tells) { translate: 0 var(--lift, -1.2rem); }
+@media (hover: hover) {
+  .big:hover > .tells { opacity: 1; }
+  .big:hover:has(.tells) > :not(.tells) { translate: 0 var(--lift, -1.2rem); }
+}
+/* the other activities: small cards of the same kind, picture and name */
+.less { display: flex; gap: .8rem; }
+.less a { flex: 1 1 0; min-width: max-content; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .15rem; padding: .2rem .35rem; border: 2px solid transparent; border-radius: var(--hand);
+  background: color-mix(in srgb, var(--c) 9%, #fff); font-size: var(--t-small); font-weight: 800; line-height: 1.15; white-space: nowrap; }
+.less img, .less em { width: 3.4rem; height: 2.4rem; object-fit: contain; font-style: normal; font-size: 1.9rem; line-height: 2.4rem; text-align: center; }
+.less img[src$=".jpg"] { mix-blend-mode: multiply; }
+.less img[src*="shared/icons"] { transform: scale(1.2); }
+.less a:hover, .less a:focus-visible { border-color: var(--c); }
 
 /* grade 1: a grammar point of the book with its pages */
 .topic > span:not([class]) { min-width: 0; }
@@ -114,9 +129,9 @@ h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: i
 /* Games and tools: every activity with a line about what the children do */
 .every-one { flex: 1; padding: .9rem 1.5rem 1rem; border: 2px solid var(--ink); border-radius: var(--hand); background: #fff; }
 .every-one .cols { grid-template-columns: repeat(auto-fit, minmax(13.5rem, 1fr)); align-items: start; gap: 1rem; padding: 0; }
-.every-one .col, .every-one .stack { display: flex; flex-direction: column; gap: .4rem; min-width: 0; }
+.every-one .col, .every-one .stack { display: flex; flex-direction: column; gap: .35rem; min-width: 0; }
 .every-one .stack { gap: 1.1rem; }
-.card { display: flex; align-items: center; gap: .8rem; min-height: 4.5rem; padding: .15rem .7rem; border: 2px solid transparent; border-radius: var(--hand);
+.card { display: flex; align-items: center; gap: .8rem; min-height: 4rem; padding: .15rem .7rem; border: 2px solid transparent; border-radius: var(--hand);
   background: color-mix(in srgb, var(--c) 9%, #fff); transition: transform .12s, border-color .12s, box-shadow .12s; }
 .card > img, .card > em { flex: none; width: 3.1rem; height: 3.1rem; object-fit: contain; font-style: normal; font-size: 2.3rem; line-height: 3.1rem; text-align: center; }
 .lesson-menu .card > img { animation: none !important; }   /* no entrance (shared/motion.css) at every click */
@@ -169,7 +184,8 @@ kbd { display: inline-grid; place-items: center; min-width: 2.3rem; height: 2.3r
   .lesson h2 { font-size: 2.3rem; }
   .cols { gap: .9rem; padding: 1rem 1rem .8rem; }
   .big { font-size: 1.85rem; }
-  .less a { padding: 0 .5rem; }
+  .col:has(.less) { grid-template-rows: auto repeat(2, minmax(0, 1fr)) 5.6rem; }   /* there is room below: a long name may take two lines */
+  .less { gap: .6rem; } .less a { flex: 1 1 auto; min-width: min-content; padding-inline: .3rem; white-space: normal; text-align: center; }
   .topic { gap: 1.1rem; padding-inline: 1rem; }
   .pages { width: 7.2rem; } .pages strong { font-size: 1.8rem; }
   .every-one { padding-inline: .9rem; }
@@ -188,11 +204,11 @@ kbd { display: inline-grid; place-items: center; min-width: 2.3rem; height: 2.3r
   .unit.every { grid-column: span 2; }
   .sheet { grid-template-columns: 1fr; }
   .lesson h2 { min-height: 0; }
-  .pics { flex: none; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 24rem; }
-  .pics span { aspect-ratio: 1; }
+  .pics { flex: none; height: 12rem; }
   .cols, .every-one .cols, .every-one.few .cols { grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); }
   .col.wide { grid-column: auto; }
-  .big { min-height: 9rem; }
+  .big { min-height: 9rem; --lift: 0; }
+  .tells { display: none; }   /* no mouse here */
   .topic { min-height: 0; gap: 1rem; padding-inline: 1rem; font-size: 1.6rem; }
   .pages { width: 6.4rem; } .pages strong { font-size: 1.6rem; }
   .here, .did i { display: none; } .did em { margin: 0; }
@@ -223,7 +239,7 @@ kbd { display: inline-grid; place-items: center; min-width: 2.3rem; height: 2.3r
     <dt><kbd>←</kbd></dt><dd><b>Go back</b> one step.</dd>
     <dt><span class="dice"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="2.5" y="2.5" width="19" height="19" rx="4.5" fill="#fff" stroke="#3b2a1e" stroke-width="2"/><g fill="#3b2a1e"><circle cx="8" cy="8" r="1.9"/><circle cx="16" cy="8" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="8" cy="16" r="1.9"/><circle cx="16" cy="16" r="1.9"/></g></svg></span></dt><dd><b>Choose a child.</b> The dice shows a number from your class list.</dd>
     <dt><span class="sample">‹ Menu</span></dt><dd><b>Come back here.</b> The way out is at the top left of every activity.</dd>
-    <dt><span class="sample">Games and tools</span></dt><dd><b>What is it?</b> One line about every activity. On a unit, rest the mouse on a card.</dd>
+    <dt><span class="sample">Games and tools</span></dt><dd><b>What is it?</b> One line about every activity. On a unit, rest the mouse on a big card.</dd>
     <dt><span class="sample">? Help</span></dt><dd><b>Grade 1:</b> every lesson and game explains its own buttons.</dd>
     <dt><kbd>F11</kbd></dt><dd><b>Full screen</b> on Windows. On a Mac press <b>Ctrl + Cmd + F</b>.</dd>
   </dl>
@@ -253,14 +269,14 @@ const ARROW = svg('20 20', '<path d="M4 2.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 
 // ── the pieces ──
 const link = (a, u) => `apps/${a.folder}/${a.page && u ? a.page : 'index.html'}${u && a.open !== undefined ? a.open.replace('#', u.n) : grade === 1 && a.query1 || a.query || ''}`;
 const picture = a => a.pic ? `<img src="${grade === 1 && a.pic1 || a.pic}" alt="">` : `<em aria-hidden="true">${a.icon}</em>`;
-const tip = a => [a.does, WHO[a.who]].filter(Boolean).join(' · ');
-const big = (a, u) => `<a class="big" href="${link(a, u)}" title="${tip(a)}">${picture(a)}${a.name}</a>`;
-const small = (a, u) => `<a href="${link(a, u)}" title="${tip(a)}">${a.name}</a>`;
+const big = (a, u) => `<a class="big" href="${link(a, u)}">${picture(a)}<span class="name">${a.name}</span><span class="tells">${a.does}<span>${WHO[a.who]}</span></span></a>`;
+const small = (a, u) => `<a href="${link(a, u)}">${picture(a)}${a.name}</a>`;
 const card = a => `<a class="card" href="${link(a)}">${picture(a)}<span><b>${a.name}</b>${a.does ? `<small>${a.does}</small>` : ''}</span></a>`;
 const column = (title, color, inside, wide) => `<section class="col${wide ? ' wide' : ''}" style="--c:${color}"><h3>${title}</h3>${inside}</section>`;
-// a unit's column: the first two activities (in the order of APPS) are big cards, the others small names under them
-const BIG = 2;
-const twoBig = (cards, u) => cards.slice(0, BIG).map(a => big(a, u)).join('') + `<div class="less">${cards.slice(BIG).map(a => small(a, u)).join('')}</div>`;
+// a unit's column: the first two activities (in the order of APPS) are big cards, the next two small ones under them.
+// Four are enough for one look; if a unit has more, the others are only on "Games and tools"
+const BIG = 2, ALL = 4;
+const twoBig = (cards, u) => cards.slice(0, BIG).map(a => big(a, u)).join('') + `<div class="less">${cards.slice(BIG, ALL).map(a => small(a, u)).join('')}</div>`;
 const forGrade = a => a.grade === 'both' || (a.grade || 2) === grade;
 
 // ── grade 1: what the class that is here has played ({ 'g1-1|5': { A1: time, … } }, saved by shared/grade-1-unit.js) ──
@@ -324,7 +340,7 @@ function lesson(u) {
   return `<section class="lesson" aria-label="${nameOf(u)}">
     <h2${u.says ? ` title="${u.says}"` : ''}>${twoLines(u.title)}</h2>
     <div class="pics">${pics.join('')}</div>
-    <a class="go" href="${u.app ? `apps/${u.app}/index.html` : words}"${u.inside ? ` title="${u.inside}"` : ''}>${ARROW}${u.app ? 'Start' : 'Words'}</a>
+    <a class="go" href="${u.app ? `apps/${u.app}/index.html` : words}">${ARROW}${u.app ? 'Start' : 'Words'}</a>
     <div class="links">${links}</div>
   </section>`;
 }
@@ -334,7 +350,7 @@ function unitPage() {
   const cardsIn = id => APPS.filter(a => a.group === id && forGrade(a) && !a.older && a.units && a.units.includes(u.n));
   const body = u.topics ? bookPages(u, [...cardsIn('play'), ...cardsIn('write')])
     : GROUPS.map(g => [g, cardsIn(g.id)]).filter(([, cards]) => cards.length).map(([g, cards]) => column(g.title, g.color, twoBig(cards, u))).join('');
-  return `<div class="sheet">${lesson(u)}<div class="cols"${u.topics?.length > 2 ? ' style="--rows:3; --pic:4.4rem"' : ''}>${body}</div></div>`;
+  return `<div class="sheet">${lesson(u)}<div class="cols"${u.topics?.length > 2 ? ' style="--rows:3; --pic:4.4rem; --lift:-.7rem; --who:none"' : ''}>${body}</div></div>`;
 }
 // grade 1: the grammar points with their pages in the book, the game (and the review) beside them; all the cards are equally high
 function bookPages(u, games) {

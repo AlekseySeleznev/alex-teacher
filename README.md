@@ -78,16 +78,18 @@ some older ones are stored in app folders and the bank points to them. Prompts f
 ## The menu
 
 `menu.html` has three steps: choose the book, choose the unit, press Start (the unit's own app) or choose one activity. The activities stand in columns
-by what the children do: Speak, Write, Play. **Each column has two big cards; the others are small names under them.** The order in `APPS` decides:
-the first two activities of a column on that unit are the big ones, so put what is used most first. Keep to three small names, or they do not fit on one line.
+by what the children do: Speak, Write, Play. **Each column has two big cards and at most two small ones under them.** The order in `APPS` decides:
+the first two activities of a column on that unit are the big ones, so put what is used most first. A fifth activity is not shown on the unit, only on "Games and tools".
 "Games and tools" shows the activities for any lesson, the teacher's tools and, folded, the older apps. The menu remembers the book and the unit.
 It fits a 1366×768 and a 1024×768 screen without scrolling. "Words" and "Print a sheet" on the left open the unit's words and its printed sheet;
 a unit without its own app (Grade 2, Units 4–8) has "Words" on the yellow button.
-On the green cover nothing moves from unit to unit: the title always keeps room for two lines (`twoLines`), the small links one row, and the pictures take the rest.
+On the green cover nothing moves from unit to unit: the title always keeps room for two lines (`twoLines`), the small links one row, and the picture takes the rest.
+The cover has one big picture that says the title (`pics` in `UNITS`; two people may stand side by side), and the unit's tab shows the same one. Every unit has its own picture, so the tabs are easy to tell apart.
 There are four text sizes, each with one job (`--t-title`, `--t-name`, `--t-part`, `--t-small` at the top of the file); nothing on a unit is smaller than `--t-small` (at least 2.2% of the screen height).
 
 - A card in `APPS` has a name, one short line about what the children do (`does`, 22 letters at most), who works (`who`) and a picture (`pic`).
-  On a unit the line and who works are in the tooltip (rest the mouse on the card); on "Games and tools" the line is on the card.
+  On a unit the line and who works come up inside a big card under the mouse. No tooltips on the cards: they cover the next card. On "Games and tools" the line is always on the card.
+  An activity never has the same name as a unit (the clock app is "Clock games", because Unit 8 is "What's the time?").
 - `units: [3, 11]` puts it on those units. A `#` in `open` becomes the number of the unit, so the activity opens with the right words (`?unit=N`).
 - `older: true` folds it away. `menu.html?grade=2&unit=12` opens one unit, `menu.html?all` all activities.
 - An activity opened with `?unit=N` must not change the words the teacher saved in it.

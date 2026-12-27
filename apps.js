@@ -11,7 +11,7 @@ const GROUPS = [
   { id: 'tools', title: 'For the teacher',  color: '#23746f' },
 ];
 
-// Who works in an activity: the tooltip of its card
+// Who works in an activity: the second line that a big card shows under the mouse
 const WHO = {
   one:   'One student',
   pairs: 'In pairs',
@@ -22,69 +22,68 @@ const WHO = {
 
 const B = 'bank/images/', G1 = 'bank/grade-1/images/', ICONS = 'shared/icons/';
 const ACT = 'apps/who-works-where/images/activities/', SKY = 'apps/unit-10-talk/images/weather/';
-const from = (start, end, names) => names.map(n => start + n + end);
 const upTo = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 
 // title: as in the book, so a teacher with the book in hand finds the unit.
-// says: the grammar of the unit. pics: four pictures of its words; the first one is on the unit's tab.
-// app: the folder of the unit's own app; inside: its chapters. A unit without an app starts with its words (Word Bank).
+// says: the grammar of the unit. pics: one picture that says the title, big on the green cover and small on the unit's tab
+// (two people who belong together may stand side by side). Every unit has a different picture, so the tabs are easy to tell apart.
+// app: the folder of the unit's own app. A unit without an app starts with its words (Word Bank).
 // Grade 1: topics are the grammar points with their pages in Grammar Friends 1; part opens that part of the app (?part=A).
-const CHAPTERS = 'Words · Practice · Dialogues · Quiz';
 const UNITS = {
   2: [
-    { n: 1,  title: 'Our new things', says: 'This is … · These are …', app: 'unit-1-things', inside: CHAPTERS, pics: from(B + 'unit-01/', '.webp', ['computer', 'table', 'peg', 'pencil-case']) },
-    { n: 2,  title: 'They’re happy now!', says: 'Are they …? · They’re …', app: 'unit-2-feelings', inside: CHAPTERS, pics: from(B + 'unit-02/', '.jpg', ['happy', 'sad', 'hungry', 'cold']) },
-    { n: 3,  title: 'I can ride a bike!', says: 'Can he …? · She can …', app: 'unit-3-can', inside: CHAPTERS, pics: [ACT + 'bike.jpg', B + 'unit-03/skateboard.jpg', B + 'unit-03/play-tennis.jpg', B + 'unit-03/ride-a-horse.webp'] },
-    { n: 4,  title: 'Have you got a milkshake?', says: 'Have you got …? · I have …', pics: from(B + 'unit-04/', '.jpg', ['milkshake', 'pizza', 'salad', 'fries']) },
-    { n: 5,  title: 'We’ve got English!', says: 'What have we got …? · We’ve got …', pics: from(B + 'unit-05/', '.jpg', ['art', 'maths', 'english', 'music']) },
-    { n: 6,  title: 'Let’s play after school!', says: 'I visit … · I don’t …', pics: [B + 'unit-06/visit-my-grandma.jpg', ACT + 'homework.jpg', ACT + 'swimming.jpg', B + 'unit-06/help-my-mum.jpg'] },
-    { n: 7,  title: 'Let’s buy presents!', says: 'What does he like? · He likes …', pics: from(B + 'unit-07/', '.jpg', ['present', 'balloon', 'sweets', 'cake']) },
-    { n: 8,  title: 'What’s the time?', says: 'It’s … o’clock.', pics: from(B + 'unit-08/', '.jpg', ['get-up', 'have-breakfast', 'have-dinner', 'go-to-bed']) },
-    { n: 9,  title: 'Where does she work?', says: 'He works in a …', app: 'who-works-where', inside: 'Words · Dialogues · Quiz', pics: from(B + 'unit-09/', '.jpg', ['fire-station', 'hospital', 'school', 'airport']) },
-    { n: 10, title: 'It’s hot today!', says: 'What’s the weather like? · It’s …', app: 'unit-10-talk', inside: CHAPTERS, pics: from(SKY, '.jpg', ['sunny', 'raining', 'windy', 'snowing']) },
-    { n: 11, title: 'What are you wearing?', says: 'I’m wearing … · He’s wearing …', app: 'unit-11-wear', inside: CHAPTERS, pics: from(B + 'unit-11/', '.webp', ['scarf', 'jeans', 'boots', 'shirt']) },
-    { n: 12, title: 'You’re sleeping!', says: 'What are you doing? · I’m …ing', app: 'unit-12-doing', inside: CHAPTERS, pics: [B + 'unit-12/cake.webp', B + 'unit-12/bride.jpg', B + 'unit-12/band.jpg', B + 'unit-12/invitation.webp'] },
-    { n: 13, title: 'Look at all the animals!', says: 'This cow is bigger than that cow.', app: 'unit-13-animals', inside: CHAPTERS, pics: from(B + 'unit-13/', '.webp', ['cow', 'goat', 'horse', 'sheep']) },
-    { n: 14, title: 'Look at the photos!', says: 'I was … · You were …', app: 'unit-14-photos', inside: CHAPTERS, pics: from(B + 'unit-14/', '.webp', ['photo', 'kind', 'naughty', 'fridge']) },
-    { n: 15, title: 'Well done!', says: 'There were some … · There weren’t any …', app: 'unit-15-well-done', inside: CHAPTERS, pics: [B + 'unit-15/first.webp', B + 'unit-15/race.jpg', B + 'unit-15/finish-line.webp', B + 'unit-15/second.webp'] },
+    { n: 1,  title: 'Our new things', says: 'This is … · These are …', app: 'unit-1-things', pics: [B + 'unit-01/pencil-case.webp'] },
+    { n: 2,  title: 'They’re happy now!', says: 'Are they …? · They’re …', app: 'unit-2-feelings', pics: [B + 'unit-02/happy.jpg'] },
+    { n: 3,  title: 'I can ride a bike!', says: 'Can he …? · She can …', app: 'unit-3-can', pics: [ACT + 'bike.jpg'] },
+    { n: 4,  title: 'Have you got a milkshake?', says: 'Have you got …? · I have …', pics: [B + 'unit-04/milkshake.jpg'] },
+    { n: 5,  title: 'We’ve got English!', says: 'What have we got …? · We’ve got …', pics: [B + 'unit-05/english.jpg'] },
+    { n: 6,  title: 'Let’s play after school!', says: 'I visit … · I don’t …', pics: [B + 'unit-06/play-with-friends.jpg'] },
+    { n: 7,  title: 'Let’s buy presents!', says: 'What does he like? · He likes …', pics: [B + 'unit-07/present.jpg'] },
+    { n: 8,  title: 'What’s the time?', says: 'It’s … o’clock.', pics: [B + 'unit-08/get-up.jpg'] },
+    { n: 9,  title: 'Where does she work?', says: 'He works in a …', app: 'who-works-where', pics: [B + 'unit-09/doctor.jpg'] },
+    { n: 10, title: 'It’s hot today!', says: 'What’s the weather like? · It’s …', app: 'unit-10-talk', pics: [SKY + 'sunny.jpg'] },
+    { n: 11, title: 'What are you wearing?', says: 'I’m wearing … · He’s wearing …', app: 'unit-11-wear', pics: ['apps/unit-10-talk/images/activities/coats.jpg'] },
+    { n: 12, title: 'You’re sleeping!', says: 'What are you doing? · I’m …ing', app: 'unit-12-doing', pics: ['apps/who-am-i/images/actions/sleep.jpg'] },
+    { n: 13, title: 'Look at all the animals!', says: 'This cow is bigger than that cow.', app: 'unit-13-animals', pics: [B + 'unit-13/cow.webp'] },
+    { n: 14, title: 'Look at the photos!', says: 'I was … · You were …', app: 'unit-14-photos', pics: [B + 'unit-14/photo.webp'] },
+    { n: 15, title: 'Well done!', says: 'There were some … · There weren’t any …', app: 'unit-15-well-done', pics: [B + 'unit-15/first.webp'] },
   ],
   1: [
-    { n: 0,  label: 'Starter', title: 'Hello!', app: 'grade-1-unit-0', pics: [G1 + 'things/cake.webp', G1 + 'friends/girl-long-straight-blond.png', G1 + 'things/teddy.webp', G1 + 'friends/boy-short-curly-brown.png'],
+    { n: 0,  label: 'Starter', title: 'Hello!', app: 'grade-1-unit-0', pics: [G1 + 'signs/wave.webp'],
       topics: [['What? Who? How?', '4–5', 'A', 9], ['How old are you?', '6–7', 'B', 9]] },
-    { n: 1,  title: 'What’s this?', app: 'grade-1-unit-1', pics: from(G1 + 'things/', '', ['pencil.webp', 'book.png', 'bag.png', 'umbrella.webp']),
+    { n: 1,  title: 'What’s this?', app: 'grade-1-unit-1', pics: [G1 + 'things/pencil.webp'],
       topics: [['What’s this?', '8–9', 'A', 8], ['a pen · an apple', '10–11', 'B', 7]] },
-    { n: 2,  title: 'Playtime!', app: 'grade-1-unit-2', pics: from(G1 + 'things/', '', ['teddy.webp', 'car.webp', 'doll.png', 'train.webp']),
+    { n: 2,  title: 'Playtime!', app: 'grade-1-unit-2', pics: [G1 + 'things/train.webp'],
       topics: [['my ball · your ball', '12–13', 'A', 7], ['Is this your …?', '14–15', 'B', 7]] },
     { n: 3,  title: 'This is my nose!', app: 'grade-1-unit-3', pics: [G1 + 'people/mia.png', G1 + 'people/leo.png'],
       topics: [['one arm · two arms', '16', 'A', 7], ['The noses are …', '17', 'B', 6], ['This is … · These are …', '18–19', 'C', 6]] },
-    { n: 4,  title: 'He’s a hero!', app: 'grade-1-unit-4', pics: from(G1 + 'jobs/', '.webp', ['fireman', 'doctor-she', 'pilot-he', 'policewoman']),
+    { n: 4,  title: 'He’s a hero!', app: 'grade-1-unit-4', pics: [G1 + 'jobs/fireman.webp'],
       topics: [['He’s a … · She’s a …', '22–23', 'A', 8], ['Is he a …? · Is she a …?', '24–25', 'B', 7]] },
-    { n: 5,  title: 'Where’s the ball?', app: 'grade-1-unit-5', pics: [G1 + 'park/slide.webp', G1 + 'park/swing.webp', G1 + 'park/tree.webp', G1 + 'things/ball.png'],
+    { n: 5,  title: 'Where’s the ball?', app: 'grade-1-unit-5', pics: [G1 + 'actions/leo-find-the-ball.webp'],
       topics: [['Where’s the ball?', '26', 'A', 6], ['in · on · under', '27–29', 'B', 8]] },
-    { n: 6,  title: 'Leo’s teddy!', app: 'grade-1-unit-6', pics: from(G1 + 'family/', '.webp', ['grandma', 'dad', 'mum', 'grandpa']),
+    { n: 6,  title: 'Leo’s teddy!', app: 'grade-1-unit-6', pics: [G1 + 'things/teddy.webp'],
       topics: [['I’m … · You’re …', '30–31', 'A', 7], ['Are you …?', '32', 'B', 6], ['Leo’s teddy', '33', 'C', 8]] },
-    { n: 7,  title: 'Are these his trousers?', app: 'grade-1-unit-7', pics: from(G1 + 'clothes/', '.png', ['leo-trousers', 'mia-dress', 'leo-hat', 'mia-shoes']),
+    { n: 7,  title: 'Are these his trousers?', app: 'grade-1-unit-7', pics: [G1 + 'clothes/leo-trousers.png'],
       topics: [['Are they …?', '36–37', 'A', 8], ['his hat · her hat', '38–39', 'B', 8]] },
-    { n: 8,  title: 'Where’s Grandma?', app: 'grade-1-unit-8', pics: from(G1 + 'rooms/', '.webp', ['living-room', 'kitchen', 'bedroom', 'garden']),
+    { n: 8,  title: 'Where’s Grandma?', app: 'grade-1-unit-8', pics: [G1 + 'rooms/living-room.webp'],
       topics: [['Where’s …? · Where are …?', '40', 'A', 8], ['Is she in the …?', '41–42', 'B', 6], ['upstairs · downstairs', '43', 'C', 5]] },
-    { n: 9,  title: 'Lunchtime!', app: 'grade-1-unit-9', pics: [G1 + 'things/lunch-box.webp', G1 + 'food/sandwich.png', G1 + 'food/apple.png', G1 + 'food/drink.png'],
+    { n: 9,  title: 'Lunchtime!', app: 'grade-1-unit-9', pics: [G1 + 'things/lunch-box.webp'],
       topics: [['I’ve got … · I haven’t got …', '44–45', 'A', 8], ['Have you got …?', '46–47', 'B', 8]] },
-    { n: 10, title: 'A new friend!', app: 'grade-1-unit-10', pics: from(G1 + 'friends/', '.png', ['girl-short-straight-brown', 'boy-short-curly-blond', 'girl-long-curly-brown', 'boy-short-straight-blond']),
+    { n: 10, title: 'A new friend!', app: 'grade-1-unit-10', pics: [G1 + 'friends/girl-long-curly-brown.png'],
       topics: [['He’s got … · She’s got …', '50–51', 'A', 8], ['It’s got four sides.', '52–53', 'B', 8]] },
-    { n: 11, title: 'I like monkeys!', app: 'grade-1-unit-11', pics: from(G1 + 'animals/', '.webp', ['elephant', 'monkey', 'giraffe', 'tiger']),
+    { n: 11, title: 'I like monkeys!', app: 'grade-1-unit-11', pics: [G1 + 'animals/monkey.webp'],
       topics: [['I like … · I don’t like …', '54–55', 'A', 8], ['It’s big. · They’re big.', '56–57', 'B', 7]] },
-    { n: 12, title: 'Dinnertime!', app: 'grade-1-unit-12', pics: from(G1 + 'food/', '.webp', ['fish', 'carrot', 'milk', 'rice']),
+    { n: 12, title: 'Dinnertime!', app: 'grade-1-unit-12', pics: [G1 + 'food/fish.webp'],
       topics: [['Do you like …?', '58–59', 'A', 8], ['What do you like?', '60–61', 'B', 7]] },
-    { n: 13, title: 'Tidy up!', app: 'grade-1-unit-13', pics: from(G1 + 'things/', '.webp', ['bed', 'rug', 'cupboard', 'toy-box']),
+    { n: 13, title: 'Tidy up!', app: 'grade-1-unit-13', pics: [G1 + 'things/toy-box-open.webp'],
       topics: [['There’s a … · There are …', '64–65', 'A', 8], ['Is there a …?', '66–67', 'B', 7]] },
-    { n: 14, title: 'I can run!', app: 'grade-1-unit-14', pics: from(G1 + 'actions/', '.webp', ['leo-run', 'mia-sing', 'leo-jump', 'mia-draw']),
+    { n: 14, title: 'I can run!', app: 'grade-1-unit-14', pics: [G1 + 'actions/leo-run.webp'],
       topics: [['I can … · I can’t …', '68–69', 'A', 8], ['Can it …?', '70–71', 'B', 7]] },
-    { n: 15, title: 'Let’s play ball!', app: 'grade-1-unit-15', pics: from(G1 + 'beach/', '.webp', ['sandcastle', 'crab', 'boat', 'shell']),
+    { n: 15, title: 'Let’s play ball!', app: 'grade-1-unit-15', pics: [G1 + 'actions/mia-catch.webp'],
       topics: [['Let’s play!', '72–73', 'A', 8], ['Run! · Don’t run!', '74–75', 'B', 8]] },
   ],
 };
 
-// The order counts: on a unit's page the first two of a column are big cards, the others small names under them.
+// The order counts: on a unit's page the first two of a column are big cards, the next two small ones under them, a fifth is not shown there.
 // group:  the column (GROUPS). older: true puts it at the bottom of "Games and tools" (not used in lessons now).
 // folder: apps/<folder>/index.html; page: another page of that folder; query: added to the link on "Games and tools".
 // name, does: the name and what the children do, in words any teacher understands (22 letters at most: one line on the card). who: see WHO.
@@ -133,7 +132,7 @@ const APPS = [
   { group: 'play', folder: 'quiz', icon: '🏆', name: 'Word Quiz', does: 'Ten quick questions', who: 'teams', pic: ICONS + 'trophy.png', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'pick-a-card', icon: '🃏', name: 'Pick a Card!', does: 'Answer and get points', who: 'class', pic: ICONS + 'star.png', units: [12] },
   { group: 'play', folder: 'mystery-box', icon: '📦', name: 'Mystery Box', does: 'Ask, then guess', who: 'class', pic: 'apps/mystery-box/images/box.svg', units: [13], open: '?unit=#', only: true },
-  { group: 'play', folder: 'whats-the-time', icon: '🕒', name: 'What’s the time?', does: 'Learn the clock', who: 'class', pic: B + 'clocks/quarter-past.svg', units: [8, 11] },
+  { group: 'play', folder: 'whats-the-time', icon: '🕒', name: 'Clock games', does: 'Learn the clock', who: 'class', pic: B + 'clocks/quarter-past.svg', units: [8, 11] },
   { group: 'play', folder: 'reveal', icon: '🧩', name: 'Reveal!', does: 'Guess the picture', who: 'teams', pic: B + 'unit-07/present.jpg', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'bingo', icon: '🎉', name: 'Bingo!', does: 'Listen and cross out', who: 'each', pic: ICONS + 'party.png', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'heal-the-planet', icon: '🌱', name: 'Heal the Planet', does: 'Where is it?', who: 'class', pic: 'apps/heal-the-planet/images/planet-healthy.png', units: [3] },
