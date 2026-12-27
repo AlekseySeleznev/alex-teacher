@@ -5,22 +5,26 @@
 //   3. "Is it a donkey?" opens the box. A wrong guess costs a question. After the five questions the class can still guess,
 //      as often as it likes, and the box opens in any case. No clock, no points, nothing to lose.
 // The screen shows only what the class needs for this step: while it works on one question, the others are not there.
-// Words, facts and the choice of cards and questions are in data.js. Saved in the browser: only how much help the questions show.
+// Words, facts and the choice of cards and questions are in data.js. Saved in the browser: how much help the questions show, and whether the voice is on.
 //
-// Keys: Space, Enter, the clicker: the yellow button · 1–4: a question · G: guess · 0: who asks? · H: less help · L: listen
+// Keys: Space, Enter, the clicker: the yellow button · 1–4: a question · G: guess · 0: who asks? · H: less help · L: listen · M: voice on or off
 //       Tab and Enter reach every card and every button.
 (() => {
   const CALM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const HOSTS = '../../bank/images/cast/', CUES = '../../shared/cues/';
   const ROUNDS = 3;                                 // boxes in one game
   const THINK_MS = CALM ? 400 : 1100;               // the box shakes, then it answers
-  const HELP_NAMES = ['Whole question', 'First words', 'Picture only'], HELP_KEY = 'mysterybox_help';
+  const HELP_NAMES = ['Whole question', 'First words', 'Picture only'], HELP_KEY = 'mysterybox_help', VOICE_KEY = 'mysterybox_voice';
 
   const wanted = new URLSearchParams(location.search).get('unit');
   const unit = SETS[wanted] ? wanted : Object.keys(SETS)[0];
   const SET = SETS[unit], NAMES = Object.keys(SET.cards);
   let help = 0;
   try { help = Math.max(0, HELP_NAMES.indexOf(localStorage.getItem(HELP_KEY))); } catch (e) { /* private window */ }
+
+  // the voice, like Mute on a remote: once it is off nothing is spoken, today or next week, until it is switched on again. The other sounds stay.
+  let voiceOn = true;
+  try { voiceOn = localStorage.getItem(VOICE_KEY) !== 'off'; } catch (e) { /* private window */ }
 
   // phase: ask → think → sort (→ missed) → ask … → guess → think → open
   let state = { screen: 'cover' };
@@ -87,7 +91,8 @@
   const left = () => Math.max(0, LIMIT - state.asked);                   // questions the class still has; a wrong guess is one too
   const mustGo = card => { const { q, yes } = state.now; return !state.out.has(card) && q.yes.includes(card) !== yes; };
   const later = (fn, ms) => { const s = state; clearTimeout(s.timer); s.timer = setTimeout(() => { if (s === state) fn(); }, ms); };
-  const say = (list, wait = 0) => { state.said = list; sayWords(list, undefined, wait); };
+  const speak = (list, wait = 0) => { if (voiceOn) sayWords(list, undefined, wait); };
+  const say = (list, wait = 0) => { state.said = list; speak(list, wait); };
 
   function go(next) {
     clearTimeout(state.timer);
@@ -273,9 +278,12 @@
 
   // ── SCREENS ──────────────────────────────────────────────────
   const listen = `<button class="hear" data-act="hear" aria-label="Listen">${icon('listen')}</button>`;
+  const SPEAKER = '<path d="M3 9.5h4l5-4.5v14l-5-4.5H3z" fill="currentColor"/>', WAVES = '<path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a8 8 0 0 1 0 11"/>', CROSSED = '<path d="M16 9.5l5 5M21 9.5l-5 5"/>';
+  const voiceText = () => `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${SPEAKER}${voiceOn ? WAVES : CROSSED}</svg>${voiceOn ? 'Voice on' : 'Voice off'}`;
+  const voiceButton = () => `<button class="small-btn voice ${voiceOn ? '' : 'off'}" data-act="voice" title="M: the voice on or off">${voiceText()}</button>`;
   const helpButton = () => `<button class="small-btn" data-act="help" title="H: less help">Help: ${HELP_NAMES[help]}</button>`;
   const SCREENS = {
-    cover: () => `${teacherBar(`<button class="small-btn" data-act="classes">Class: ${Classes.current().name}</button>${helpButton()}`)}
+    cover: () => `${teacherBar(`<button class="small-btn" data-act="classes">Class: ${Classes.current().name}</button>${helpButton()}${voiceButton()}`)}
       <div class="cover"><img class="host" src="${HOSTS}sam.png" alt="Sam">
         <div class="cover-middle"><div class="cover-unit">Unit ${unit}</div><h1 class="cover-title">Mystery Box</h1><div class="cover-line">${SET.title}</div>${wholeBox('wobbles')}</div>
         <img class="host" src="${HOSTS}alice.png" alt="Alice"></div>
@@ -285,7 +293,7 @@
       const cards = state.cards.map(c => `<button class="animal" data-act="card" data-card="${c}"><span class="turn"><span class="face"><span class="pic">${picture(c)}</span><span>${c}</span></span><span class="reverse">${wholeBox()}</span></span></button>`);
       cards.splice(3, 0, `<div class="middle"><div class="shaker">${wholeBox()}</div><div class="bubble" hidden></div></div>`);
       return `<header>${where('Mystery Box', `${bookmark(state.round + 1, ROUNDS)}<div class="tickets"></div>`)}</header>
-        ${teacherBar(`${helpButton()}<button class="back" data-act="cover">◀ Start</button>`)}
+        ${teacherBar(`${helpButton()}${voiceButton()}<button class="back" data-act="cover">◀ Start</button>`)}
         <div class="line">${listen}<span></span><img class="cue" src="${CUES}thumbs-up.png" alt="" hidden></div>
         <section class="board"><div class="ring cards">${cards.join('')}</div>
           <div class="side"><div class="asks"></div>${nextButton('')}</div><div class="reveal" hidden></div></section>`;
@@ -372,6 +380,7 @@
     tickets.innerHTML = Array.from({ length: LIMIT }, (_, k) => `<i class="${k < left() ? '' : 'used'}">?</i>`).join('');
     tickets.setAttribute('aria-label', `${left()} questions`);
     app.querySelector('[data-act="help"]').textContent = `Help: ${HELP_NAMES[help]}`;
+    app.querySelector('.hear').hidden = !voiceOn;            // no voice, no Listen button
   }
 
   // ── MOUSE AND KEYS ───────────────────────────────────────────
@@ -380,9 +389,18 @@
     try { localStorage.setItem(HELP_KEY, HELP_NAMES[help]); } catch (e) { /* lasts until reload */ }
     if (state.screen === 'play') paint(); else if (state.screen === 'cover') render();
   }
+  function switchVoice() {
+    voiceOn = !voiceOn;
+    if (!voiceOn) hush();
+    try { localStorage.setItem(VOICE_KEY, voiceOn ? 'on' : 'off'); } catch (e) { /* lasts until reload */ }
+    const button = app.querySelector('.voice');
+    button.innerHTML = voiceText();
+    button.classList.toggle('off', !voiceOn);
+    if (state.screen === 'play') paint();
+  }
   const ACTS = {
-    next, help: lessHelp, who: () => studentPicker.pick(),
-    hear: () => { if (state.said && state.phase !== 'think') sayWords(state.said); },
+    next, help: lessHelp, voice: switchVoice, who: () => studentPicker.pick(),
+    hear: () => { if (state.said && state.phase !== 'think') speak(state.said); },
     classes: () => Classes.open({ again: studentPicker.reset }),
     cover: el => { if (confirmed(el, 'Leave this game?')) go({ screen: 'cover' }); },
     ask: el => ask(el.dataset.q),
@@ -404,6 +422,7 @@
     if (e.metaKey || e.ctrlKey || e.altKey || document.querySelector('dialog[open]') || studentPicker.isOpen()) return;
     const once = fn => { if (!e.repeat) fn(); };
     if (e.code === 'KeyH' && state.screen !== 'end') return once(lessHelp);
+    if (e.code === 'KeyM' && state.screen !== 'end') return once(switchVoice);
     if (state.screen === 'play') {
       if (e.code === 'KeyL') return once(ACTS.hear);
       if (e.code === 'Digit0' || e.code === 'Numpad0') return once(ACTS.who);
@@ -422,15 +441,16 @@
 
   for (const c of NAMES) new Image().src = SET.cards[c].src;
   cheerPictures(() => NAMES.map(c => SET.cards[c].src));
-  window.HELP = { title: 'Mystery Box', about: 'The class asks the box, turns over the cards that can’t be right, and guesses.', rows: [
+  window.HELP = { title: 'Mystery Box', about: 'The class asks the box and guesses the animal.', rows: [
     ['Space', 'The yellow button.'],
     ['1|2|3|4', 'The question a child asks. Everybody says it again.'],
-    ['=Click a card', 'Turn it over when the class says so. A card that must stay comes back.'],
+    ['=Click a card', 'Turn it over when the class says so.'],
     ['=Ready', 'Shows the cards the class forgot.'],
-    ['G', 'We know it! Choose a card. A wrong guess costs a question.'],
+    ['G', 'We know it! Choose a card, then ask the box.'],
     ['0', 'Who asks? A child from your class.'],
-    ['H', 'Less help: whole question, first words, only the picture.'],
+    ['H', 'Less help with the questions, in three steps.'],
     ['L', 'Listen again.'],
+    ['M', 'Voice off or on. It stays so until you change it.'],
   ] };
   render();
 })();
