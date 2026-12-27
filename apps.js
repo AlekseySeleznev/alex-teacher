@@ -131,6 +131,7 @@ const APPS = [
 
   { group: 'play', folder: 'quiz', icon: '🏆', name: 'Word Quiz', does: 'Ten questions about the words', who: 'teams', pic: ICONS + 'trophy.png', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'pick-a-card', icon: '🃏', name: 'Pick a Card!', does: 'Choose a card, answer, get points', who: 'class', pic: ICONS + 'star.png', units: [12] },
+  { group: 'play', folder: 'mystery-box', icon: '📦', name: 'Mystery Box', does: 'Ask, then guess', who: 'class', pic: 'apps/mystery-box/images/box.svg', units: [13], open: '?unit=#', only: true },
   { group: 'play', folder: 'reveal', icon: '🧩', name: 'Reveal!', does: 'Guess the hidden picture', who: 'teams', pic: B + 'unit-07/present.jpg', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'bingo', icon: '🎉', name: 'Bingo!', does: 'Write words, listen, cross them out', who: 'each', pic: ICONS + 'party.png', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'heal-the-planet', icon: '🌱', name: 'Heal the Planet', does: 'Where is it? behind, between …', who: 'class', pic: 'apps/heal-the-planet/images/planet-healthy.png', units: [3] },

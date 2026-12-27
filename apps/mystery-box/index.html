@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mystery Box</title>
+<link rel="stylesheet" href="../../shared/theme.css">
+<link rel="stylesheet" href="../../shared/picture-book.css">
+<style>
+.small-btn, .next { white-space: nowrap; font-weight: 800; }
+.next { font-weight: 900; }
+
+/* ── the box (drawn in game.js) ── */
+.box { display: block; overflow: visible; }
+.box .edge { fill: none; stroke: var(--ink); stroke-width: 3; stroke-linejoin: round; stroke-linecap: round; }
+.box .edge.thin { stroke-width: 1.6; opacity: .6; }
+.box text { font-family: "Nunito", "Arial Rounded MT Bold", sans-serif; font-weight: 900; font-size: 104px; text-anchor: middle; fill: #fff6df; stroke: var(--ink); stroke-width: 6; paint-order: stroke; stroke-linejoin: round; }
+.wobbles { transform-origin: 50% 92%; animation: wobble 3.4s ease-in-out infinite; }
+@keyframes wobble { 0%, 58%, 100% { transform: none; } 64% { transform: rotate(-4deg); } 70% { transform: rotate(4deg) translateY(-3%); } 76% { transform: rotate(-3deg); } 82% { transform: rotate(2deg); } 88% { transform: none; } }
+.thinks { transform-origin: 50% 92%; animation: thinks .3s ease-in-out infinite; }
+@keyframes thinks { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-5deg) translateX(-2%); } 75% { transform: rotate(5deg) translateX(2%); } }
+
+/* ── the cover ── */
+.cover-middle { gap: 1.4vh; padding-top: 7vh; }
+.cover-middle .box { height: 35vh; margin-top: 1vh; }
+.cover-title { max-width: none; white-space: nowrap; }
+.cover-line { font-size: min(4.4vh, 2.6vw); font-weight: 800; color: var(--muted); }
+
+/* ── how many questions are left: five small tickets ── */
+.tickets { display: flex; align-items: center; gap: .5vw; align-self: center; }
+.tickets i { display: grid; place-items: center; width: 4.8vh; height: 5.4vh; border: .35vh solid var(--ink); border-radius: 1.2vh; background: #fff; font-style: normal; font-size: 3.6vh; font-weight: 900; line-height: 1; color: var(--role-a); }
+.tickets i.used { border-style: dashed; border-color: var(--edge); background: transparent; color: transparent; }
+
+/* ── one line for the whole class: what to do now, or why a card stays ── */
+.line { flex: none; height: 8vh; display: flex; align-items: center; justify-content: center; gap: 1.2vw; font-size: min(5.8vh, 3.3vw); font-weight: 900; line-height: 1.1; white-space: nowrap; }
+.line b { color: var(--role-a); }
+.line.yes em, .line.yes b { color: var(--ok); }
+.line.no em { color: var(--no); }
+.line em { font-style: normal; }
+.line.pop span { animation: pop .3s ease-out; }
+.line .cue { height: 8.6vh; width: auto; }
+.line .cue[hidden] { display: none; }
+.who-now { display: inline-grid; place-items: center; min-width: 7vh; height: 7vh; margin-right: .3em; padding: 0 1vh; border: var(--line-w) solid var(--ink); border-radius: 99px; background: var(--c); font-size: .84em; vertical-align: middle; }
+.hear { flex: none; display: inline-grid; place-items: center; width: 7.4vh; height: 7.4vh; padding: 0; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: 50%; box-shadow: .3vh .5vh 0 var(--ink-soft); }
+.hear .icon { height: 4.6vh; margin: 0; }
+
+/* ── the board: six cards round the box, the questions beside them ── */
+.board { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); gap: 2vw; }
+.ring { min-height: 0; display: grid; grid-template: minmax(0, 1.2fr) minmax(0, .84fr) minmax(0, 1.2fr) / repeat(3, minmax(0, 1fr)); gap: 1.2vh 1vw; }
+.animal { position: relative; min-width: 0; min-height: 0; padding: 0; border: 0; background: none; perspective: 120vh; }
+.animal .turn { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform .5s cubic-bezier(.4, 0, .3, 1); }
+.animal .face, .animal .reverse { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+.animal:nth-child(2n) :is(.face, .reverse) { border-radius: var(--hand-2); }
+.animal .face { display: flex; flex-direction: column; padding: 1vh .5vw .3vh; background: var(--card); }
+.animal .pic { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.animal .pic img { height: calc(var(--s) * 100%); max-width: 96%; object-fit: contain; object-position: bottom; filter: var(--tone, none); pointer-events: none; }
+.animal .face > span { font-size: min(4.9vh, 3vw); font-weight: 900; line-height: 1.12; text-align: center; }
+.animal .reverse { transform: rotateY(180deg); display: grid; place-items: center; background: var(--soft) repeating-linear-gradient(135deg, transparent 0 1.4vh, rgba(59, 42, 30, .07) 1.4vh 2.8vh); box-shadow: none; }
+.animal .reverse .box { height: 46%; opacity: .4; }
+.animal.out .turn { transform: rotateY(180deg); }
+.animal.out { pointer-events: none; opacity: .5; }
+.animal.chosen .face { background: var(--pale); box-shadow: 0 0 0 .8vh var(--ink); }
+.animal.missed .face { border-color: var(--role-b); box-shadow: 0 0 0 .6vh var(--role-b); animation: look-here .5s ease-in-out 3; }
+@keyframes look-here { 50% { transform: translateY(-1.4vh) rotate(-2deg); } }
+/* a card that must stay: it begins to turn, thinks again and comes back */
+.animal.stays .turn { animation: comes-back .75s ease-in-out; }
+@keyframes comes-back { 0% { transform: none; } 25% { transform: rotateY(48deg); } 45% { transform: rotateY(0) translateX(-4%); } 60% { transform: translateX(4%); } 75% { transform: translateX(-3%); } 100% { transform: none; } }
+.animal.stays .face { background: #e8f5e9; border-color: var(--ok); }
+@media (hover: hover) { .animal.can:hover .face { background: #fdf3d6; } }
+.animal:not(.can) { cursor: default; }
+.animal:focus-visible { outline: .6vh solid var(--ink); outline-offset: .5vh; border-radius: 2vh; }
+
+.middle { grid-column: 1 / -1; position: relative; min-width: 0; min-height: 0; display: grid; place-items: end center; }
+.middle .box { height: 19.4vh; margin-bottom: 1vh; }
+/* what the box says, on its right side */
+.bubble { position: absolute; left: calc(50% + 15.5vh); top: 50%; z-index: 3; translate: 0 -50%; padding: .5vh 1.2vw .9vh; border: .6vh solid; border-radius: var(--hand); background: #fff; font-size: min(5.6vh, 3.4vw); font-weight: 900; line-height: 1.05; text-align: center; white-space: nowrap; animation: pop .3s ease-out; }
+.bubble::before { content: ""; position: absolute; left: -1.35vh; top: 50%; width: 2vh; height: 2vh; translate: 0 -50%; rotate: 45deg; border: solid; border-width: 0 0 .6vh .6vh; border-color: inherit; background: #fff; }
+.bubble b { display: block; font-size: 1.25em; }
+.bubble.yes { color: var(--ok); }
+.bubble.no { color: var(--no); }
+
+/* ── the questions: four to choose from … ── */
+.side { min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
+.asks { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 1.6vh; }
+.q { flex: 1 1 0; min-height: 0; max-height: 17.5vh; display: flex; align-items: center; gap: 1.4vw; padding: 0 1vw; text-align: left; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: 0 .6vh 0 #cdb991; }
+.q:nth-child(2n) { border-radius: var(--hand-2); }
+.q .tx { font-size: min(5.8vh, 3.9vw); font-weight: 900; line-height: 1.12; white-space: nowrap; }
+.q.new { animation: pop .4s ease-out .15s both; }
+@media (hover: hover) { .q:hover { background: #fdf3d6; } }
+.asks .gap { display: inline-block; width: 3.6em; height: .95em; vertical-align: -.12em; }
+/* … and then only the one the class works on */
+.one { position: relative; flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4.5vh; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); }
+.one .tx { font-size: min(8vh, 5vw); font-weight: 900; line-height: 1.12; text-align: center; white-space: nowrap; }
+.one .sign { zoom: 2.1; }
+.one .guessed { display: flex; align-items: flex-end; justify-content: center; height: 22vh; }
+.one .guessed img { height: calc((.4 + .6 * var(--s)) * 100%); max-width: 30vw; object-fit: contain; filter: var(--tone, none); }
+.side .next { flex: none; width: 100%; height: 9vh; padding: 0 1vw; font-size: min(4vh, 2.6vw); }
+
+/* the little picture of a question: the box is "it", beside it the animal it is compared with */
+.sign { flex: none; position: relative; zoom: 1.25; width: 13vh; height: 7.6vh; display: flex; align-items: flex-end; justify-content: center; gap: .5vh; }
+.sign .box { height: 5vh; }
+.sign img { height: 5vh; width: auto; max-width: 6.2vh; object-fit: contain; object-position: bottom; filter: var(--tone, none); }
+.sign.bigger .box { height: 7vh; } .sign.bigger img { height: 4.2vh; }
+.sign.smaller .box { height: 3.4vh; } .sign.smaller img { height: 7.2vh; }
+.sign > svg:not(.box) { height: 100%; width: 11.4vh; }
+.sign .waves { position: absolute; left: 3.8vh; top: -.2vh; width: 3.4vh !important; height: 4.4vh !important; }
+.sign.louder { gap: 1.6vh; } .sign.louder .box { height: 4.6vh; } .sign.louder img { height: 4vh; }
+.sign.slower { align-items: center; gap: .8vh; padding-bottom: 1.2vh; } .sign.slower .box { height: 3.8vh; } .sign.slower img { height: 6.4vh; }
+.sign .road { position: absolute; left: 0; bottom: -.2vh; width: 100% !important; height: 1.8vh !important; }
+.signs-only .q { justify-content: center; }
+.signs-only .q .tx { display: none; }
+.signs-only .q .sign { zoom: 1.5; }
+
+/* ── the box is open ── */
+.reveal { position: absolute; inset: -.6vh -.4vw; z-index: 6; display: grid; place-items: end center; }
+.opened .ring, .opened .asks { visibility: hidden; }          /* only the box and its animal stay on the screen */
+.opened .side .next { position: relative; z-index: 7; align-self: flex-end; width: auto; padding: 0 2.6vw; }
+.open-box { position: relative; width: 38vh; height: 34vh; margin-bottom: 1vh; }
+.open-box > * { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.open-box > img { left: 50%; bottom: 62%; width: auto; height: calc((.55 + .45 * var(--s)) * 48vh); max-width: 44vw; translate: -50% 0; filter: var(--tone, none); animation: comes-out .8s cubic-bezier(.3, 1.4, .5, 1) .25s both; }
+@keyframes comes-out { from { transform: translateY(72%) scale(.35); opacity: 0; } 40% { opacity: 1; } to { transform: none; opacity: 1; } }
+.open-box .lid-off { transform: translate(52%, 6%) rotate(24deg); animation: lid-off .7s ease-out both; }
+@keyframes lid-off { from { transform: none; } 45% { transform: translate(24%, -70%) rotate(40deg); } to { transform: translate(52%, 6%) rotate(24deg); } }
+
+/* ── the end: the animals that were in the boxes ── */
+.end { flex: 1; min-height: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4vh; }
+.end .found { display: flex; gap: 1.6vw; }
+.end .found > div { width: 21vw; height: 34vh; display: flex; flex-direction: column; padding: 1.4vh .6vw .6vh; background: var(--card); border: var(--line-w) solid var(--ink); border-radius: var(--hand); box-shadow: .3vh .6vh 0 var(--ink-soft); animation: settle .45s ease-out both; }
+.end .found .pic { flex: 1; min-height: 0; display: flex; align-items: flex-end; justify-content: center; }
+.end .found img { height: calc(var(--s) * 100%); max-width: 96%; object-fit: contain; object-position: bottom; filter: var(--tone, none); }
+.end .found span { font-size: min(5.4vh, 3.2vw); font-weight: 900; text-align: center; line-height: 1.2; }
+.end .hosts > img { height: 34vh; }
+
+/* a 4:3 screen is narrow */
+@media (max-aspect-ratio: 3/2) {
+  .board { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.6vw; }
+  .middle .shaker { translate: -5vh 0; }
+  .bubble { left: calc(50% + 8vh); font-size: 4.6vh; }
+  .q { gap: 1.7vw; padding: 0 .6vw; }
+  .sign { zoom: 1.1; }
+  .tickets i { width: 4vh; height: 4.8vh; font-size: 3vh; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .wobbles, .thinks, .bubble, .q.new, .line.pop span, .animal.missed .face, .animal.stays .turn, .open-box > img, .open-box .lid-off, .end .found > div { animation: none; }
+  .animal .turn { transition: none; }
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+
+<script src="../../shared/ui-sounds.js"></script>
+<script src="../../shared/picture-book.js"></script>
+<script src="../../shared/lesson-kit.js"></script>
+<script src="../../shared/motion.js"></script>
+<script src="../../shared/surprises.js"></script>
+<script src="../../shared/cheer.js"></script>
+<script src="../../shared/season.js"></script>
+<script src="../../shared/british-voice.js"></script>
+<script src="../../shared/recorded-voice.js"></script>
+<script src="../../shared/classes.js"></script>
+<script src="../../shared/student-picker.js" data-hidden data-classes></script>
+<script src="data.js"></script>
+<script src="game.js"></script>
+<script src="../../shared/menu-button.js"></script>
+</body>
+</html>
