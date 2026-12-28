@@ -8,16 +8,21 @@
 <style>
   .next, .back, .level-btn { white-space: nowrap; }
   .level-btn { padding: 1.4vh 1.8vw; font-size: 3vh; font-weight: 900; }
-  .level-btn:disabled { opacity: .45; cursor: default; }
 
   /* ── the pair: the cover, with Alice beside the girl's number and Sam beside the boy's ── */
   #app .cover .host { --host: 56vh; transform: scaleX(-1); }   /* both look at the numbers */
   .pair { display: flex; align-items: flex-start; justify-content: center; gap: 4vw; }
   .player { display: flex; flex-direction: column; align-items: center; gap: 1.2vh; }
   .player h2 { font-size: 4.4vh; font-weight: 900; line-height: 1; }
-  /* pink and blue mean girl and boy, as in the pair lists */
-  .number { display: grid; place-items: center; width: 23vh; height: 23vh; border-width: 1.4vh; border-style: solid; border-radius: 50%; background: var(--card);
-    font-size: 12vh; font-weight: 900; line-height: 1; box-shadow: .3vh .6vh 0 var(--ink-soft); }
+  /* pink and blue mean girl and boy, as in the pair lists. The number is the button for a new one: the little arrows on its edge say so */
+  .number { position: relative; display: grid; place-items: center; width: 29vh; height: 29vh; padding: 0; border-width: 1.6vh; border-style: solid; border-radius: 50%; background: var(--card);
+    color: var(--ink); font-size: 15vh; font-weight: 900; line-height: 1; box-shadow: .3vh .6vh 0 var(--ink-soft); transition: transform .15s ease; }
+  .number .again { position: absolute; right: -1.2vh; bottom: -.6vh; display: grid; place-items: center; width: 7vh; height: 7vh; border: .3vh solid var(--ink); border-radius: 50%; background: var(--card); }
+  .number .again .icon { width: 5vh; height: 5vh; margin: 0; object-fit: contain; }
+  .number:disabled { cursor: default; }
+  .number:disabled .again { display: none; }     /* everybody has had a turn */
+  @media (hover: hover) { .number:enabled:hover { transform: translateY(-.4vh); } }
+  .number:enabled:active { transform: translateY(.4vh); }
   .number.pop { animation: number-pop .35s ease; }
   @keyframes number-pop { 40% { transform: scale(1.12); } 70% { transform: scale(.95); } }
   .used { font-size: 2.6vh; font-weight: 800; color: var(--muted); }
@@ -330,9 +335,8 @@ function renderPair() {
     const p = PLAYERS[side];
     return `<section class="player" data-side="${side}">
       <h2>${p.name}</h2>
-      <div class="number ${side}"></div>
+      <button class="number ${side}" data-act="reroll" data-side="${side}"><span class="n"></span><span class="again">${icon('new')}</span></button>
       <p class="used"></p>
-      <button class="level-btn" data-act="reroll" data-side="${side}">${icon('new')} New number</button>
     </section>`;
   };
   app.innerHTML = `${teacherBar('<button class="back" data-act="reset">Reset all numbers</button>')}
@@ -351,14 +355,15 @@ function renderPair() {
   paintNumbers();
 }
 
-// a new number changes only the numbers, so nothing else on the screen moves
+// a click on a number gives a new one; only the numbers change, so nothing else on the screen moves
 function paintNumbers(popped) {
   for (const [side, p] of Object.entries(PLAYERS)) {
     const box = app.querySelector(`.player[data-side="${side}"]`);
     const number = box.querySelector('.number');
-    number.textContent = p.now === null ? '?' : p.now;
+    number.querySelector('.n').textContent = p.now === null ? '?' : p.now;
+    number.setAttribute('aria-label', `${p.name} ${p.now === null ? '' : p.now}. New number`);
     box.querySelector('.used').textContent = `${p.used.size} of ${sizeOf(p)} used`;
-    box.querySelector('[data-act="reroll"]').disabled = sizeOf(p) - p.used.size - 1 <= 0;
+    number.disabled = sizeOf(p) - p.used.size - 1 <= 0;
     if (popped === side) { number.classList.remove('pop'); void number.offsetWidth; number.classList.add('pop'); }
   }
 }
