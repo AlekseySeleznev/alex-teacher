@@ -186,6 +186,17 @@ stories (its top says how to write one), `stage.js` and `stage.css` put the pict
 A drawn picture goes to `images/unit-NN/1.webp … 6.webp` and its number to `drawn` in `data.js`; the prompts: `docs/story-picture-prompts.html`.
 How a story goes in class, and why: [docs/unit-stories.md](docs/unit-stories.md).
 After a change of a line, record it: `_sources/voice/record-stories.py`. Without a recording the computer's own voice says it.
+Three parts have their own data in `more.js`: Last one standing (six words of the story), Whoosh! (who and what the children are in each picture)
+and Change one thing (the same story with one new thing; its lines are recorded by `_sources/voice/record-stories-more.py`).
+
+## Quick Games
+
+`apps/five-minute-games/`: seven short speaking games with the sentences of the unit; `?unit=4` opens a unit. On every unit: Parrot, are you sure?,
+Oh no, it isn't!, Don't wake the tiger! and The mind reader; on some units The magic screen, What's that noise? and Do one, say another.
+`data.js` holds the sentences and pictures (its top explains them), `games.js` the frame, each game has its own file. The pictures come from Stories.
+The noises are made by the computer in `noises.js`; a real recording goes to `sounds/<name>.m4a` and its name to `RECORDED`. The drawn tiger is in `art.js`;
+a painted picture goes to `images/` and its name to `PAINTED`. What to draw and record: `docs/five-minute-games-prompts.html`.
+After a change of a sentence: `_sources/voice/record-five-minute-games.py`. `check.js` tests the data; its first lines say how to start it.
 
 ## Printed sheets
 

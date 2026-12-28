@@ -112,6 +112,8 @@ const APPS = [
   { group: 'speak', folder: 'describe-it', icon: '🖼️', name: 'Describe it!', does: 'Talk about a picture', who: 'class', pic: B + 'unit-01/cut/picture.png', units: [10, 11, 12, 13, 14, 15], open: '?unit=#' },
   { group: 'speak', folder: 'who-am-i', icon: '🕵️', name: 'Who Am I?', does: 'Ask, then guess who', who: 'class', pic: B + 'cast-new/sam/thinking.png', units: [6, 8] },
   { group: 'speak', folder: 'sounds', icon: '👂', name: 'Sounds', does: 'Listen and say', who: 'class', pic: ICONS + 'listen.png', units: upTo(1, 15), open: '?unit=#' },
+  // four cards are the most a column can hold: on units 3 and 8 it stands here and not in Play; units 11 to 13 are full (it is on "Games and tools")
+  { group: 'speak', folder: 'five-minute-games', icon: '🐯', name: 'Quick Games', does: 'Five minutes, speaking', who: 'class', pic: B + 'pets/budgie.png', units: [3, 8], open: '?unit=#', only: true },
   { group: 'speak', folder: 'rhymes', icon: '🎶', name: 'Rhymes', does: 'Warm-up: cat, hat, bat', who: 'class', pic: G1 + 'animals/cat.png' },
   { group: 'speak', folder: 'dialog-trainer', icon: '💬', name: 'Dialogue Trainer', does: 'Short dialogues', who: 'pairs', pic: ICONS + 'dialogues.png' },
 
@@ -134,6 +136,7 @@ const APPS = [
   { group: 'play', folder: 'mystery-box', icon: '📦', name: 'Mystery Box', does: 'Ask, then guess', who: 'class', pic: 'apps/mystery-box/images/box.svg', units: [13], open: '?unit=#', only: true },
   { group: 'play', folder: 'whats-the-time', icon: '🕒', name: 'Clock games', does: 'Learn the clock', who: 'class', pic: B + 'clocks/quarter-past.svg', units: [8, 11] },
   { group: 'play', folder: 'reveal', icon: '🧩', name: 'Reveal!', does: 'Guess the picture', who: 'teams', pic: B + 'unit-07/present.jpg', units: upTo(1, 15), open: '?unit=#' },
+  { group: 'play', folder: 'five-minute-games', icon: '🐯', name: 'Quick Games', does: 'Five minutes, speaking', who: 'class', pic: B + 'pets/budgie.png', units: [1, 2, 4, 5, 6, 7, 9, 10, 14, 15], open: '?unit=#' },
   { group: 'play', folder: 'bingo', icon: '🎉', name: 'Bingo!', does: 'Listen and cross out', who: 'each', pic: ICONS + 'party.png', units: upTo(1, 15), open: '?unit=#' },
   { group: 'play', folder: 'heal-the-planet', icon: '🌱', name: 'Heal the Planet', does: 'Where is it?', who: 'class', pic: 'apps/heal-the-planet/images/planet-healthy.png', units: [3] },
 
