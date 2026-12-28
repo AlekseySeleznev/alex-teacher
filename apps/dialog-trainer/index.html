@@ -83,7 +83,7 @@ const sizeOf = p => p.max - p.min + 1;
 function pickFrom(p) {
   const available = [];
   for (let n = p.min; n <= p.max; n++)
-    if (!p.used.has(n)) available.push(n);
+    if (n !== p.now && !p.used.has(n)) available.push(n);   // never the number on the screen again
   return available.length ? available[Math.floor(Math.random() * available.length)] : null;
 }
 
